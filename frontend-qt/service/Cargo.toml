@@ -1,6 +1,6 @@
 [package]
 name = "mipo-ai-host"
-version = "4.3.5"
+version = "4.3.6"
 edition = "2024"
 rust-version = "1.95"
 

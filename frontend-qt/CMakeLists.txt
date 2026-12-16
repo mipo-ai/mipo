@@ -4,7 +4,7 @@ if(APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
     set(CMAKE_OSX_DEPLOYMENT_TARGET "14.0" CACHE STRING "Minimum macOS deployment target (macOS 14 Sonoma)" FORCE)
 endif()
 
-project(MipoAi VERSION 4.3.5 LANGUAGES CXX)
+project(MipoAi VERSION 4.3.6 LANGUAGES CXX)
 
 option(MIPO_HARDENED_BUILD "Strip QML sources, symbols, debug paths, and build Rust host in release mode" ON)
 option(MIPO_STORE_BUILD "Build for Microsoft Store / App Store without restricted proxy apps or external self-update" OFF)
