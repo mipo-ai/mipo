@@ -2,6 +2,7 @@ import QtQuick 6.8
 import QtQuick.Controls 6.8
 import QtQuick.Layouts 6.8
 import QtQuick.Window 6.8
+import QtQuick.Effects
 import "LocaleStrings.js" as Strings
 
 Rectangle {
@@ -842,77 +843,171 @@ Rectangle {
         id: standaloneCloseActionPopup
         x: Math.max(12, chrome.width - width - 16)
         y: chrome.height + 6
-        width: 268
-        padding: 10
+        width: 316
+        padding: 14
         modal: false
         focus: true
         popupType: Qt.platform.os === "osx" ? Popup.Window : Popup.Item
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-        readonly property bool hasStandaloneIcon: Boolean(chrome.activeEmbeddedApp && chrome.activeEmbeddedApp.standaloneShortcutCreated)
         readonly property string currentCloseMode: (typeof windowController !== "undefined" && windowController)
             ? String(windowController.externalAppCloseAction || "ask")
             : "ask"
 
         background: Rectangle {
-            radius: 12
+            radius: 14
             color: themeManager.colors.surfaceElevated
             border.color: themeManager.colors.borderStrong
             border.width: 1
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: themeManager.colors.shadow
+                shadowBlur: 0.45
+                shadowVerticalOffset: 8
+            }
         }
 
         contentItem: ColumnLayout {
-            spacing: 6
+            spacing: 10
 
-            Label {
+            RowLayout {
                 Layout.fillWidth: true
-                text: qsTr("点击关闭按钮时")
-                color: themeManager.colors.text
-                font.pixelSize: 12
-                font.bold: true
+                spacing: 10
+                Rectangle {
+                    Layout.preferredWidth: 28
+                    Layout.preferredHeight: 28
+                    radius: 8
+                    color: themeManager.colors.accentSurface
+                    border.color: themeManager.colors.accentBorder
+                    Icon {
+                        anchors.centerIn: parent
+                        name: "settings"
+                        size: 14
+                        color: themeManager.colors.accent
+                    }
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 2
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("关闭按钮行为")
+                        color: themeManager.colors.text
+                        font.pixelSize: 13
+                        font.bold: true
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("设置点击当前子应用关闭按钮时的默认操作")
+                        color: themeManager.colors.muted
+                        font.pixelSize: 11
+                        wrapMode: Text.WordWrap
+                    }
+                }
             }
-            Label {
+
+            Rectangle {
                 Layout.fillWidth: true
-                text: standaloneCloseActionPopup.hasStandaloneIcon
-                    ? qsTr("已设置独立图标：最小化将直接缩至系统托盘并展示独立图标")
-                    : qsTr("未设置独立图标时最小化至任务栏/程序坞；设置独立图标后将缩至托盘")
-                color: themeManager.colors.muted
-                font.pixelSize: 11
-                wrapMode: Text.WordWrap
+                height: 1
+                color: themeManager.colors.borderSubtle
             }
 
             Repeater {
                 model: [
-                    { key: "ask", label: qsTr("每次询问") },
+                    {
+                        key: "ask",
+                        icon: "warning",
+                        label: qsTr("每次询问"),
+                        desc: qsTr("关闭时弹窗确认，避免误关闭工作窗口")
+                    },
                     {
                         key: "minimize",
-                        label: standaloneCloseActionPopup.hasStandaloneIcon
-                            ? qsTr("最小化到托盘（展示独立图标）")
-                            : qsTr("最小化窗口")
+                        icon: "win-minimize",
+                        label: qsTr("最小化到系统托盘"),
+                        desc: qsTr("隐藏窗口并缩至托盘后台运行，点击托盘可恢复")
                     },
-                    { key: "quit", label: qsTr("直接退出子应用") }
+                    {
+                        key: "quit",
+                        icon: "win-close",
+                        label: qsTr("直接退出子应用"),
+                        desc: qsTr("立即关闭窗口并结束当前子应用进程")
+                    }
                 ]
-                delegate: MipoButton {
+                delegate: Rectangle {
                     id: closeModeOpt
                     required property var modelData
                     readonly property bool selected: standaloneCloseActionPopup.currentCloseMode === closeModeOpt.modelData.key
                     Layout.fillWidth: true
-                    implicitHeight: 32
-                    leftPadding: 10; rightPadding: 10
-                    topPadding: 4; bottomPadding: 4
-                    cornerRadius: 8
-                    font.pixelSize: 12
-                    flat: !closeModeOpt.selected
-                    highlighted: closeModeOpt.selected
-                    iconName: closeModeOpt.selected ? "checkbox" : ""
-                    iconSize: 13
-                    text: closeModeOpt.modelData.label
-                    onClicked: {
-                        if (typeof windowController !== "undefined" && windowController && typeof windowController.setExternalAppCloseAction === "function") {
-                            windowController.setExternalAppCloseAction(closeModeOpt.modelData.key);
+                    implicitHeight: closeModeRow.implicitHeight + 16
+                    radius: 10
+                    color: closeModeOpt.selected
+                        ? themeManager.colors.accentSurface
+                        : (closeOptHover.containsMouse ? themeManager.colors.hover : themeManager.colors.surfaceRaised)
+                    border.width: 1
+                    border.color: closeModeOpt.selected
+                        ? themeManager.colors.accent
+                        : (closeOptHover.containsMouse ? themeManager.colors.borderStrong : themeManager.colors.borderSubtle)
+
+                    RowLayout {
+                        id: closeModeRow
+                        anchors.fill: parent
+                        anchors.margins: 8
+                        spacing: 10
+
+                        Rectangle {
+                            Layout.preferredWidth: 28
+                            Layout.preferredHeight: 28
+                            radius: 8
+                            color: closeModeOpt.selected ? themeManager.colors.accent : themeManager.colors.surface
+                            border.color: closeModeOpt.selected ? themeManager.colors.accent : themeManager.colors.borderSubtle
+                            Icon {
+                                anchors.centerIn: parent
+                                name: closeModeOpt.modelData.icon
+                                size: 14
+                                color: closeModeOpt.selected ? themeManager.colors.accentOnSolid : themeManager.colors.textSecondary
+                            }
                         }
-                        standaloneCloseActionPopup.close();
-                        chrome.operationCompleted(qsTr("已更新外部子应用关闭行为：") + closeModeOpt.modelData.label);
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Label {
+                                Layout.fillWidth: true
+                                text: closeModeOpt.modelData.label
+                                color: closeModeOpt.selected ? themeManager.colors.accentText : themeManager.colors.text
+                                font.pixelSize: 12
+                                font.weight: closeModeOpt.selected ? Font.Bold : Font.Medium
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: closeModeOpt.modelData.desc
+                                color: themeManager.colors.muted
+                                font.pixelSize: 11
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+
+                        Icon {
+                            visible: closeModeOpt.selected
+                            name: "checkbox"
+                            size: 16
+                            color: themeManager.colors.accent
+                        }
+                    }
+
+                    MouseArea {
+                        id: closeOptHover
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (typeof windowController !== "undefined" && windowController && typeof windowController.setExternalAppCloseAction === "function") {
+                                windowController.setExternalAppCloseAction(closeModeOpt.modelData.key);
+                            }
+                            standaloneCloseActionPopup.close();
+                            chrome.operationCompleted(qsTr("已更新外部子应用关闭行为：") + closeModeOpt.modelData.label);
+                        }
                     }
                 }
             }

@@ -906,6 +906,38 @@ Item {
             }
         }
 
+        // Scan Error Banner (surfaces WSL / Git failures instead of silent 0 branches)
+        Rectangle {
+            readonly property var scanErrs: (page.scanData && page.scanData.scanErrors) ? page.scanData.scanErrors : []
+            visible: scanErrs.length > 0
+            Layout.fillWidth: true
+            implicitHeight: scanErrLbl.implicitHeight + 18
+            radius: 12
+            color: themeManager.colors.dangerSurface
+            border.color: themeManager.colors.dangerBorder
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                anchors.rightMargin: 14
+                spacing: 10
+                Icon { name: "warning"; size: 16; color: themeManager.colors.dangerText }
+                Label {
+                    id: scanErrLbl
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    color: themeManager.colors.dangerText
+                    font.pixelSize: 12
+                    text: {
+                        var list = (page.scanData && page.scanData.scanErrors) ? page.scanData.scanErrors : [];
+                        if (list.length === 0) return "";
+                        var first = list[0] || ({});
+                        return qsTr("仓库扫描失败：") + String(first.repoName || first.repoPath || "")
+                            + (first.error ? (" — " + String(first.error)) : "");
+                    }
+                }
+            }
+        }
+
         // Repo Selector + KPI Strip
         MipoCard {
             Layout.fillWidth: true

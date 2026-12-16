@@ -115,6 +115,9 @@ ApplicationWindow {
         function onMacTrayActionTriggered(action, payload) {
             window.handleTrayAction(action, payload);
         }
+        function onExternalAppCloseActionChanged() {
+            window.syncStandaloneMinimizePolicy();
+        }
     }
 
     property string activeApp: "memory"
@@ -483,18 +486,17 @@ ApplicationWindow {
     }
     function syncStandaloneMinimizePolicy() {
         if (!window.standaloneMode) return;
+        var closeMode = (typeof windowController !== "undefined" && windowController)
+            ? String(windowController.externalAppCloseAction || "ask")
+            : "ask";
+        var wantTrayOnMin = (closeMode === "minimize") || window.standaloneHasCustomIcon;
         if (typeof windowController !== "undefined" && windowController) {
             if (typeof windowController.setMinimizeToTrayOnMinimize === "function") {
-                windowController.setMinimizeToTrayOnMinimize(window.standaloneHasCustomIcon);
+                windowController.setMinimizeToTrayOnMinimize(wantTrayOnMin);
             }
             if (window.isMacPlatform && typeof windowController.setMinimizeToTrayOnMac === "function") {
-                windowController.setMinimizeToTrayOnMac(window.standaloneHasCustomIcon);
+                windowController.setMinimizeToTrayOnMac(wantTrayOnMin);
             }
-        }
-        if (!window.standaloneHasCustomIcon && window.standaloneMinimizedInTray) {
-            window.standaloneMinimizedInTray = false;
-            if (window.isMacPlatform) windowController.setMacTrayIcon(false, "", "", "");
-            trayIcon.visible = false;
         }
         window.syncTrayMenu();
     }
@@ -502,7 +504,7 @@ ApplicationWindow {
 
     function minimizeExternalSubApp(showHint) {
         closeDialog.close();
-        if (window.standaloneHasCustomIcon && (trayIcon.available || window.isWindowsPlatform || window.isMacPlatform)) {
+        if (trayIcon.available || window.isWindowsPlatform || window.isMacPlatform) {
             window.minimizeToTray(showHint);
             return;
         }
@@ -647,7 +649,7 @@ ApplicationWindow {
                 { type: "item", title: quitLbl, action: "quit", symbol: "power" }
             ];
             if (window.isMacPlatform) {
-                var showStandaloneMacTray = window.standaloneHasCustomIcon && window.standaloneMinimizedInTray && !window.exitApproved;
+                var showStandaloneMacTray = window.standaloneMinimizedInTray && !window.exitApproved;
                 windowController.setMacTrayIcon(
                     showStandaloneMacTray,
                     appTitle,
@@ -862,10 +864,12 @@ ApplicationWindow {
         }
     }
     onVisibilityChanged: {
-        if (window.standaloneMode && window.standaloneHasCustomIcon && !window.exitApproved && !window.standaloneMinimizedInTray
+        var standaloneTrayOnMin = window.standaloneHasCustomIcon
+            || (typeof windowController !== "undefined" && windowController && String(windowController.externalAppCloseAction || "") === "minimize");
+        if (window.standaloneMode && standaloneTrayOnMin && !window.exitApproved && !window.standaloneMinimizedInTray
             && window.visibility === Window.Minimized) {
             Qt.callLater(function() {
-                if (window.standaloneMode && window.standaloneHasCustomIcon && !window.exitApproved && !window.standaloneMinimizedInTray
+                if (window.standaloneMode && !window.exitApproved && !window.standaloneMinimizedInTray
                     && window.visibility === Window.Minimized) {
                     window.minimizeToTray(false);
                 }
@@ -1136,8 +1140,17 @@ ApplicationWindow {
             var all = appRegistry.listApps() || [];
             for (var i = 0; i < all.length; i++) {
                 var a = all[i];
-                if (a && a.installed && (String(a.category || "").toLowerCase() === "browser"
-                    || (Array.isArray(a.aliases) && a.aliases.indexOf("mipo.browser") >= 0))) {
+                if (!a || !a.installed) continue;
+                var hasBrowserAlias = false;
+                if (a.aliases && typeof a.aliases.length === "number") {
+                    for (var j = 0; j < a.aliases.length; j++) {
+                        if (String(a.aliases[j] || "") === "mipo.browser") {
+                            hasBrowserAlias = true;
+                            break;
+                        }
+                    }
+                }
+                if (String(a.category || "").toLowerCase() === "browser" || hasBrowserAlias) {
                     return String(a.id || "");
                 }
             }
@@ -2372,7 +2385,7 @@ ApplicationWindow {
     Platform.SystemTrayIcon {
         id: trayIcon
         visible: window.standaloneMode
-            ? (window.standaloneHasCustomIcon && window.standaloneMinimizedInTray && !window.exitApproved)
+            ? (window.standaloneMinimizedInTray && !window.exitApproved)
             : window.isWindowsPlatform
         icon.source: (window.standaloneMode && window.standaloneTrayIconUrl.length > 0)
             ? window.standaloneTrayIconUrl

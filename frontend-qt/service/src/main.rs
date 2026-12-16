@@ -142,6 +142,7 @@ pub(crate) fn should_dispatch_to_worker(request: &Request) -> bool {
         | "admin.inspector.config.set"
         | "admin.inspector.local_runtime_scan"
         | "admin.inspector.verify_package"
+        | "feedback.collect_logs"
         | "feedback.submit"
         | "feedback.mine"
         | "feedback.reply"
@@ -654,6 +655,7 @@ fn is_allowed_when_trial_expired(method: &str) -> bool {
             | "vault.backup"
             | "sync.status"
             | "sync.via.export_file"
+            | "feedback.collect_logs"
             | "feedback.submit"
             | "feedback.mine"
             | "feedback.reply"
@@ -1071,6 +1073,7 @@ fn run_concurrent_host(
                 Err(capabilities::capability_unavailable("adminConsole"))
             }
         }
+        "feedback.collect_logs" => Ok(platform_util::collect_sanitized_logs(36 * 1024)),
         "feedback.submit" | "feedback.mine" | "feedback.reply" => {
             #[cfg(feature = "commercial-sync")]
             {
@@ -1181,10 +1184,13 @@ fn run_concurrent_host(
         "site.policy" => {
             #[cfg(feature = "commercial-sync")]
             {
-                let ctx = client
-                    .lock()
-                    .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?
-                    .site_policy_context();
+                let (ctx, fb_ctx) = {
+                    let mut guard = client
+                        .lock()
+                        .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?;
+                    (guard.site_policy_context(), guard.feedback_context())
+                };
+                api::maybe_send_usage_ping(fb_ctx, "zh-CN");
                 Ok(api::execute_site_policy(&ctx))
             }
             #[cfg(not(feature = "commercial-sync"))]
@@ -1484,6 +1490,7 @@ pub(crate) fn handle_sync(
                 Err(capabilities::capability_unavailable("adminConsole"))
             }
         }
+        "feedback.collect_logs" => Ok(platform_util::collect_sanitized_logs(36 * 1024)),
         "feedback.submit" | "feedback.mine" | "feedback.reply" => {
             #[cfg(feature = "commercial-sync")]
             match request.method.as_str() {

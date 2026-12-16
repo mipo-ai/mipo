@@ -32,6 +32,7 @@ Item {
     property var catalog: localeManager.catalog
 
     readonly property bool compactLayout: width < 820
+    readonly property bool hasCloudSync: typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasCloudSync
 
     signal routeRequested(string route)
     signal refreshRequested()
@@ -42,6 +43,13 @@ Item {
     signal beginnerGuideRequested()
     signal bindEmailRequested(string reason)
     signal operationCompleted(string message)
+
+    function handleHostFailure(method, message) {
+        var m = String(method || "");
+        if (m.indexOf("feedback.") === 0 && typeof settingsFeedbackCard !== "undefined" && settingsFeedbackCard) {
+            settingsFeedbackCard.handleHostFailure(m, message);
+        }
+    }
 
     onRequestedSectionChanged: {
         var resolved = resolveSectionId(requestedSection);
@@ -182,8 +190,8 @@ Item {
             list.push({
                 id: "feedback",
                 icon: "evidence",
-                title: page.tr("settings.nav.feedback", "问题反馈"),
-                subtitle: page.tr("settings.nav.feedbackDesc", "提交问题建议与查看回复进度"),
+                title: page.tr("settings.nav.feedback", "问题反馈与日志"),
+                subtitle: page.tr("settings.nav.feedbackDesc", "提交问题建议、手动发送问题日志与查看回复"),
                 badgeDot: false
             });
         }
@@ -702,13 +710,13 @@ Item {
                                     Layout.fillWidth: true
                                     spacing: 2
                                     Label { text: qsTr("外部子应用关闭行为"); color: themeManager.colors.text; font.pixelSize: 14; font.weight: Font.Medium }
-                                    Label { text: qsTr("外部打开子应用点击关闭按钮时的行为；若已设置独立图标，最小化将直接缩小到系统托盘并展示独立图标"); color: themeManager.colors.muted; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                                    Label { text: qsTr("外部打开子应用点击关闭按钮时的行为；选择最小化后将直接缩小到系统托盘后台运行"); color: themeManager.colors.muted; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                                 }
                                 MipoComboBox {
                                     Layout.preferredWidth: 210
                                     model: [
                                         page.tr("settings.closeAsk", "每次询问"),
-                                        qsTr("最小化（独立图标缩至托盘）"),
+                                        qsTr("最小化到系统托盘"),
                                         qsTr("直接退出子应用")
                                     ]
                                     currentIndex: windowController.externalAppCloseAction === "minimize" ? 1 : (windowController.externalAppCloseAction === "quit" ? 2 : 0)
@@ -1066,8 +1074,10 @@ Item {
 
                     // SECTION 6: Issue Feedback & Suggestions Center
                     SettingsFeedbackCard {
+                        id: settingsFeedbackCard
                         visible: page.activeSection === "feedback"
                         page: page
+                        hasCloudSync: page.hasCloudSync
                         Layout.fillWidth: true
                     }
 

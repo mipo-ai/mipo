@@ -5,19 +5,93 @@ import QtQuick.Layouts 6.8
 MipoCard {
     id: feedbackCard
     required property var page
+    property bool hasCloudSync: true
 
     property string kindDraft: "problem"
     property string messageDraft: ""
     property string contactDraft: ""
     property bool includeDiagnostics: true
+    property bool includeLogs: true
     property bool submitting: false
     property bool loadingMine: false
+    property bool collectingLogs: false
+    property bool pendingSendWithLogs: false
+    property bool showLogPreview: false
+    property string logPreviewText: ""
+    property var logFiles: []
+    property int logByteSize: 0
+    property bool logTruncated: false
     property string statusText: ""
     property bool statusIsError: false
     property var replyDrafts: ({})
     property int replySubmittingId: 0
 
     implicitHeight: feedbackCol.implicitHeight + 40
+
+    TextEdit {
+        id: logClipHelper
+        visible: false
+    }
+
+    function copyText(text) {
+        if (!text || String(text).length === 0) return false;
+        logClipHelper.text = String(text);
+        logClipHelper.selectAll();
+        logClipHelper.copy();
+        logClipHelper.text = "";
+        return true;
+    }
+
+    function handleHostFailure(method, message) {
+        var m = String(method || "");
+        if (m === "feedback.collect_logs") {
+            collectingLogs = false;
+            pendingSendWithLogs = false;
+        } else if (m === "feedback.submit") {
+            submitting = false;
+        } else if (m === "feedback.mine") {
+            loadingMine = false;
+        } else if (m === "feedback.reply") {
+            replySubmittingId = 0;
+        }
+        statusIsError = true;
+        statusText = message && String(message).length > 0 ? String(message) : qsTr("操作失败，请稍后重试。");
+    }
+
+    function collectLogs(andSend) {
+        collectingLogs = true;
+        pendingSendWithLogs = andSend === true;
+        statusIsError = false;
+        statusText = andSend === true ? qsTr("正在收集并脱敏运行日志以发送…") : qsTr("正在收集并脱敏运行日志…");
+        feedbackCard.page.hostRequested("feedback.collect_logs", {});
+    }
+
+    function sendManualLogsNow() {
+        if (!hasCloudSync) return;
+        kindDraft = "problem";
+        includeDiagnostics = true;
+        includeLogs = true;
+        collectLogs(true);
+    }
+
+    function submitWithPreparedLogs(collectedLog) {
+        var msg = messageDraft.trim();
+        if (msg.length === 0) {
+            msg = qsTr("[手动发送问题日志] 客户端运行诊断日志上报");
+        }
+        submitting = true;
+        statusIsError = false;
+        statusText = qsTr("正在发送问题日志…");
+        feedbackCard.page.hostRequested("feedback.submit", {
+            kind: "problem",
+            message: msg,
+            contact: contactDraft.trim(),
+            include_diagnostics: true,
+            include_logs: true,
+            log_text: String(collectedLog || logPreviewText || ""),
+            locale: localeManager ? String(localeManager.language || "zh-CN") : "zh-CN"
+        });
+    }
 
     function reportsList() {
         var res = feedbackCard.page && feedbackCard.page.hostResults && feedbackCard.page.hostResults["feedback.mine"];
@@ -50,11 +124,13 @@ MipoCard {
     }
 
     function refreshReports() {
+        if (!hasCloudSync) return;
         loadingMine = true;
         feedbackCard.page.hostRequested("feedback.mine", {});
     }
 
     function submitFeedback() {
+        if (!hasCloudSync) return;
         var msg = messageDraft.trim();
         if (msg.length === 0) {
             statusIsError = true;
@@ -69,6 +145,8 @@ MipoCard {
             message: msg,
             contact: contactDraft.trim(),
             include_diagnostics: includeDiagnostics,
+            include_logs: includeDiagnostics && includeLogs,
+            log_text: (includeDiagnostics && includeLogs && logPreviewText.length > 0) ? logPreviewText : "",
             locale: localeManager ? String(localeManager.language || "zh-CN") : "zh-CN"
         });
     }
@@ -100,6 +178,31 @@ MipoCard {
         function onHostResultsChanged() {
             var results = feedbackCard.page ? feedbackCard.page.hostResults : null;
             if (!results) return;
+            if (results["feedback.collect_logs"]) {
+                var lr = results["feedback.collect_logs"];
+                if (feedbackCard.collectingLogs) {
+                    feedbackCard.collectingLogs = false;
+                    if (lr.ok === true) {
+                        feedbackCard.logPreviewText = String(lr.log || "");
+                        feedbackCard.logFiles = lr.files || [];
+                        feedbackCard.logByteSize = Number(lr.byteSize || 0);
+                        feedbackCard.logTruncated = Boolean(lr.truncated);
+                        if (feedbackCard.pendingSendWithLogs) {
+                            feedbackCard.pendingSendWithLogs = false;
+                            feedbackCard.submitWithPreparedLogs(feedbackCard.logPreviewText);
+                        } else {
+                            feedbackCard.showLogPreview = true;
+                            feedbackCard.statusIsError = false;
+                            feedbackCard.statusText = qsTr("已收集脱敏日志（")
+                                + feedbackCard.logFiles.length + qsTr(" 个文件，")
+                                + Math.max(1, Math.round(feedbackCard.logByteSize / 1024)) + " KB"
+                                + qsTr("），可预览确认或直接发送。");
+                        }
+                    } else {
+                        feedbackCard.pendingSendWithLogs = false;
+                    }
+                }
+            }
             if (results["feedback.mine"]) {
                 feedbackCard.loadingMine = false;
             }
@@ -164,6 +267,7 @@ MipoCard {
                 }
             }
             MipoButton {
+                visible: feedbackCard.hasCloudSync
                 implicitHeight: 30
                 text: feedbackCard.loadingMine ? qsTr("刷新中…") : qsTr("刷新记录")
                 enabled: !feedbackCard.loadingMine
@@ -223,6 +327,7 @@ MipoCard {
 
         // Contact + diagnostics + submit row
         RowLayout {
+            visible: feedbackCard.hasCloudSync
             Layout.fillWidth: true
             spacing: 10
             MipoTextField {
@@ -235,19 +340,147 @@ MipoCard {
             MipoButton {
                 variant: "primary"
                 implicitHeight: 36
-                enabled: !feedbackCard.submitting && feedbackCard.messageDraft.trim().length > 0
+                enabled: !feedbackCard.submitting && !feedbackCard.collectingLogs && feedbackCard.messageDraft.trim().length > 0
                 text: feedbackCard.submitting ? qsTr("提交中…") : qsTr("提交反馈")
                 onClicked: feedbackCard.submitFeedback()
             }
         }
 
-        RowLayout {
+        ColumnLayout {
             Layout.fillWidth: true
-            spacing: 8
+            spacing: 6
             MipoCheckBox {
+                visible: feedbackCard.hasCloudSync
                 text: qsTr("附带基础版本与系统环境信息（仅包含软件版本号与系统类型，不含个人隐私）")
                 checked: feedbackCard.includeDiagnostics
                 onToggled: feedbackCard.includeDiagnostics = checked
+            }
+            MipoCheckBox {
+                visible: feedbackCard.hasCloudSync
+                enabled: feedbackCard.includeDiagnostics
+                text: qsTr("同时附带脱敏后的本地运行日志（自动移除 Token、密码、本地路径等敏感信息）")
+                checked: feedbackCard.includeLogs
+                onToggled: feedbackCard.includeLogs = checked
+            }
+        }
+
+        // Manual Problem Log Sending & Preview Bar
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: logToolsCol.implicitHeight + 20
+            radius: 11
+            color: themeManager.colors.surfaceRaised
+            border.color: themeManager.colors.border
+
+            ColumnLayout {
+                id: logToolsCol
+                anchors.fill: parent
+                anchors.margins: 10
+                spacing: 8
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Icon { name: "reader"; size: 15; color: themeManager.colors.accent }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 1
+                        Label {
+                            text: qsTr("手动发送问题日志")
+                            color: themeManager.colors.text
+                            font.pixelSize: 13
+                            font.weight: Font.Medium
+                        }
+                        Label {
+                            text: feedbackCard.hasCloudSync
+                                ? qsTr("遇到卡顿、加载异常或子应用故障时，可一键收集并手动发送脱敏后的诊断日志。")
+                                : qsTr("当前为开源离线模式：可随时收集、预览并复制脱敏后的运行日志用于本地排查。")
+                            color: themeManager.colors.muted
+                            font.pixelSize: 11
+                            wrapMode: Text.WordWrap
+                            Layout.fillWidth: true
+                        }
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    MipoButton {
+                        implicitHeight: 32
+                        iconName: "search"
+                        enabled: !feedbackCard.collectingLogs && !feedbackCard.submitting
+                        text: (feedbackCard.collectingLogs && !feedbackCard.pendingSendWithLogs)
+                            ? qsTr("收集中…")
+                            : qsTr("收集并预览日志")
+                        onClicked: feedbackCard.collectLogs(false)
+                    }
+                    MipoButton {
+                        visible: feedbackCard.logPreviewText.length > 0
+                        implicitHeight: 32
+                        text: feedbackCard.showLogPreview ? qsTr("收起日志预览") : qsTr("展开日志预览")
+                        onClicked: feedbackCard.showLogPreview = !feedbackCard.showLogPreview
+                    }
+                    MipoButton {
+                        visible: feedbackCard.logPreviewText.length > 0
+                        implicitHeight: 32
+                        text: qsTr("复制脱敏日志")
+                        onClicked: {
+                            if (feedbackCard.copyText(feedbackCard.logPreviewText)) {
+                                feedbackCard.statusIsError = false;
+                                feedbackCard.statusText = qsTr("已复制脱敏问题日志到剪贴板。");
+                            }
+                        }
+                    }
+                    Item { Layout.fillWidth: true }
+                    MipoButton {
+                        visible: feedbackCard.hasCloudSync
+                        variant: "secondary"
+                        implicitHeight: 32
+                        iconName: "forward"
+                        enabled: !feedbackCard.collectingLogs && !feedbackCard.submitting
+                        text: (feedbackCard.submitting || (feedbackCard.collectingLogs && feedbackCard.pendingSendWithLogs))
+                            ? qsTr("发送问题日志中…")
+                            : qsTr("发送问题日志")
+                        onClicked: feedbackCard.sendManualLogsNow()
+                    }
+                }
+
+                ColumnLayout {
+                    visible: feedbackCard.showLogPreview && feedbackCard.logPreviewText.length > 0
+                    Layout.fillWidth: true
+                    spacing: 6
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        MipoBadge {
+                            text: (feedbackCard.logFiles ? feedbackCard.logFiles.length : 0) + qsTr(" 个日志文件")
+                            tone: "info"
+                            compact: true
+                        }
+                        MipoBadge {
+                            text: Math.max(1, Math.round(feedbackCard.logByteSize / 1024)) + " KB"
+                            tone: "neutral"
+                            compact: true
+                        }
+                        MipoBadge {
+                            visible: feedbackCard.logTruncated
+                            text: qsTr("已自动截取尾部最新日志")
+                            tone: "warning"
+                            compact: true
+                        }
+                        Item { Layout.fillWidth: true }
+                    }
+                    MipoTextArea {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 150
+                        readOnly: true
+                        text: feedbackCard.logPreviewText
+                        font.family: "Menlo"
+                        font.pixelSize: 11
+                        color: themeManager.colors.textSecondary
+                    }
+                }
             }
         }
 

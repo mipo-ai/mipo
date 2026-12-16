@@ -28,6 +28,27 @@ const ENTITY_DEV_BRANCH_BINDING: &str = "dev_branch_binding";
 const STALE_UNMERGED_DAYS: i64 = 3;
 const MAX_DIFF_PREVIEW_BYTES: usize = 160 * 1024;
 const FIELD_SEP: char = '\x1f';
+const GIT_FMT_SEP: &str = "%x1f";
+const GIT_REF_FMT_SEP: &str = "%1f";
+
+fn for_each_branch_format_arg() -> String {
+    format!(
+        "--format=%(refname:short){s}%(objectname:short){s}%(committerdate:unix){s}%(authorname){s}%(authoremail){s}%(subject){s}%(upstream:short){s}%(upstream:track){s}%(HEAD)",
+        s = GIT_REF_FMT_SEP
+    )
+}
+
+fn short_log_format_arg() -> String {
+    format!("--format=%h{s}%ct{s}%an{s}%s", s = GIT_FMT_SEP)
+}
+
+fn detail_log_format_arg() -> String {
+    format!("--format=%H{s}%h{s}%ct{s}%an{s}%ae{s}%s", s = GIT_FMT_SEP)
+}
+
+fn summary_log_format_arg() -> String {
+    format!("--format=__MIPO_COMMIT__{s}%H{s}%h{s}%ct{s}%an{s}%ae{s}%s", s = GIT_FMT_SEP)
+}
 
 #[derive(Clone, Debug)]
 struct GitOutput {
@@ -1412,6 +1433,7 @@ pub fn scan_branches(vault: &SharedVault, params: &Value) -> Result<Value, HostE
         .unwrap_or(true);
 
     let saved_repos = load_saved_repos(vault);
+    let mut pre_errors: Vec<(String, String, String)> = Vec::new();
     let target_repos: Vec<(String, String, Option<Value>)> = if let Some(rp) = requested_path {
         let Some(root) = resolve_git_repo_root(rp) else {
             return Err(HostError::new("NOT_A_GIT_REPO", "指定路径不是有效的 Git 仓库"));
@@ -1436,26 +1458,66 @@ pub fn scan_branches(vault: &SharedVault, params: &Value) -> Result<Value, HostE
             .unwrap_or_else(|| extract_repo_name(&rstr));
         vec![(name, rstr, saved_targets)]
     } else {
-        saved_repos
-            .iter()
-            .filter_map(|r| {
-                let p = r["path"].as_str()?.trim();
-                let root = resolve_git_repo_root(p)?;
+        let mut out = Vec::new();
+        for r in &saved_repos {
+            let Some(p) = r["path"].as_str().map(str::trim).filter(|s| !s.is_empty()) else {
+                continue;
+            };
+            let fallback_name = r["name"]
+                .as_str()
+                .filter(|s| !s.is_empty())
+                .map(ToOwned::to_owned)
+                .unwrap_or_else(|| extract_repo_name(p));
+            if let Some(root) = resolve_git_repo_root(p) {
                 let root_str = root.to_string_lossy().into_owned();
                 let name = r["name"]
                     .as_str()
                     .filter(|s| !s.is_empty())
                     .map(ToOwned::to_owned)
                     .unwrap_or_else(|| extract_repo_name(&root_str));
-                Some((name, root_str, r.get("targetBranches").cloned()))
-            })
-            .collect()
+                out.push((name, root_str, r.get("targetBranches").cloned()));
+            } else {
+                pre_errors.push((
+                    fallback_name,
+                    p.to_owned(),
+                    "无法访问该 Git 仓库目录或 WSL 发行版未就绪".to_owned(),
+                ));
+            }
+        }
+        out
     };
 
     let all_tasks = load_local_tasks_map(vault);
     let now_secs = crate::platform_util::now_ms() / 1000;
 
     let mut repo_reports = Vec::new();
+    let mut scan_errors: Vec<Value> = Vec::new();
+    for (repo_name, repo_path, msg) in pre_errors {
+        let repo_id = repo_id_for_path(&repo_path);
+        scan_errors.push(json!({
+            "repoId": repo_id,
+            "repoName": repo_name,
+            "repoPath": repo_path,
+            "error": msg,
+        }));
+        repo_reports.push(json!({
+            "id": repo_id,
+            "name": repo_name,
+            "path": repo_path,
+            "currentBranch": "",
+            "targetBranches": [],
+            "allBranches": [],
+            "scanError": msg,
+            "summary": {
+                "total": 0,
+                "unmerged": 0,
+                "stale": 0,
+                "dirty": 0,
+                "merged": 0,
+            },
+            "branches": [],
+        }));
+    }
     let mut total_unmerged = 0usize;
     let mut total_stale = 0usize;
     let mut total_dirty = 0usize;
@@ -1470,12 +1532,37 @@ pub fn scan_branches(vault: &SharedVault, params: &Value) -> Result<Value, HostE
         let git_descs = load_git_branch_descriptions(&repo_root);
         let worktrees = parse_worktrees_by_branch(&repo_root);
 
-        let fmt = format!(
-            "%(refname:short){s}%(objectname:short){s}%(committerdate:unix){s}%(authorname){s}%(authoremail){s}%(subject){s}%(upstream:short){s}%(upstream:track){s}%(HEAD)",
-            s = FIELD_SEP
-        );
-        let refs_res = run_git(&repo_root, &["for-each-ref", "refs/heads", "--sort=-committerdate", &format!("--format={fmt}")]);
+        let fmt_arg = for_each_branch_format_arg();
+        let refs_res = run_git(&repo_root, &["for-each-ref", "refs/heads", "--sort=-committerdate", &fmt_arg]);
         if !refs_res.ok {
+            let err_msg = if refs_res.stderr.trim().is_empty() {
+                format!("git for-each-ref failed (exit {})", refs_res.status_code)
+            } else {
+                refs_res.stderr.trim().to_owned()
+            };
+            scan_errors.push(json!({
+                "repoId": repo_id,
+                "repoName": repo_name,
+                "repoPath": repo_str,
+                "error": err_msg,
+            }));
+            repo_reports.push(json!({
+                "id": repo_id,
+                "name": repo_name,
+                "path": repo_str,
+                "currentBranch": "",
+                "targetBranches": [],
+                "allBranches": [],
+                "scanError": err_msg,
+                "summary": {
+                    "total": 0,
+                    "unmerged": 0,
+                    "stale": 0,
+                    "dirty": 0,
+                    "merged": 0,
+                },
+                "branches": [],
+            }));
             continue;
         }
 
@@ -1681,8 +1768,8 @@ pub fn scan_branches(vault: &SharedVault, params: &Value) -> Result<Value, HostE
                     deletions = del;
                 }
                 let log_range = format!("{primary_target}..{}", rb.name);
-                let log_fmt = format!("%h{s}%ct{s}%an{s}%s", s = FIELD_SEP);
-                let logs = run_git(&repo_root, &["log", "-n", "6", &format!("--format={log_fmt}"), &log_range]);
+                let log_fmt_arg = short_log_format_arg();
+                let logs = run_git(&repo_root, &["log", "-n", "6", &log_fmt_arg, &log_range]);
                 if logs.ok {
                     for line in logs.stdout.lines() {
                         let p: Vec<&str> = line.split(FIELD_SEP).collect();
@@ -1821,6 +1908,8 @@ pub fn scan_branches(vault: &SharedVault, params: &Value) -> Result<Value, HostE
     Ok(json!({
         "ok": true,
         "scannedAtMs": crate::platform_util::now_ms(),
+        "scanErrors": scan_errors,
+        "scanError": scan_errors.first().and_then(|e| e["error"].as_str()).unwrap_or(""),
         "totals": {
             "repos": repo_reports.len(),
             "branches": total_branches,
@@ -1868,8 +1957,8 @@ pub fn branch_detail(params: &Value) -> Result<Value, HostError> {
     } else {
         format!("{target}..{branch}")
     };
-    let log_fmt = format!("%H{s}%h{s}%ct{s}%an{s}%ae{s}%s", s = FIELD_SEP);
-    let logs = run_git(&root, &["log", "-n", "30", &format!("--format={log_fmt}"), &log_range]);
+    let log_fmt_arg = detail_log_format_arg();
+    let logs = run_git(&root, &["log", "-n", "30", &log_fmt_arg, &log_range]);
     let mut commits = Vec::new();
     if logs.ok {
         for line in logs.stdout.lines() {
@@ -2232,8 +2321,7 @@ fn collect_commits_in_range(
     author_email_filter: Option<&str>,
     author_name_filter: Option<&str>,
 ) -> Vec<SummaryCommit> {
-    let fmt = format!("__MIPO_COMMIT__{s}%H{s}%h{s}%ct{s}%an{s}%ae{s}%s", s = FIELD_SEP);
-    let fmt_arg = format!("--format={fmt}");
+    let fmt_arg = summary_log_format_arg();
     let since_arg = format!("--since=@{from_sec}");
     let until_arg = format!("--until=@{to_sec}");
     let args = vec![
@@ -3146,5 +3234,24 @@ mod tests {
         let names: HashSet<&str> = listed.iter().filter_map(|r| r["name"].as_str()).collect();
         assert!(names.contains("repo-alpha"));
         assert!(names.contains("repo-beta"));
+
+        // Verify git format strings never contain raw 0x1F control bytes in argv
+        // (wsl.exe on Windows drops raw control bytes, so %1f / %x1f must be used instead).
+        let ref_fmt = for_each_branch_format_arg();
+        assert!(!ref_fmt.contains(FIELD_SEP) && ref_fmt.contains(GIT_REF_FMT_SEP));
+        for arg in [
+            short_log_format_arg(),
+            detail_log_format_arg(),
+            summary_log_format_arg(),
+        ] {
+            assert!(!arg.contains(FIELD_SEP), "format arg must not contain raw 0x1f byte: {arg}");
+            assert!(arg.contains(GIT_FMT_SEP), "format arg must use %x1f placeholder: {arg}");
+        }
+
+        // Verify scan_branches actually scans branches (regression guard for 0-branch bug)
+        let scanned = scan_branches(&vault, &json!({})).unwrap();
+        assert_eq!(scanned["ok"], json!(true));
+        assert!(scanned["totals"]["branches"].as_u64().unwrap_or(0) >= 2);
+        assert!(scanned["scanErrors"].as_array().unwrap().is_empty());
     }
 }

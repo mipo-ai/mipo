@@ -17,9 +17,11 @@
 #include <QAbstractNativeEventFilter>
 #include <QApplication>
 #include <QCryptographicHash>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QSysInfo>
 #include <QFont>
 #include <QGuiApplication>
 #include <QIcon>
@@ -31,6 +33,8 @@
 #include <QLockFile>
 #include <QMessageBox>
 #include <QMetaObject>
+#include <QMutex>
+#include <QMutexLocker>
 #include <QPixmap>
 #include <QPointer>
 #include <QProcess>
@@ -71,6 +75,62 @@
 #endif
 
 namespace {
+
+QMutex &desktopLogMutex()
+{
+    static QMutex m;
+    return m;
+}
+
+QString &desktopLogFilePath()
+{
+    static QString p;
+    return p;
+}
+
+void writeDesktopLogLine(const QString &level, const QString &message)
+{
+    QMutexLocker locker(&desktopLogMutex());
+    const QString path = desktopLogFilePath();
+    if (path.isEmpty()) return;
+    constexpr qint64 kMaxLogBytes = 512 * 1024;
+    const QFileInfo fi(path);
+    if (fi.exists() && fi.size() > kMaxLogBytes) {
+        const QString prevPath = path + QStringLiteral(".prev");
+        QFile::remove(prevPath);
+        QFile::rename(path, prevPath);
+    }
+    QFile f(path);
+    if (f.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text)) {
+        const QString line = QStringLiteral("[%1] [%2] %3\n")
+                                 .arg(QDateTime::currentDateTimeUtc().toString(Qt::ISODate),
+                                      level,
+                                      message);
+        f.write(line.toUtf8());
+    }
+}
+
+void mipoDesktopMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+    QString level;
+    switch (type) {
+    case QtWarningMsg: level = QStringLiteral("WARN"); break;
+    case QtCriticalMsg: level = QStringLiteral("ERROR"); break;
+    case QtFatalMsg: level = QStringLiteral("FATAL"); break;
+    default: break;
+    }
+    if (!level.isEmpty()) {
+        QString detail = msg;
+        if (context.file && *context.file) {
+            detail = QStringLiteral("%1 (%2:%3)").arg(msg, QFileInfo(QString::fromUtf8(context.file)).fileName()).arg(context.line);
+        }
+        writeDesktopLogLine(level, detail);
+    }
+    fprintf(stderr, "%s\n", qUtf8Printable(msg));
+    if (type == QtFatalMsg) {
+        abort();
+    }
+}
 
 QByteArray buildInstanceIpcPayload(const QString &standaloneAppId,
                                    bool forceMemoryHome,
@@ -493,6 +553,20 @@ int main(int argc, char **argv) {
     // C++ stack teardown destroys the QML engine first while backends remain alive.
     LocaleManager locale;
     AppRegistry appRegistry;
+    if (!headlessSmoke) {
+        const QString logsDir = QDir(appRegistry.platformDataRootPath()).filePath(QStringLiteral("logs"));
+        QDir().mkpath(logsDir);
+        desktopLogFilePath() = QDir(logsDir).filePath(QStringLiteral("mipo-desktop.log"));
+        writeDesktopLogLine(QStringLiteral("INFO"),
+                            QStringLiteral("session started version=%1 os=%2 mode=%3")
+                                .arg(QCoreApplication::applicationVersion(),
+                                     QSysInfo::prettyProductName(),
+                                     standaloneAppId.isEmpty() ? QStringLiteral("main") : standaloneAppId));
+        qInstallMessageHandler(mipoDesktopMessageHandler);
+        QObject::connect(&app, &QCoreApplication::aboutToQuit, []() {
+            qInstallMessageHandler(nullptr);
+        });
+    }
     const bool isStandaloneMultiWindow = (!headlessSmoke && !standaloneAppId.isEmpty() && appRegistry.isMultiWindowApp(standaloneAppId));
     if (isStandaloneMultiWindow) {
         app.setQuitOnLastWindowClosed(false);

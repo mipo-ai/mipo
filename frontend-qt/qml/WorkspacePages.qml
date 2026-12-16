@@ -248,6 +248,7 @@ Item {
         skillMarketPage.handleHostFailure(method, message);
         devBranchRadarPage.handleHostFailure(method, message);
         devWorkSummaryPage.handleHostFailure(method, message);
+        settingsPage.handleHostFailure(method, message);
     }
 
     function refreshCurrentPage() {

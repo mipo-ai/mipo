@@ -16,6 +16,7 @@
 #include <QCoreApplication>
 #include <QDesktopServices>
 #include <QDir>
+#include <QGuiApplication>
 #include <QJSEngine>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -25,6 +26,7 @@
 #include <QQuickWindow>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QStyleHints>
 #include <QVariant>
 
 #include <algorithm>
@@ -137,8 +139,52 @@ constexpr IID kIidExecScriptHandler =
     {0x49511172, 0xcc67, 0x4bca, {0x99, 0x23, 0x13, 0x71, 0x12, 0xf4, 0xc4, 0xcc}};
 constexpr IID kIidSettings3 =
     {0xfdb5ab74, 0xaf33, 0x4854, {0x84, 0xf0, 0x0a, 0x63, 0x1d, 0xeb, 0x5e, 0xba}};
+constexpr IID kIidController2 =
+    {0xc979903e, 0xd4ca, 0x4228, {0x92, 0xeb, 0x47, 0xee, 0x3f, 0xa9, 0x6e, 0xab}};
 
 const wchar_t *kHostWindowClassName = L"MipoNativeWebView2HostWnd";
+
+COLORREF resolveHostBgColor()
+{
+    const QString mode = QSettings().value(QStringLiteral("appearance/theme"), QStringLiteral("dark"))
+                             .toString()
+                             .trimmed()
+                             .toLower();
+    bool isDark = true;
+    if (mode == QLatin1String("light")) {
+        isDark = false;
+    } else if (mode == QLatin1String("system") && QGuiApplication::styleHints()) {
+        isDark = (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark);
+    }
+    // Match ThemeManager canvas colors (#0F172A dark, #FFFFFF light) so loading/resizing is never transparent.
+    return isDark ? RGB(15, 23, 42) : RGB(255, 255, 255);
+}
+
+LRESULT CALLBACK hostWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+    if (msg == WM_ERASEBKGND) {
+        HDC hdc = reinterpret_cast<HDC>(wParam);
+        RECT rc{};
+        if (hdc && GetClientRect(hwnd, &rc)) {
+            HBRUSH brush = CreateSolidBrush(resolveHostBgColor());
+            FillRect(hdc, &rc, brush);
+            DeleteObject(brush);
+        }
+        return 1;
+    }
+    if (msg == WM_PAINT) {
+        PAINTSTRUCT ps{};
+        HDC hdc = BeginPaint(hwnd, &ps);
+        if (hdc) {
+            HBRUSH brush = CreateSolidBrush(resolveHostBgColor());
+            FillRect(hdc, &ps.rcPaint, brush);
+            DeleteObject(brush);
+        }
+        EndPaint(hwnd, &ps);
+        return 0;
+    }
+    return DefWindowProcW(hwnd, msg, wParam, lParam);
+}
 
 void ensureHostWindowClassRegistered()
 {
@@ -146,7 +192,7 @@ void ensureHostWindowClassRegistered()
     if (registered) return;
     registered = true;
     WNDCLASSW wc{};
-    wc.lpfnWndProc = DefWindowProcW;
+    wc.lpfnWndProc = hostWndProc;
     wc.hInstance = GetModuleHandleW(nullptr);
     wc.lpszClassName = kHostWindowClassName;
     wc.hbrBackground = nullptr;
@@ -319,6 +365,16 @@ void NativeWebView::platformAttach(QQuickWindow *win)
                     }
                     self->impl_->controller = createdCtrl;
                     self->impl_->controller->AddRef();
+
+                    // Force an opaque WebView2 surface immediately so initial load never punches a transparent hole.
+                    ICoreWebView2Controller2 *controller2 = nullptr;
+                    if (SUCCEEDED(createdCtrl->QueryInterface(
+                            kIidController2, reinterpret_cast<void **>(&controller2))) && controller2) {
+                        const COLORREF bg = resolveHostBgColor();
+                        const COREWEBVIEW2_COLOR opaqueBg{255, GetRValue(bg), GetGValue(bg), GetBValue(bg)};
+                        controller2->put_DefaultBackgroundColor(opaqueBg);
+                        controller2->Release();
+                    }
 
                     ICoreWebView2 *wv = nullptr;
                     if (FAILED(createdCtrl->get_CoreWebView2(&wv)) || !wv) {
@@ -520,6 +576,10 @@ void NativeWebView::platformAttach(QQuickWindow *win)
                     createdCtrl->put_Bounds(bounds);
                     createdCtrl->put_IsVisible(self->impl_->lastVisible ? TRUE : FALSE);
                     self->syncGeometryAndVisibility(true);
+                    if (self->impl_->lastVisible) {
+                        RedrawWindow(self->impl_->hostHwnd, nullptr, nullptr,
+                                     RDW_INVALIDATE | RDW_UPDATENOW | RDW_ALLCHILDREN);
+                    }
 
                     const QUrl target = self->desiredUrl();
                     if (target.isValid() && !target.isEmpty()) {
@@ -568,7 +628,9 @@ void NativeWebView::platformSyncBounds(const QRectF &sceneRect, qreal dpr, bool 
     impl_->lastPhysH = h;
     impl_->lastVisible = visible;
 
-    UINT flags = SWP_NOACTIVATE | (visible ? SWP_SHOWWINDOW : SWP_HIDEWINDOW);
+    // Keep hostHwnd hidden until WebView2 controller exists so Qt's opaque QML loading backdrop shows cleanly.
+    const bool shouldShow = visible && impl_->controller != nullptr;
+    UINT flags = SWP_NOACTIVATE | (shouldShow ? SWP_SHOWWINDOW : SWP_HIDEWINDOW);
     SetWindowPos(impl_->hostHwnd, HWND_TOP, x, y, w, h, flags);
     if (impl_->controller) {
         impl_->controller->put_Bounds(RECT{0, 0, w, h});

@@ -23,6 +23,7 @@ function foreground(method, params, window) {
         params.operation === "admin.statsInstalls"
         || params.operation === "admin.statsSignIns"
         || params.operation === "admin.statsDownloads"
+        || params.operation === "admin.statsVisits"
         || params.operation === "admin.setRole"
         || params.operation === "admin.disableUser"
         || params.operation === "admin.updateUser"

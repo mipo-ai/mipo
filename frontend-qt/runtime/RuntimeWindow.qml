@@ -43,17 +43,17 @@ ApplicationWindow {
         } else {
             runtimeWin.runtimeHasStandaloneIcon = false;
         }
+        var closeMode = (typeof windowController !== "undefined" && windowController)
+            ? String(windowController.externalAppCloseAction || "ask")
+            : "ask";
+        var wantTrayOnMin = (closeMode === "minimize") || runtimeWin.runtimeHasStandaloneIcon;
         if (typeof windowController !== "undefined" && windowController) {
             if (typeof windowController.setMinimizeToTrayOnMinimize === "function") {
-                windowController.setMinimizeToTrayOnMinimize(runtimeWin.runtimeHasStandaloneIcon);
+                windowController.setMinimizeToTrayOnMinimize(wantTrayOnMin);
             }
             if (runtimeWin.isMacPlatform && typeof windowController.setMinimizeToTrayOnMac === "function") {
-                windowController.setMinimizeToTrayOnMac(runtimeWin.runtimeHasStandaloneIcon);
+                windowController.setMinimizeToTrayOnMac(wantTrayOnMin);
             }
-        }
-        if (!runtimeWin.runtimeHasStandaloneIcon && runtimeWin.runtimeMinimizedInTray) {
-            runtimeWin.runtimeMinimizedInTray = false;
-            runtimeTrayIcon.visible = false;
         }
         runtimeWin.syncRuntimeTrayMenu();
     }
@@ -63,7 +63,7 @@ ApplicationWindow {
         var openLbl = qsTr("打开 ") + appTitle;
         var quitLbl = qsTr("退出 ") + appTitle;
         if (runtimeWin.isMacPlatform && typeof windowController !== "undefined" && windowController) {
-            var showMacTray = runtimeWin.runtimeHasStandaloneIcon && runtimeWin.runtimeMinimizedInTray && !runtimeWin.exitApproved;
+            var showMacTray = runtimeWin.runtimeMinimizedInTray && !runtimeWin.exitApproved;
             windowController.setMacTrayIcon(
                 showMacTray,
                 appTitle,
@@ -83,7 +83,7 @@ ApplicationWindow {
 
     function minimizeExternalSubApp(showHint) {
         runtimeCloseDialog.close();
-        if (runtimeWin.runtimeHasStandaloneIcon && (runtimeTrayIcon.available || runtimeWin.isWindowsPlatform || runtimeWin.isMacPlatform)) {
+        if (runtimeTrayIcon.available || runtimeWin.isWindowsPlatform || runtimeWin.isMacPlatform) {
             runtimeWin.minimizeToTray(showHint);
             return;
         }
@@ -144,9 +144,13 @@ ApplicationWindow {
     }
 
     onVisibilityChanged: {
-        if (runtimeWin.visibility === Window.Minimized && runtimeWin.runtimeHasStandaloneIcon && !runtimeWin.exitApproved && !runtimeWin.runtimeMinimizedInTray) {
+        var closeMode = (typeof windowController !== "undefined" && windowController)
+            ? String(windowController.externalAppCloseAction || "ask")
+            : "ask";
+        var wantTrayOnMin = (closeMode === "minimize") || runtimeWin.runtimeHasStandaloneIcon;
+        if (runtimeWin.visibility === Window.Minimized && wantTrayOnMin && !runtimeWin.exitApproved && !runtimeWin.runtimeMinimizedInTray) {
             Qt.callLater(function() {
-                if (runtimeWin.visibility === Window.Minimized && runtimeWin.runtimeHasStandaloneIcon && !runtimeWin.exitApproved && !runtimeWin.runtimeMinimizedInTray) {
+                if (runtimeWin.visibility === Window.Minimized && !runtimeWin.exitApproved && !runtimeWin.runtimeMinimizedInTray) {
                     runtimeWin.minimizeToTray(false);
                 }
             });
@@ -517,11 +521,14 @@ ApplicationWindow {
         function onMacTrayQuitRequested() {
             runtimeWin.exitRuntimeApp();
         }
+        function onExternalAppCloseActionChanged() {
+            runtimeWin.refreshRuntimeShortcutStatus();
+        }
     }
 
     Platform.SystemTrayIcon {
         id: runtimeTrayIcon
-        visible: runtimeWin.runtimeHasStandaloneIcon && runtimeWin.runtimeMinimizedInTray && !runtimeWin.exitApproved
+        visible: runtimeWin.runtimeMinimizedInTray && !runtimeWin.exitApproved
         icon.source: runtimeWin.runtimeTrayIconUrl
         tooltip: String(runtimeWin.localizedAppName || mipoRuntimeAppName || "MIPO")
         menu: Platform.Menu {
@@ -571,9 +578,7 @@ ApplicationWindow {
             }
             Label {
                 Layout.fillWidth: true
-                text: runtimeWin.runtimeHasStandaloneIcon
-                    ? qsTr("已设置独立图标：最小化后将直接缩小到系统托盘并展示独立图标，或完全退出当前子应用。")
-                    : qsTr("选择最小化窗口继续运行，或完全退出当前子应用。设置独立图标后，最小化将直接缩小到系统托盘并展示独立图标。")
+                text: qsTr("选择最小化到系统托盘继续在后台运行，或完全退出当前子应用。")
                 color: themeManager.colors.muted
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -603,7 +608,7 @@ ApplicationWindow {
                 spacing: 8
                 Button {
                     Layout.fillWidth: true
-                    text: runtimeWin.runtimeHasStandaloneIcon ? qsTr("最小化到托盘") : qsTr("最小化窗口")
+                    text: qsTr("最小化到托盘")
                     onClicked: {
                         if (runtimeRememberChoice.checked && typeof windowController !== "undefined" && windowController) {
                             windowController.setExternalAppCloseAction("minimize");

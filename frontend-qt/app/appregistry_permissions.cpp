@@ -929,9 +929,9 @@ QVariantMap AppRegistry::invokeAppAction(const QString &appId, const QString &ac
                 loop.quit();
             });
         connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
-        timer.start(12000);
+        timer.start(30000);
         emit qmlAppActionRequested(reqId, qmlTargetAppId, effectiveAction, effectiveArgs);
-        if (!resolved) loop.exec(QEventLoop::ExcludeUserInputEvents);
+        if (!resolved) loop.exec();
         disconnect(conn);
         if (resolved) return outcome;
         return failure(QStringLiteral("APP_CONTROL_TIMEOUT"), mipoTr(QStringLiteral("子应用操作响应超时")));
