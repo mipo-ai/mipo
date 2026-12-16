@@ -176,15 +176,19 @@ private slots:
 
     void graphKindsUseMatchingThemeTokens() {
         ThemeManager theme;
+        const QString prevPreset = theme.stylePreset();
+        const QString prevMode = theme.mode();
         const QStringList kinds{QStringLiteral("task"), QStringLiteral("experience"),
                                 QStringLiteral("skill"), QStringLiteral("evidence"),
                                 QStringLiteral("knowledge"), QStringLiteral("workflow")};
         const QStringList darkColors{QStringLiteral("#F5C469"), QStringLiteral("#8E95FF"),
                                      QStringLiteral("#68A8FF"), QStringLiteral("#E86A7D"),
-                                     QStringLiteral("#42C49E"), QStringLiteral("#5B7CFA")};
+                                     QStringLiteral("#42C49E"), QStringLiteral("#6382FF")};
         const QStringList lightColors{QStringLiteral("#B87A14"), QStringLiteral("#5A5CE0"),
                                       QStringLiteral("#2B6BE0"), QStringLiteral("#C83E52"),
                                       QStringLiteral("#1D8A6B"), QStringLiteral("#3D5AF1")};
+
+        theme.setStylePreset(QStringLiteral("classic"));
         theme.setMode(QStringLiteral("dark"));
         for (int index = 0; index < kinds.size(); ++index) {
             QCOMPARE(theme.graphKindColor(kinds.at(index)), darkColors.at(index));
@@ -197,6 +201,25 @@ private slots:
             QCOMPARE(theme.graphTokens().value(kinds.at(index)).toString(), lightColors.at(index));
         }
         QCOMPARE(theme.graphKindColor(QStringLiteral("unrecognized")), QStringLiteral("#61708F"));
+
+        const QStringList colorTokenKeys{QStringLiteral("warning"), QStringLiteral("purple"),
+                                         QStringLiteral("info"), QStringLiteral("danger"),
+                                         QStringLiteral("success"), QStringLiteral("accent")};
+        theme.setStylePreset(QStringLiteral("apple"));
+        for (const QString &mode : {QStringLiteral("dark"), QStringLiteral("light")}) {
+            theme.setMode(mode);
+            const QVariantMap colors = theme.colors();
+            const QVariantMap graphTokens = theme.graphTokens();
+            for (int index = 0; index < kinds.size(); ++index) {
+                const QString expected = colors.value(colorTokenKeys.at(index)).toString();
+                QCOMPARE(theme.graphKindColor(kinds.at(index)), expected);
+                QCOMPARE(graphTokens.value(kinds.at(index)).toString(), expected);
+            }
+            QCOMPARE(theme.graphKindColor(QStringLiteral("unknown")), colors.value(QStringLiteral("muted")).toString());
+        }
+
+        theme.setStylePreset(prevPreset);
+        theme.setMode(prevMode);
     }
 
     void graphCanvasUsesThemeAndNodeTokens() {
