@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MIPO 快速上手 — 四步玩转永久记忆、Agent 与应用生态</title>
+  <meta name="description" content="四步快速上手 MIPO AI 桌面平台：下载安装客户端、在 Agent 管理一键接入本机工具与模型、开启 3D 永久记忆与应用市场，使用四栏技能市场。" />
+  <meta name="keywords" content="MIPO 快速上手, AI 记忆入门教程, MCP 一键配置" />
+  <meta name="robots" content="index,follow" />
+  <meta name="applicable-device" content="pc,mobile" />
+  <link rel="canonical" href="https://mipo.aivora.win/guide.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://mipo.aivora.win/guide.html" />
+  <meta property="og:image" content="https://mipo.aivora.win/assets/og-cover.png" />
+  <link rel="icon" type="image/png" href="/assets/mipo-logo.png" />
+  <link rel="stylesheet" href="/styles.css?v=4.3.5" />
+</head>
+<body
+  data-i18n-title="t356" data-title-zh="MIPO 快速上手 — 四步玩转永久记忆、Agent 与应用生态"
+  data-title-en="MIPO Quick Start — 4 Steps to AI Memory, Agents &amp; App Ecosystem"
+  data-i18n-desc="t357" data-desc-zh="四步快速上手 MIPO AI 桌面平台：下载安装客户端、在 Agent 管理一键接入本机工具与模型、开启 3D 永久记忆与应用市场，使用四栏技能市场。"
+  data-desc-en="Get started with MIPO AI Desktop in four steps: install the app, connect local AI coding tools and models, explore 3D memory and the App Market, and manage skills.">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/assets/mipo-logo.png" alt="MIPO" />
+        <span>MIPO</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#downloads" data-i18n="feNavDl" data-zh="下载" data-en="Download">下载</a>
+        <a href="/#features" data-i18n="t004" data-zh="核心功能" data-en="Features">核心功能</a>
+        <a href="/#mcp" data-i18n="feNavAiMcp" data-zh="AI 与 MCP" data-en="AI &amp; MCP">AI 与 MCP</a>
+        <a href="/#opensource" data-i18n="feNavOss" data-zh="开源" data-en="Open Source">开源</a>
+        <a href="/buy.html" data-i18n="navPricing" data-zh="获取授权" data-en="License">获取授权</a>
+        <a href="/selfhost.html" data-i18n="navSelfhost" data-zh="私有部署" data-en="Self-Host">私有部署</a>
+        <a href="/docs.html" data-i18n="t008" data-zh="使用指南" data-en="Guide">使用指南</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-picker" id="langPicker">
+          <button id="langToggle" class="icon-btn lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Switch language">
+            <span class="lang-globe" aria-hidden="true">🌐</span>
+            <span id="langLabel">简体中文</span>
+            <span class="lang-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="langMenu" class="lang-menu" role="listbox" aria-label="Select language" hidden></div>
+        </div>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">☾</button>
+        <a class="icon-btn nav-github-link" href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container" style="max-width:920px;">
+      <div class="section-head">
+        <div class="eyebrow" data-i18n="t359" data-zh="4 步上手指南" data-en="4-Step Quickstart">4 步上手指南</div>
+        <h1 class="hero-title" style="font-size:clamp(28px,3.6vw,40px);" data-i18n="t360" data-zh="快速上手 MIPO AI 桌面平台" data-en="Quick Start with MIPO AI Desktop">快速上手 MIPO AI 桌面平台</h1>
+        <p class="section-desc" data-i18n="t361" data-zh="只需按顺序完成以下四个步骤，无需手工复制配置文本即可用上永久记忆、全本机 Agent 接入与应用市场。" data-en="Follow four clear steps—no manual text copying required—to activate shared encrypted memory, local Agent tools, and the modular App Market.">只需按顺序完成以下四个步骤，无需手工复制配置文本即可用上永久记忆、全本机 Agent 接入与应用市场。</p>
+      </div>
+
+      <ol class="step-list">
+        <li class="step-item">
+          <span class="step-num">1</span>
+          <div class="step-body">
+            <strong data-i18n="t362" data-zh="第 1 步：下载安装客户端并登录账号" data-en="Step 1: Install Desktop Client & Sign In">第 1 步：下载安装客户端并登录账号</strong>
+            <p data-i18n="t363" data-zh="在首页下载对应系统（macOS / Windows / Linux）的最新安装包并安装。启动后使用邮箱与密码注册或登录，也可先以访客身份只读体验界面；macOS 首次拦截时到「系统设置 → 隐私与安全性」点击「仍要打开」，Windows 出现 SmartScreen 提示时点击「更多信息 → 仍要运行」即可安全放行。" data-en="Install MIPO for macOS, Windows, or Linux, then sign up or sign in with email and password (or explore as a read-only Guest first). If macOS Gatekeeper prompts, click Open Anyway in System Settings → Privacy & Security; if Windows SmartScreen prompts, click More info → Run anyway.">在首页下载对应系统（macOS / Windows / Linux）的最新安装包并安装。启动后使用邮箱与密码注册或登录，也可先以访客身份只读体验界面；macOS 首次拦截时到「系统设置 → 隐私与安全性」点击「仍要打开」，Windows 出现 SmartScreen 提示时点击「更多信息 → 仍要运行」即可安全放行。</p>
+          </div>
+        </li>
+
+        <li class="step-item">
+          <span class="step-num">2</span>
+          <div class="step-body">
+            <strong data-i18n="t364" data-zh="第 2 步：在「Agent 管理」接入本机工具与模型" data-en="Step 2: Connect Local Agents & Models">第 2 步：在「Agent 管理」接入本机工具与模型</strong>
+            <p data-i18n="t365" data-zh="打开「Agent 管理 → MCP 连接」生成连接密钥，在自动弹出的扫描窗口勾选 Claude Code、Codex、Cursor、OpenCode、Windsurf 或 Antigravity 一键导入（或按弹窗指引完成接入）；随后进入「模型与提供商」配置并测试常用大模型。" data-en="Generate an MCP connection under Agent Management, check detected tools in the popup for safe 1-click import, and configure your model providers.">打开「Agent 管理 → MCP 连接」生成连接密钥，在自动弹出的扫描窗口勾选 Claude Code、Codex、Cursor、OpenCode、Windsurf 或 Antigravity 一键导入（或按弹窗指引完成接入）；随后进入「模型与提供商」配置并测试常用大模型。</p>
+          </div>
+        </li>
+
+        <li class="step-item">
+          <span class="step-num">3</span>
+          <div class="step-body">
+            <strong data-i18n="t366" data-zh="第 3 步：体验 3D 记忆星云与应用市场" data-en="Step 3: Explore 3D Memory & App Market">第 3 步：体验 3D 记忆星云与应用市场</strong>
+            <p data-i18n="t367" data-zh="在「AI 记忆」中调节星云自转速率（点击星体可自动暂停阅读详情）；到「应用市场」按需安装、升级或卸载子应用，并可创建独立快捷方式。" data-en="Explore your 3D knowledge nebula (click any node to pause rotation), and open App Market to install, update, or uninstall modular sub-apps with standalone shortcuts.">在「AI 记忆」中调节星云自转速率（点击星体可自动暂停阅读详情）；到「应用市场」按需安装、升级或卸载子应用，并可创建独立快捷方式。</p>
+          </div>
+        </li>
+
+        <li class="step-item">
+          <span class="step-num">4</span>
+          <div class="step-body">
+            <strong data-i18n="t368" data-zh="第 4 步：使用四栏技能市场、权限治理与统一刷新" data-en="Step 4: Curate Skills, Manage Permissions & Refresh">第 4 步：使用四栏技能市场、权限治理与统一刷新</strong>
+            <p data-i18n="t369" data-zh="在「技能市场」的已安装、精选技能、应用自带与组装台之间灵活切换；在「Agent 管理 → 权限管理」控制 AI 访问范围，并可在任意页面通过窗口顶栏唯一刷新按钮更新状态。" data-en="Manage Installed, Curated, App Built-In, and Assembled skills; fine-tune per-Agent permissions and refresh any module from the single top-bar icon.">在「技能市场」的已安装、精选技能、应用自带与组装台之间灵活切换；在「Agent 管理 → 权限管理」控制 AI 访问范围，并可在任意页面通过窗口顶栏唯一刷新按钮更新状态。</p>
+          </div>
+        </li>
+      </ol>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;">
+        <a class="btn btn-primary" href="/docs.html" data-i18n="t370" data-zh="查看完整操作说明" data-en="Open Full Guide">查看完整操作说明</a>
+        <a class="btn btn-secondary" href="/#downloads" data-i18n="t371" data-zh="前往下载页面" data-en="Go to Downloads">前往下载页面</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-top-row">
+        <a class="brand" href="/" style="font-size:14.5px;">
+          <img src="/assets/mipo-logo.png" alt="MIPO" width="22" height="22" style="border-radius:6px;" />
+          <span>MIPO</span>
+        </a>
+        <div class="footer-links">
+          <a href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-i18n="navOpenSource" data-zh="开源仓库" data-en="Open Source">开源仓库</a>
+          <a href="/" data-i18n="t206" data-zh="首页" data-en="Home">首页</a>
+          <a href="/docs.html" data-i18n="t008" data-zh="操作说明" data-en="Guide">操作说明</a>
+          <a href="/buy.html" data-i18n="navPricing" data-zh="获取授权" data-en="Licensing">获取授权</a>
+          <a href="/selfhost.html" data-i18n="navSelfhost" data-zh="私有部署" data-en="Self-Host">私有部署</a>
+          <a href="/privacy.html" data-i18n="t201" data-zh="隐私与安全" data-en="Privacy">隐私与安全</a>
+        </div>
+      </div>
+      <div class="footer-copyright" data-i18n="feFooterCopy" data-zh="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)" data-en="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)">Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)</div>
+    </div>
+  </footer>
+
+  <script src="/app.js?v=4.3.5" defer></script>
+  <script src="/guide.js?v=4.3.5" defer></script>
+</body>
+</html>

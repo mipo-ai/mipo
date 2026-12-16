@@ -246,24 +246,33 @@ function applyStartupDefaultApp(window, ctx) {
         return;
     }
     var defId = ctx.appRegistry.defaultAppId();
-    if (!defId || defId === "mipo.memory" || !window.appMarketOpen || !window.isSubAppUnlocked(defId)) {
+    if (defId && defId !== "mipo.memory" && window.appMarketOpen && window.isSubAppUnlocked(defId)) {
+        var targetApp = ctx.appRegistry.appById(defId);
+        if (targetApp && targetApp.id) {
+            window.activeEmbeddedApp = targetApp;
+            window.selectRoute("apps.view");
+            ctx.workspacePages.prepareEmbeddedApp(targetApp);
+            return;
+        }
+    }
+    var startupPref = (ctx && ctx.themeManager && ctx.themeManager.startupPage) ? String(ctx.themeManager.startupPage) : "platform.home";
+    if (startupPref === "mipo.memory") {
         if (window.activePage !== window.memoryRoute) window.selectRoute(window.memoryRoute);
         window.refreshMemory();
         return;
     }
-    var targetApp = ctx.appRegistry.appById(defId);
-    if (targetApp && targetApp.id) {
-        window.activeEmbeddedApp = targetApp;
-        window.selectRoute("apps.view");
-        ctx.workspacePages.prepareEmbeddedApp(targetApp);
-        return;
-    }
-    if (window.activePage !== window.memoryRoute) window.selectRoute(window.memoryRoute);
-    window.refreshMemory();
+    if (window.activePage !== "platform.home") window.selectRoute("platform.home");
+    loadPageData(window, ctx, "platform.home", false);
 }
 
 function selectApp(window, app) {
     window.aiZoneOpen = false;
+    if (app === "home") {
+        window.returnEmbeddedApp = null;
+        window.activeEmbeddedApp = null;
+        window.selectRoute("platform.home");
+        return;
+    }
     if (app === "memory") {
         window.returnEmbeddedApp = null;
         window.activeEmbeddedApp = null;
@@ -492,7 +501,9 @@ function selectRoute(window, route) {
             window.activeEmbeddedApp = null;
         }
     }
-    if (route.indexOf("memory.") === 0) {
+    if (route === "platform.home") {
+        window.activeApp = "home";
+    } else if (route.indexOf("memory.") === 0) {
         window.activeApp = "memory";
         window.memoryRoute = route;
         if (route === "memory.knowledge") window.knowledgeKind = "";
@@ -504,7 +515,7 @@ function selectRoute(window, route) {
         window.activeApp = "agents";
         window.agentRoute = route;
     } else if (route === "settings") {
-        window.activeApp = "memory";
+        window.activeApp = "settings";
     } else if (route === "apps.market") {
         window.activeApp = "market";
     } else if (route === "skills.market") {
@@ -522,6 +533,19 @@ function selectRoute(window, route) {
 function loadPageData(window, ctx, page, force) {
     var skipCache = force === true;
     window.beginPageTiming(page);
+    if (page === "platform.home") {
+        ctx.Qt.callLater(function() { window.notePageContent(page); });
+        window.call("mcp.local.info", {});
+        window.call("memory.detect_agents", {});
+        window.callTool("center.overview", {}, skipCache);
+        window.callTool("center.agents", {}, skipCache);
+        window.loadTasks(skipCache, 0, true);
+        window.loadGraphTrend(skipCache);
+        if (skipCache || (window.records && window.records.length === 0)) {
+            window.loadRecords(0, skipCache);
+        }
+        return;
+    }
     if (page === "apps.market") {
         ctx.workspacePages.refreshMarket();
         return;

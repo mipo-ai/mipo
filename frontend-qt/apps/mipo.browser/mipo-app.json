@@ -1,0 +1,66 @@
+{
+  "schema_version": 4,
+  "id": "mipo.browser",
+  "name": {
+    "zh-CN": "浏览器",
+    "zh-TW": "瀏覽器",
+    "en-US": "MIPO Browser",
+    "ja": "ブラウザ",
+    "ko": "브라우저",
+    "fr": "Navigateur",
+    "de": "Browser",
+    "es": "Navegador",
+    "pt-BR": "Navegador",
+    "ru": "Браузер"
+  },
+  "version": "2.1.9",
+  "description": {
+    "zh-CN": "MIPO 内置轻量网页浏览器：专注网页浏览与 AI Agent 自动化测试，支持多标签控制、页面快照、表单交互、截图及控制台与网络日志捕获",
+    "zh-TW": "MIPO 內建輕量網頁瀏覽器：專注於網頁瀏覽與 AI Agent 自動化測試，支援多分頁控制、頁面快照、表單互動、螢幕截圖及主控台與網路日誌擷取",
+    "en-US": "Lightweight built-in browser focused on clean web browsing and AI Agent automated testing, DOM snapshots, interaction, screenshots, and console/network inspection.",
+    "ja": "MIPO 内蔵軽量 Web ブラウザー：Web 閲覧と AI エージェントの自動テストに特化し、マルチタブ制御、ページスナップショット、フォーム操作、スクリーンショット、コンソール/ネットワークログの取得に対応",
+    "ko": "MIPO 내장 경량 웹 브라우저: 웹 브라우징 및 AI Agent 자동화 테스트 전용, 멀티 탭 제어, 페이지 스냅샷, 폼 상호작용, 스크린샷 및 콘솔·네트워크 로그 캡처 지원",
+    "fr": "Navigateur web léger intégré à MIPO : dédié à la navigation et aux tests automatisés d'agents IA, avec gestion multi-onglets, instantanés de page, interaction de formulaires, captures d'écran et journaux console/réseau",
+    "de": "MIPO Integrierter Leichtgewicht-Webbrowser: Optimiert für Browsing & KI-Agent-Automatisierungstests mit Tab-Steuerung, Seiten-Snapshots, Formularinteraktion, Screenshots sowie Konsolen- & Netzwerkprotokollierung",
+    "es": "Navegador web ligero integrado en MIPO: enfocado en navegación y pruebas automatizadas con agentes IA; admite múltiples pestañas, instantáneas de página, formularios, capturas y registros de consola/red",
+    "pt-BR": "Navegador web leve integrado do MIPO: focado em navegação e testes automatizados com agentes de IA, com controle multiabas, snapshots de página, interação com formulários, capturas de tela e logs de console e rede",
+    "ru": "Встроенный лёгкий браузер MIPO: для веб-сёрфинга и автотестов ИИ-агентов с управлением вкладками, снимками страниц, формами, скриншотами и сбором логов консоли и сети"
+  },
+  "author": "MIPO Official",
+  "category": "browser",
+  "icon": "search",
+  "runtime": "qml",
+  "entry": "main.qml",
+  "permissions": [
+    "network",
+    "clipboard",
+    "automation"
+  ],
+  "min_platform_version": "1.1.0",
+  "official": true,
+  "spec_version": "4.0",
+  "i18n": {
+    "dir": "i18n",
+    "default_locale": "zh-CN",
+    "supported": [
+      "zh-CN",
+      "zh-TW",
+      "en-US",
+      "ja",
+      "ko",
+      "fr",
+      "de",
+      "es",
+      "pt-BR",
+      "ru"
+    ]
+  },
+  "theme": {
+    "primary": "#2D6BE4",
+    "dark_primary": "#5C94FF",
+    "gradient_start": "#1D479E",
+    "gradient_mid": "#2D6BE4",
+    "gradient_end": "#68A8FF",
+    "glow": "#9AC0FF"
+  }
+}

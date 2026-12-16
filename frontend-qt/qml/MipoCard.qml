@@ -9,13 +9,13 @@ Rectangle {
     property bool active: false
     property bool showTopHighlight: true
 
-    radius: 16
+    radius: themeManager.cardRadius
     color: active
         ? themeManager.colors.accentSurface
         : (hovered
             ? themeManager.colors.hover
             : (elevated ? themeManager.colors.surfaceRaised : themeManager.colors.surface))
-    border.width: 1
+    border.width: themeManager.cardBorderWidth
     border.color: active || accentBordered
         ? themeManager.colors.accentBorder
         : (hovered ? themeManager.colors.borderStrong : themeManager.colors.border)
@@ -39,7 +39,7 @@ Rectangle {
         anchors.topMargin: 1
         height: 1
         color: card.accentBordered || card.active
-            ? Qt.alpha(themeManager.colors.accent, 0.28)
-            : Qt.rgba(1, 1, 1, 0.05)
+            ? Qt.alpha(themeManager.colors.accent, 0.34)
+            : Qt.rgba(1, 1, 1, themeManager.stylePreset === "apple" ? 0.09 : 0.05)
     }
 }

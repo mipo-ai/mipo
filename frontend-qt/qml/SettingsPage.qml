@@ -143,9 +143,16 @@ Item {
         var list = [
             {
                 id: "appearance",
-                icon: "settings",
-                title: page.tr("settings.nav.appearance", "外观与显示"),
-                subtitle: page.tr("settings.nav.appearanceDesc", "主题、动效、图谱速度与语言"),
+                icon: "star",
+                title: page.tr("settings.nav.appearance", "外观与主题"),
+                subtitle: qsTr("深浅模式、10 套视觉皮肤、动效与语言"),
+                badgeDot: false
+            },
+            {
+                id: "layout",
+                icon: "grid",
+                title: qsTr("平台首页布局"),
+                subtitle: qsTr("7 种工作台形态、启动默认页与首页提醒"),
                 badgeDot: false
             },
             {
@@ -320,106 +327,119 @@ Item {
                 visible: !page.compactLayout
                 Layout.preferredWidth: 248
                 Layout.fillHeight: true
-                radius: 16
 
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 10
-                    spacing: 6
+                    spacing: 8
 
-                    Repeater {
-                        model: page.sectionList()
-                        delegate: Rectangle {
-                            id: navItem
-                            required property var modelData
-                            readonly property bool selected: page.activeSection === modelData.id
-                            Layout.fillWidth: true
-                            implicitHeight: 58
-                            radius: 12
-                            color: selected
-                                ? themeManager.colors.accentSurface
-                                : (navMouse.containsMouse ? themeManager.colors.hover : "transparent")
-                            border.width: selected ? 1 : 0
-                            border.color: themeManager.colors.accentBorder
+                    Flickable {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        contentWidth: width
+                        contentHeight: navListCol.implicitHeight
+                        clip: true
+                        flickableDirection: Flickable.VerticalFlick
+                        boundsBehavior: Flickable.StopAtBounds
 
-                            // Subtle active accent bar on left edge
-                            Rectangle {
-                                visible: navItem.selected
-                                anchors.left: parent.left
-                                anchors.verticalCenter: parent.verticalCenter
-                                anchors.leftMargin: 3
-                                width: 3
-                                height: 24
-                                radius: 1.5
-                                color: themeManager.colors.accentSolid
-                            }
+                        ColumnLayout {
+                            id: navListCol
+                            width: parent.width
+                            spacing: 5
 
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: 12
-                                anchors.rightMargin: 12
-                                spacing: 11
-
-                                Rectangle {
-                                    Layout.preferredWidth: 32
-                                    Layout.preferredHeight: 32
-                                    radius: 9
-                                    color: navItem.selected
-                                        ? themeManager.colors.accentSolid
-                                        : (navMouse.containsMouse ? themeManager.colors.surfaceElevated : themeManager.colors.surfaceMuted)
-                                    border.width: navItem.selected ? 0 : 1
-                                    border.color: themeManager.colors.borderSubtle
-                                    Icon {
-                                        anchors.centerIn: parent
-                                        name: navItem.modelData.icon
-                                        size: 16
-                                        color: navItem.selected ? themeManager.colors.accentOnSolid : themeManager.colors.textSecondary
-                                    }
-                                }
-
-                                ColumnLayout {
+                            Repeater {
+                                model: page.sectionList()
+                                delegate: Rectangle {
+                                    id: navItem
+                                    required property var modelData
+                                    readonly property bool selected: page.activeSection === modelData.id
                                     Layout.fillWidth: true
-                                    spacing: 2
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: 6
-                                        Label {
-                                            text: navItem.modelData.title
-                                            color: navItem.selected ? themeManager.colors.accentText : themeManager.colors.text
-                                            font.pixelSize: 13
-                                            font.weight: navItem.selected ? Font.DemiBold : Font.Medium
-                                            elide: Text.ElideRight
-                                        }
-                                        Rectangle {
-                                            visible: navItem.modelData.badgeDot === true
-                                            width: 7
-                                            height: 7
-                                            radius: 3.5
-                                            color: themeManager.colors.danger
-                                        }
-                                        Item { Layout.fillWidth: true }
+                                    implicitHeight: 52
+                                    radius: 12
+                                    color: selected
+                                        ? themeManager.colors.accentSurface
+                                        : (navMouse.containsMouse ? themeManager.colors.hover : "transparent")
+                                    border.width: selected ? 1 : 0
+                                    border.color: themeManager.colors.accentBorder
+
+                                    // Subtle active accent bar on left edge
+                                    Rectangle {
+                                        visible: navItem.selected
+                                        anchors.left: parent.left
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        anchors.leftMargin: 3
+                                        width: 3
+                                        height: 22
+                                        radius: 1.5
+                                        color: themeManager.colors.accentSolid
                                     }
-                                    Label {
-                                        Layout.fillWidth: true
-                                        text: navItem.modelData.subtitle
-                                        color: navItem.selected ? themeManager.colors.textSecondary : themeManager.colors.muted
-                                        font.pixelSize: 11
-                                        elide: Text.ElideRight
+
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 12
+                                        anchors.rightMargin: 12
+                                        spacing: 11
+
+                                        Rectangle {
+                                            Layout.preferredWidth: 30
+                                            Layout.preferredHeight: 30
+                                            radius: 8
+                                            color: navItem.selected
+                                                ? themeManager.colors.accentSolid
+                                                : (navMouse.containsMouse ? themeManager.colors.surfaceElevated : themeManager.colors.surfaceMuted)
+                                            border.width: navItem.selected ? 0 : 1
+                                            border.color: themeManager.colors.borderSubtle
+                                            Icon {
+                                                anchors.centerIn: parent
+                                                name: navItem.modelData.icon
+                                                size: 15
+                                                color: navItem.selected ? themeManager.colors.accentOnSolid : themeManager.colors.textSecondary
+                                            }
+                                        }
+
+                                        ColumnLayout {
+                                            Layout.fillWidth: true
+                                            spacing: 2
+                                            RowLayout {
+                                                Layout.fillWidth: true
+                                                spacing: 6
+                                                Label {
+                                                    text: navItem.modelData.title
+                                                    color: navItem.selected ? themeManager.colors.accentText : themeManager.colors.text
+                                                    font.pixelSize: 13
+                                                    font.weight: navItem.selected ? Font.DemiBold : Font.Medium
+                                                    elide: Text.ElideRight
+                                                }
+                                                Rectangle {
+                                                    visible: navItem.modelData.badgeDot === true
+                                                    width: 7
+                                                    height: 7
+                                                    radius: 3.5
+                                                    color: themeManager.colors.danger
+                                                }
+                                                Item { Layout.fillWidth: true }
+                                            }
+                                            Label {
+                                                Layout.fillWidth: true
+                                                text: navItem.modelData.subtitle
+                                                color: navItem.selected ? themeManager.colors.textSecondary : themeManager.colors.muted
+                                                font.pixelSize: 11
+                                                elide: Text.ElideRight
+                                            }
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: navMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: page.activeSection = navItem.modelData.id
                                     }
                                 }
-                            }
-
-                            MouseArea {
-                                id: navMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: page.activeSection = navItem.modelData.id
                             }
                         }
                     }
-
-                    Item { Layout.fillHeight: true }
 
                     Rectangle { Layout.fillWidth: true; height: 1; color: themeManager.colors.borderSubtle }
 
@@ -427,7 +447,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.leftMargin: 8
                         Layout.rightMargin: 8
-                        Layout.topMargin: 6
+                        Layout.topMargin: 2
                         spacing: 8
                         Label {
                             text: "MIPO AI"
@@ -514,6 +534,135 @@ Item {
                             }
 
                             Rectangle { Layout.fillWidth: true; height: 1; color: themeManager.colors.borderSubtle }
+
+                            // Visual Style Presets (5 themes)
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 10
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 10
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 2
+                                        Label { text: qsTr("视觉风格皮肤（10 套实时切换）"); color: themeManager.colors.text; font.pixelSize: 14; font.weight: Font.Medium }
+                                        Label { text: qsTr("同时作用于工作台色彩、圆角、边框质感与 3D 记忆星云配色；均支持深浅双色"); color: themeManager.colors.muted; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                                    }
+                                    MipoButton {
+                                        implicitHeight: 28
+                                        text: qsTr("恢复默认外观")
+                                        onClicked: {
+                                            themeManager.mode = "dark";
+                                            themeManager.stylePreset = "apple";
+                                            page.operationCompleted(qsTr("已恢复默认深色与液态玻璃外观"));
+                                        }
+                                    }
+                                    MipoButton {
+                                        variant: "primary"
+                                        implicitHeight: 28
+                                        text: qsTr("去首页看效果")
+                                        onClicked: page.routeRequested("platform.home")
+                                    }
+                                }
+
+                                GridLayout {
+                                    Layout.fillWidth: true
+                                    columns: page.compactLayout ? 1 : 2
+                                    columnSpacing: 10
+                                    rowSpacing: 10
+
+                                    Repeater {
+                                        model: [
+                                            {id: "apple", name: qsTr("液态玻璃·悬浮视界（默认）"), desc: qsTr("悬浮圆角玻璃侧栏、柔光星云背景与通透高光卡片"), s1: "#080d1b", s2: "#121a30", s3: "#4a8cff", s4: "#30d158"},
+                                            {id: "apple_studio", name: qsTr("苹果极简静奢（Studio）"), desc: qsTr("原生石墨灰（暗）/ 银白（亮）与系统蓝，极简克制零噪点"), s1: "#141416", s2: "#1e1e22", s3: "#0a84ff", s4: "#f5f5f7"},
+                                            {id: "obsidian_pro", name: qsTr("黑金精密仪（极客高定）"), desc: qsTr("纯黑碳底、锐利微边框与冷白/靛紫极客金属质感"), s1: "#09090b", s2: "#111115", s3: "#818cf8", s4: "#eab308"},
+                                            {id: "hardware_dot", name: qsTr("瑞士工业硬件风"), desc: qsTr("哑光黑灰与纯白高对比硬件仪表质感，配信号红强调"), s1: "#0c0c0d", s2: "#141416", s3: "#ff3b30", s4: "#f4f4f5"},
+                                            {id: "gallery_dark", name: qsTr("曜石画廊风"), desc: qsTr("深曜石暖灰基底搭配高亮暖橙与天蓝画廊陈列感"), s1: "#131419", s2: "#1e2028", s3: "#ff8a3d", s4: "#38bdf8"},
+                                            {id: "classic", name: qsTr("经典清爽蓝青"), desc: qsTr("克制通透的蓝青标准工作台"), s1: "#111622", s2: "#1b2334", s3: "#4f6ef7", s4: "#42c49e"},
+                                            {id: "swiss", name: qsTr("瑞士包豪斯纸墨风"), desc: qsTr("米纸底、利落框线与朱红强调"), s1: "#f4f1ea", s2: "#fbf9f4", s3: "#d9381e", s4: "#1d4ed8"},
+                                            {id: "pastel", name: qsTr("莫兰迪柔彩陶瓷"), desc: qsTr("奶油雾感与鼠尾草柔色"), s1: "#f6f4ef", s2: "#efeae2", s3: "#5f856b", s4: "#c9826b"},
+                                            {id: "amber", name: qsTr("琥珀精密仪"), desc: qsTr("碳素哑光底配暖琥珀指针"), s1: "#0f1012", s2: "#1b1e22", s3: "#f59e0b", s4: "#fb923c"},
+                                            {id: "jade", name: qsTr("墨玉香槟金"), desc: qsTr("松石墨绿配低饱和香槟金"), s1: "#0c1714", s2: "#152621", s3: "#d8ba7a", s4: "#5eead4"}
+                                        ]
+                                        delegate: Rectangle {
+                                            id: styleTile
+                                            required property var modelData
+                                            readonly property bool selected: themeManager.stylePreset === modelData.id
+                                            Layout.fillWidth: true
+                                            implicitHeight: styleTileCol.implicitHeight + 22
+                                            radius: themeManager.cardRadius
+                                            color: selected
+                                                ? themeManager.colors.accentSurface
+                                                : (styleTileMouse.containsMouse ? themeManager.colors.hover : themeManager.colors.surfaceRaised)
+                                            border.width: selected ? Math.max(1.5, themeManager.cardBorderWidth) : 1
+                                            border.color: selected ? themeManager.colors.accent : themeManager.colors.border
+
+                                            ColumnLayout {
+                                                id: styleTileCol
+                                                anchors.fill: parent
+                                                anchors.margins: 11
+                                                spacing: 6
+
+                                                RowLayout {
+                                                    Layout.fillWidth: true
+                                                    spacing: 6
+                                                    Label {
+                                                        Layout.fillWidth: true
+                                                        text: styleTile.modelData.name
+                                                        color: styleTile.selected ? themeManager.colors.accentText : themeManager.colors.text
+                                                        font.pixelSize: 13
+                                                        font.weight: Font.DemiBold
+                                                        elide: Text.ElideRight
+                                                    }
+                                                    MipoBadge {
+                                                        visible: styleTile.selected
+                                                        text: qsTr("使用中")
+                                                        tone: "accent"
+                                                        compact: true
+                                                    }
+                                                }
+
+                                                Label {
+                                                    Layout.fillWidth: true
+                                                    text: styleTile.modelData.desc
+                                                    color: themeManager.colors.muted
+                                                    font.pixelSize: 12
+                                                    elide: Text.ElideRight
+                                                }
+
+                                                RowLayout {
+                                                    spacing: 5
+                                                    Rectangle { width: 16; height: 16; radius: 4; color: styleTile.modelData.s1; border.width: 1; border.color: themeManager.colors.border }
+                                                    Rectangle { width: 16; height: 16; radius: 4; color: styleTile.modelData.s2; border.width: 1; border.color: themeManager.colors.border }
+                                                    Rectangle { width: 16; height: 16; radius: 4; color: styleTile.modelData.s3; border.width: 1; border.color: themeManager.colors.border }
+                                                    Rectangle { width: 16; height: 16; radius: 4; color: styleTile.modelData.s4; border.width: 1; border.color: themeManager.colors.border }
+                                                }
+                                            }
+
+                                            MouseArea {
+                                                id: styleTileMouse
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: themeManager.stylePreset = styleTile.modelData.id
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // SECTION 1B: Motion, Graph Speed & Language (inside Appearance)
+                    MipoCard {
+                        visible: page.activeSection === "appearance"
+                        Layout.fillWidth: true
+                        implicitHeight: prefCol.implicitHeight + 40
+                        ColumnLayout {
+                            id: prefCol
+                            anchors.fill: parent
+                            anchors.margins: 20
+                            spacing: 16
 
                             RowLayout {
                                 Layout.fillWidth: true
@@ -620,6 +769,270 @@ Item {
                                         return 0;
                                     }
                                     onActivated: localeManager.language = currentValue
+                                }
+                            }
+                        }
+                    }
+
+                    // SECTION 2A: Platform Home Layouts (Dedicated Category)
+                    MipoCard {
+                        visible: page.activeSection === "layout"
+                        Layout.fillWidth: true
+                        implicitHeight: layoutSectionCol.implicitHeight + 40
+                        ColumnLayout {
+                            id: layoutSectionCol
+                            anchors.fill: parent
+                            anchors.margins: 20
+                            spacing: 14
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 10
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 2
+                                    Label { text: qsTr("平台首页布局（7 种工作台形态）"); color: themeManager.colors.text; font.pixelSize: 14; font.weight: Font.Medium }
+                                    Label { text: qsTr("默认使用左侧可收起悬浮侧栏；可按习惯自由切换极窄图标栏、顶栏、灵动岛 Dock、画廊、命令中枢或控制台列表"); color: themeManager.colors.muted; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                                }
+                                MipoButton {
+                                    implicitHeight: 28
+                                    text: qsTr("恢复默认布局")
+                                    onClicked: {
+                                        themeManager.homeLayout = "sidebar";
+                                        themeManager.sidebarCollapsed = false;
+                                        page.operationCompleted(qsTr("已恢复为可收起左栏默认布局"));
+                                    }
+                                }
+                                MipoButton {
+                                    variant: "primary"
+                                    implicitHeight: 28
+                                    text: qsTr("去首页看效果")
+                                    onClicked: page.routeRequested("platform.home")
+                                }
+                            }
+
+                            GridLayout {
+                                Layout.fillWidth: true
+                                columns: page.compactLayout ? 1 : 2
+                                columnSpacing: 10
+                                rowSpacing: 10
+
+                                Repeater {
+                                    model: [
+                                        {id: "sidebar", name: qsTr("可收起左栏（默认）"), desc: qsTr("左侧展示应用分类并支持随时一键收起，右侧陈列子应用")},
+                                        {id: "minimal_rail", name: qsTr("极窄双栏工作台"), desc: qsTr("左 64px 图标条省空间，右侧高效直达子应用与分支提醒")},
+                                        {id: "top_daily", name: qsTr("顶栏极简工作台（无侧栏）"), desc: qsTr("隐藏左侧导航，用顶部标签与全宽视野展开工作台")},
+                                        {id: "dock_island", name: qsTr("灵动岛 + 悬浮 Dock（无侧栏）"), desc: qsTr("隐藏左侧导航，顶部悬浮状态灵动岛，底部玻璃 Dock 一键切换子应用")},
+                                        {id: "gallery_tiles", name: qsTr("精品画廊瓷砖风"), desc: qsTr("突出横幅与三列精品应用画廊大卡，视觉清爽直达启动")},
+                                        {id: "command_hub", name: qsTr("命令中枢居中风（无侧栏）"), desc: qsTr("隐藏左侧导航，居中大搜索框实时过滤应用并按 Enter 立即启动")},
+                                        {id: "console_list", name: qsTr("服务开关控制台"), desc: qsTr("以紧凑单行列表呈现本地 MCP 与全部子应用，右侧直接启停开关")}
+                                    ]
+                                    delegate: Rectangle {
+                                        id: layoutTile
+                                        required property var modelData
+                                        readonly property bool selected: themeManager.homeLayout === modelData.id
+                                        readonly property string lid: String(modelData.id || "")
+                                        Layout.fillWidth: true
+                                        implicitHeight: layoutTileCol.implicitHeight + 22
+                                        radius: themeManager.cardRadius
+                                        color: selected
+                                            ? themeManager.colors.accentSurface
+                                            : (layoutTileMouse.containsMouse ? themeManager.colors.hover : themeManager.colors.surfaceRaised)
+                                        border.width: selected ? Math.max(1.5, themeManager.cardBorderWidth) : 1
+                                        border.color: selected ? themeManager.colors.accent : themeManager.colors.border
+
+                                        ColumnLayout {
+                                            id: layoutTileCol
+                                            anchors.fill: parent
+                                            anchors.margins: 11
+                                            spacing: 6
+
+                                            Rectangle {
+                                                Layout.fillWidth: true
+                                                Layout.preferredHeight: 46
+                                                radius: 6
+                                                color: themeManager.colors.canvas
+                                                border.width: 1
+                                                border.color: themeManager.colors.borderSubtle
+
+                                                RowLayout {
+                                                    anchors.fill: parent
+                                                    anchors.margins: 5
+                                                    spacing: 5
+                                                    Rectangle {
+                                                        visible: layoutTile.lid === "sidebar" || layoutTile.lid === "minimal_rail" || layoutTile.lid === "gallery_tiles" || layoutTile.lid === "console_list"
+                                                        Layout.preferredWidth: layoutTile.lid === "minimal_rail" ? 10 : 28
+                                                        Layout.fillHeight: true
+                                                        radius: 3
+                                                        color: themeManager.colors.accentBorder
+                                                    }
+                                                    // Standard / top_daily / minimal_rail body
+                                                    Rectangle {
+                                                        visible: layoutTile.lid === "sidebar" || layoutTile.lid === "top_daily" || layoutTile.lid === "minimal_rail"
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        radius: 3
+                                                        color: themeManager.colors.surfaceElevated
+                                                    }
+                                                    Rectangle {
+                                                        visible: layoutTile.lid === "minimal_rail"
+                                                        Layout.preferredWidth: 42
+                                                        Layout.fillHeight: true
+                                                        radius: 3
+                                                        color: themeManager.colors.accentSurfaceStrong
+                                                    }
+                                                    // dock_island preview
+                                                    ColumnLayout {
+                                                        visible: layoutTile.lid === "dock_island"
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        spacing: 4
+                                                        Rectangle {
+                                                            Layout.alignment: Qt.AlignHCenter
+                                                            Layout.preferredWidth: 74
+                                                            Layout.preferredHeight: 9
+                                                            radius: 4
+                                                            color: themeManager.colors.accentBorder
+                                                        }
+                                                        Rectangle {
+                                                            Layout.fillWidth: true
+                                                            Layout.fillHeight: true
+                                                            radius: 3
+                                                            color: themeManager.colors.surfaceElevated
+                                                        }
+                                                        Rectangle {
+                                                            Layout.alignment: Qt.AlignHCenter
+                                                            Layout.preferredWidth: 96
+                                                            Layout.preferredHeight: 10
+                                                            radius: 5
+                                                            color: themeManager.colors.accentSurfaceStrong
+                                                        }
+                                                    }
+                                                    // gallery_tiles preview (3 columns)
+                                                    RowLayout {
+                                                        visible: layoutTile.lid === "gallery_tiles"
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        spacing: 4
+                                                        Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; radius: 3; color: themeManager.colors.surfaceElevated }
+                                                        Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; radius: 3; color: themeManager.colors.accentSurfaceStrong }
+                                                        Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; radius: 3; color: themeManager.colors.surfaceElevated }
+                                                    }
+                                                    // command_hub preview (centered search bar + 2 grid blocks)
+                                                    ColumnLayout {
+                                                        visible: layoutTile.lid === "command_hub"
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        spacing: 4
+                                                        Rectangle {
+                                                            Layout.alignment: Qt.AlignHCenter
+                                                            Layout.preferredWidth: 96
+                                                            Layout.preferredHeight: 11
+                                                            radius: 5
+                                                            color: themeManager.colors.accentBorder
+                                                        }
+                                                        RowLayout {
+                                                            Layout.fillWidth: true
+                                                            Layout.fillHeight: true
+                                                            spacing: 4
+                                                            Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; radius: 3; color: themeManager.colors.surfaceElevated }
+                                                            Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; radius: 3; color: themeManager.colors.surfaceElevated }
+                                                        }
+                                                    }
+                                                    // console_list preview (3 horizontal bars)
+                                                    ColumnLayout {
+                                                        visible: layoutTile.lid === "console_list"
+                                                        Layout.fillWidth: true
+                                                        Layout.fillHeight: true
+                                                        spacing: 3
+                                                        Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; radius: 2; color: themeManager.colors.accentSurfaceStrong }
+                                                        Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; radius: 2; color: themeManager.colors.surfaceElevated }
+                                                        Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; radius: 2; color: themeManager.colors.surfaceElevated }
+                                                    }
+                                                }
+                                            }
+
+                                            RowLayout {
+                                                Layout.fillWidth: true
+                                                spacing: 6
+                                                Label {
+                                                    Layout.fillWidth: true
+                                                    text: layoutTile.modelData.name
+                                                    color: layoutTile.selected ? themeManager.colors.accentText : themeManager.colors.text
+                                                    font.pixelSize: 13
+                                                    font.weight: Font.DemiBold
+                                                    elide: Text.ElideRight
+                                                }
+                                                MipoBadge {
+                                                    visible: layoutTile.selected
+                                                    text: qsTr("已选")
+                                                    tone: "accent"
+                                                    compact: true
+                                                }
+                                            }
+
+                                            Label {
+                                                Layout.fillWidth: true
+                                                wrapMode: Text.WordWrap
+                                                text: layoutTile.modelData.desc
+                                                color: themeManager.colors.muted
+                                                font.pixelSize: 12
+                                            }
+                                        }
+
+                                        MouseArea {
+                                            id: layoutTileMouse
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: themeManager.homeLayout = layoutTile.modelData.id
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // SECTION 2B: Startup Page & Home Alerts (inside Layout)
+                    MipoCard {
+                        visible: page.activeSection === "layout"
+                        Layout.fillWidth: true
+                        implicitHeight: homeStartupCol.implicitHeight + 40
+                        ColumnLayout {
+                            id: homeStartupCol
+                            anchors.fill: parent
+                            anchors.margins: 20
+                            spacing: 16
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 2
+                                    Label { text: qsTr("启动默认进入页面"); color: themeManager.colors.text; font.pixelSize: 14; font.weight: Font.Medium }
+                                    Label { text: qsTr("打开 MIPO 主应用后默认显示平台工作台，或直接进入自带的 AI 记忆星云"); color: themeManager.colors.muted; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                                }
+                                MipoComboBox {
+                                    Layout.preferredWidth: 196
+                                    model: [qsTr("平台首页（默认）"), qsTr("直接进入 AI 记忆")]
+                                    currentIndex: themeManager.startupPage === "mipo.memory" ? 1 : 0
+                                    onActivated: themeManager.startupPage = currentIndex === 1 ? "mipo.memory" : "platform.home"
+                                }
+                            }
+
+                            Rectangle { Layout.fillWidth: true; height: 1; color: themeManager.colors.borderSubtle }
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 2
+                                    Label { text: qsTr("首页显示「Git 分支雷达提醒」"); color: themeManager.colors.text; font.pixelSize: 13; font.weight: Font.Medium }
+                                    Label { text: qsTr("提醒本机待合入、未提交或领先远程的代码分支"); color: themeManager.colors.muted; font.pixelSize: 12 }
+                                }
+                                MipoSwitch {
+                                    checked: themeManager.showHomeBranchPulse
+                                    onToggled: themeManager.showHomeBranchPulse = checked
                                 }
                             }
                         }
@@ -901,7 +1314,7 @@ Item {
                         Layout.fillWidth: true
                     }
 
-                    // SECTION 4: Perpetual License & Custom Server (FlyEnv-style)
+                    // SECTION 4: Perpetual License & Custom Server
                     SettingsLicenseCard {
                         visible: page.activeSection === "license"
                         page: page

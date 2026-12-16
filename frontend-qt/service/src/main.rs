@@ -2461,10 +2461,10 @@ fn main() {
             let _ = handle.join();
         }
         local_mcp_server::stop();
+        sync_engine.stop();
         if let Some(ref server) = sdk_server {
             server.stop();
         }
-        sync_engine.stop();
         let _ = vault.lock();
         relay.stop();
         std::process::exit(exit_code);

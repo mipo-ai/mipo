@@ -1508,7 +1508,7 @@ dependencies = [
 
 [[package]]
 name = "mipo-ai-host"
-version = "4.3.4"
+version = "4.3.5"
 dependencies = [
  "aead",
  "aes-gcm",

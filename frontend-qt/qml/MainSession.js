@@ -11,7 +11,7 @@ function clearAccountOnlyData(window, ctx) {
     window.accountRole = "";
     window.superAdmin = false;
     window.unlockedSubApps = [];
-    window.proIncludesPaidSubapps = false;
+    window.proIncludesPaidSubapps = true;
     window.deviceBound = false;
     window.newToken = "";
     window.tokens = [];
@@ -37,7 +37,7 @@ function clearSessionData(window, ctx) {
     window.accountRole = "";
     window.superAdmin = false;
     window.unlockedSubApps = [];
-    window.proIncludesPaidSubapps = false;
+    window.proIncludesPaidSubapps = true;
     window.deviceBound = false;
     if (ctx.appRegistry && typeof ctx.appRegistry.setAccountContext === "function") {
         ctx.appRegistry.setAccountContext("", "", false);

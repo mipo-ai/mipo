@@ -1,0 +1,10 @@
+[package]
+name = "mipo-sidecar-solidcraft"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+base64.workspace = true
+mipo-sidecar-rpc = { path = "../crates/mipo-sidecar-rpc" }
+serde_json.workspace = true

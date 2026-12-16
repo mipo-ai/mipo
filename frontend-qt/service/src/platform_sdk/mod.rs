@@ -485,6 +485,7 @@ fn read_bounded_line<R: BufRead>(
 mod unix_transport {
     use super::*;
     use std::os::unix::net::UnixListener;
+    use std::time::Duration;
 
     pub fn spawn_unix_listener(
         endpoint: String,
@@ -500,21 +501,32 @@ mod unix_transport {
             HostError::new("SDK_IPC_BIND_FAILED", format!("Unix socket bind failed: {e}"))
         })?;
         grants::restrict_file_0600(&sock_path);
+        let _ = listener.set_nonblocking(true);
 
         let handle = thread::Builder::new()
             .name("mipo-platform-sdk-ipc".to_owned())
             .spawn(move || {
-                for incoming in listener.incoming() {
-                    if stop.load(Ordering::SeqCst) {
-                        break;
+                while !stop.load(Ordering::SeqCst) {
+                    match listener.accept() {
+                        Ok((stream, _)) => {
+                            if stop.load(Ordering::SeqCst) {
+                                break;
+                            }
+                            let _ = stream.set_nonblocking(false);
+                            let Ok(writer) = stream.try_clone() else { continue };
+                            let state_c = state.clone();
+                            let stop_c = stop.clone();
+                            let _ = thread::Builder::new()
+                                .name("mipo-sdk-conn".to_owned())
+                                .spawn(move || process_ndjson_connection(stream, writer, state_c, stop_c));
+                        }
+                        Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                            thread::sleep(Duration::from_millis(50));
+                        }
+                        Err(_) => {
+                            thread::sleep(Duration::from_millis(100));
+                        }
                     }
-                    let Ok(stream) = incoming else { continue };
-                    let Ok(writer) = stream.try_clone() else { continue };
-                    let state_c = state.clone();
-                    let stop_c = stop.clone();
-                    let _ = thread::Builder::new()
-                        .name("mipo-sdk-conn".to_owned())
-                        .spawn(move || process_ndjson_connection(stream, writer, state_c, stop_c));
                 }
             })
             .map_err(|_| HostError::new("SDK_IPC_THREAD", "Could not spawn SDK IPC listener"))?;
@@ -822,5 +834,52 @@ mod windows_transport {
             })
             .map_err(|_| HostError::new("SDK_IPC_THREAD", "Could not spawn Named Pipe listener"))?;
         Ok(handle)
+    }
+}
+
+#[cfg(all(test, unix))]
+mod unix_stop_tests {
+    use super::*;
+    use crate::vault::crypto::SymmetricKey;
+    use crate::vault::keys::KeySource;
+    use std::io::BufWriter;
+    use std::time::{Duration, Instant};
+
+    #[test]
+    fn stop_completes_cleanly_even_after_unix_socket_removed() {
+        let tmp = tempfile::tempdir().unwrap();
+        let vault: SharedVault = Arc::new(crate::vault::Vault::new(
+            tmp.path().join("vault").join("vault.db"),
+            KeySource::Ephemeral {
+                key: SymmetricKey::random().unwrap(),
+            },
+        ));
+        vault.unlock().unwrap();
+        let client = Arc::new(Mutex::new(MemoryClient::new()));
+        let hub = crate::desktop_hub::DesktopHub::new_with_stdout(Arc::new(Mutex::new(
+            BufWriter::new(std::io::stdout()),
+        )));
+        let relay = Arc::new(DeviceRelay::new(hub, vault.clone(), client.clone()));
+        let sock = tmp.path().join("sdk-unlinked.sock").to_string_lossy().into_owned();
+        let server = PlatformSdkServer::start(
+            tmp.path().to_path_buf(),
+            Some(sock.clone()),
+            vault,
+            client,
+            relay,
+        )
+        .expect("start platform sdk server");
+
+        let _ = fs::remove_file(&sock);
+        let (done_tx, done_rx) = mpsc::channel();
+        let started = Instant::now();
+        thread::spawn(move || {
+            server.stop();
+            let _ = done_tx.send(());
+        });
+        done_rx
+            .recv_timeout(Duration::from_secs(2))
+            .expect("PlatformSdkServer::stop must not deadlock when socket file is already gone");
+        assert!(started.elapsed() < Duration::from_secs(2));
     }
 }

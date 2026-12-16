@@ -11,6 +11,6 @@ Thank you for contributing to MIPO Open Core (`mipo-ai/mipo`)!
    - C++ / QML changes: ensure `node --test "frontend-qt/tests/"*.test.mjs` and `cmake --build build` pass cleanly.
 4. **Apache-2.0**: By submitting a Pull Request, you agree that your contribution is licensed under Apache License 2.0 (see `LICENSE` Section 5).
 
-## Sponsorship & Community Entitlements (FlyEnv Style)
+## Sponsorship & Community Entitlements
 
-Maintainers periodically grant official commercial bundle entitlements for substantial merged PRs, technical walkthrough articles, or instructional videos via the official project channels ([https://mipo.aivora.win/buy.html](https://mipo.aivora.win/buy.html)). Open a discussion or follow the configurable community grant guidelines when requesting an author entitlement.
+Maintainers periodically grant unified MIPO Pro entitlements for substantial merged PRs, technical walkthrough articles, or instructional videos via the official project channels ([https://mipo.aivora.win/buy.html](https://mipo.aivora.win/buy.html)). Open a discussion or follow the contributor submission flow in MIPO Desktop when requesting an author entitlement.

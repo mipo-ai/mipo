@@ -222,12 +222,7 @@ function handleReply(window, ctx, requestId, method, result) {
                 window.notify(_tr("已切换自建服务器，可按需登录该服务器账号同步数据"));
             }
         } else if (method === "license.activate") {
-            var actProd = String((result && result.license && result.license.productCode) || "");
-            if (actProd.indexOf("mipo.subapp.") === 0) {
-                window.notify(_tr("子应用专属授权已激活，可立即下载与使用该子应用"));
-            } else {
-                window.notify(_tr("单机永久授权已激活，应用商店与自建服务器记忆已解锁"));
-            }
+            window.notify(_tr("MIPO 统一永久授权已激活并生效"));
             ctx.memoryBridge.call("license.status", {});
             ctx.memoryBridge.call("server.config.get", {});
             ctx.memoryBridge.call("account.status", {});
@@ -315,7 +310,7 @@ function handleReply(window, ctx, requestId, method, result) {
         window.superAdmin = false;
         window.userAllowAppMarket = false;
         window.unlockedSubApps = [];
-        window.proIncludesPaidSubapps = false;
+        window.proIncludesPaidSubapps = true;
         window.deviceBound = false;
         window.tokens = [];
         window.newToken = "";

@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MIPO 操作说明 — 安装、Agent 接入、3D 记忆、应用市场与技能市场</title>
+  <meta name="description" content="MIPO AI 操作说明：各系统安装与弹窗放行步骤、账号与后台管理、Agent 与模型提供商配置、强制 MCP 策略、3D 记忆图谱、应用市场与子应用、四栏技能市场与 App Spec。" />
+  <meta name="keywords" content="MIPO 使用文档, MIPO MCP 接入, Claude Code MCP 教程, Cursor MCP 配置, 3D 记忆图谱教程, mipoapp 插件规范" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta name="applicable-device" content="pc,mobile" />
+  <link rel="canonical" href="https://mipo.aivora.win/docs.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="MIPO AI" />
+  <meta property="og:title" content="MIPO AI 操作说明与 MCP 接入指南" />
+  <meta property="og:description" content="macOS/Windows/Linux 安装、多 AI 工具 MCP 接入、加密记忆与插件开发完整指南。" />
+  <meta property="og:url" content="https://mipo.aivora.win/docs.html" />
+  <meta property="og:image" content="https://mipo.aivora.win/assets/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://mipo.aivora.win/assets/og-cover.png" />
+  <link rel="icon" type="image/png" href="/assets/mipo-logo.png" />
+  <link rel="stylesheet" href="/styles.css?v=4.3.5" />
+</head>
+<body
+  data-i18n-title="t203" data-title-zh="MIPO 操作说明 — 安装、Agent 接入、3D 记忆、应用市场与技能市场"
+  data-title-en="MIPO Guide — Install, Agents, 3D Memory, App Market &amp; Skill Market"
+  data-i18n-desc="t204" data-desc-zh="MIPO AI 操作说明：各系统安装与弹窗放行步骤、账号与后台管理、Agent 与模型提供商配置、强制 MCP 策略、3D 记忆图谱、应用市场与子应用、四栏技能市场与 App Spec。"
+  data-desc-en="MIPO AI Guide: installation and macOS/Windows security prompt steps, accounts and Admin Management, Agent Hub and enforced MCP, 3D memory graph, App Market and modular sub-apps, Skill Market, and App Spec.">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/assets/mipo-logo.png" alt="MIPO" />
+        <span>MIPO</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#downloads" data-i18n="feNavDl" data-zh="下载" data-en="Download">下载</a>
+        <a href="/#features" data-i18n="t004" data-zh="核心功能" data-en="Features">核心功能</a>
+        <a href="/#mcp" data-i18n="feNavAiMcp" data-zh="AI 与 MCP" data-en="AI &amp; MCP">AI 与 MCP</a>
+        <a href="/#opensource" data-i18n="feNavOss" data-zh="开源" data-en="Open Source">开源</a>
+        <a href="/buy.html" data-i18n="navPricing" data-zh="获取授权" data-en="License">获取授权</a>
+        <a href="/selfhost.html" data-i18n="navSelfhost" data-zh="私有部署" data-en="Self-Host">私有部署</a>
+        <a href="/docs.html" class="active" data-i18n="t008" data-zh="使用指南" data-en="Guide">使用指南</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-picker" id="langPicker">
+          <button id="langToggle" class="icon-btn lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Switch language">
+            <span class="lang-globe" aria-hidden="true">🌐</span>
+            <span id="langLabel">简体中文</span>
+            <span class="lang-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="langMenu" class="lang-menu" role="listbox" aria-label="Select language" hidden></div>
+        </div>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">☾</button>
+        <a class="icon-btn nav-github-link" href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="docs-shell">
+      <aside class="docs-sidebar" aria-label="Documentation Navigation">
+        <div class="docs-search-wrap">
+          <input
+            id="docsSearch"
+            class="docs-search"
+            type="search"
+            placeholder="搜索操作步骤（MCP、应用市场、后台、技能...）"
+            data-i18n-ph="t205" data-zh-ph="搜索操作步骤（MCP、应用市场、后台、技能...）"
+            data-en-ph="Search guide (MCP, App Market, Admin, Skills...)" />
+        </div>
+        <nav class="docs-toc">
+          <a href="#install" class="active" data-i18n="t208" data-zh="1. 安装、界面与热更新" data-en="1. Install, UI & Self-Update">1. 安装、界面与热更新</a>
+          <a href="#account" data-i18n="t209" data-zh="2. 账号、设置与后台管理" data-en="2. Accounts, Settings & Admin">2. 账号、设置与后台管理</a>
+          <a href="#editions" data-i18n="ed25" data-zh="✦ 部署模式、授权与离线版" data-en="✦ Editions, Authorization & Offline">✦ 部署模式、授权与离线版</a>
+          <a href="#mcp" data-i18n="t210" data-zh="3. Agent 管理与强制 MCP" data-en="3. Agent Hub & Enforced MCP">3. Agent 管理与强制 MCP</a>
+          <a href="#memory" data-i18n="t211" data-zh="4. AI 记忆、图谱与顶栏刷新" data-en="4. Memory, 3D Graph & Refresh">4. AI 记忆、图谱与顶栏刷新</a>
+          <a href="#apps" data-i18n="t212" data-zh="5. 应用市场与模块化子应用" data-en="5. App Market &amp; Modular Sub-Apps">5. 应用市场与模块化子应用</a>
+          <a href="#skills" data-i18n="t213" data-zh="6. 四栏技能市场与组装台" data-en="6. 4-Tab Skill Market">6. 四栏技能市场与组装台</a>
+          <a href="#app-spec" data-i18n="t214" data-zh="7. 开发者应用规范 Spec v2" data-en="7. Developer Spec v2">7. 开发者应用规范 Spec v2</a>
+          <a href="#faq" data-i18n="t215" data-zh="8. 常见问题排障 FAQ" data-en="8. Troubleshooting FAQ">8. 常见问题排障 FAQ</a>
+        </nav>
+      </aside>
+
+      <div class="docs-content">
+        <div id="docsEmptyNotice" class="callout" style="display:none;">
+          <strong data-i18n="t216" data-zh="未找到匹配的说明章节" data-en="No matching sections found">未找到匹配的说明章节</strong>
+        </div>
+
+        <!-- 1. Install -->
+        <section id="install" class="doc-section" data-keywords="download dmg exe deb windows border tray update install">
+          <h2 data-i18n="t217" data-zh="1. 安装客户端、桌面视觉与内置热更新" data-en="1. Installation, Window Polish & Self-Update">1. 安装客户端、桌面视觉与内置热更新</h2>
+          <p data-i18n="t218" data-zh="MIPO 提供全平台官方安装包，下载后按以下步骤即可完成安装与更新：" data-en="MIPO provides official installers for macOS, Windows, and Linux. Follow the steps below to install and keep MIPO updated:">MIPO 提供全平台官方安装包，下载后按以下步骤即可完成安装与更新：</p>
+
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th data-i18n="t219" data-zh="系统平台" data-en="Platform">系统平台</th>
+                  <th data-i18n="t220" data-zh="安装包名称" data-en="Package">安装包名称</th>
+                  <th data-i18n="t221" data-zh="安装步骤说明" data-en="Installation Steps">安装步骤说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>macOS (Apple Silicon)</td>
+                  <td><code>MIPO-&lt;ver&gt;-macos-arm64.dmg</code></td>
+                  <td data-i18n="t222" data-zh="支持 macOS 14 Sonoma 及以上；双击打开磁盘镜像，将 MIPO 图标拖入「应用程序」文件夹即可。" data-en="Requires macOS 14 Sonoma or later. Open the DMG and drag MIPO into your Applications folder.">支持 macOS 14 Sonoma 及以上；双击打开磁盘镜像，将 MIPO 图标拖入「应用程序」文件夹即可。</td>
+                </tr>
+                <tr>
+                  <td>macOS (Intel x64)</td>
+                  <td><code>MIPO-&lt;ver&gt;-macos-x64.dmg</code></td>
+                  <td data-i18n="t223" data-zh="适用于 Intel 芯片 Mac（macOS 14 Sonoma 及以上），同样拖入「应用程序」后启动。" data-en="For Intel-based Macs (macOS 14 Sonoma+); drag to Applications and launch.">适用于 Intel 芯片 Mac（macOS 14 Sonoma 及以上），同样拖入「应用程序」后启动。</td>
+                </tr>
+                <tr>
+                  <td>Windows 10 1809+ / 11 (x64)</td>
+                  <td><code>MIPO-&lt;ver&gt;-windows-x64-Setup.exe</code></td>
+                  <td data-i18n="t224" data-zh="支持 Windows 10 1809 (17763.0) 及以上与 Windows 11；双击运行安装向导按提示完成（亦提供便携 .zip）；支持明暗双主题自动适配，关闭主窗可最小化至系统托盘。" data-en="Requires Windows 10 1809 (17763.0) or later (Windows 11 supported). Run the setup wizard (or extract the portable .zip). Adapts smoothly to light and dark themes and supports minimizing to the system tray.">支持 Windows 10 1809 (17763.0) 及以上与 Windows 11；双击运行安装向导按提示完成（亦提供便携 .zip）；支持明暗双主题自动适配，关闭主窗可最小化至系统托盘。</td>
+                </tr>
+                <tr>
+                  <td>Linux (x64)</td>
+                  <td><code>MIPO-&lt;ver&gt;-linux-x64.deb</code></td>
+                  <td data-i18n="t225" data-zh="在系统软件包管理器中直接安装 .deb，或通过包管理工具从下载目录本地安装（另提供便携 .zip）。" data-en="Install the .deb package with your system software installer or package manager (portable .zip also available).">在系统软件包管理器中直接安装 .deb，或通过包管理工具从下载目录本地安装（另提供便携 .zip）。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout">
+            <strong data-i18n="t226" data-zh="系统弹窗是否意味着有危险？请放心，完全安全：" data-en="Is the macOS / Windows security warning dangerous? No — MIPO is completely safe:">系统弹窗是否意味着有危险？请放心，完全安全：</strong>
+            <span data-i18n="t227" data-zh="macOS 的「无法验证开发者 / Apple 无法检查其是否包含恶意软件」与 Windows 的「Microsoft Defender SmartScreen 已阻止无法识别的应用启动」仅表示该安装包未购买昂贵的商业 EV 代码签名证书或新版本下载信誉尚在累积，并不表示软件含有病毒或恶意代码。所有官方包均经 SHA-256 完整性校验，本机数据由 SQLCipher 加密保护，不捆绑广告插件、绝不读取或上传第三方 API 密钥。" data-en="macOS Gatekeeper ('unidentified developer') and Windows SmartScreen ('Windows protected your PC') only indicate that a new desktop release does not carry a paid commercial EV signing certificate yet—not that the software is malicious. Every official MIPO build is SHA-256 verified, encrypts local data with SQLCipher, bundles zero adware, and never reads third-party API keys.">macOS 的「无法验证开发者 / Apple 无法检查其是否包含恶意软件」与 Windows 的「Microsoft Defender SmartScreen 已阻止无法识别的应用启动」仅表示该安装包未购买昂贵的商业 EV 代码签名证书或新版本下载信誉尚在累积，并不表示软件含有病毒或恶意代码。所有官方包均经 SHA-256 完整性校验，本机数据由 SQLCipher 加密保护，不捆绑广告插件、绝不读取或上传第三方 API 密钥。</span>
+          </div>
+
+          <h3 data-i18n="t228" data-zh="macOS 首次启动弹窗处理步骤" data-en="macOS First-Launch Security Prompt Steps">macOS 首次启动弹窗处理步骤</h3>
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <strong data-i18n="t229" data-zh="关闭首次拦截弹窗（切勿点「移到废纸篓」）" data-en="Dismiss the First Alert (Do NOT Click Move to Trash)">关闭首次拦截弹窗（切勿点「移到废纸篓」）</strong>
+                <p data-i18n="t230" data-zh="将 MIPO 拖入「应用程序」文件夹后尝试双击打开。若出现「无法打开 MIPO，因为 Apple 无法检查其是否包含恶意软件 / 无法验证开发者」提示，点击「好」或「完成」。" data-en="After dragging MIPO into Applications, double-click it. If macOS warns that it cannot verify the developer, click OK or Done (do not move it to Trash).">将 MIPO 拖入「应用程序」文件夹后尝试双击打开。若出现「无法打开 MIPO，因为 Apple 无法检查其是否包含恶意软件 / 无法验证开发者」提示，点击「好」或「完成」。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <strong data-i18n="t231" data-zh="在「系统设置 → 隐私与安全性」点击「仍要打开」" data-en="Click Open Anyway in System Settings">在「系统设置 → 隐私与安全性」点击「仍要打开」</strong>
+                <p data-i18n="t232" data-zh="打开苹果菜单  →「系统设置」→「隐私与安全性」，向下滚动到「安全性」区域，找到 MIPO 被阻止的记录并点击右侧「仍要打开」，输入密码或触控 ID 即可正常启动（快捷方式：在「应用程序」中右键 MIPO →「打开」→「仍要打开」）。" data-en="Open Apple menu  → System Settings → Privacy & Security, scroll down to Security, click Open Anyway next to MIPO, and authenticate with password or Touch ID (shortcut: right-click MIPO in Applications → Open → Open).">打开苹果菜单  →「系统设置」→「隐私与安全性」，向下滚动到「安全性」区域，找到 MIPO 被阻止的记录并点击右侧「仍要打开」，输入密码或触控 ID 即可正常启动（快捷方式：在「应用程序」中右键 MIPO →「打开」→「仍要打开」）。</p>
+              </div>
+            </li>
+          </ol>
+
+          <h3 data-i18n="t233" data-zh="Windows SmartScreen 蓝色弹窗处理步骤" data-en="Windows SmartScreen Security Prompt Steps">Windows SmartScreen 蓝色弹窗处理步骤</h3>
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <strong data-i18n="t234" data-zh="浏览器下载提示点击「保留」" data-en="Click Keep if Your Browser Prompts on Download">浏览器下载提示点击「保留」</strong>
+                <p data-i18n="t235" data-zh="使用 Edge / Chrome 下载新版 MIPO Setup.exe 时若提示「不常下载」，点击下载项右侧菜单选择「保留」→「仍然保留」即可保存官方安装包。" data-en="If Edge or Chrome marks a freshly released Setup.exe as uncommon, open the download menu and choose Keep → Keep anyway.">使用 Edge / Chrome 下载新版 MIPO Setup.exe 时若提示「不常下载」，点击下载项右侧菜单选择「保留」→「仍然保留」即可保存官方安装包。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <strong data-i18n="t236" data-zh="在 SmartScreen 弹窗中点击「更多信息」" data-en="Click 'More info' in the SmartScreen Dialog">在 SmartScreen 弹窗中点击「更多信息」</strong>
+                <p data-i18n="t237" data-zh="双击运行安装程序后若弹出蓝色「Windows 已保护你的电脑」窗口，请点击正文下方的蓝色链接文字「更多信息」（More info）。" data-en="When running Setup.exe, if the blue 'Windows protected your PC' SmartScreen window opens, click the 'More info' link under the message.">双击运行安装程序后若弹出蓝色「Windows 已保护你的电脑」窗口，请点击正文下方的蓝色链接文字「更多信息」（More info）。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <strong data-i18n="t238" data-zh="点击「仍要运行」完成安装" data-en="Click 'Run anyway' to Complete Setup">点击「仍要运行」完成安装</strong>
+                <p data-i18n="t239" data-zh="展开后点击底部的「仍要运行」（Run anyway）按钮即可进入向导正常安装。安装完成后日常使用及软件内一键升级均不会再次触发拦截。" data-en="Click the newly revealed 'Run anyway' button to launch the installer. Subsequent daily launches and in-app upgrades will run normally without prompts.">展开后点击底部的「仍要运行」（Run anyway）按钮即可进入向导正常安装。安装完成后日常使用及软件内一键升级均不会再次触发拦截。</p>
+              </div>
+            </li>
+          </ol>
+
+          <h3 data-i18n="t240" data-zh="应用内一键检查更新步骤" data-en="In-App Self-Update Steps">应用内一键检查更新步骤</h3>
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <strong data-i18n="t241" data-zh="打开设置或右上角账号菜单" data-en="Open Settings or Account Menu">打开设置或右上角账号菜单</strong>
+                <p data-i18n="t242" data-zh="进入客户端左下角「设置 → 软件版本与内部更新」，或点击右上角头像卡片的版本徽章。" data-en="Open Settings → Software Version & Updates, or click the version badge inside the top-right account menu.">进入客户端左下角「设置 → 软件版本与内部更新」，或点击右上角头像卡片的版本徽章。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <strong data-i18n="t243" data-zh="下载校验并重启应用更新" data-en="Download, Verify & Restart">下载校验并重启应用更新</strong>
+                <p data-i18n="t244" data-zh="点击「检查更新」后，MIPO 会自动拉取最新版本并通过 SHA-256 校验包体完整性；下载完成点击「立即重启应用更新」即可原地升级。" data-en="Click Check for Updates. MIPO verifies the package checksum locally, then lets you restart cleanly into the new version.">点击「检查更新」后，MIPO 会自动拉取最新版本并通过 SHA-256 校验包体完整性；下载完成点击「立即重启应用更新」即可原地升级。</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <!-- 2. Account, Settings & Admin -->
+        <section id="account" class="doc-section" data-keywords="register login guest settings admin visibility local apps disable">
+          <h2 data-i18n="t245" data-zh="2. 账号体验、精简设置与模块后台管理" data-en="2. Accounts, Streamlined Settings & Admin Management">2. 账号体验、精简设置与模块后台管理</h2>
+          <p data-i18n="t246" data-zh="MIPO 将日常设置与平台治理清晰分离，同时保留安全只读的访客入口：" data-en="MIPO keeps personal preferences clean inside Settings while moving platform governance into Admin Management:">MIPO 将日常设置与平台治理清晰分离，同时保留安全只读的访客入口：</p>
+
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <strong data-i18n="t247" data-zh="注册 / 登录与访客只读" data-en="Register, Sign In, or Preview as Guest">注册 / 登录与访客只读</strong>
+                <p data-i18n="t248" data-zh="启动 MIPO 后可使用「邮箱 + 密码」快速注册或登录；也可先点击访客入口只读浏览记忆视图、应用市场与技能市场。若点击保存记忆、安装应用或创建密钥等操作，界面会自动引导绑定邮箱登录。" data-en="Sign up with email and password or explore as a read-only Guest. Any write or token action prompts you cleanly to bind an email.">启动 MIPO 后可使用「邮箱 + 密码」快速注册或登录；也可先点击访客入口只读浏览记忆视图、应用市场与技能市场。若点击保存记忆、安装应用或创建密钥等操作，界面会自动引导绑定邮箱登录。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <strong data-i18n="t249" data-zh="精简设置页面" data-en="Focused Settings Page">精简设置页面</strong>
+                <p data-i18n="t250" data-zh="「设置」中去除了与其他主页面重复的入口，专注于外观主题（深色 / 浅色 / 跟随系统）、降低动态效果、记忆图谱星球自转速度（0.2x–3.0x）以及软件版本更新。" data-en="Settings focuses strictly on appearance theme (Dark / Light / System), reduced motion, nebula rotation speed (0.2x–3.0x), and app updates without redundant menus.">「设置」中去除了与其他主页面重复的入口，专注于外观主题（深色 / 浅色 / 跟随系统）、降低动态效果、记忆图谱星球自转速度（0.2x–3.0x）以及软件版本更新。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <strong data-i18n="t251" data-zh="在模块后台管理掌控应用与用户可见性" data-en="Manage Apps & Visibility in Admin Console">在模块后台管理掌控应用与用户可见性</strong>
+                <p data-i18n="t252" data-zh="管理员进入「后台管理」后，可在「本机应用管理」配置默认启动应用、排序置顶与启用开关——一旦将某个应用设为停用，该应用会自动从所有用户的「应用市场」列表隐藏；同时可在应用市场与技能市场配置页将官方应用和系统技能设定为「全部用户展示」或「指定用户展示」。" data-en="In Admin Management, control default startup apps, launcher ordering, and enable toggles—disabled apps vanish from the App Market automatically, and official apps/system skills can be scoped to all or specific users.">管理员进入「后台管理」后，可在「本机应用管理」配置默认启动应用、排序置顶与启用开关——一旦将某个应用设为停用，该应用会自动从所有用户的「应用市场」列表隐藏；同时可在应用市场与技能市场配置页将官方应用和系统技能设定为「全部用户展示」或「指定用户展示」。</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <!-- Editions, Storage Quota & Offline Buyout Edition -->
+        <section id="editions" class="doc-section" data-keywords="editions custom server self-hosted licensing buyout storage 500mb market offline memory rollback">
+          <h2 data-i18n="ed26" data-zh="标准版、500 MB 云空间、市场开放开关与离线买断版" data-en="Standard Edition, 500 MB Quota, Market Rollout &amp; Offline Buyout">标准版、500 MB 云空间、市场开放开关与离线买断版</h2>
+          <p data-i18n="ed27" data-zh="MIPO AI 提供「标准版」与「离线买断版」两大发行版本，兼顾云端同步、按需开放市场与纯本地/自建服务器买断场景：" data-en="MIPO AI ships in two editions—Standard Edition and Offline Buyout Edition—covering cloud sync, controlled market rollout, and local/self-hosted buyout deployments:">MIPO AI 提供「标准版」与「离线买断版」两大发行版本，兼顾云端同步、按需开放市场与纯本地/自建服务器买断场景：</p>
+
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <strong data-i18n="ed28" data-zh="标准版（每账号 500 MB 云空间 · 自动离线回退）" data-en="Standard Edition (500 MB Cloud Quota · Auto Offline Fallback)">标准版（每账号 500 MB 云空间 · 自动离线回退）</strong>
+                <p data-i18n="ed29" data-zh="每位用户默认享有 500 MB 云存储空间（含记忆、云文档与附件），点击头像即可查看空间进度；后台默认关闭升级开关（满额时提示空间已满），开启后将展示剩余空间与升级按钮。断网自动切换离线模式并通过头像外环（绿/黄/红）实时反馈连接状态。" data-en="Each user gets 500 MB default cloud storage (memories, cloud docs, and attachments) displayed in the avatar menu. With the Admin upgrade switch off by default, full storage shows a clean full notice; when enabled, it displays remaining space and an Upgrade button. Network drops fall back offline automatically with a live green/yellow/red avatar status ring.">每位用户默认享有 500 MB 云存储空间（含记忆、云文档与附件），点击头像即可查看空间进度；后台默认关闭升级开关（满额时提示空间已满），开启后将展示剩余空间与升级按钮。断网自动切换离线模式并通过头像外环（绿/黄/红）实时反馈连接状态。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <strong data-i18n="ed30" data-zh="应用市场与技能市场按需开放（全局 / 指定账号）" data-en="App Market &amp; Skill Market Rollout (Global or Per-User)">应用市场与技能市场按需开放（全局 / 指定账号）</strong>
+                <p data-i18n="ed31" data-zh="超级管理员可在后台管理中独立设置应用市场与技能市场是否展示（默认关闭），既可一键向全部用户开放，也可针对指定用户单独开放。开启后，用户端会自动弹出「上线了新功能」通知弹窗并解锁对应入口。" data-en="Super Admins independently toggle App Market and Skill Market visibility (off by default)—either globally or for specific accounts. Once enabled, the client automatically pops up a New Feature Launch modal announcing the newly opened market.">超级管理员可在后台管理中独立设置应用市场与技能市场是否展示（默认关闭），既可一键向全部用户开放，也可针对指定用户单独开放。开启后，用户端会自动弹出「上线了新功能」通知弹窗并解锁对应入口。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <strong data-i18n="ed32" data-zh="离线买断版（纯本地离线 + 自建服务器 · 无需后台配置）" data-en="Offline Buyout Edition (Local + Self-Hosted · No Backend Config)">离线买断版（纯本地离线 + 自建服务器 · 无需后台配置）</strong>
+                <p data-i18n="ed33" data-zh="作为独立买断版本发行：开箱支持纯本地永久离线使用与自建服务器自由切换，无需任何官方后台配置与 30 天重登限制；精简移除应用商店、技能商店、子应用与应用自带技能，专注加密 AI 记忆、任务与 Agent 管理。" data-en="Shipped as a standalone one-time buyout build supporting both pure local offline use and custom self-hosted servers without any backend setup or 30-day limit. Excludes App Store, Skill Store, sub-apps, and built-in app skills to stay focused on encrypted AI memory, Tasks, and Agent Management.">作为独立买断版本发行：开箱支持纯本地永久离线使用与自建服务器自由切换，无需任何官方后台配置与 30 天重登限制；精简移除应用商店、技能商店、子应用与应用自带技能，专注加密 AI 记忆、任务与 Agent 管理。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">4</span>
+              <div class="step-body">
+                <strong data-i18n="ed34" data-zh="强加密防篡改与子应用回滚默认关闭" data-en="Strong Anti-Tamper Encryption &amp; Rollback Off by Default">强加密防篡改与子应用回滚默认关闭</strong>
+                <p data-i18n="ed35" data-zh="桌面端采用 Ed25519 签名权益令牌、硬件绑定 AES-256-GCM 本地密文封装、构建期随机 256 位双向 HMAC-SHA256 IPC 握手与发布态环境变量锁定；所有子应用的版本回滚策略默认关闭，仅在管理员显式开启后才允许回滚。" data-en="Desktop enforces Ed25519 signed entitlement tokens, hardware-bound AES-256-GCM sealed storage, per-build 256-bit mutual HMAC-SHA256 IPC pairing, and release env-var lockdown. Sub-app version rollback is disabled by default until explicitly enabled by an administrator.">桌面端采用 Ed25519 签名权益令牌、硬件绑定 AES-256-GCM 本地密文封装、构建期随机 256 位双向 HMAC-SHA256 IPC 握手与发布态环境变量锁定；所有子应用的版本回滚策略默认关闭，仅在管理员显式开启后才允许回滚。</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <!-- 3. Agent Hub & Enforced MCP -->
+        <section id="mcp" class="doc-section" data-keywords="mcp agent model provider permission claude codex cursor opencode windsurf antigravity vscode trae zed">
+          <h2 data-i18n="t253" data-zh="3. Agent 管理、模型提供商与强制 MCP 策略" data-en="3. Agent Hub, Model Providers & Enforced MCP Policy">3. Agent 管理、模型提供商与强制 MCP 策略</h2>
+          <p data-i18n="t254" data-zh="「Agent 管理」整合了总览、已连接工具、MCP 连接、模型与提供商、技能、迁移、权限管理与运行日志；同时内置强制 MCP 约束确保 Agent 行为透明可靠。" data-en="Agent Management brings together overview, detected tools, MCP connections, model providers, skills & migration, permissions, and logs under an enforced MCP reliability contract.">「Agent 管理」整合了总览、已连接工具、MCP 连接、模型与提供商、技能、迁移、权限管理与运行日志；同时内置强制 MCP 约束确保 Agent 行为透明可靠。</p>
+
+          <h3 data-i18n="t255" data-zh="将本机 AI 工具接入 MIPO MCP 的操作步骤" data-en="Steps to Connect Your Local AI Tools">将本机 AI 工具接入 MIPO MCP 的操作步骤</h3>
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <strong data-i18n="t256" data-zh="进入「Agent 管理 → MCP 连接」生成连接密钥" data-en="Create a Connection in Agent Hub → MCP Connections">进入「Agent 管理 → MCP 连接」生成连接密钥</strong>
+                <p data-i18n="t257" data-zh="输入连接名称并选择授权范围（AI 记忆、内置浏览器控制、MIPO 应用控制），点击创建后会离线扫描电脑中已安装的 9 款工具并自动弹出导入向导。" data-en="Name the connection and choose its scopes (AI Memory, Browser, MIPO Apps). Creating it scans 9 local tools offline and opens the guided modal.">输入连接名称并选择授权范围（AI 记忆、内置浏览器控制、MIPO 应用控制），点击创建后会离线扫描电脑中已安装的 9 款工具并自动弹出导入向导。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <strong data-i18n="t258" data-zh="勾选「批量写入」工具或按向导引导完成配置" data-en="Batch Select or Follow Guided Setup">勾选「批量写入」工具或按向导引导完成配置</strong>
+                <p data-i18n="t259" data-zh="支持一键安全写入的工具可直接勾选导入（MIPO 会自动保留原有配置并在安全标记段落更新规则）；切换 MIPO 账号时，此前已接好的工具还会自动同步刷新凭证。" data-en="Check supported tools for safe 1-click config + rules merge without overwriting other servers; switching accounts auto-updates already-configured tools.">支持一键安全写入的工具可直接勾选导入（MIPO 会自动保留原有配置并在安全标记段落更新规则）；切换 MIPO 账号时，此前已接好的工具还会自动同步刷新凭证。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <strong data-i18n="t260" data-zh="配置大模型提供商与默认模型" data-en="Configure Model Providers & Defaults">配置大模型提供商与默认模型</strong>
+                <p data-i18n="t261" data-zh="进入「Agent 管理 → 模型与提供商」，可添加 OpenAI、Anthropic、Google Gemini、DeepSeek、OpenRouter、Ollama 或自定义预设，点击连通性测试并自动拉取模型列表，设置默认推理模型。" data-en="Open Agent Hub → Models & Providers to configure OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, Ollama, or custom endpoints, test connectivity, and pick defaults.">进入「Agent 管理 → 模型与提供商」，可添加 OpenAI、Anthropic、Google Gemini、DeepSeek、OpenRouter、Ollama 或自定义预设，点击连通性测试并自动拉取模型列表，设置默认推理模型。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">4</span>
+              <div class="step-body">
+                <strong data-i18n="t262" data-zh="设定应用权限并监控 AI 操作区" data-en="Set Per-App Permissions & Monitor AI Zone">设定应用权限并监控 AI 操作区</strong>
+                <p data-i18n="t263" data-zh="在「Agent 管理 → 权限管理」可按 Agent 与应用维度设置「允许全部」「仅只读」或「禁止操控」；运行期间可随时打开右上角 AI 操作区暂停或接管浏览器会话。" data-en="Set Allow, Read-Only, or Deny per Agent and app in Permissions; pause or resume live AI actions anytime from the top-right AI Operation Zone.">在「Agent 管理 → 权限管理」可按 Agent 与应用维度设置「允许全部」「仅只读」或「禁止操控」；运行期间可随时打开右上角 AI 操作区暂停或接管浏览器会话。</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th data-i18n="t264" data-zh="本机 AI 工具" data-en="Local AI Tool">本机 AI 工具</th>
+                  <th data-i18n="t265" data-zh="支持方式" data-en="Onboarding Support">支持方式</th>
+                  <th data-i18n="t266" data-zh="自动维护的配置目标" data-en="Managed Target">自动维护的配置目标</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Claude Code</td><td data-i18n="t267" data-zh="自动检测 + 一键批量写入" data-en="Detected + Batch Write">自动检测 + 一键批量写入</td><td data-i18n="t268" data-zh="MCP 配置与用户全局规则" data-en="MCP config & global user rules">MCP 配置与用户全局规则</td></tr>
+                <tr><td>Codex</td><td data-i18n="t267" data-zh="自动检测 + 一键批量写入" data-en="Detected + Batch Write">自动检测 + 一键批量写入</td><td data-i18n="t269" data-zh="Codex MCP 配置与全局 AGENTS 规则" data-en="Codex MCP config & global AGENTS rules">Codex MCP 配置与全局 AGENTS 规则</td></tr>
+                <tr><td>Cursor</td><td data-i18n="t267" data-zh="自动检测 + 一键批量写入" data-en="Detected + Batch Write">自动检测 + 一键批量写入</td><td data-i18n="t270" data-zh="Cursor MCP JSON 配置" data-en="Cursor MCP JSON configuration">Cursor MCP JSON 配置</td></tr>
+                <tr><td>OpenCode</td><td data-i18n="t267" data-zh="自动检测 + 一键批量写入" data-en="Detected + Batch Write">自动检测 + 一键批量写入</td><td data-i18n="t271" data-zh="OpenCode MCP 配置与 AGENTS 规则" data-en="OpenCode MCP config & AGENTS rules">OpenCode MCP 配置与 AGENTS 规则</td></tr>
+                <tr><td>Windsurf</td><td data-i18n="t267" data-zh="自动检测 + 一键批量写入" data-en="Detected + Batch Write">自动检测 + 一键批量写入</td><td data-i18n="t272" data-zh="Windsurf MCP 配置与全局规则" data-en="Windsurf MCP config & global rules">Windsurf MCP 配置与全局规则</td></tr>
+                <tr><td>Antigravity</td><td data-i18n="t267" data-zh="自动检测 + 一键批量写入" data-en="Detected + Batch Write">自动检测 + 一键批量写入</td><td data-i18n="t273" data-zh="Antigravity 双配置与下划线适配规则" data-en="Antigravity dual config & underscore tool rules">Antigravity 双配置与下划线适配规则</td></tr>
+                <tr><td>VS Code / Trae / Zed</td><td data-i18n="t274" data-zh="自动检测 + 弹窗引导接入" data-en="Detected + Guided Onboarding">自动检测 + 弹窗引导接入</td><td data-i18n="t275" data-zh="在弹窗引导下完成导入并共享规则" data-en="Guided popup import & shared rules">在弹窗引导下完成导入并共享规则</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout">
+            <strong data-i18n="t276" data-zh="强制 MCP 与异常直报规范：" data-en="Mandatory MCP & Direct Error Reporting:">强制 MCP 与异常直报规范：</strong>
+            <span data-i18n="t277" data-zh="所有已接入的 Agent 必须优先通过 mipo MCP 执行记忆、浏览器与子应用调用；当连接断开（如 MIPO 未启动、账号未登录 MIPO_SIGNED_OUT）或权限被拒绝（如 AUTH_REQUIRED、MCP_SCOPE_DENIED、APP_AI_DENIED、APP_AI_READ_ONLY）时，Agent 必须停止并直接向你报告确切错误码与授权路径，绝不静默跳过。" data-en="Connected Agents must never silently bypass MIPO MCP. On connection failure or missing permissions (MIPO_SIGNED_OUT, AUTH_REQUIRED, MCP_SCOPE_DENIED, APP_AI_DENIED, APP_AI_READ_ONLY), Agents stop immediately and report the exact error to you.">所有已接入的 Agent 必须优先通过 mipo MCP 执行记忆、浏览器与子应用调用；当连接断开（如 MIPO 未启动、账号未登录 MIPO_SIGNED_OUT）或权限被拒绝（如 AUTH_REQUIRED、MCP_SCOPE_DENIED、APP_AI_DENIED、APP_AI_READ_ONLY）时，Agent 必须停止并直接向你报告确切错误码与授权路径，绝不静默跳过。</span>
+          </div>
+        </section>
+
+        <!-- 4. Memory -->
+        <section id="memory" class="doc-section" data-keywords="memory nebula 3d graph rotation pause refresh skills migration">
+          <h2 data-i18n="t278" data-zh="4. AI 永久记忆、3D 星云控制与统一顶栏刷新" data-en="4. Permanent Memory, 3D Nebula & Unified Refresh">4. AI 永久记忆、3D 星云控制与统一顶栏刷新</h2>
+          <p data-i18n="t279" data-zh="记忆在本机使用 SQLCipher 与应用层认证加密保存，并可通过 TLS 双向同步至可信服务器以支持跨设备一致与离线未开客户端时的云端回退（非零知识存储）；多个 AI 工具写下的记忆都会标明 source_agent 并汇聚在同一星云图谱内供彼此召回与强化：" data-en="Memories are encrypted locally with SQLCipher and authenticated encryption, and sync over TLS to MIPO's trusted server for multi-device consistency and cloud fallback when the desktop client is closed (not zero-knowledge storage). Every AI tool attributes source_agent inside one unified 3D knowledge nebula:">记忆在本机使用 SQLCipher 与应用层认证加密保存，并可通过 TLS 双向同步至可信服务器以支持跨设备一致与离线未开客户端时的云端回退（非零知识存储）；多个 AI 工具写下的记忆都会标明 source_agent 并汇聚在同一星云图谱内供彼此召回与强化：</p>
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <strong data-i18n="t280" data-zh="操控全息 3D 星云与星球转速" data-en="Control the 3D Nebula & Rotation Speed">操控全息 3D 星云与星球转速</strong>
+                <p data-i18n="t281" data-zh="在「AI 记忆 → 知识图谱」右上角精简玻璃态工具栏可一键居中、开关自转、缩放与全屏；点击任意星云簇或记录节点时自转会自动暂停，取消选中即自动恢复，还可在显示设置或系统设置中将转速调为 0.2x–3.0x。" data-en="Use the top-right glass toolbar to recenter, toggle rotation, zoom, or fullscreen. Selecting a node auto-pauses rotation until deselected, with speed adjustable between 0.2x and 3.0x.">在「AI 记忆 → 知识图谱」右上角精简玻璃态工具栏可一键居中、开关自转、缩放与全屏；点击任意星云簇或记录节点时自转会自动暂停，取消选中即自动恢复，还可在显示设置或系统设置中将转速调为 0.2x–3.0x。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <strong data-i18n="t282" data-zh="浏览记忆总览、审核队列与统一刷新" data-en="Explore Overview, Review Queue & Top Refresh">浏览记忆总览、审核队列与统一刷新</strong>
+                <p data-i18n="t283" data-zh="「记忆总览」完整呈现探索入口与 MCP 工具清单；整个平台与子应用已去除重复内部刷新按钮，在任意模块直接点击窗口顶栏刷新图标即可更新当前数据。" data-en="Overview scrolls cleanly through exploration cards and MCP tools. Every module shares the single top window-bar refresh action.">「记忆总览」完整呈现探索入口与 MCP 工具清单；整个平台与子应用已去除重复内部刷新按钮，在任意模块直接点击窗口顶栏刷新图标即可更新当前数据。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <strong data-i18n="t284" data-zh="在「Agent 管理」中维护个人技能与迁移备份" data-en="Manage Skills & Migration Inside Agent Hub">在「Agent 管理」中维护个人技能与迁移备份</strong>
+                <p data-i18n="t285" data-zh="原有的「技能」管理与档案「迁移（导出/导入）」已统一收纳到「Agent 管理」导航下，方便与连接设置协同维护。" data-en="Personal Skills and Migration (import/export) now live under Agent Management alongside your tool configurations.">原有的「技能」管理与档案「迁移（导出/导入）」已统一收纳到「Agent 管理」导航下，方便与连接设置协同维护。</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <!-- 5. App Market & Modular Apps -->
+        <section id="apps" class="doc-section" data-keywords="app market modular apps install update rollback shortcuts permissions standalone">
+          <h2 data-i18n="t286" data-zh="5. 应用市场与模块化子应用使用步骤" data-en="5. App Market &amp; Modular Sub-Apps Guide">5. 应用市场与模块化子应用使用步骤</h2>
+          <p data-i18n="t287" data-zh="在顶部进入「应用市场」或「应用启动器」，即可按需浏览、安装、升级与管理 MIPO 生态中的扩展子应用（若管理员将应用设为禁用或限制可见范围，应用市场会自动隐藏）：" data-en="Open App Market or App Launcher in the top bar to browse, install, update, and manage modular sub-apps on demand (disabled or restricted apps are hidden automatically):">在顶部进入「应用市场」或「应用启动器」，即可按需浏览、安装、升级与管理 MIPO 生态中的扩展子应用（若管理员将应用设为禁用或限制可见范围，应用市场会自动隐藏）：</p>
+
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <strong data-i18n="t288" data-zh="在「应用市场」按需安装与更新子应用" data-en="Install & Update Sub-Apps On Demand">在「应用市场」按需安装与更新子应用</strong>
+                <p data-i18n="t289" data-zh="进入「应用市场」查看当前可用的官方或第三方子应用，一键校验下载并安装；后续可在「已安装」页签中一键升级、回滚版本或卸载。" data-en="Browse available official or third-party sub-apps in App Market for verified one-click installation, then update, roll back, or uninstall anytime from Installed.">进入「应用市场」查看当前可用的官方或第三方子应用，一键校验下载并安装；后续可在「已安装」页签中一键升级、回滚版本或卸载。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <strong data-i18n="t290" data-zh="按应用配置 AI 权限与隔离范围" data-en="Configure Per-App AI Permissions">按应用配置 AI 权限与隔离范围</strong>
+                <p data-i18n="t291" data-zh="每个子应用均采用独立数据隔离；如需允许外部 AI 工具操作已安装子应用，前往「Agent 管理 → 权限管理」按应用单独设置「允许 / 仅只读 / 禁止」。" data-en="Each sub-app isolates its own data. To let external AI tools operate an installed app, set Allow, Read-Only, or Deny per app under Agent Management → Permissions.">每个子应用均采用独立数据隔离；如需允许外部 AI 工具操作已安装子应用，前往「Agent 管理 → 权限管理」按应用单独设置「允许 / 仅只读 / 禁止」。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <strong data-i18n="t322" data-zh="创建独立桌面快捷方式" data-en="Create Standalone App Shortcuts">创建独立桌面快捷方式</strong>
+                <p data-i18n="t323" data-zh="在已安装应用中点击菜单即可创建独立快捷方式（或直接在独立窗口中启动某款应用），方便日常如独立软件般一键直达。" data-en="Create a standalone shortcut for any installed app right from its card menu to launch it directly as an independent window.">在已安装应用中点击菜单即可创建独立快捷方式（或直接在独立窗口中启动某款应用），方便日常如独立软件般一键直达。</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="callout" data-i18n="t321" data-zh="具体可用应用取决于系统平台、安装状态和管理员授权范围。" data-en="Available apps depend on your platform, installation status, and administrator permissions.">具体可用应用取决于系统平台、安装状态和管理员授权范围。</div>
+        </section>
+
+        <!-- 6. Skills -->
+        <section id="skills" class="doc-section" data-keywords="skill market installed builtin curated assembler SKILL.md">
+          <h2 data-i18n="t324" data-zh="6. 四栏技能市场与组合步骤" data-en="6. 4-Tab Skill Market & Workflow Assembler">6. 四栏技能市场与组合步骤</h2>
+          <p data-i18n="t325" data-zh="顶部导航进入「技能市场」，可在四栏标签中完成技能查找、安装、应用自带查看与复合组装：" data-en="Open Skill Market from the top bar to browse four dedicated tabs covering every stage of agent skill curation:">顶部导航进入「技能市场」，可在四栏标签中完成技能查找、安装、应用自带查看与复合组装：</p>
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <strong data-i18n="t326" data-zh="「已安装技能」统一查看与管理" data-en="Review & Uninstall in Installed Skills">「已安装技能」统一查看与管理</strong>
+                <p data-i18n="t327" data-zh="进入第一个标签查看账号下所有已启用或安装的技能详情、适用场景与来源，支持随时卸载或跳转编辑。" data-en="Inspect all synced and installed skills, review details and origins, or uninstall entries cleanly.">进入第一个标签查看账号下所有已启用或安装的技能详情、适用场景与来源，支持随时卸载或跳转编辑。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <strong data-i18n="t328" data-zh="在「精选技能」与「应用自带」中发现能力" data-en="Browse Curated & App Built-In Tabs">在「精选技能」与「应用自带」中发现能力</strong>
+                <p data-i18n="t329" data-zh="浏览精选目录，先查看来源、触发条件、输入、步骤与验证方式，再按需安装；也可在「应用自带」查看各应用附带的技能。" data-en="Browse the curated catalog, review each skill’s source, triggers, inputs, steps and validation, then install it; browse app-provided skills separately.">浏览精选目录，先查看来源、触发条件、输入、步骤与验证方式，再按需安装；也可在「应用自带」查看各应用附带的技能。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <strong data-i18n="t330" data-zh="在「技能组装台」合成复合工作流" data-en="Synthesize Workflows in Skill Assembler">在「技能组装台」合成复合工作流</strong>
+                <p data-i18n="t331" data-zh="勾选多项技能并排列优先级、补充项目约定，直接保存至个人记忆技能库或导出规范化的 SKILL.md 文件。" data-en="Check multiple skills, order phases, add custom constraints, and save straight to your memory skill vault or export SKILL.md.">勾选多项技能并排列优先级、补充项目约定，直接保存至个人记忆技能库或导出规范化的 SKILL.md 文件。</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <!-- 7. App Spec v2 -->
+        <section id="app-spec" class="doc-section" data-keywords="spec v2 mipo-app.json mipoapp schema_version permissions mipo-app-control-v1">
+          <h2 data-i18n="t332" data-zh="7. 第三方开放规范：MIPO App Spec v2" data-en="7. Open Developer Spec: MIPO App Spec v2">7. 第三方开放规范：MIPO App Spec v2</h2>
+          <p data-i18n="t333" data-zh="开发者遵循 MIPO App Spec v2 制作应用包目录后，可直接在桌面端内通过向导完成全流程上架：" data-en="Prepare your app folder according to MIPO App Spec v2 and follow the built-in Developer Workbench steps inside MIPO Desktop:">开发者遵循 MIPO App Spec v2 制作应用包目录后，可直接在桌面端内通过向导完成全流程上架：</p>
+
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th data-i18n="t334" data-zh="清单规范项" data-en="Manifest Item">清单规范项</th>
+                  <th data-i18n="t335" data-zh="说明" data-en="Specification">说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>schema_version</code></td><td data-i18n="t336" data-zh="固定设为数字 2" data-en="Must equal integer 2">固定设为数字 2</td></tr>
+                <tr><td><code>id</code> &amp; <code>version</code></td><td data-i18n="t337" data-zh="唯一反向域名标识（如 com.example.tool）与三段式版本号" data-en="Unique reverse-DNS ID and semver string">唯一反向域名标识（如 com.example.tool）与三段式版本号</td></tr>
+                <tr><td><code>runtime</code> &amp; <code>entry</code></td><td data-i18n="t338" data-zh="支持可视化模块、本地网页 (web) 或独立可执行程序，入口须为包内相对路径且禁止符号链接" data-en="Supports visual modules, local web, or standalone executables with safe relative entry and no symlinks">支持可视化模块、本地网页 (web) 或独立可执行程序，入口须为包内相对路径且禁止符号链接</td></tr>
+                <tr><td><code>permissions</code></td><td data-i18n="t339" data-zh="仅允许最小白名单子集：files / clipboard / network / cloud / memory / automation" data-en="Whitelisted subset only: files, clipboard, network, cloud, memory, automation">仅允许最小白名单子集：files / clipboard / network / cloud / memory / automation</td></tr>
+                <tr><td><code>automation</code></td><td data-i18n="t340" data-zh="可选声明 mipo-app-control-v1 动作列表与读写属性，接入 Agent 权限管理" data-en="Optional mipo-app-control-v1 action declarations integrated with Agent Permissions">可选声明 mipo-app-control-v1 动作列表与读写属性，接入 Agent 权限管理</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <strong data-i18n="t341" data-zh="准备清单与资源目录" data-en="Prepare Manifest & App Files">准备清单与资源目录</strong>
+                <p data-i18n="t342" data-zh="在项目根目录放置声明上述字段的清单文件及入口代码，确保包内不包含越界路径与未声明权限。" data-en="Place your manifest and app files cleanly inside one directory with valid permissions and entry path.">在项目根目录放置声明上述字段的清单文件及入口代码，确保包内不包含越界路径与未声明权限。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <strong data-i18n="t343" data-zh="在「应用市场 → 开发者工作台」本地校验并测试安装" data-en="Validate & Test Install Locally">在「应用市场 → 开发者工作台」本地校验并测试安装</strong>
+                <p data-i18n="t344" data-zh="进入桌面端「应用市场」，打开开发者工作台选择本地目录运行内置规范校验并安装到本机试跑，确认交互和 AI 权限提示符合预期。" data-en="Open App Market → Developer Workbench, pick your directory to run validation and install locally for testing.">进入桌面端「应用市场」，打开开发者工作台选择本地目录运行内置规范校验并安装到本机试跑，确认交互和 AI 权限提示符合预期。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <strong data-i18n="t345" data-zh="打包 .mipoapp 并提交商店审核" data-en="Package .mipoapp & Submit">打包 .mipoapp 并提交商店审核</strong>
+                <p data-i18n="t346" data-zh="确认测试无误后由开发者工作台生成完整签名摘要的 .mipoapp 包，在线提交审核；通过后即会签发进入官方应用目录。" data-en="Generate the .mipoapp archive with SHA-256 verification and submit for marketplace review.">确认测试无误后由开发者工作台生成完整签名摘要的 .mipoapp 包，在线提交审核；通过后即会签发进入官方应用目录。</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <!-- 8. FAQ -->
+        <section id="faq" class="doc-section" data-keywords="faq troubleshoot mcp permission denied signed out hidden disabled app market">
+          <h2 data-i18n="t215" data-zh="8. 常见问题排障 FAQ" data-en="8. Troubleshooting FAQ">8. 常见问题排障 FAQ</h2>
+
+          <h3 data-i18n="t347" data-zh="Q: 为什么 Agent 返回了 AUTH_REQUIRED / MIPO_SIGNED_OUT / MCP_SCOPE_DENIED 等错误？" data-en="Q: Why did my Agent report AUTH_REQUIRED, MIPO_SIGNED_OUT, or MCP_SCOPE_DENIED?">Q: 为什么 Agent 返回了 AUTH_REQUIRED / MIPO_SIGNED_OUT / MCP_SCOPE_DENIED 等错误？</h3>
+          <p data-i18n="t348" data-zh="这是 MIPO 强制 MCP 策略在保护你的数据安全：Agent 遇到未连接、目标电脑 MIPO 未登录、或该连接未勾选对应作用域/应用权限（如 APP_AI_DENIED / APP_AI_READ_ONLY）时，会停止执行并直接把精确原因告诉你。请打开 MIPO 登录对应账号，或前往「Agent 管理 → MCP 连接 / 权限管理」开启对应权限后让 Agent 重试。" data-en="MIPO enforces direct error reporting instead of silent workarounds. Open MIPO and sign in to the matching account, or enable the required scope/app permission in Agent Management → MCP Connections / Permissions, then ask your Agent to retry.">这是 MIPO 强制 MCP 策略在保护你的数据安全：Agent 遇到未连接、目标电脑 MIPO 未登录、或该连接未勾选对应作用域/应用权限（如 APP_AI_DENIED / APP_AI_READ_ONLY）时，会停止执行并直接把精确原因告诉你。请打开 MIPO 登录对应账号，或前往「Agent 管理 → MCP 连接 / 权限管理」开启对应权限后让 Agent 重试。</p>
+
+          <h3 data-i18n="t349" data-zh="Q: 为什么以前在「设置」里看到的本机应用管理、或者停用的应用在「应用市场」里找不到了？" data-en="Q: Where did Local App Management move, and why are disabled apps absent from the App Market?">Q: 为什么以前在「设置」里看到的本机应用管理、或者停用的应用在「应用市场」里找不到了？</h3>
+          <p data-i18n="t350" data-zh="「本机应用管理」（默认启动应用、启用开关、启动器排序）已统一迁至「后台管理 → 模块后台管理」下；任何被设为不启用的应用会实时在「应用市场」中隐藏不展示，重新启用后立即恢复显示。" data-en="Local App Management moved into Admin Management; any app toggled off immediately hides from both Installed and Catalog tabs in App Market until re-enabled.">「本机应用管理」（默认启动应用、启用开关、启动器排序）已统一迁至「后台管理 → 模块后台管理」下；任何被设为不启用的应用会实时在「应用市场」中隐藏不展示，重新启用后立即恢复显示。</p>
+
+          <h3 data-i18n="t351" data-zh="Q: 一键写入配置或切换账号自动同步会覆盖我其他 MCP 服务吗？" data-en="Q: Will batch setup or account-switch sync overwrite my other MCP servers?">Q: 一键写入配置或切换账号自动同步会覆盖我其他 MCP 服务吗？</h3>
+          <p data-i18n="t352" data-zh="不会。所有读写操作仅作用于 mipo 键及规则标记区间，你原有的其他 MCP 服务与自定义规范都会完整保留；且切换 MIPO 账号时只会更新此前已经接入过 MIPO 的工具。" data-en="No. Writes touch only the mipo key and delimited rule markers, preserving every existing MCP server and custom instruction. Account-switch sync only updates previously configured tools.">不会。所有读写操作仅作用于 mipo 键及规则标记区间，你原有的其他 MCP 服务与自定义规范都会完整保留；且切换 MIPO 账号时只会更新此前已经接入过 MIPO 的工具。</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-top-row">
+        <a class="brand" href="/" style="font-size:14.5px;">
+          <img src="/assets/mipo-logo.png" alt="MIPO" width="22" height="22" style="border-radius:6px;" />
+          <span>MIPO</span>
+        </a>
+        <div class="footer-links">
+          <a href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-i18n="navOpenSource" data-zh="开源仓库" data-en="Open Source">开源仓库</a>
+          <a href="/" data-i18n="t354" data-zh="返回首页" data-en="Back Home">返回首页</a>
+          <a href="/guide.html" data-i18n="t200" data-zh="快速上手" data-en="Quick Start">快速上手</a>
+          <a href="/buy.html" data-i18n="navPricing" data-zh="获取授权" data-en="Licensing">获取授权</a>
+          <a href="/selfhost.html" data-i18n="navSelfhost" data-zh="私有部署" data-en="Self-Host">私有部署</a>
+          <a href="/privacy.html" data-i18n="t201" data-zh="隐私与安全" data-en="Privacy">隐私与安全</a>
+          <a href="/#downloads" data-i18n="t355" data-zh="下载客户端" data-en="Downloads">下载客户端</a>
+        </div>
+      </div>
+      <div class="footer-copyright" data-i18n="feFooterCopy" data-zh="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)" data-en="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)">Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)</div>
+    </div>
+  </footer>
+
+  <script src="/app.js?v=4.3.5" defer></script>
+  <script src="/docs.js?v=4.3.5" defer></script>
+</body>
+</html>

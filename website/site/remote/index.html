@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0E1529">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MIPO Remote">
+  <title>MIPO 远程控制台 · Mobile PWA</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/mipo-logo.png">
+  <link rel="manifest" href="/remote/manifest.webmanifest">
+  <link rel="stylesheet" href="/remote/remote.css?v=dev">
+</head>
+<body>
+  <!-- Auth Screen -->
+  <main id="authScreen" class="auth-screen">
+    <section class="auth-card">
+      <div class="brand-row">
+        <div class="brand-logo"><img src="/assets/mipo-logo.png" alt="MIPO"></div>
+        <div>
+          <h1 class="brand-title">MIPO 远程控制台</h1>
+          <p class="brand-sub">手机 / 浏览器随时遥控电脑上的 AI Agent 与终端</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="authTabPwd" type="button" class="auth-tab active">密码登录</button>
+        <button id="authTabCode" type="button" class="auth-tab">邮箱验证码</button>
+      </div>
+
+      <div id="authError" class="auth-err hidden"></div>
+
+      <form id="authForm">
+        <div class="field">
+          <label for="authEmail">MIPO 账号邮箱</label>
+          <input id="authEmail" class="input" type="email" autocomplete="username" placeholder="you@example.com" required>
+        </div>
+
+        <div id="pwdField" class="field">
+          <label for="authPassword">密码</label>
+          <input id="authPassword" class="input" type="password" autocomplete="current-password" placeholder="输入账号密码">
+        </div>
+
+        <div id="codeField" class="field hidden">
+          <label for="authCode">6 位邮箱验证码</label>
+          <div class="code-row">
+            <input id="authCode" class="input" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="输入验证码">
+            <button id="sendCodeBtn" type="button" class="btn">获取验证码</button>
+          </div>
+        </div>
+
+        <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-block">登录并连接我的电脑</button>
+      </form>
+
+      <details class="server-toggle">
+        <summary>自建服务器设置（官方账号无需填写）</summary>
+        <div class="field" style="margin-top:8px;">
+          <label for="customServerInput">服务器地址（例如 https://mipo.yourdomain.com）</label>
+          <input id="customServerInput" class="input" type="url" placeholder="默认使用当前站点官方服务">
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- Main Remote Control Shell -->
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <select id="deviceSelect" class="device-select" aria-label="选择在线电脑"></select>
+      <span id="streamPill" class="pill"><span class="dot"></span><span id="streamPillText">连接中</span></span>
+      <button id="refreshDevicesBtn" type="button" class="btn btn-sm" title="刷新设备">↻</button>
+      <button id="notifBtn" type="button" class="btn btn-sm" title="开启任务完成与审批推送提醒">🔔</button>
+      <button id="signOutBtn" type="button" class="btn btn-sm" title="退出登录">退出</button>
+    </header>
+
+    <div class="ctx-bar">
+      <span id="branchPill" class="pill accent hidden">🌿 <span id="branchText"></span></span>
+      <input id="projectDirInput" class="ctx-path" type="text" placeholder="远程项目目录路径…">
+      <select id="recentProjectsSelect" class="btn btn-sm" style="max-width:130px;" aria-label="近期项目">
+        <option value="">近期项目</option>
+      </select>
+    </div>
+
+    <div id="statusBanner" class="banner hidden">
+      <span id="statusBannerText" class="banner-text"></span>
+      <button id="closeBannerBtn" type="button" class="btn btn-sm">✕</button>
+    </div>
+
+    <div class="stage-wrap">
+      <!-- Tab 1: Structured Streaming Agent Chat -->
+      <section id="stageAgent" class="stage">
+        <div class="subbar">
+          <select id="agentSelect" class="btn btn-sm" aria-label="选择 AI Agent">
+            <option value="claude-code">Claude Code</option>
+            <option value="codex">Codex CLI</option>
+            <option value="opencode">OpenCode (ACP)</option>
+            <option value="gemini">Gemini CLI (ACP)</option>
+          </select>
+          <button id="worktreeToggleBtn" type="button" class="btn btn-sm" title="在独立 Git Worktree 分支中隔离运行">🌿 隔离 Worktree</button>
+          <span id="agentStatusPill" class="pill hidden">执行中…</span>
+          <button id="agentNewBtn" type="button" class="btn btn-sm">+ 新会话</button>
+          <button id="agentStopBtn" type="button" class="btn btn-sm btn-danger hidden">■ 停止</button>
+        </div>
+
+        <div id="permStack" class="perm-stack hidden"></div>
+
+        <div id="agentTimeline" class="timeline">
+          <div class="empty-card">
+            <h3>远程 Agent 已就绪</h3>
+            <p>支持 Claude Code / Codex / OpenCode / Gemini CLI 流式输出与远程权限一键审批，无需电脑开启屏幕录制权限，锁屏也能运行。</p>
+          </div>
+        </div>
+
+        <div class="composer">
+          <textarea id="agentInput" rows="1" placeholder="输入任务指令（支持手机语音输入）…"></textarea>
+          <button id="agentSendBtn" type="button" class="btn btn-primary">发送</button>
+        </div>
+      </section>
+
+      <!-- Tab 2: Git Worktree & Diff Review -->
+      <section id="stageDiff" class="stage hidden">
+        <div class="subbar">
+          <button id="diffRefreshBtn" type="button" class="btn btn-sm btn-primary">↻ 刷新状态与 Diff</button>
+          <button id="wtCreateBtn" type="button" class="btn btn-sm">+ 新建隔离 Worktree</button>
+          <span id="diffStatsPill" class="pill hidden"></span>
+        </div>
+
+        <div class="diff-scroll">
+          <div class="section-box">
+            <div class="section-head">
+              <span class="section-title">Git Worktrees（并行任务隔离区）</span>
+            </div>
+            <div id="wtList" class="wt-list">
+              <div style="color:var(--muted);font-size:12px;">点击「刷新状态与 Diff」加载当前仓库 Worktree 列表</div>
+            </div>
+          </div>
+
+          <div class="section-box">
+            <div class="section-head">
+              <span class="section-title">变更文件</span>
+              <span id="changedCountText" style="font-size:11px;color:var(--muted);"></span>
+            </div>
+            <div id="fileChips" class="file-chips"></div>
+          </div>
+
+          <div class="section-box" style="flex:1;display:flex;flex-direction:column;">
+            <div class="section-head">
+              <span class="section-title">Unified Diff 审查</span>
+              <span id="diffFileLabel" style="font-family:var(--mono);font-size:11px;color:var(--muted);">全部变更</span>
+            </div>
+            <div id="diffViewer" class="diff-view">暂无代码变更</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Interactive PTY Terminal -->
+      <section id="stageTerminal" class="stage hidden">
+        <div class="subbar">
+          <select id="ptySelect" class="btn btn-sm" style="max-width:160px;" aria-label="选择终端会话">
+            <option value="">未打开终端</option>
+          </select>
+          <button id="ptyNewShellBtn" type="button" class="btn btn-sm btn-primary">+ Shell</button>
+          <button id="ptyNewClaudeBtn" type="button" class="btn btn-sm">Claude</button>
+          <button id="ptyNewCodexBtn" type="button" class="btn btn-sm">Codex</button>
+          <button id="ptyCloseBtn" type="button" class="btn btn-sm btn-danger hidden">关闭</button>
+        </div>
+
+        <pre id="termOutput" class="term-out">// 点击上方「+ Shell」启动持久 PTY 远程终端（macOS / Windows ConPTY / Linux / WSL）</pre>
+
+        <div class="vkey-bar">
+          <button type="button" class="btn btn-sm btn-danger" data-vkey="ctrl_c">Ctrl+C</button>
+          <button type="button" class="btn btn-sm" data-vkey="ctrl_d">Ctrl+D</button>
+          <button type="button" class="btn btn-sm" data-vkey="esc">Esc</button>
+          <button type="button" class="btn btn-sm" data-vkey="tab">Tab</button>
+          <button type="button" class="btn btn-sm" data-vkey="up">↑</button>
+          <button type="button" class="btn btn-sm" data-vkey="down">↓</button>
+          <button type="button" class="btn btn-sm" data-vkey="enter">Enter</button>
+          <button id="termClearBtn" type="button" class="btn btn-sm">清空</button>
+        </div>
+
+        <div class="composer">
+          <textarea id="termInput" rows="1" placeholder="输入命令发送到远程 PTY…"></textarea>
+          <button id="termSendBtn" type="button" class="btn btn-primary">执行</button>
+        </div>
+      </section>
+
+      <!-- Tab 4: Live Screen / Window Control -->
+      <section id="stageScreen" class="stage hidden">
+        <div class="subbar">
+          <select id="screenTargetSelect" class="btn btn-sm" aria-label="选择画面目标">
+            <option value="desktop">全屏桌面</option>
+            <option value="codex">Codex</option>
+            <option value="antigravity">Antigravity</option>
+            <option value="cursor">Cursor</option>
+            <option value="claude-code">Claude Code</option>
+          </select>
+          <button id="screenStreamBtn" type="button" class="btn btn-sm">▶ 实时流</button>
+          <button id="screenSnapBtn" type="button" class="btn btn-sm btn-primary">📷 刷新</button>
+          <button id="screenQualityBtn" type="button" class="btn btn-sm">省流 720p</button>
+          <span id="screenMetaPill" class="pill hidden"></span>
+        </div>
+
+        <div id="screenCanvasWrap" class="screen-canvas-wrap">
+          <img id="screenImg" class="screen-img hidden" alt="Remote Screen">
+          <div id="screenEmpty" class="empty-card">
+            <h3>远程画面直控</h3>
+            <p>点击「📷 刷新」或「▶ 实时流」查看远程桌面/应用窗口，轻触画面即可模拟远程点击，静止时 0 KB/s。</p>
+          </div>
+        </div>
+
+        <div class="vkey-bar">
+          <button type="button" class="btn btn-sm" data-wkey="enter">Enter</button>
+          <button type="button" class="btn btn-sm btn-danger" data-wkey="escape">Esc</button>
+          <button type="button" class="btn btn-sm" data-wkey="undo">撤销</button>
+          <button type="button" class="btn btn-sm" data-wkey="new_chat">+ 新对话</button>
+        </div>
+
+        <div class="composer">
+          <textarea id="screenTextInput" rows="1" placeholder="向远程当前窗口输入文字并回车…"></textarea>
+          <button id="screenSendTextBtn" type="button" class="btn btn-primary">输入</button>
+        </div>
+      </section>
+    </div>
+
+    <nav class="bottom-nav" aria-label="主导航">
+      <button type="button" class="nav-btn active" data-tab="agent">
+        <span class="ico">🤖</span><span>Agent</span>
+        <span id="agentPermBadge" class="nav-badge hidden">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="diff">
+        <span class="ico">🌿</span><span>Diff</span>
+        <span id="diffCountBadge" class="nav-badge hidden" style="background:var(--accent);">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="terminal">
+        <span class="ico">⌨️</span><span>终端</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="screen">
+        <span class="ico">🖥️</span><span>画面</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="/remote/remote.js?v=dev"></script>
+</body>
+</html>

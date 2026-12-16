@@ -45,7 +45,8 @@ function foreground(method, params, window) {
         || params.operation === "admin.billingRefundOrder"
     )) return false;
     if (method === "apps.marketplace.catalog" && window && window.activePage !== "apps.market") return false;
-    // Background tray summary (`center.day`) should never flash a loading overlay on non-day pages.
+    // Background tray summary (`center.day`) and Platform Home background stats should never flash a loading overlay.
+    if (window && window.activePage === "platform.home" && method === "memory.call") return false;
     if (method === "memory.call" && params && params.tool === "center.day"
         && window && window.activePage !== "memory.day") return false;
     // These requests have their own dialog/detail indicator.

@@ -39,7 +39,6 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 148
         elevated: true
-        radius: 14
 
         ColumnLayout {
             anchors.centerIn: parent
@@ -71,10 +70,12 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
+    GridLayout {
         visible: root.page.filteredInstalledSkills().length > 0
         Layout.fillWidth: true
-        spacing: 10
+        columns: root.width >= 860 ? 2 : 1
+        columnSpacing: 12
+        rowSpacing: 12
 
         Repeater {
             model: root.page.filteredInstalledSkills()
@@ -83,10 +84,11 @@ ColumnLayout {
                 required property var modelData
                 readonly property string skillStatus: String(modelData.status || "candidate")
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.max(80, instRow.implicitHeight + 28)
+                Layout.fillHeight: true
+                Layout.preferredWidth: 1
+                implicitHeight: instCardCol.implicitHeight + 28
                 elevated: true
                 hovered: instMouse.containsMouse
-                radius: 14
 
                 MouseArea {
                     id: instMouse
@@ -96,93 +98,111 @@ ColumnLayout {
                     onClicked: root.page.openSkillPreview(instSkillCard.modelData)
                 }
 
-                RowLayout {
-                    id: instRow
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 16
-                    spacing: 14
+                ColumnLayout {
+                    id: instCardCol
+                    anchors.fill: parent
+                    anchors.margins: 14
+                    spacing: 10
 
-                    Rectangle {
-                        Layout.preferredWidth: 44
-                        Layout.preferredHeight: 44
-                        radius: 12
-                        color: themeManager.colors.accentSurface
-                        border.width: 1
-                        border.color: themeManager.colors.accentBorder
-                        Icon { anchors.centerIn: parent; name: "toolbox"; size: 19; color: themeManager.colors.accent }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 12
+
+                        Rectangle {
+                            Layout.preferredWidth: 38
+                            Layout.preferredHeight: 38
+                            radius: 10
+                            color: themeManager.colors.accentSurface
+                            border.width: 1
+                            border.color: themeManager.colors.accentBorder
+                            Icon { anchors.centerIn: parent; name: "toolbox"; size: 17; color: themeManager.colors.accent }
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            Flow {
+                                Layout.fillWidth: true
+                                spacing: 6
+                                Label {
+                                    text: String(instSkillCard.modelData.name || "")
+                                    color: themeManager.colors.text
+                                    font.pixelSize: 14
+                                    font.bold: true
+                                    height: 20
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                                MipoBadge {
+                                    text: instSkillCard.skillStatus
+                                    tone: instSkillCard.skillStatus === "verified" ? "success" : (instSkillCard.skillStatus === "deprecated" ? "danger" : "info")
+                                    dot: true
+                                    compact: true
+                                }
+                                MipoBadge {
+                                    text: root.page.skillOriginLabel(instSkillCard.modelData.origin)
+                                    tone: "neutral"
+                                    compact: true
+                                }
+                                MipoBadge {
+                                    visible: Boolean(instSkillCard.modelData.source_agent)
+                                    text: String(instSkillCard.modelData.source_agent || "")
+                                    tone: "accent"
+                                    compact: true
+                                }
+                            }
+                        }
                     }
 
-                    ColumnLayout {
+                    Label {
                         Layout.fillWidth: true
-                        spacing: 4
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                        color: themeManager.colors.muted
+                        font.pixelSize: 12
+                        text: String(instSkillCard.modelData.description || qsTr("暂无描述"))
+                    }
 
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 8
-                            Label {
-                                text: String(instSkillCard.modelData.name || "")
-                                color: themeManager.colors.text
-                                font.pixelSize: 15
-                                font.bold: true
-                            }
-                            MipoBadge {
-                                text: instSkillCard.skillStatus
-                                tone: instSkillCard.skillStatus === "verified" ? "success" : (instSkillCard.skillStatus === "deprecated" ? "danger" : "info")
-                                dot: true
-                                compact: true
-                            }
-                            MipoBadge {
-                                text: root.page.skillOriginLabel(instSkillCard.modelData.origin)
-                                tone: "neutral"
-                                compact: true
-                            }
-                            MipoBadge {
-                                visible: Boolean(instSkillCard.modelData.source_agent)
-                                text: String(instSkillCard.modelData.source_agent || "")
-                                tone: "accent"
-                                compact: true
-                            }
-                            Item { Layout.fillWidth: true }
-                        }
+                    Label {
+                        visible: Boolean(instSkillCard.modelData.localPath)
+                        Layout.fillWidth: true
+                        elide: Text.ElideMiddle
+                        color: themeManager.colors.faint
+                        font.pixelSize: 11
+                        text: qsTr("保存位置：") + String(instSkillCard.modelData.localPath || "")
+                    }
 
-                        Label {
-                            Layout.fillWidth: true
-                            wrapMode: Text.WordWrap
-                            color: themeManager.colors.muted
-                            font.pixelSize: 12
-                            text: String(instSkillCard.modelData.description || qsTr("暂无描述"))
-                        }
+                    Item { Layout.fillHeight: true }
 
-                        Label {
-                            visible: Boolean(instSkillCard.modelData.localPath)
-                            Layout.fillWidth: true
-                            elide: Text.ElideMiddle
-                            color: themeManager.colors.faint
-                            font.pixelSize: 11
-                            text: qsTr("保存位置：") + String(instSkillCard.modelData.localPath || "")
-                        }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 1
+                        color: themeManager.colors.borderSubtle
                     }
 
                     RowLayout {
+                        Layout.fillWidth: true
                         spacing: 8
                         MipoButton {
                             visible: Boolean(instSkillCard.modelData.localPath)
-                            implicitHeight: 32
+                            flat: true
+                            implicitHeight: 28
+                            cornerRadius: 8
                             iconName: "folder"
                             text: qsTr("打开目录")
                             onClicked: root.page.openSkillsRootDirectory(String(instSkillCard.modelData.localPath || ""))
                         }
+                        Item { Layout.fillWidth: true }
                         MipoButton {
-                            implicitHeight: 32
+                            implicitHeight: 28
+                            cornerRadius: 8
                             text: qsTr("预览本地技能")
                             onClicked: root.page.openSkillPreview(instSkillCard.modelData)
                         }
                         MipoButton {
                             visible: instSkillCard.modelData.removable !== false
-                            implicitHeight: 32
+                            implicitHeight: 28
+                            cornerRadius: 8
                             variant: "danger"
                             text: qsTr("卸载")
                             onClicked: root.page.uninstallInstalledSkill(instSkillCard.modelData)

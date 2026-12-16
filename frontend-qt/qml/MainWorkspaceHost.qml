@@ -8,6 +8,7 @@ WorkspacePages {
     activePage: mainWindow.activePage
     activeEmbeddedApp: mainWindow.activeEmbeddedApp
     returnEmbeddedApp: mainWindow.returnEmbeddedApp
+    appListRevision: mainWindow.appListRevision
     overlayOpen: mainWindow.anyOverlayOpen || mainWindow.aiZoneOpen
     aiControlPaused: mainWindow.aiControlPaused
     aiControlStopped: mainWindow.aiControlStopped
@@ -111,6 +112,7 @@ WorkspacePages {
 
     onOnboardingOpenRequested: mainWindow.onboardingGuideActive = true
     onOnboardingDismissRequested: mainWindow.onboardingGuideActive = false
+    onAppearanceSettingsRequested: { mainWindow.aiZoneOpen = false; mainWindow.settingsInitialSection = "appearance"; mainWindow.selectRoute("settings"); }
     onBindEmailRequested: function(reason) { mainWindow.requireSignedInForAction(reason); }
     onLicenseSettingsRequested: mainWindow.openLicenseSettings()
     onSyncNowRequested: mainWindow.syncCloudNow()

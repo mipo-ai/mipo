@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MIPO 隐私与安全政策</title>
+  <meta name="description" content="MIPO AI 的安全架构说明：记忆数据处理、Agent 管理、MCP 权限与远程会话控制。" />
+  <meta name="robots" content="index,follow" />
+  <meta name="applicable-device" content="pc,mobile" />
+  <link rel="canonical" href="https://mipo.aivora.win/privacy.html" />
+  <meta property="og:url" content="https://mipo.aivora.win/privacy.html" />
+  <meta property="og:image" content="https://mipo.aivora.win/assets/og-cover.png" />
+  <link rel="icon" type="image/png" href="/assets/mipo-logo.png" />
+  <link rel="stylesheet" href="/styles.css?v=4.3.5" />
+</head>
+<body
+  data-i18n-title="t372" data-title-zh="MIPO 隐私与安全政策"
+  data-title-en="MIPO Privacy &amp; Security Policy"
+  data-i18n-desc="t373" data-desc-zh="MIPO AI 的安全架构说明：记忆数据处理、Agent 管理、MCP 权限与远程会话控制。"
+  data-desc-en="MIPO AI security architecture: encrypted memory handling, offline local Agent detection, mandatory MCP permissions, and isolated device relays.">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/assets/mipo-logo.png" alt="MIPO" />
+        <span>MIPO</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#downloads" data-i18n="feNavDl" data-zh="下载" data-en="Download">下载</a>
+        <a href="/#features" data-i18n="t004" data-zh="核心功能" data-en="Features">核心功能</a>
+        <a href="/#mcp" data-i18n="feNavAiMcp" data-zh="AI 与 MCP" data-en="AI &amp; MCP">AI 与 MCP</a>
+        <a href="/#opensource" data-i18n="feNavOss" data-zh="开源" data-en="Open Source">开源</a>
+        <a href="/buy.html" data-i18n="navPricing" data-zh="获取授权" data-en="License">获取授权</a>
+        <a href="/selfhost.html" data-i18n="navSelfhost" data-zh="私有部署" data-en="Self-Host">私有部署</a>
+        <a href="/docs.html" data-i18n="t008" data-zh="使用指南" data-en="Guide">使用指南</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-picker" id="langPicker">
+          <button id="langToggle" class="icon-btn lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Switch language">
+            <span class="lang-globe" aria-hidden="true">🌐</span>
+            <span id="langLabel">简体中文</span>
+            <span class="lang-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="langMenu" class="lang-menu" role="listbox" aria-label="Select language" hidden></div>
+        </div>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">☾</button>
+        <a class="icon-btn nav-github-link" href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container" style="max-width:880px;display:flex;flex-direction:column;gap:20px;">
+      <div class="section-head" style="margin-bottom:10px;">
+        <div class="eyebrow" data-i18n="t375" data-zh="数据处理与安全控制" data-en="Data Handling & Security Controls">数据处理与安全控制</div>
+        <h1 class="hero-title" style="font-size:clamp(28px,3.6vw,40px);" data-i18n="t376" data-zh="隐私保护与权限隔离边界" data-en="Privacy, Permissions & Security Boundaries">隐私保护与权限隔离边界</h1>
+        <p class="section-desc" data-i18n="t377" data-zh="了解 MIPO 如何处理记忆数据，以及账号、应用和 Agent 权限的控制方式。" data-en="Learn how MIPO handles memory data and controls account, app, and Agent access.">了解 MIPO 如何处理记忆数据，以及账号、应用和 Agent 权限的控制方式。</p>
+      </div>
+
+      <section class="doc-section">
+        <h2 data-i18n="t378" data-zh="1. 记忆数据处理、本地强加密与云端回退" data-en="1. Memory Data Handling, Local Encryption & Cloud Fallback">1. 记忆数据处理、本地强加密与云端回退</h2>
+        <p data-i18n="t379" data-zh="MIPO 采用「本地优先 + 可信服务器 + 双向事件同步」架构：本机数据采用 SQLCipher 全库加密与 XChaCha20-Poly1305 应用层认证加密保存，本机主密钥与设备私钥绝不上传服务器；同步至云端的数据经由 TLS 传输并由可信服务器读取、检索与保存，用于跨设备同步以及在本机客户端未打开或锁定时提供云端记忆回退。请勿将云端同步视为零知识或端到端加密存储。你可按数据类型设置自动同步、暂停同步或仅本地保存，并随时导出、删除数据或撤销已授权设备。（注：法律合规条款待人工审查后发布。）" data-en="MIPO uses a Local-First + Trusted Server + Bidirectional Event Sync model. Local data is protected at rest with SQLCipher and XChaCha20-Poly1305 authenticated encryption, and device master/private keys never leave your device. Synchronized cloud data is transmitted over TLS and stored readably on MIPO's trusted server for multi-device sync, search, and cloud fallback when the local client is closed or locked—this is not zero-knowledge or end-to-end encrypted cloud storage. You control per-category sync policies (auto, paused, local-only), data export/deletion, and device revocation. (Note: formal legal compliance terms pending human review.)">MIPO 采用「本地优先 + 可信服务器 + 双向事件同步」架构：本机数据采用 SQLCipher 全库加密与 XChaCha20-Poly1305 应用层认证加密保存，本机主密钥与设备私钥绝不上传服务器；同步至云端的数据经由 TLS 传输并由可信服务器读取、检索与保存，用于跨设备同步以及在本机客户端未打开或锁定时提供云端记忆回退。请勿将云端同步视为零知识或端到端加密存储。你可按数据类型设置自动同步、暂停同步或仅本地保存，并随时导出、删除数据或撤销已授权设备。（注：法律合规条款待人工审查后发布。）</p>
+      </section>
+
+      <section class="doc-section">
+        <h2 data-i18n="t380" data-zh="2. 本机 Agent 扫描完全离线运行" data-en="2. Offline Local Agent Detection">2. 本机 Agent 扫描完全离线运行</h2>
+        <p data-i18n="t381" data-zh="检测本机 9 款 AI 编程工具与写入配置均在本地完成，仅核验各工具是否安装了 mipo 配置项与账号对齐哈希（不保存也不上传任何明文 Token 或你在其他服务商的密钥）。" data-en="Scanning 9 local AI tools runs completely offline, storing only SHA-256 alignment digests—never reading or uploading third-party API keys or unrelated configs.">检测本机 9 款 AI 编程工具与写入配置均在本地完成，仅核验各工具是否安装了 mipo 配置项与账号对齐哈希（不保存也不上传任何明文 Token 或你在其他服务商的密钥）。</p>
+      </section>
+
+      <section class="doc-section">
+        <h2 data-i18n="t382" data-zh="3. 强制 MCP 策略与细粒度权限审计" data-en="3. Mandatory MCP Policy & Scoped Permissions">3. 强制 MCP 策略与细粒度权限审计</h2>
+        <p data-i18n="t383" data-zh="已安装的子应用及扩展操作均受限于「允许 / 仅只读 / 禁止」三维权限矩阵与 AI 操作区实时暂停/停止控制；所有外部 Agent 必须遵守强制 MIPO MCP 策略——遇到连接断开、未登录或权限被拒时立即中止并向用户直接展示原因，绝不允许静默绕过。" data-en="Installed sub-apps and extensions obey per-Agent Allow / Read-Only / Deny controls plus live AI Zone pause/stop switches. Agents are mandated to stop and report connection or permission denials directly to you without bypassing MIPO.">已安装的子应用及扩展操作均受限于「允许 / 仅只读 / 禁止」三维权限矩阵与 AI 操作区实时暂停/停止控制；所有外部 Agent 必须遵守强制 MIPO MCP 策略——遇到连接断开、未登录或权限被拒时立即中止并向用户直接展示原因，绝不允许静默绕过。</p>
+      </section>
+
+      <section class="doc-section">
+        <h2 data-i18n="t384" data-zh="4. 应用沙箱、账号会话隔离与可见范围控制" data-en="4. Sandboxed Apps, Device Isolation & Visibility Scope">4. 应用沙箱、账号会话隔离与可见范围控制</h2>
+        <p data-i18n="t385" data-zh="MIPO 应用规范仅开放白名单最小权限集合，所有正式安装包与内置热更新均经过完整性校验。设备中继严格隔离在当前登录账号下的在线设备之间；后台管理员还可对应用与系统技能精确配置全部用户或指定用户展示。" data-en="MIPO's app specification permits only a minimal whitelisted set of capabilities with verified SHA-256 package integrity. Device relays isolate strictly per signed-in account, and Admins can scope apps and system skills to specific users.">MIPO 应用规范仅开放白名单最小权限集合，所有正式安装包与内置热更新均经过完整性校验。设备中继严格隔离在当前登录账号下的在线设备之间；后台管理员还可对应用与系统技能精确配置全部用户或指定用户展示。</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-top-row">
+        <a class="brand" href="/" style="font-size:14.5px;">
+          <img src="/assets/mipo-logo.png" alt="MIPO" width="22" height="22" style="border-radius:6px;" />
+          <span>MIPO</span>
+        </a>
+        <div class="footer-links">
+          <a href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-i18n="navOpenSource" data-zh="开源仓库" data-en="Open Source">开源仓库</a>
+          <a href="/" data-i18n="t206" data-zh="首页" data-en="Home">首页</a>
+          <a href="/buy.html" data-i18n="navPricing" data-zh="购买授权" data-en="Pricing">购买授权</a>
+          <a href="/selfhost.html" data-i18n="navSelfhost" data-zh="私有部署" data-en="Self-Host">私有部署</a>
+          <a href="/refund.html" data-i18n="navRefund" data-zh="退款与条款" data-en="Refund Policy">退款与条款</a>
+          <a href="/docs.html" data-i18n="t008" data-zh="操作说明" data-en="Guide">操作说明</a>
+          <a href="/guide.html" data-i18n="t200" data-zh="快速上手" data-en="Quick Start">快速上手</a>
+        </div>
+      </div>
+      <div class="footer-copyright" data-i18n="feFooterCopy" data-zh="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)" data-en="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)">Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)</div>
+    </div>
+  </footer>
+
+  <script src="/app.js?v=4.3.5" defer></script>
+</body>
+</html>

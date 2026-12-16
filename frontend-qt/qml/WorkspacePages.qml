@@ -9,7 +9,7 @@ Item {
     property bool allowAppMarket: false
     property bool allowCustomServer: false
     property bool proLicensed: false
-    property bool proIncludesPaidSubapps: false
+    property bool proIncludesPaidSubapps: true
     property var unlockedSubApps: []
     property bool syncingCloud: false
     property string settingsInitialSection: ""
@@ -108,10 +108,12 @@ Item {
     property bool aiControlStopped: false
     property bool standaloneMode: false
     property string missingStandaloneAppId: ""
-    property string previousPage: "memory.graph"
+    property int appListRevision: 0
+    property string previousPage: "platform.home"
     property string selectedAgentForPermissions: "__default__"
 
     readonly property var routes: [
+        "platform.home",
         "memory.overview", "memory.day", "memory.records", "memory.graph", "memory.tasks", "memory.experience", "agents.skills", "memory.review", "memory.translate", "agents.transfer",
         "memory.knowledge", "memory.evidence", "settings",
         "tasks.overview", "tasks.running", "tasks.waiting", "tasks.completed", "tasks.history", "tasks.runs",
@@ -121,6 +123,7 @@ Item {
     ]
 
     signal routeRequested(string route)
+    signal appearanceSettingsRequested()
     signal beginnerGuideRequested()
     signal graphNodeSelected(string id)
     signal recordSelected(var record)
@@ -252,6 +255,11 @@ Item {
     }
 
     function refreshCurrentPage() {
+        if (activePage === "platform.home") {
+            hostRequested("mcp.local.info", {});
+            loadOverviewRequested();
+            return;
+        }
         if (activePage === "apps.view") {
             embeddedAppWorkspace.reloadCurrent();
             return;
@@ -318,6 +326,34 @@ Item {
         currentIndex: {
             var pageKey = workspace.activePage.indexOf("admin.") === 0 ? "admin.apps" : workspace.activePage;
             return Math.max(0, workspace.routes.indexOf(pageKey));
+        }
+
+        PlatformHomePage {
+            id: platformHomePage
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            signedIn: workspace.signedIn
+            allowAppMarket: workspace.allowAppMarket
+            appListRevision: workspace.appListRevision
+            overview: workspace.overview
+            graphMemoryTotal: workspace.graphMemoryTotal
+            graphRecords: workspace.graphRecords
+            records: workspace.records
+            tasks: workspace.tasks
+            agents: workspace.agents
+            connections: workspace.connections
+            graphTrendDays: workspace.graphTrendDays
+            activeDays: workspace.activeDays
+            untrackedRepoAlerts: workspace.untrackedRepoAlerts
+            hostResults: workspace.hostResults
+            activeEmbeddedApp: workspace.activeEmbeddedApp
+            onOpenMemoryRequested: workspace.routeRequested("memory.graph")
+            onEmbeddedAppOpenRequested: function(appData) { workspace.embeddedAppOpenRequested(appData) }
+            onRouteRequested: function(route) { workspace.routeRequested(route) }
+            onToolRequested: function(tool, payload) { workspace.toolRequested(tool, payload) }
+            onAppearanceSettingsRequested: workspace.appearanceSettingsRequested()
+            onFocusGraphRequested: function(record) { workspace.focusGraphRequested(record) }
+            onOperationCompleted: function(message) { workspace.operationCompleted(message) }
         }
 
         MemoryOverviewPage {
@@ -927,7 +963,7 @@ Item {
             aiStopped: workspace.aiControlStopped
             standaloneMode: workspace.standaloneMode
             missingStandaloneAppId: workspace.missingStandaloneAppId
-            onBackRequested: workspace.routeRequested("memory.graph")
+            onBackRequested: workspace.routeRequested("platform.home")
             onMarketRequested: workspace.routeRequested("apps.market")
             onCloseAppRequested: workspace.embeddedAppCloseRequested()
             onStopAppRequested: function(appData) { workspace.embeddedAppStopRequested(appData) }

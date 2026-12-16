@@ -26,21 +26,21 @@
 Visit the **MIPO Official Website** at **[https://mipo.aivora.win](https://mipo.aivora.win)** for multi-language product documentation (10 languages), instant platform-detected desktop installers, MCP onboarding guides, and Open Core / community contribution licensing channels.
 
 ### Homepage Hero & Platform Downloads (`https://mipo.aivora.win`)
-The homepage introduces MIPO's cross-agent shared memory workflow, interactive **3D Memory Nebula** preview, supported AI coding clients (Claude Code, Codex, Cursor, Antigravity, WorkBuddy, Windsurf, Trae, Cline, OpenCode), and one-click installers for **macOS (Apple Silicon & Intel)**, **Windows x64**, and **Linux x64** (`v4.3.4+`):
+The homepage introduces MIPO's cross-agent shared memory workflow, interactive **3D Memory Nebula** preview, supported AI coding clients (Claude Code, Codex, Cursor, Antigravity, WorkBuddy, Windsurf, Trae, Cline, OpenCode), and one-click installers for **macOS (Apple Silicon & Intel)**, **Windows x64**, and **Linux x64** (`v4.3.5+`):
 
 <p align="center">
   <img src="docs/assets/website-home.png" alt="MIPO Official Website Homepage" width="92%" />
 </p>
 
 ### Open Core vs. Official Ecosystem Comparison (`https://mipo.aivora.win/#editions`)
-Clearly outlines how local encrypted memory, Nebula Graph, task orchestration, MCP gateway, Git Branch Radar, and `.mipoapp` plugin runtime remain **100% free and Apache-2.0 open source forever (zero 90-day trial lock)**, while official closed-source sub-apps and cloud sync can be unlocked cleanly:
+Clearly outlines MIPO's Open Core boundary: the entire desktop workbench (including the customizable Platform Home with 10 live themes & 7 workspace layouts, App Market UI, Sync UI, **all 14 official sub-apps (`frontend-qt/apps/mipo.*`)**, **all 11 Rust sidecars (`frontend-qt/sidecars/`)**, local encrypted memory, Nebula Graph, task orchestration, MCP gateway, Git Branch Radar, `.mipoapp` plugin runtime, and official website `website/site/`) is **100% free and Apache-2.0 open source forever (zero 90-day locks and zero per-sub-app fees)**—only the hosted backend service (`backend/`), Admin Management console, and internal server credentials remain closed source:
 
 <p align="center">
   <img src="docs/assets/website-editions.png" alt="MIPO Open Core and Ecosystem Comparison" width="92%" />
 </p>
 
 ### Community Licensing & Contribution Guide (`https://mipo.aivora.win/buy.html`)
-Learn how FlyEnv-style **sponsorship** and **open-source contributions** (merged Pull Requests, original technical articles, and tutorial videos) unlock optional official commercial add-ons and multi-device cloud sync via Ed25519 keys:
+Learn how **sponsorship** and **open-source contributions** (merged Pull Requests, original technical articles, and tutorial videos) unlock the **single unified MIPO Pro License** for official multi-device cloud sync and self-hosted server packages via Ed25519 keys (zero per-sub-app fees):
 
 <p align="center">
   <img src="docs/assets/website-licensing.png" alt="MIPO Open Core Sponsorship and Contribution Licensing Page" width="92%" />
@@ -101,7 +101,9 @@ When you switch between **Claude Code, Codex CLI, Cursor, Antigravity, WorkBuddy
 - **Unlimited Local Git & Windows WSL Branch Radar**: Scans local Git and WSL repositories with zero repo caps, tracks unmerged branches against baselines, runs conflict pre-checks, and executes one-click safe merges.
 - **Work Summary**: Summarizes multi-repo Git commits, tasks, and engineering milestones automatically.
 
-### 5. Local Skills & Generic `.mipoapp` Plugin Runtime / SDK
+### 5. Customizable Platform Home (10 Skins × 7 Layouts), 14 Official Sub-Apps, 11 Sidecars & `.mipoapp` SDK
+- **Liquid Glass Platform Home (`v4.3.5`)**: Starts on a streamlined Platform Home highlighting **AI Memory** (with a live 3D nebula preview) and 12 top sub-apps. Customize **10 live dark/light visual skins** (Liquid Glass default, Studio Minimalist, Obsidian Precision, Swiss Hardware, Obsidian Gallery, Classic, Swiss Bauhaus, Morandi Pastel, Amber Instrument, Jade Gold) and **7 workspace layouts** (Collapsible Rail, Minimal Rail, Top Bar, Dynamic Island + Floating Dock, Gallery Tiles, Centered Command Hub, Service Console List) directly in Settings, alongside upgraded 2-column Bento Skill & App Markets.
+- **Full Sub-App & Sidecar Source Open**: All 14 built-in/official `.mipoapp` sub-apps (`mipo.*`) and all 11 Rust sidecars (`frontend-qt/sidecars/`) are included under Apache-2.0 with zero per-app fees.
 - **Standalone & Embedded App Windows**: Installs, manages, and minimizes plugins cleanly into the system tray.
 - **5-Tier Trust & Sidecar Sandbox Security**:
   - Strict subprocess environment allowlisting (strips `AWS_*`, `GITHUB_TOKEN`, SSH keys, AI keys, and session tokens).

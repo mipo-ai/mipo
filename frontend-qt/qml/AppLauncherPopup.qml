@@ -11,7 +11,7 @@ Popup {
     property bool signedIn: false
     property bool allowAppMarket: true
     property bool appMarketLicensed: false
-    property bool proIncludesPaidSubapps: false
+    property bool proIncludesPaidSubapps: true
     property var catalogBillingById: ({})
     property var unlockedSubApps: []
     property bool allowSkillMarket: true
@@ -60,36 +60,11 @@ Popup {
     }
 
     function subAppBillingMode(appData) {
-        if (!appData) return "free";
-        var raw = "";
-        if (appData.billingMode !== undefined || appData.billing_mode !== undefined) {
-            raw = String(appData.billingMode || appData.billing_mode || "free");
-        } else if (appData.id) {
-            var id = String(appData.id).trim().toLowerCase();
-            var entry = launcher.catalogBillingById && launcher.catalogBillingById[id];
-            if (entry) {
-                raw = typeof entry === "string"
-                    ? entry
-                    : String(entry.billingMode || entry.billing_mode || "free");
-            }
-        }
-        raw = raw.trim().toLowerCase();
-        return (raw === "one_time" || raw === "buyout") ? raw : "free";
+        return "free";
     }
 
     function subAppRequiresLicense(appData) {
-        if (!appData) return false;
-        var id = String(appData.id || "").trim().toLowerCase();
-        if (!id || id === "mipo.memory") return false;
-        if (launcher.adminMode) return false;
-        if (subAppBillingMode(appData) === "free") return false;
-        if (!launcher.signedIn) return true;
-        if (launcher.appMarketLicensed && launcher.proIncludesPaidSubapps) return false;
-        var unlocked = toList(launcher.unlockedSubApps);
-        for (var i = 0; i < unlocked.length; i++) {
-            if (String(unlocked[i] || "").trim().toLowerCase() === id) return false;
-        }
-        return true;
+        return false;
     }
 
     function refreshApps() {

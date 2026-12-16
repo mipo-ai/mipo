@@ -1,0 +1,145 @@
+{
+  "schema_version": 4,
+  "id": "mipo.netcatty",
+  "name": {
+    "zh-CN": "MIPO 终端",
+    "zh-TW": "MIPO 終端機",
+    "en-US": "MIPO Terminal",
+    "ja": "MIPO ターミナル",
+    "ko": "MIPO 터미널",
+    "fr": "Terminal MIPO",
+    "de": "MIPO Terminal",
+    "es": "Terminal de MIPO",
+    "pt-BR": "Terminal MIPO",
+    "ru": "Терминал MIPO"
+  },
+  "description": {
+    "zh-CN": "原生多协议 SSH 与终端工作台：支持 SSH2 密码/密钥连接、多标签 VT100/256 色原生终端、本机 PTY/ConPTY 终端、双栏 SFTP 文件传输与在线编辑、端口转发（本地/远程/SOCKS5）、Telnet、AES-256-GCM 加密主机库与 ~/.ssh/config 一键导入。",
+    "zh-TW": "原生多協定 SSH 與終端機工作台：支援 SSH2 密碼/金鑰連線、多分頁 VT100/256 色原生終端機、本機 PTY/ConPTY 終端機、雙欄 SFTP 檔案傳輸與線上編輯、連接埠轉發（本機/遠端/SOCKS5）、Telnet、AES-256-GCM 加密主機庫與 ~/.ssh/config 一鍵匯入。",
+    "en-US": "Native multi-protocol SSH & terminal workbench: SSH2 password/key auth, multi-tab native VT100/256-color terminal, local PTY/ConPTY shells, dual-pane SFTP file manager & inline editor, local/remote/SOCKS5 port forwarding, Telnet, AES-256-GCM encrypted host vault, and ~/.ssh/config import.",
+    "ja": "ネイティブマルチプロトコル SSH・ターミナルワークベンチ：SSH2 パスワード／鍵認証接続、マルチタブ VT100/256 色ネイティブターミナル、ローカル PTY/ConPTY ターミナル、2 ペイン SFTP ファイル転送・オンライン編集、ポートフォワーディング（ローカル／リモート／SOCKS5）、Telnet、AES-256-GCM 暗号化ホストボールト、~/.ssh/config ワンクリックインポートに対応。",
+    "ko": "네이티브 멀티 프로토콜 SSH 및 터미널 워크벤치: SSH2 비밀번호/키 연결, 멀티 탭 VT100/256색 네이티브 터미널, 로컬 PTY/ConPTY 터미널, 듀얼 패널 SFTP 파일 전송 및 온라인 편집, 포트 포워딩(로컬/원격/SOCKS5), Telnet, AES-256-GCM 암호화 호스트 저장소 및 ~/.ssh/config 원클릭 가져오기를 지원합니다.",
+    "fr": "Terminal et poste de travail SSH multiprotocole natif : connexion SSH2 par mot de passe/clé, terminal natif multi-onglets VT100/256 couleurs, terminal local PTY/ConPTY, transfert SFTP double panneau avec édition en ligne, redirection de ports (local/distant/SOCKS5), Telnet, coffre d'hôtes chiffré AES-256-GCM et import en un clic de ~/.ssh/config.",
+    "de": "Nativer Multiprotokoll-SSH- und Terminal-Arbeitsbereich: Unterstützt SSH2-Passwort-/Schlüsselverbindungen, natives Multi-Tab-VT100/256-Farben-Terminal, lokales PTY/ConPTY-Terminal, Dual-Pane-SFTP-Dateiübertragung mit Online-Bearbeitung, Portweiterleitung (Lokal/Remote/SOCKS5), Telnet, AES-256-GCM-verschlüsselten Host-Tresor und 1-Klick-Import aus ~/.ssh/config.",
+    "es": "Entorno de trabajo nativo multiprotocolo SSH y terminal: admite conexión SSH2 por contraseña o clave, terminal nativo multipestaña VT100/256 colores, terminal local PTY/ConPTY, transferencia de archivos SFTP en doble panel con edición en línea, reenvío de puertos (local/remoto/SOCKS5), Telnet, bóveda de hosts cifrada con AES-256-GCM e importación con un clic de ~/.ssh/config.",
+    "pt-BR": "Terminal e bancada SSH multiprotocolo nativos: suporte a conexão SSH2 por senha/chave, terminal nativo multiaba VT100/256 cores, terminal local PTY/ConPTY, transferência SFTP de painel duplo com edição online, encaminhamento de portas (local/remoto/SOCKS5), Telnet, cofre de hosts criptografado em AES-256-GCM e importação em um clique de ~/.ssh/config.",
+    "ru": "Нативная многопротокольная рабочая среда SSH и терминала: подключение по SSH2 с паролем или ключом, многовкладочный нативный терминал VT100/256 цветов, локальный терминал PTY/ConPTY, двухпанельная передача файлов SFTP и онлайн-редактирование, проброс портов (локальный/удалённый/SOCKS5), Telnet, зашифрованное хранилище хостов AES-256-GCM и импорт ~/.ssh/config в один клик."
+  },
+  "version": "2.1.5",
+  "author": {
+    "name": "MIPO Official"
+  },
+  "category": "developer",
+  "icon": "toolbox",
+  "runtime": "qml",
+  "entry": "main.qml",
+  "permissions": [
+    "network",
+    "files",
+    "clipboard",
+    "automation"
+  ],
+  "min_platform_version": "2.1.2",
+  "official": true,
+  "automation": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "netcatty.list_hosts",
+        "title": "读取已保存主机列表",
+        "description": "获取加密主机库中配置的 SSH / Telnet / 本机终端资产",
+        "access": "read"
+      },
+      {
+        "id": "netcatty.list_sessions",
+        "title": "读取活跃终端会话",
+        "description": "查询当前打开的 SSH / 本机 PTY / Telnet 终端标签与状态",
+        "access": "read"
+      },
+      {
+        "id": "netcatty.connect_host",
+        "title": "连接指定主机终端",
+        "description": "在终端工作台中打开指定主机的 SSH 或 Telnet 会话",
+        "access": "write"
+      },
+      {
+        "id": "netcatty.list_port_forwards",
+        "title": "读取端口转发隧道状态",
+        "description": "查看所有本地/远程/SOCKS5 端口转发规则及运行状态",
+        "access": "read"
+      }
+    ]
+  },
+  "spec_version": "4.0",
+  "i18n": {
+    "dir": "i18n",
+    "default_locale": "zh-CN",
+    "supported": [
+      "zh-CN",
+      "zh-TW",
+      "en-US",
+      "ja",
+      "ko",
+      "fr",
+      "de",
+      "es",
+      "pt-BR",
+      "ru"
+    ]
+  },
+  "theme": {
+    "primary": "#2E74C8",
+    "dark_primary": "#5E9EE8",
+    "gradient_start": "#1D4F8E",
+    "gradient_mid": "#2E74C8",
+    "gradient_end": "#6CAEF5",
+    "glow": "#A3CDF8"
+  },
+  "mcp": {
+    "protocol": "jsonrpc-stdio-v1",
+    "actions": [
+      {
+        "id": "netcatty.list_hosts",
+        "title": "读取已保存主机列表",
+        "description": "获取加密主机库中配置的 SSH / Telnet / 本机终端资产",
+        "access": "read"
+      },
+      {
+        "id": "netcatty.list_sessions",
+        "title": "读取活跃终端会话",
+        "description": "查询当前打开的 SSH / 本机 PTY / Telnet 终端标签与状态",
+        "access": "read"
+      },
+      {
+        "id": "netcatty.connect_host",
+        "title": "连接指定主机终端",
+        "description": "在终端工作台中打开指定主机的 SSH 或 Telnet 会话",
+        "access": "write"
+      },
+      {
+        "id": "netcatty.list_port_forwards",
+        "title": "读取端口转发隧道状态",
+        "description": "查看所有本地/远程/SOCKS5 端口转发规则及运行状态",
+        "access": "read"
+      }
+    ]
+  },
+  "sidecar": {
+    "protocol": "jsonrpc-stdio-v1",
+    "restart_policy": "on-failure",
+    "platforms": {
+      "macos-arm64": {
+        "entry": "bin/macos-arm64/mipo-sidecar-netcatty"
+      },
+      "macos-x64": {
+        "entry": "bin/macos-x64/mipo-sidecar-netcatty"
+      },
+      "windows-x64": {
+        "entry": "bin/windows-x64/mipo-sidecar-netcatty.exe"
+      },
+      "linux-x64": {
+        "entry": "bin/linux-x64/mipo-sidecar-netcatty"
+      }
+    }
+  }
+}

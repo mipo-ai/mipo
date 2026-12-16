@@ -13,12 +13,16 @@ ColumnLayout {
         spacing: 8
         MipoButton {
             objectName: "practicalSkillsFilter"
+            implicitHeight: 30
+            cornerRadius: 15
             text: root.page.tr("skills.practical", "实用任务") + " (" + root.page.practicalCount() + ")"
             highlighted: root.page.practicalOnly
             onClicked: root.page.practicalOnly = true
         }
         MipoButton {
             objectName: "allSkillsFilter"
+            implicitHeight: 30
+            cornerRadius: 15
             text: root.page.tr("skills.allCatalog", "全部目录") + " (" + root.page.catalogSkills.length + ")"
             highlighted: !root.page.practicalOnly
             onClicked: root.page.practicalOnly = false
@@ -43,7 +47,8 @@ ColumnLayout {
                     readonly property int catCount: root.page.categoryCount(catBtn.modelData.id)
                     text: catBtn.catCount > 0 ? (catBtn.modelData.label + " (" + catBtn.catCount + ")") : catBtn.modelData.label
                     highlighted: root.page.activeCategory === catBtn.modelData.id
-                    implicitHeight: 32
+                    implicitHeight: 30
+                    cornerRadius: 15
                     onClicked: root.page.activeCategory = catBtn.modelData.id
                 }
             }
@@ -60,8 +65,7 @@ ColumnLayout {
     MipoCard {
         visible: root.page.selectedIds.length > 0
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.max(48, quickBarRow.implicitHeight + 16)
-        radius: 12
+        Layout.preferredHeight: Math.max(46, quickBarRow.implicitHeight + 16)
         elevated: true
         accentBordered: true
 
@@ -90,7 +94,6 @@ ColumnLayout {
     MipoCard {
         Layout.fillWidth: true
         implicitHeight: ghSearchCol.implicitHeight + 28
-        radius: 14
         elevated: true
         accentBordered: root.page.githubSkills.length > 0
 
@@ -129,12 +132,16 @@ ColumnLayout {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
-                TextField {
+                MipoTextField {
                     id: ghQueryField
                     Layout.fillWidth: true
+                    implicitHeight: 34
+                    iconName: "search"
+                    clearable: true
                     text: root.page.githubQueryDraft
                     placeholderText: qsTr("输入关键词搜索云端技能（如 claude-code、mcp、playwright、rust）…")
                     onTextEdited: root.page.githubQueryDraft = text
+                    onCleared: root.page.githubQueryDraft = ""
                     onAccepted: root.page.searchGithubSkills(text)
                 }
                 MipoButton {
@@ -287,7 +294,6 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 120
         elevated: true
-        radius: 14
 
         ColumnLayout {
             anchors.centerIn: parent
@@ -307,11 +313,13 @@ ColumnLayout {
         }
     }
 
-    // Elevated Skill Cards List
-    ColumnLayout {
+    // Elevated Skill Bento Grid
+    GridLayout {
         visible: root.page.filteredSkills().length > 0
         Layout.fillWidth: true
-        spacing: 10
+        columns: root.width >= 860 ? 2 : 1
+        columnSpacing: 12
+        rowSpacing: 12
 
         Repeater {
             model: root.page.filteredSkills()
@@ -326,11 +334,12 @@ ColumnLayout {
                     ? Number(modelData.rank || 0)
                     : Number(modelData.categoryRank || modelData.rank || 0)
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.max(82, cardRow.implicitHeight + 28)
+                Layout.fillHeight: true
+                Layout.preferredWidth: 1
+                implicitHeight: skillCardCol.implicitHeight + 28
                 elevated: true
                 hovered: skillCardMouse.containsMouse
                 accentBordered: picked
-                radius: 14
 
                 MouseArea {
                     id: skillCardMouse
@@ -340,66 +349,88 @@ ColumnLayout {
                     onClicked: root.page.openSkillPreview(skillCard.modelData)
                 }
 
-                RowLayout {
-                    id: cardRow
-                    anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    anchors.leftMargin: 16; anchors.rightMargin: 16
-                    spacing: 14
+                ColumnLayout {
+                    id: skillCardCol
+                    anchors.fill: parent
+                    anchors.margins: 14
+                    spacing: 10
 
-                    Rectangle {
-                        Layout.preferredWidth: 46; Layout.preferredHeight: 46; radius: 12
-                        color: Qt.alpha(skillCard.catTint, themeManager.dark ? 0.22 : 0.12)
-                        border.width: 1
-                        border.color: Qt.alpha(skillCard.catTint, themeManager.dark ? 0.52 : 0.34)
-                        Label { anchors.centerIn: parent; text: skillCard.mipoCurated ? "M" : "#" + skillCard.displayRank; color: skillCard.catTint; font.pixelSize: 14; font.bold: true }
-                    }
-
-                    ColumnLayout {
+                    RowLayout {
                         Layout.fillWidth: true
-                        spacing: 5
+                        spacing: 12
 
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 8
-                            Label { text: modelData.name; color: themeManager.colors.text; font.pixelSize: 15; font.bold: true }
-                            MipoBadge { visible: !skillCard.mipoCurated; text: "★ " + modelData.starsFormatted; tone: "accent"; compact: true }
-                            MipoBadge { text: root.page.categoryMetaById(modelData.category).label; tone: "custom"; customColor: skillCard.catTint; compact: true }
-                            MipoBadge { visible: skillCard.savedInLibrary; text: qsTr("已在技能库"); tone: "success"; dot: true; compact: true }
-                            MipoBadge { visible: skillCard.picked; text: qsTr("已选组装"); tone: "accent"; dot: true; compact: true }
-                            Label { text: skillCard.mipoCurated ? root.page.tr("skills.mipoCurated", "MIPO 整理") : (modelData.author || ""); color: themeManager.colors.faint; font.pixelSize: 11 }
-                            Item { Layout.fillWidth: true }
+                        Rectangle {
+                            Layout.preferredWidth: 38; Layout.preferredHeight: 38; radius: 10
+                            color: Qt.alpha(skillCard.catTint, themeManager.dark ? 0.22 : 0.12)
+                            border.width: 1
+                            border.color: Qt.alpha(skillCard.catTint, themeManager.dark ? 0.52 : 0.34)
+                            Label { anchors.centerIn: parent; text: skillCard.mipoCurated ? "M" : "#" + skillCard.displayRank; color: skillCard.catTint; font.pixelSize: 13; font.bold: true }
                         }
 
-                        Label {
+                        ColumnLayout {
                             Layout.fillWidth: true
-                            wrapMode: Text.WordWrap
-                            color: themeManager.colors.muted
-                            font.pixelSize: 12
-                            text: modelData.summary || modelData.description
-                        }
-
-                        Flow {
-                            Layout.fillWidth: true
-                            spacing: 5
-                            Repeater {
-                                model: root.page.toList(skillCard.modelData.tags).filter(function(tag) { return tag !== "mipo-curated" && tag !== "practical"; })
-                                delegate: MipoBadge { required property var modelData; text: String(modelData); tone: "neutral"; compact: true }
+                            spacing: 4
+                            Flow {
+                                Layout.fillWidth: true
+                                spacing: 6
+                                Label { text: modelData.name; color: themeManager.colors.text; font.pixelSize: 14; font.bold: true; height: 20; verticalAlignment: Text.AlignVCenter }
+                                MipoBadge { visible: !skillCard.mipoCurated; text: "★ " + modelData.starsFormatted; tone: "accent"; compact: true }
+                                MipoBadge { text: root.page.categoryMetaById(modelData.category).label; tone: "custom"; customColor: skillCard.catTint; compact: true }
+                                MipoBadge { visible: skillCard.savedInLibrary; text: qsTr("已在技能库"); tone: "success"; dot: true; compact: true }
+                                MipoBadge { visible: skillCard.picked; text: qsTr("已选组装"); tone: "accent"; dot: true; compact: true }
                             }
                         }
                     }
 
+                    Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                        color: themeManager.colors.muted
+                        font.pixelSize: 12
+                        text: modelData.summary || modelData.description
+                    }
+
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 5
+                        Repeater {
+                            model: root.page.toList(skillCard.modelData.tags).filter(function(tag) { return tag !== "mipo-curated" && tag !== "practical"; }).slice(0, 4)
+                            delegate: MipoBadge { required property var modelData; text: String(modelData); tone: "neutral"; compact: true }
+                        }
+                    }
+
+                    Item { Layout.fillHeight: true }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 1
+                        color: themeManager.colors.borderSubtle
+                    }
+
                     RowLayout {
+                        Layout.fillWidth: true
                         spacing: 8
-                        MipoButton { implicitHeight: 32; text: qsTr("预览"); onClicked: root.page.openSkillPreview(skillCard.modelData) }
+                        Label {
+                            Layout.fillWidth: true
+                            text: skillCard.mipoCurated ? root.page.tr("skills.mipoCurated", "MIPO 整理") : (modelData.author || "")
+                            color: themeManager.colors.faint
+                            font.pixelSize: 11
+                            elide: Text.ElideRight
+                        }
+                        MipoButton { flat: true; implicitHeight: 28; cornerRadius: 8; text: qsTr("预览"); onClicked: root.page.openSkillPreview(skillCard.modelData) }
                         MipoButton {
-                            implicitHeight: 32
+                            implicitHeight: 28
+                            cornerRadius: 8
                             iconName: skillCard.picked ? "checkbox" : "plus"
                             highlighted: skillCard.picked
                             text: skillCard.picked ? qsTr("已选组装 ✓") : qsTr("加入组装")
                             onClicked: root.page.toggleSelection(skillCard.modelData.id)
                         }
                         MipoButton {
-                            implicitHeight: 32
+                            implicitHeight: 28
+                            cornerRadius: 8
                             variant: "primary"
                             text: skillCard.savedInLibrary ? qsTr("更新安装") : qsTr("一键安装")
                             onClicked: root.page.installSingleSkill(skillCard.modelData)

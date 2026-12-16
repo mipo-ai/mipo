@@ -11,13 +11,14 @@ Rectangle {
     property bool guestMode: false
     property bool syncing: false
     property bool syncDiffDetected: false
+    property bool floatingMode: false
 
     signal routeSelected(string route)
     signal bindEmailRequested(string reason)
     signal syncRequested()
 
-    height: 40
-    color: themeManager.colors.surface
+    height: floatingMode ? 50 : 40
+    color: floatingMode ? themeManager.colors.canvas : themeManager.colors.surface
 
     readonly property var currentTabs: subBar.resolvedTabsFor(subBar.activeApp)
     readonly property string normalizedActiveRoute: subBar.activeRoute === "admin.apps" ? "admin.market" : subBar.activeRoute
@@ -57,7 +58,6 @@ Rectangle {
             {key: "admin.payment_settings", icon: "globe", label: qsTr("付款设置"), group: "settings"},
             {key: "admin.policies", icon: "settings", label: qsTr("全局策略"), group: "settings"},
             {key: "admin.market", icon: "layers", label: qsTr("应用上架"), group: "settings"},
-            {key: "admin.subapps", icon: "cube", label: qsTr("子应用定价"), group: "settings"},
             {key: "admin.skills", icon: "toolbox", label: qsTr("技能设置"), group: "settings"},
             {key: "admin.app_grants", icon: "lock", label: qsTr("权限设置"), group: "settings"}
         ];
@@ -97,11 +97,37 @@ Rectangle {
         return out;
     }
 
-    RowLayout {
-        anchors.fill: parent
-        anchors.leftMargin: 16
-        anchors.rightMargin: 14
-        spacing: 10
+    Rectangle {
+        id: barSurface
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 40
+        anchors.topMargin: subBar.floatingMode ? 10 : 0
+        anchors.leftMargin: subBar.floatingMode ? 10 : 0
+        anchors.rightMargin: subBar.floatingMode ? 14 : 0
+        radius: subBar.floatingMode ? Math.min(12, themeManager.cardRadius) : 0
+        color: themeManager.colors.surface
+        border.width: subBar.floatingMode ? themeManager.cardBorderWidth : 0
+        border.color: themeManager.colors.border
+
+        Rectangle {
+            visible: subBar.floatingMode && themeManager.dark
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.leftMargin: barSurface.radius
+            anchors.rightMargin: barSurface.radius
+            anchors.topMargin: 1
+            height: 1
+            color: Qt.rgba(1, 1, 1, 0.08)
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 14
+            anchors.rightMargin: 12
+            spacing: 10
 
         Flickable {
             id: tabScroller
@@ -232,9 +258,11 @@ Rectangle {
                 ToolTip.delay: 300
             }
         }
+        }
     }
 
     Rectangle {
+        visible: !subBar.floatingMode
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom

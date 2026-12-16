@@ -1,0 +1,24 @@
+{
+  "name": "MIPO 远程控制台",
+  "short_name": "MIPO Remote",
+  "description": "随时随地通过手机或浏览器远程控制电脑上的 Claude Code、Codex、OpenCode、交互终端与桌面窗口",
+  "start_url": "/remote/",
+  "scope": "/remote/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070B16",
+  "theme_color": "#0E1529",
+  "icons": [
+    {
+      "src": "/assets/mipo-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

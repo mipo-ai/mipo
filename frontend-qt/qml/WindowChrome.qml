@@ -32,7 +32,7 @@ Rectangle {
     property bool adminMode: false
     property bool allowAppMarket: true
     property bool appMarketLicensed: false
-    property bool proIncludesPaidSubapps: false
+    property bool proIncludesPaidSubapps: true
     property var catalogBillingById: ({})
     property var unlockedSubApps: []
     property bool allowSkillMarket: true
@@ -52,6 +52,7 @@ Rectangle {
     readonly property bool platformNavVisible: !entryGate && !focusedAppMode
     readonly property var platformSections: {
         var list = [
+            {key: "home", icon: "grid", label: qsTr("平台首页"), objectName: "topBarModule_home"},
             {key: "memory", icon: "database", label: chrome.tr("nav.memory", "AI 记忆"), objectName: "topBarModule_memory"},
             {key: "tasks", icon: "bolt", label: chrome.tr("nav.tasks", "自动化任务"), objectName: "topBarModule_tasks"},
             {key: "agents", icon: "agent", label: chrome.tr("nav.agents", "Agent 管理"), objectName: "topBarModule_agents"}
@@ -85,6 +86,8 @@ Rectangle {
 
     function focusedSectionMeta() {
         switch (activeApp) {
+        case "home":
+            return {title: qsTr("平台首页"), icon: "grid", badge: qsTr("工作台与子应用"), refreshLabel: qsTr("刷新平台首页")};
         case "memory":
             return {title: chrome.tr("nav.memory", "AI 记忆"), icon: "database", badge: qsTr("3D 星云图谱与长期记忆"), refreshLabel: qsTr("刷新 AI 记忆")};
         case "tasks":
@@ -95,8 +98,19 @@ Rectangle {
             return {title: chrome.tr("nav.market", "应用市场"), icon: "layers", badge: qsTr("官方商店与本机应用"), refreshLabel: qsTr("刷新应用市场")};
         case "skill_market":
             return {title: chrome.tr("nav.skillMarket", "技能市场"), icon: "toolbox", badge: qsTr("技能包与一键装配"), refreshLabel: qsTr("刷新技能市场")};
+        case "settings":
+            return {title: qsTr("外观与设置"), icon: "settings", badge: qsTr("风格皮肤与平台布局"), refreshLabel: qsTr("刷新设置")};
         case "admin":
             return {title: qsTr("后台管理"), icon: "shield", badge: qsTr("用户 · 设备 · 发布统计"), refreshLabel: qsTr("刷新后台管理")};
+        case "embedded":
+            return {
+                title: (chrome.activeEmbeddedApp && chrome.activeEmbeddedApp.name)
+                    ? String(chrome.activeEmbeddedApp.name)
+                    : qsTr("子应用工作区"),
+                icon: "window",
+                badge: qsTr("运行中"),
+                refreshLabel: qsTr("刷新当前子应用")
+            };
         default:
             return {title: "MIPO AI", icon: "mark", badge: "", refreshLabel: chrome.tr("nav.refreshCurrentPage", "刷新当前页面")};
         }
@@ -162,6 +176,7 @@ Rectangle {
     signal operationCompleted(string message)
     signal notificationRequested()
     signal aiZoneToggleRequested()
+    signal appearanceSettingsRequested()
     signal accountRequested()
     signal refreshRequested()
     signal popupOpening()
@@ -267,7 +282,9 @@ Rectangle {
 
     Rectangle {
         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-        height: 1; color: themeManager.colors.border
+        height: 1
+        color: themeManager.stylePreset === "apple" ? themeManager.colors.borderSubtle : themeManager.colors.border
+        opacity: themeManager.stylePreset === "apple" ? 0.55 : 1.0
     }
 
     WindowDragArea {
@@ -306,7 +323,32 @@ Rectangle {
             Layout.preferredHeight: 28
         }
 
-        // Brand / App Switcher Trigger (Platform Mode)
+        // Clean Brand Identity Button (shown when floating left sidebar is active)
+        MipoButton {
+            visible: !chrome.focusedAppMode && !chrome.entryGate && themeManager.usesLeftRail
+            Layout.preferredHeight: 30
+            leftPadding: 6; rightPadding: 8; topPadding: 0; bottomPadding: 0
+            flat: true
+            cornerRadius: 8
+            text: "MIPO AI"
+            Accessible.name: text
+            onClicked: chrome.platformHomeRequested()
+            contentItem: RowLayout {
+                spacing: 7
+                MipoLogoTile { size: 22; officialLogo: true }
+                Label {
+                    text: "MIPO AI"
+                    color: themeManager.colors.text
+                    font.pixelSize: 13
+                    font.bold: true
+                }
+            }
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("返回平台首页")
+            ToolTip.delay: 350
+        }
+
+        // Brand / App Switcher Trigger (Platform Mode when top_daily / entryGate)
         // Shows ONLY the official logo when no sub-apps are installed; expands to
         // Logo + localized Switch App button once at least one sub-app is installed.
         MipoButton {
@@ -314,7 +356,7 @@ Rectangle {
             objectName: "topBarAppSwitcherButton"
             readonly property bool canSwitchApps: !chrome.entryGate && !chrome.isOfflineEdition && chrome.hasInstalledSubApps
             readonly property bool showLabel: appLauncherButton.canSwitchApps || chrome.entryGate
-            visible: !chrome.focusedAppMode
+            visible: !chrome.focusedAppMode && (!themeManager.usesLeftRail || chrome.entryGate)
             enabled: true
             hoverEnabled: appLauncherButton.canSwitchApps
             Layout.preferredHeight: 30
@@ -370,11 +412,28 @@ Rectangle {
             opacity: 0.85
         }
 
-        // Platform Module Icon Navigation Strip (matches SectionSubTabBar active icon + label expansion)
+        // Sidebar Collapse/Expand Toggle (shown when collapsible sidebar layout is active)
+        MipoIconButton {
+            id: sidebarToggleButton
+            visible: chrome.platformNavVisible && themeManager.usesLeftRail && themeManager.homeLayout !== "minimal_rail"
+            implicitWidth: 28
+            implicitHeight: 28
+            cornerRadius: 7
+            iconName: "list"
+            iconSize: 14
+            highlighted: !themeManager.sidebarCollapsed
+            accessibleLabel: qsTr("收起或展开左侧导航栏")
+            ToolTip.visible: hovered
+            ToolTip.text: themeManager.sidebarCollapsed ? qsTr("展开左侧导航栏") : qsTr("收起左侧导航栏")
+            ToolTip.delay: 300
+            onClicked: themeManager.sidebarCollapsed = !themeManager.sidebarCollapsed
+        }
+
+        // Platform Module Icon Navigation Strip (only shown when left rail is hidden)
         Item {
             id: platformNavBar
             objectName: "topBarModuleNav"
-            visible: chrome.platformNavVisible
+            visible: chrome.platformNavVisible && !themeManager.usesLeftRail
             Layout.preferredHeight: 28
             Layout.preferredWidth: platformNavStrip.implicitWidth
             Layout.alignment: Qt.AlignVCenter
@@ -388,6 +447,30 @@ Rectangle {
                     chrome.closePopups();
                     chrome.appSelected(String(key));
                 }
+            }
+        }
+
+        // Compact Active Section Breadcrumb (shown when left navigation rail is visible)
+        RowLayout {
+            visible: chrome.platformNavVisible && themeManager.usesLeftRail
+            spacing: 7
+            Layout.alignment: Qt.AlignVCenter
+            Icon {
+                name: chrome.focusedSectionMeta().icon
+                size: 14
+                color: themeManager.colors.accent
+            }
+            Label {
+                text: chrome.focusedSectionMeta().title
+                color: themeManager.colors.text
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+            }
+            MipoBadge {
+                visible: chrome.width >= 960 && chrome.focusedSectionMeta().badge.length > 0
+                text: chrome.focusedSectionMeta().badge
+                tone: "neutral"
+                compact: true
             }
         }
 
@@ -530,13 +613,13 @@ Rectangle {
                 visible: !chrome.standaloneMode && chrome.activeEmbeddedApp !== null
                 implicitHeight: 28; leftPadding: 9; rightPadding: 9; topPadding: 0; bottomPadding: 0; cornerRadius: 8; font.pixelSize: 12; iconName: "fullscreen"; text: qsTr("外部展示")
                 onClicked: if (chrome.activeEmbeddedApp) chrome.standaloneAppLaunchRequested(chrome.activeEmbeddedApp)
-                ToolTip.visible: hovered; ToolTip.text: qsTr("主动在外部窗口展示此应用，主窗口返回 AI 记忆"); ToolTip.delay: 350
+                ToolTip.visible: hovered; ToolTip.text: qsTr("主动在外部窗口展示此应用，主窗口返回平台首页"); ToolTip.delay: 350
             }
 
             MipoButton {
                 visible: !chrome.standaloneMode
-                implicitHeight: 28; leftPadding: 10; rightPadding: 10; topPadding: 0; bottomPadding: 0; cornerRadius: 8; font.pixelSize: 12; variant: "primary"; iconName: "back"; text: qsTr("返回 AI 记忆")
-                onClicked: chrome.appSelected("memory")
+                implicitHeight: 28; leftPadding: 10; rightPadding: 10; topPadding: 0; bottomPadding: 0; cornerRadius: 8; font.pixelSize: 12; variant: "primary"; iconName: "back"; text: qsTr("返回平台首页")
+                onClicked: chrome.platformHomeRequested()
             }
 
             MipoIconButton {
@@ -573,6 +656,25 @@ Rectangle {
         RowLayout {
             visible: chrome.platformNavVisible
             spacing: 4
+
+            MipoButton {
+                id: topAppearanceButton
+                implicitHeight: 28
+                leftPadding: chrome.width >= 1080 ? 9 : 7
+                rightPadding: chrome.width >= 1080 ? 9 : 7
+                topPadding: 0; bottomPadding: 0
+                cornerRadius: themeManager.buttonRadius
+                font.pixelSize: 12
+                iconName: "star"; iconSize: 13
+                flat: chrome.activePage !== "settings"
+                highlighted: chrome.activePage === "settings"
+                text: chrome.width >= 1080 ? qsTr("外观") : ""
+                Accessible.name: qsTr("外观与平台首页设置")
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("外观风格与平台首页设置")
+                ToolTip.delay: 300
+                onClicked: chrome.appearanceSettingsRequested()
+            }
 
             MipoButton {
                 id: mcpActivityButton

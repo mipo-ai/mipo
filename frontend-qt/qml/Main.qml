@@ -120,8 +120,8 @@ ApplicationWindow {
         }
     }
 
-    property string activeApp: "memory"
-    property string activePage: "memory.graph"
+    property string activeApp: "home"
+    property string activePage: "platform.home"
     property var activeEmbeddedApp: null
     property var returnEmbeddedApp: null
     readonly property bool anyOverlayOpen: notificationsOpen
@@ -159,7 +159,7 @@ ApplicationWindow {
     property var unlockedSubApps: []
     property var catalogBillingById: ({})
     property string accountId: ""
-    property bool proIncludesPaidSubapps: false
+    property bool proIncludesPaidSubapps: true
     property bool allowCustomServer: false
     property bool proLicensed: false
     property bool softwareLicensed: false
@@ -470,7 +470,7 @@ ApplicationWindow {
     function mainCtx() {
         return {
             Qt: Qt, appRegistry: appRegistry, memoryBridge: memoryBridge, localeManager: localeManager,
-            windowController: windowController, MainHelpers: MainHelpers, GraphData: GraphData, GraphLoad: GraphLoad,
+            themeManager: themeManager, windowController: windowController, MainHelpers: MainHelpers, GraphData: GraphData, GraphLoad: GraphLoad,
             MemoryState: MemoryState, PagedRequests: PagedRequests, RecordQueries: RecordQueries,
             identityEntry: identityEntry, accountMenu: accountMenu, memoryEditor: memoryEditor,
             historyDialog: historyDialog, taskEditor: taskEditor, skillEditor: skillEditor,
@@ -1119,12 +1119,12 @@ ApplicationWindow {
         }
         selectApp("memory");
     }
-    function returnToPlatformHome() { aiZoneOpen = false; returnEmbeddedApp = null; activeEmbeddedApp = null; selectRoute(memoryRoute); }
+    function returnToPlatformHome() { aiZoneOpen = false; returnEmbeddedApp = null; activeEmbeddedApp = null; selectRoute("platform.home"); }
     function openEmbeddedApp(appData) { MainActions.openEmbeddedApp(window, mainCtx(), appData); }
     function closeEmbeddedApp() {
         var wasViewingEmbedded = activePage === "apps.view";
         returnEmbeddedApp = null; activeEmbeddedApp = null;
-        if (wasViewingEmbedded) selectRoute(memoryRoute);
+        if (wasViewingEmbedded) selectRoute("platform.home");
     }
     function launchExternalApp(appData) { MainHelpers.launchExternalApp(window, appRegistry, appData); }
     function syncActiveEmbeddedAppMetadata(appId) { MainHelpers.syncActiveEmbeddedAppMetadata(window, appRegistry, appId); }
@@ -1517,7 +1517,7 @@ ApplicationWindow {
     }
     Connections {
         target: themeManager
-        function onDarkChanged() { window.syncTrayMenu(); }
+        function onThemeChanged() { window.syncTrayMenu(); }
     }
     MainBridgeConnections {
         mainWindow: window
@@ -1653,6 +1653,7 @@ ApplicationWindow {
                 else if (Date.now() - notificationDrawer.lastClosedAt > 300) window.notificationsOpen = true;
             }
             onAiZoneToggleRequested: { window.accountMenuOpen = false; window.notificationsOpen = false; window.aiZoneOpen = !window.aiZoneOpen; }
+            onAppearanceSettingsRequested: { window.accountMenuOpen = false; window.notificationsOpen = false; window.aiZoneOpen = false; window.settingsInitialSection = "appearance"; window.selectRoute("settings"); }
             onAccountRequested: {
                 window.notificationsOpen = false;
                 if (window.accountMenuOpen) window.accountMenuOpen = false;
@@ -1672,13 +1673,46 @@ ApplicationWindow {
             }
         }
 
+        PlatformNavRail {
+            id: platformNavRail
+            visible: window.platformEntered && !window.standaloneMode && themeManager.usesLeftRail
+            anchors.left: parent.left
+            anchors.top: windowChrome.bottom
+            anchors.bottom: parent.bottom
+            z: 4
+            activeApp: window.activeApp
+            activePage: window.activePage
+            activeEmbeddedAppId: window.activeEmbeddedApp ? String(window.activeEmbeddedApp.id || "") : ""
+            signedIn: window.signedIn
+            allowAppMarket: window.appMarketOpen
+            allowSkillMarket: !window.isOfflineEdition
+            accountRole: window.accountRole
+            appListRevision: window.appListRevision
+            connectedAgentsCount: {
+                var list = window.connections || [];
+                var c = 0;
+                for (var i = 0; i < list.length; i++) if (list[i]) c++;
+                return Math.min(5, c > 0 ? c : (window.agents ? window.agents.length : 0));
+            }
+            alertsBadgeCount: (window.untrackedRepoAlerts ? window.untrackedRepoAlerts.length : 0)
+                + (window.tasks ? window.tasks.filter(function(t) { return t && String(t.status || "").toLowerCase() !== "completed"; }).length : 0)
+            onAppSelected: function(app) { window.selectApp(app); }
+            onRouteSelected: function(route) { window.selectRoute(route); }
+            onEmbeddedAppRequested: function(appData) { window.openEmbeddedApp(appData); }
+            onAppearanceSettingsRequested: {
+                window.aiZoneOpen = false;
+                window.settingsInitialSection = "appearance";
+                window.selectRoute("settings");
+            }
+        }
+
         // Actionable auth recovery banner only (live online/connecting/offline state is shown on the avatar outer ring)
         Rectangle {
             id: offlineStatusBanner
             visible: window.platformEntered && !window.standaloneMode && window.signedIn && !window.localLocked
                 && (window.networkState === "offline_grace_expired" || window.networkState === "remote_session_expired")
                 && window.offlineStatusStripText().length > 0
-            anchors.left: parent.left; anchors.right: parent.right; anchors.top: windowChrome.bottom
+            anchors.left: platformNavRail.visible ? platformNavRail.right : parent.left; anchors.right: parent.right; anchors.top: windowChrome.bottom
             height: 34; z: 4
             color: window.networkState === "offline_grace_expired"
                 ? themeManager.colors.dangerSurface
@@ -1720,7 +1754,7 @@ ApplicationWindow {
             visible: window.platformEntered && !window.standaloneMode && !window.localLocked
                 && !window.requiresLicense && !window.softwareLicensed
                 && window.trialState === "expiring_soon" && !window.trialBannerDismissed
-            anchors.left: parent.left; anchors.right: parent.right
+            anchors.left: platformNavRail.visible ? platformNavRail.right : parent.left; anchors.right: parent.right
             anchors.top: offlineStatusBanner.visible ? offlineStatusBanner.bottom : windowChrome.bottom
             height: 34; z: 4
             color: themeManager.colors.warningSurface
@@ -1761,13 +1795,14 @@ ApplicationWindow {
             visible: window.platformEntered && !window.standaloneMode && window.activePage !== "settings"
                 && (window.activeApp === "memory" || window.activeApp === "tasks" || window.activeApp === "agents"
                     || (window.activeApp === "admin" && window.signedIn && window.accountRole === "admin"))
-            anchors.left: parent.left; anchors.right: parent.right
+            anchors.left: platformNavRail.visible ? platformNavRail.right : parent.left; anchors.right: parent.right
             anchors.top: trialExpiringBanner.visible
                 ? trialExpiringBanner.bottom
                 : (offlineStatusBanner.visible ? offlineStatusBanner.bottom : windowChrome.bottom)
             z: 3
             activeApp: window.activeApp; activeRoute: window.activePage; signedIn: window.signedIn; guestMode: window.guestMode
             syncing: window.syncingCloud; syncDiffDetected: window.syncDiffDetected
+            floatingMode: platformNavRail.visible
             onRouteSelected: function(route) { window.selectRoute(route); }
             onBindEmailRequested: function(reason) { window.requireSignedInForAction(reason); }
             onSyncRequested: window.syncCloudNow()
@@ -1778,7 +1813,7 @@ ApplicationWindow {
             mainWindow: window
             historyDialogRef: historyDialog
             refreshing: headerRefreshFeedback.active
-            anchors.left: parent.left; anchors.right: parent.right
+            anchors.left: platformNavRail.visible ? platformNavRail.right : parent.left; anchors.right: parent.right
             anchors.top: sectionSubTabBar.visible
                 ? sectionSubTabBar.bottom
                 : (trialExpiringBanner.visible

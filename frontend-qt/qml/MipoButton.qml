@@ -10,7 +10,7 @@ Button {
     property string variant: "" // "" (auto) | "primary" | "secondary" | "ghost" | "danger"
     property string iconName: ""
     property int iconSize: 15
-    property int cornerRadius: 10
+    property int cornerRadius: themeManager.buttonRadius
     property color accentColor: themeManager.colors.accent
     property color accentSurfaceColor: themeManager.colors.accentSurface
     property int contentSpacing: 7

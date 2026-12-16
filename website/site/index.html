@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MIPO AI — 跨 AI 工具共享永久记忆、MCP 网关与开源本地工作台</title>
+  <meta name="description" content="MIPO AI 是 Apache-2.0 核心开源的本地优先跨 AI 工具记忆工作台，支持 Claude Code、Codex、Cursor、WorkBuddy 等共享本机加密永久记忆、3D 记忆星云、防跳过任务护栏与 Git 分支雷达，支持 macOS、Windows 与 Linux。" />
+  <meta name="keywords" content="MIPO, MIPO AI, AI记忆工具, 跨AI共享记忆, AI永久记忆, MCP本地服务器, Claude Code记忆, Cursor共享记忆, Codex记忆, WorkBuddy记忆, 开源AI工作台, SQLCipher加密记忆, Git分支雷达, 本地AI工具" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta name="applicable-device" content="pc,mobile" />
+<meta http-equiv="Cache-Control" content="no-transform" />
+  <meta http-equiv="Cache-Control" content="no-siteapp" />
+  <link rel="canonical" href="https://mipo.aivora.win/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MIPO AI" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:url" content="https://mipo.aivora.win/" />
+  <meta property="og:title" content="MIPO AI — 让你的所有 AI 工具共享永久记忆（Apache-2.0 Open Core）" />
+  <meta property="og:description" content="本地优先加密永久记忆、3D 星云图谱、MCP 网关与 Git/WSL 分支雷达，永久免费免登录，支持 macOS / Windows / Linux。" />
+  <meta property="og:image" content="https://mipo.aivora.win/assets/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MIPO AI — Shared Permanent Memory for Every AI Tool" />
+  <meta name="twitter:description" content="Apache-2.0 Open Core desktop workbench: encrypted local AI vault, 3D nebula graph, MCP gateway, and Git/WSL Branch Radar." />
+  <meta name="twitter:image" content="https://mipo.aivora.win/assets/og-cover.png" />
+  <link rel="icon" type="image/png" href="/assets/mipo-logo.png" />
+  <link rel="stylesheet" href="/styles.css?v=4.3.5" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "MIPO AI",
+        "url": "https://mipo.aivora.win",
+        "logo": "https://mipo.aivora.win/assets/mipo-logo.png",
+        "sameAs": [
+          "https://github.com/mipo-ai/mipo"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "name": "MIPO AI \u5b98\u65b9\u7f51\u7ad9",
+        "url": "https://mipo.aivora.win"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "MIPO AI",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "macOS, Windows, Linux",
+        "softwareVersion": "4.3.5",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "url": "https://mipo.aivora.win",
+        "downloadUrl": "https://mipo.aivora.win/#downloads",
+        "image": "https://mipo.aivora.win/assets/og-cover.png",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "MIPO AI \u5f00\u6e90\u7248\u662f\u6c38\u4e45\u514d\u8d39\u7684\u5417\uff1f\u6709\u4f7f\u7528\u9650\u5236\u5417\uff1f",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "\u662f\u7684\u3002MIPO Open Core \u57fa\u4e8e Apache-2.0 \u534f\u8bae\u5f00\u6e90\uff0c\u5df2\u5f7b\u5e95\u53d6\u6d88 90 \u5929\u5f3a\u5236\u9650\u5236\uff1b\u672c\u5730\u52a0\u5bc6\u8bb0\u5fc6\u30013D \u661f\u4e91\u56fe\u8c31\u3001\u4efb\u52a1\u4e2d\u5fc3\u3001\u9632\u8df3\u8fc7 Hook \u62a4\u680f\u3001MCP \u7f51\u5173\u3001\u65e0\u9650\u4ed3\u5e93 Git/WSL \u5206\u652f\u96f7\u8fbe\u4e0e\u901a\u7528\u63d2\u4ef6\u8fd0\u884c\u65f6\u5168\u90e8\u6c38\u4e45\u514d\u8d39\u3001\u514d\u767b\u5f55\u3001\u79bb\u7ebf\u53ef\u7528\u3002"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "\u5982\u4f55\u8ba9 Claude Code\u3001Cursor\u3001Codex\u3001WorkBuddy \u5171\u4eab\u540c\u4e00\u5957\u8bb0\u5fc6\uff1f",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "\u6253\u5f00 MIPO \u5ba2\u6237\u7aef\u8fdb\u5165 Agent \u7ba1\u7406\uff0c\u53ef\u81ea\u52a8\u626b\u63cf\u672c\u673a\u5df2\u5b89\u88c5\u7684 AI \u7f16\u7a0b\u5de5\u5177\u5e76\u4e00\u952e\u5b89\u5168\u5408\u5e76\u672c\u5730 MCP \u7f51\u5173\u4e0e Hook \u89c4\u5219\uff08127.0.0.1:27645/mcp\uff09\uff0c\u4e5f\u53ef\u4ee5\u590d\u5236\u901a\u7528\u5f15\u5bfc\u6587\u6848\u4ea4\u7ed9 AI \u81ea\u52a8\u63a5\u5165\uff0c\u4e0d\u8986\u76d6\u539f\u6709 MCP \u914d\u7f6e\u3002"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "\u6211\u7684\u9879\u76ee\u8bb0\u5fc6\u4e0e\u4ee3\u7801\u4e0a\u4e0b\u6587\u4f1a\u4e0a\u4f20\u5230\u4e91\u7aef\u5417\uff1f\u5b89\u5168\u6027\u5982\u4f55\uff1f",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "\u4e0d\u4f1a\u5f3a\u5236\u4e0a\u4f20\u3002MIPO \u91c7\u7528\u672c\u5730\u4f18\u5148\u67b6\u6784\uff0c\u9ed8\u8ba4\u5168\u90e8\u4fdd\u5b58\u5728\u672c\u673a SQLCipher + AES-256-GCM \u52a0\u5bc6\u91d1\u5e93\u4e2d\uff1b\u5373\u4f7f\u4e0d\u767b\u5f55\u8d26\u53f7\u3001\u5b8c\u5168\u65ad\u7f51\u4e5f\u53ef\u4ee5\u6b63\u5e38\u4f7f\u7528\uff0c\u95ee\u9898\u65e5\u5fd7\u5bfc\u51fa\u4e5f\u4f1a\u81ea\u52a8\u8131\u654f\u8def\u5f84\u3001Token \u4e0e\u5bc6\u94a5\u3002"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "\u5982\u4f55\u83b7\u53d6\u5b98\u65b9\u5546\u4e1a\u5b50\u5e94\u7528\u6216\u8d5e\u8d4f\u652f\u6301\u5f00\u53d1\u8005\uff1f",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "\u53ef\u5728\u5b98\u7f51\u300c\u83b7\u53d6\u6388\u6743\u300d\u9875\u9762\u6216\u5ba2\u6237\u7aef\u5185\u901a\u8fc7\u8d5e\u8d4f\u652f\u6301\u3001\u63d0\u4ea4\u88ab\u5408\u5e76\u7684\u5f00\u6e90 PR\u3001\u53d1\u8868\u539f\u521b\u6280\u672f\u6587\u7ae0\u6216\u8bc4\u6d4b\u89c6\u9891\u7533\u8bf7 Ed25519 \u6388\u6743\u7801\u89e3\u9501\u5b98\u65b9\u589e\u503c\u751f\u6001\u3002"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body
+  data-i18n-title="t001" data-title-zh="MIPO — 让你的所有 AI 工具共享永久记忆"
+  data-title-en="MIPO — Shared Permanent Memory for Every AI Tool"
+  data-i18n-desc="t002" data-desc-zh="MIPO AI 为 Claude、Codex、Cursor 等本机 AI 工具提供共享永久记忆、一键接入与可扩展应用生态，本地加密优先。"
+  data-desc-en="Shared encrypted permanent memory, one-click tool setup, and modular apps for Claude, Codex, Cursor, and more.">
+
+  <!-- Unified 64px FlyEnv-Style Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/assets/mipo-logo.png" alt="MIPO" />
+        <span>MIPO</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#downloads" data-i18n="feNavDl" data-zh="下载" data-en="Download">下载</a>
+        <a href="#features" data-i18n="t004" data-zh="核心功能" data-en="Features">核心功能</a>
+        <a href="#mcp" data-i18n="feNavAiMcp" data-zh="AI 与 MCP" data-en="AI &amp; MCP">AI 与 MCP</a>
+        <a href="#opensource" data-i18n="feNavOss" data-zh="开源" data-en="Open Source">开源</a>
+        <a href="/buy.html" data-i18n="navPricing" data-zh="获取授权" data-en="License">获取授权</a>
+        <a href="/selfhost.html" data-i18n="navSelfhost" data-zh="私有部署" data-en="Self-Host">私有部署</a>
+        <a href="/docs.html" data-i18n="t008" data-zh="使用指南" data-en="Guide">使用指南</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-picker" id="langPicker">
+          <button id="langToggle" class="icon-btn lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Switch language">
+            <span class="lang-globe" aria-hidden="true">🌐</span>
+            <span id="langLabel">简体中文</span>
+            <span class="lang-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="langMenu" class="lang-menu" role="listbox" aria-label="Select language" hidden></div>
+        </div>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">☾</button>
+        <a class="icon-btn nav-github-link" href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 01 · Hero Section (FlyEnv Mesh Gradient + 2-Col Split + Native macOS Window) -->
+    <section id="top" class="fe-hero">
+      <div class="container">
+        <div class="fe-hero-grid">
+          <div class="fe-hero-copy">
+            <div class="fe-kicker">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span data-i18n="feHeroKicker" data-zh="OPEN SOURCE (APACHE-2.0) · 默认 AI 应用平台 + 自带永久记忆" data-en="OPEN SOURCE (APACHE-2.0) · ALL-IN-ONE AI PLATFORM">OPEN SOURCE (APACHE-2.0) · 默认 AI 应用平台 + 自带永久记忆</span>
+            </div>
+
+            <h1 class="fe-hero-title">
+              <span data-i18n="feHeroH1a" data-zh="一套原生 AI 开源平台，" data-en="One Open AI Platform.">一套原生 AI 开源平台，</span>
+              <span class="fe-hero-accent" data-i18n="feHeroH1b" data-zh="记忆自带，子应用按需安装。" data-en="Built-in Memory &amp; Sub-Apps.">记忆自带，子应用按需安装。</span>
+            </h1>
+
+            <p class="fe-hero-sub" data-i18n="feHeroSub" data-zh="默认进入「液态玻璃」MIPO 平台工作台：自带「AI 记忆」核心应用，内置 10 套实时皮肤 × 7 种工作台布局与 14 款 Apache-2.0 开源子应用。" data-en="Start inside the Liquid Glass MIPO Platform: AI Memory as a built-in app, 10 live visual skins, 7 workspace layouts, and 14+ Apache-2.0 open-source sub-apps.">默认进入「液态玻璃」MIPO 平台工作台：自带「AI 记忆」核心应用，内置 10 套实时皮肤 × 7 种工作台布局与 14 款 Apache-2.0 开源子应用。</p>
+
+            <p class="fe-hero-desc" data-i18n="feHeroDesc" data-zh="为 Claude Code、Codex、Cursor、WorkBuddy 共享本地 SQLCipher 加密记忆，彻底取消子应用单独收费与 90 天锁定。" data-en="Share SQLCipher-encrypted memory across Claude Code, Codex, Cursor, and WorkBuddy—open source under Apache-2.0 with zero per-app fees or 90-day lockouts.">为 Claude Code、Codex、Cursor、WorkBuddy 共享本地 SQLCipher 加密记忆，彻底取消子应用单独收费与 90 天锁定。</p>
+
+            <div class="fe-hero-cta">
+              <a class="btn btn-primary" data-primary-dl href="#downloads">
+                <svg class="fe-cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span class="primary-dl-label" data-i18n="t016" data-zh="免费下载（本地核心永久免费）" data-en="Download MIPO Free">免费下载（本地核心永久免费）</span>
+              </a>
+              <a class="btn btn-secondary" href="/guide.html" data-i18n="t017" data-zh="3 分钟上手" data-en="Quick Start">3 分钟上手</a>
+            </div>
+
+            <div class="fe-hero-trust">
+              <span class="fe-trust-check" aria-hidden="true">✓</span>
+              <span>macOS · Windows · Linux</span>
+              <span class="fe-sep">|</span>
+              <span data-i18n="feHeroTrustFree" data-zh="本地核心永久免费" data-en="Free open core forever">本地核心永久免费</span>
+              <span class="fe-ver-pill" data-release-version>v4.3.5</span>
+            </div>
+
+            <div class="fe-hero-links">
+              <a href="/docs.html" data-i18n="feHeroLinkDocs" data-zh="查看完整指南 →" data-en="Read the guide →">查看完整指南 →</a>
+              <a href="/buy.html" data-i18n="feHeroLinkLicense" data-zh="了解赞助与贡献授权 →" data-en="Explore licensing &amp; sponsor options →">了解赞助与贡献授权 →</a>
+            </div>
+          </div>
+
+          <!-- Right Visual: Authentic Native macOS Window Mockup with Zero Empty Space -->
+          <div class="fe-hero-stage-wrap">
+            <div class="fe-hero-orbit" aria-hidden="true"></div>
+            <div class="fe-float-pill fe-float-tr">
+              <span class="pill-ico" aria-hidden="true">◈</span>
+              <span data-i18n="feFloatEnc" data-zh="SQLCipher 本地加密" data-en="SQLCipher Local Vault">SQLCipher 本地加密</span>
+            </div>
+
+            <div class="fe-hero-window" aria-label="MIPO Desktop Preview">
+              <div class="fe-win-bar">
+                <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="fe-win-title">MIPO Platform · Built-in AI Memory &amp; Sub-Apps</div>
+                <div class="fe-win-ver" data-release-version>v4.3.5</div>
+              </div>
+
+              <div class="fe-win-body">
+                <aside class="fe-win-sidebar" role="tablist" aria-label="Workspace modules">
+                  <div class="fe-win-brand">
+                    <img src="/assets/mipo-logo.png" alt="MIPO" />
+                    <span>MIPO</span>
+                  </div>
+                  <div class="fe-side-label" data-i18n="feWinWorkspace" data-zh="平台导航" data-en="PLATFORM">平台导航</div>
+                  <button class="fe-side-tab active" type="button" role="tab" aria-selected="true" data-stage-tab="platform">
+                    <span class="fe-side-dot" aria-hidden="true"></span>
+                    <span data-i18n="feWinTabPlatform" data-zh="MIPO 平台" data-en="Platform">MIPO 平台</span>
+                  </button>
+                  <button class="fe-side-tab" type="button" role="tab" aria-selected="false" data-stage-tab="memory">
+                    <span class="fe-side-dot" aria-hidden="true"></span>
+                    <span data-i18n="t021" data-zh="AI 记忆（自带）" data-en="AI Memory">AI 记忆（自带）</span>
+                  </button>
+                  <button class="fe-side-tab" type="button" role="tab" aria-selected="false" data-stage-tab="mcp">
+                    <span class="fe-side-dot" aria-hidden="true"></span>
+                    <span data-i18n="t020" data-zh="一键接入" data-en="MCP Hub">一键接入</span>
+                  </button>
+                  <button class="fe-side-tab" type="button" role="tab" aria-selected="false" data-stage-tab="apps">
+                    <span class="fe-side-dot" aria-hidden="true"></span>
+                    <span data-i18n="t022" data-zh="子应用市场" data-en="Sub-Apps">子应用市场</span>
+                  </button>
+                  <button class="fe-side-tab" type="button" role="tab" aria-selected="false" data-stage-tab="skills">
+                    <span class="fe-side-dot" aria-hidden="true"></span>
+                    <span data-i18n="t023" data-zh="技能市场" data-en="Skills">技能市场</span>
+                  </button>
+                </aside>
+
+                <div class="fe-win-main">
+                  <!-- Tab 0 (Default): MIPO Platform Home with Built-in AI Memory & Clickable Modules -->
+                  <div class="stage-panel active" data-stage-panel="platform">
+                    <div class="fe-panel-head">
+                      <div>
+                        <strong data-i18n="fePlatformHeadTitle" data-zh="MIPO 默认工作台平台" data-en="MIPO Default Workbench Platform">MIPO 默认工作台平台</strong>
+                        <span data-i18n="fePlatformHeadSub" data-zh="AI 记忆作为平台自带核心应用运行；点击下方任意模块立即查看或按需安装子应用。" data-en="AI Memory runs as a built-in native app; click any module below to inspect details or install sub-apps.">AI 记忆作为平台自带核心应用运行；点击下方任意模块立即查看或按需安装子应用。</span>
+                      </div>
+                      <span class="pill pill-blue" data-i18n="feStatusPlatform" data-zh="默认平台" data-en="Platform">默认平台</span>
+                    </div>
+                    <div class="fe-win-rows">
+                      <button type="button" class="fe-win-row fe-jump-row" data-stage-jump="memory">
+                        <div class="fe-win-row-meta">
+                          <strong data-i18n="fePlatModMemTitle" data-zh="AI 记忆（平台自带应用）" data-en="AI Memory (Built-in App)">AI 记忆（平台自带应用）</strong>
+                          <span class="sub" data-i18n="fePlatModMemSub" data-zh="3D 星云图谱、SQLCipher 加密金库与任务防漏护栏" data-en="3D Nebula, SQLCipher vault &amp; task guardrails">3D 星云图谱、SQLCipher 加密金库与任务防漏护栏</span>
+                        </div>
+                        <div class="fe-win-row-right">
+                          <span class="pill pill-green" data-i18n="feStatusBuiltInApp" data-zh="自带应用" data-en="Built-in App">自带应用</span>
+                          <span class="fe-jump-arrow" aria-hidden="true">→</span>
+                        </div>
+                      </button>
+                      <button type="button" class="fe-win-row fe-jump-row" data-stage-jump="mcp">
+                        <div class="fe-win-row-meta">
+                          <strong data-i18n="fePlatModMcpTitle" data-zh="本地 MCP 网关" data-en="Local MCP Gateway">本地 MCP 网关</strong>
+                          <span class="sub" data-i18n="fePlatModMcpSub" data-zh="自动识别 9 款 AI 编程客户端，127.0.0.1 安全通信" data-en="Connect 9 AI coding clients over localhost">自动识别 9 款 AI 编程客户端，127.0.0.1 安全通信</span>
+                        </div>
+                        <div class="fe-win-row-right">
+                          <span class="pill pill-blue" data-i18n="feStatusBuiltIn" data-zh="内置" data-en="Built-in">内置</span>
+                          <span class="fe-jump-arrow" aria-hidden="true">→</span>
+                        </div>
+                      </button>
+                      <button type="button" class="fe-win-row fe-jump-row" data-stage-jump="apps">
+                        <div class="fe-win-row-meta">
+                          <strong data-i18n="fePlatModAppsTitle" data-zh="开源子应用商店（14+ 款按需安装）" data-en="Open-Source Sub-Apps (14+ Installable)">开源子应用商店（14+ 款按需安装）</strong>
+                          <span class="sub" data-i18n="fePlatModAppsSub" data-zh="AI 浏览器、远程桌面、DevProxy、SSH 终端等开源扩展" data-en="AI Browser, Remote, DevProxy, SSH Terminal &amp; more">AI 浏览器、远程桌面、DevProxy、SSH 终端等开源扩展</span>
+                        </div>
+                        <div class="fe-win-row-right">
+                          <span class="pill pill-violet" data-i18n="feStatusInstallable" data-zh="可安装子应用" data-en="Install Sub-Apps">可安装子应用</span>
+                          <span class="fe-jump-arrow" aria-hidden="true">→</span>
+                        </div>
+                      </button>
+                      <button type="button" class="fe-win-row fe-jump-row" data-stage-jump="skills">
+                        <div class="fe-win-row-meta">
+                          <strong data-i18n="fePlatModSkillsTitle" data-zh="四栏技能市场与组装台" data-en="4-Tab Skill Market &amp; Assembler">四栏技能市场与组装台</strong>
+                          <span class="sub" data-i18n="fePlatModSkillsSub" data-zh="管理本机 Skill、订阅精选规范并导出工作流" data-en="Manage local skills &amp; assemble SKILL.md workflows">管理本机 Skill、订阅精选规范并导出工作流</span>
+                        </div>
+                        <div class="fe-win-row-right">
+                          <span class="pill pill-sky" data-i18n="feStatusReady" data-zh="就绪" data-en="Ready">就绪</span>
+                          <span class="fe-jump-arrow" aria-hidden="true">→</span>
+                        </div>
+                      </button>
+                    </div>
+                    <div class="fe-platform-bar">
+                      <span data-i18n="fePlatFooterHint" data-zh="提示：点击以上任意模块查看实时界面，或进入子应用市场体验一键安装。" data-en="Tip: Click any platform module above to explore or install open-source sub-apps.">提示：点击以上任意模块查看实时界面，或进入子应用市场体验一键安装。</span>
+                      <strong data-i18n="fePlatFooterFree" data-zh="Apache-2.0 开源免费" data-en="Apache-2.0 Free">Apache-2.0 开源免费</strong>
+                    </div>
+                  </div>
+
+                  <!-- Tab 1: Built-in AI Memory App (3D Memory Nebula + Synced Records) -->
+                  <div class="stage-panel" data-stage-panel="memory">
+                    <div class="fe-panel-head">
+                      <div>
+                        <strong data-i18n="feMemAppHeadTitle" data-zh="AI 记忆（MIPO 平台自带应用）" data-en="AI Memory (Platform Built-in App)">AI 记忆（MIPO 平台自带应用）</strong>
+                        <span data-i18n="feMemAppHeadSub" data-zh="跨 AI 工具永久记忆库、3D 星云与防跳过任务中心。" data-en="Cross-agent permanent memory vault, 3D nebula &amp; tasks.">跨 AI 工具永久记忆库、3D 星云与防跳过任务中心。</span>
+                      </div>
+                      <button type="button" class="fe-back-pill" data-stage-jump="platform" data-i18n="feBackPlatform" data-zh="← 平台总览" data-en="← Platform">← 平台总览</button>
+                    </div>
+                    <div class="fe-nebula-box">
+                      <canvas id="nebulaCanvas" class="nebula-canvas" aria-label="Interactive 3D Memory Nebula"></canvas>
+                      <div class="nebula-hud-top">
+                        <span class="hud-chip">3D MEMORY NEBULA</span>
+                        <span class="hud-telemetry" id="nebulaStatus">DRAG · CLICK</span>
+                      </div>
+                      <div class="nebula-hud-controls" role="group" aria-label="Nebula rotation controls">
+                        <button type="button" class="hud-btn" data-nebula-speed="0.4">0.4x</button>
+                        <button type="button" class="hud-btn is-active" data-nebula-speed="1">1.0x</button>
+                        <button type="button" class="hud-btn" data-nebula-speed="2.2">2.2x</button>
+                        <button type="button" class="hud-btn" id="nebulaPauseBtn" aria-pressed="false">II</button>
+                      </div>
+                    </div>
+                    <div class="fe-win-rows">
+                      <div class="fe-win-row">
+                        <div class="fe-win-row-left">
+                          <strong>PREF</strong>
+                          <span class="sub" data-i18n="feWinRowPref" data-zh="项目代码风格与工程规范已对齐" data-en="Project coding style and repo conventions synced">项目代码风格与工程规范已对齐</span>
+                        </div>
+                        <span class="pill pill-green" data-i18n="t043" data-zh="本地加密" data-en="Encrypted">本地加密</span>
+                      </div>
+                      <div class="fe-win-row">
+                        <div class="fe-win-row-left">
+                          <strong>TASK</strong>
+                          <span class="sub" data-i18n="feWinRowTask" data-zh="任务闭环与问题自查护栏运行中" data-en="Task completion &amp; anti-bypass hook guards active">任务闭环与问题自查护栏运行中</span>
+                        </div>
+                        <span class="pill pill-blue" data-i18n="feStatusBuiltInApp" data-zh="自带应用" data-en="Built-in App">自带应用</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Tab 2: 9 AI Tools & Local MCP -->
+                  <div class="stage-panel" data-stage-panel="mcp">
+                    <div class="fe-panel-head">
+                      <div>
+                        <strong data-i18n="t024" data-zh="自动识别本机 9 款 AI 编程工具" data-en="Auto-Detects 9 Local AI Coding Tools">自动识别本机 9 款 AI 编程工具</strong>
+                        <span data-i18n="t025" data-zh="不用手改 JSON，勾选即可一键写入配置，不覆盖你原有的插件。" data-en="Skip hand-editing JSON—select your tools and connect safely in one click.">不用手改 JSON，勾选即可一键写入配置，不覆盖你原有的插件。</span>
+                      </div>
+                      <button type="button" class="fe-back-pill" data-stage-jump="platform" data-i18n="feBackPlatform" data-zh="← 平台总览" data-en="← Platform">← 平台总览</button>
+                    </div>
+                    <div class="fe-win-rows">
+                      <div class="fe-win-row">
+                        <div class="fe-win-row-left"><strong>Claude Code</strong><span class="sub">~/.claude.json</span></div>
+                        <span class="pill pill-green" data-i18n="feStatusConnected" data-zh="已接入" data-en="Connected">已接入</span>
+                      </div>
+                      <div class="fe-win-row">
+                        <div class="fe-win-row-left"><strong>Codex CLI</strong><span class="sub">~/.codex/config.toml</span></div>
+                        <span class="pill pill-green" data-i18n="feStatusConnected" data-zh="已接入" data-en="Connected">已接入</span>
+                      </div>
+                      <div class="fe-win-row">
+                        <div class="fe-win-row-left"><strong>Cursor IDE</strong><span class="sub">~/.cursor/mcp.json</span></div>
+                        <span class="pill pill-green" data-i18n="feStatusConnected" data-zh="已接入" data-en="Connected">已接入</span>
+                      </div>
+                      <div class="fe-win-row">
+                        <div class="fe-win-row-left"><strong>127.0.0.1:27645/mcp</strong><span class="sub" data-i18n="feWinMcpEndpoint" data-zh="本地共享记忆 &amp; Hook 护栏已就绪" data-en="Local shared memory &amp; hook guardrails active">本地共享记忆 &amp; Hook 护栏已就绪</span></div>
+                        <span class="pill pill-blue" data-i18n="feStatusReady" data-zh="就绪" data-en="Ready">就绪</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Tab 3: Modular Open-Source Sub-Apps (Interactive Install Preview) -->
+                  <div class="stage-panel" data-stage-panel="apps">
+                    <div class="fe-panel-head">
+                      <div>
+                        <strong data-i18n="t046" data-zh="按需安装开源子应用" data-en="Install Open-Source Sub-Apps On Demand">按需安装开源子应用</strong>
+                        <span data-i18n="t047" data-zh="平台自带「AI 记忆」，其余 14 款开源子应用与 Sidecar 可点击按需安装并支持独立窗口运行。" data-en="AI Memory is built in; click any open-source sub-app below to preview on-demand installation.">平台自带「AI 记忆」，其余 14 款开源子应用与 Sidecar 可点击按需安装并支持独立窗口运行。</span>
+                      </div>
+                      <button type="button" class="fe-back-pill" data-stage-jump="platform" data-i18n="feBackPlatform" data-en="← Platform">← 平台总览</button>
+                    </div>
+                    <div class="fe-win-rows">
+                      <button type="button" class="fe-win-row fe-jump-row" data-stage-jump="memory">
+                        <div class="fe-win-row-meta"><strong data-i18n="fePlatModMemShort" data-zh="AI 记忆" data-en="AI Memory">AI 记忆</strong><span class="sub" data-i18n="feWinRowFact" data-zh="本机 SQLCipher 金库离线可用" data-en="Local SQLCipher vault ready offline">本机 SQLCipher 金库离线可用</span></div>
+                        <span class="pill pill-green" data-i18n="feStatusBuiltInApp" data-zh="自带应用" data-en="Built-in App">自带应用</span>
+                      </button>
+                      <button type="button" class="fe-win-row fe-app-install-row is-installed" data-app-demo-install aria-pressed="true">
+                        <div class="fe-win-row-meta"><strong data-i18n="feWinAppBrowser" data-zh="内置 AI 浏览器" data-en="Built-in AI Browser">内置 AI 浏览器</strong><span class="sub" data-i18n="feWinAppBrowserSub" data-zh="多标签受控浏览与截图诊断" data-en="Controlled multi-tab web automation">多标签受控浏览与截图诊断</span></div>
+                        <span class="pill pill-blue demo-lbl-avail" data-i18n="feInstallBtn" data-zh="+ 安装子应用" data-en="+ Install">+ 安装子应用</span>
+                        <span class="pill pill-green demo-lbl-done" data-i18n="feInstalledBadge" data-zh="✓ 已安装 · 就绪" data-en="✓ Installed">✓ 已安装 · 就绪</span>
+                      </button>
+                      <button type="button" class="fe-win-row fe-app-install-row" data-app-demo-install aria-pressed="false">
+                        <div class="fe-win-row-meta"><strong data-i18n="feWinAppRemote" data-zh="远程桌面与终端协同" data-en="Remote Desktop &amp; SSH Terminal">远程桌面与终端协同</strong><span class="sub" data-i18n="feWinAppRemoteSub" data-zh="跨设备画面查看与权限受控连接" data-en="Permission-scoped cross-device relay">跨设备画面查看与权限受控连接</span></div>
+                        <span class="pill pill-blue demo-lbl-avail" data-i18n="feInstallBtn" data-zh="+ 安装子应用" data-en="+ Install">+ 安装子应用</span>
+                        <span class="pill pill-green demo-lbl-done" data-i18n="feInstalledBadge" data-zh="✓ 已安装 · 就绪" data-en="✓ Installed">✓ 已安装 · 就绪</span>
+                      </button>
+                      <button type="button" class="fe-win-row fe-app-install-row" data-app-demo-install aria-pressed="false">
+                        <div class="fe-win-row-meta"><strong data-i18n="feWinAppThird" data-zh="DevProxy / CAD / 14+ 开源模块 &amp; .mipoapp" data-en="DevProxy / 14+ Open Sub-Apps &amp; .mipoapp">DevProxy / CAD / 14+ 开源模块 &amp; .mipoapp</strong><span class="sub" data-i18n="feWinAppThirdSub" data-zh="最小权限白名单与安全窗口隔离" data-en="Least-privilege manifest &amp; window isolation">最小权限白名单与安全窗口隔离</span></div>
+                        <span class="pill pill-blue demo-lbl-avail" data-i18n="feInstallBtn" data-zh="+ 安装子应用" data-en="+ Install">+ 安装子应用</span>
+                        <span class="pill pill-green demo-lbl-done" data-i18n="feInstalledBadge" data-zh="✓ 已安装 · 就绪" data-en="✓ Installed">✓ 已安装 · 就绪</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Tab 4: 4-Tab Skill Market -->
+                  <div class="stage-panel" data-stage-panel="skills">
+                    <div class="fe-panel-head">
+                      <div>
+                        <strong data-i18n="t055" data-zh="内置技能市场" data-en="Built-in Skill Market">内置技能市场</strong>
+                        <span data-i18n="t056" data-zh="现成开发、测试与文档技能一键装给 AI，还能自由拼装工作流。" data-en="Install ready-made workflows for your AI or combine custom skill steps.">现成开发、测试与文档技能一键装给 AI，还能自由拼装工作流。</span>
+                      </div>
+                      <button type="button" class="fe-back-pill" data-stage-jump="platform" data-i18n="feBackPlatform" data-zh="← 平台总览" data-en="← Platform">← 平台总览</button>
+                    </div>
+                    <div class="fe-win-rows">
+                      <div class="fe-win-row">
+                        <div class="fe-win-row-left"><strong data-i18n="feWinSkillTab1" data-zh="已安装技能" data-en="Installed Skills">已安装技能</strong><span class="sub" data-i18n="feWinSkillTab1Sub" data-zh="统一查看、升级与管理本机 Skill" data-en="Inspect, update, and manage local skills">统一查看、升级与管理本机 Skill</span></div>
+                        <span class="pill pill-green">01</span>
+                      </div>
+                      <div class="fe-win-row">
+                        <div class="fe-win-row-left"><strong data-i18n="feWinSkillTab2" data-zh="精选技能库" data-en="Curated Catalog">精选技能库</strong><span class="sub" data-i18n="feWinSkillTab2Sub" data-zh="开发、审查与发布常用现成工作流" data-en="Ready-to-use coding, review &amp; release workflows">开发、审查与发布常用现成工作流</span></div>
+                        <span class="pill pill-blue">02</span>
+                      </div>
+                      <div class="fe-win-row">
+                        <div class="fe-win-row-left"><strong data-i18n="feWinSkillTab3" data-zh="应用自带技能" data-en="App Built-in Skills">应用自带技能</strong><span class="sub" data-i18n="feWinSkillTab3Sub" data-zh="随模块化插件自动暴露专项指令" data-en="Auto-exposed specialized plugin workflows">随模块化插件自动暴露专项指令</span></div>
+                        <span class="pill pill-sky">03</span>
+                      </div>
+                      <div class="fe-win-row">
+                        <div class="fe-win-row-left"><strong data-i18n="feWinSkillTab4" data-zh="工作流组装台" data-en="Skill Assembler">工作流组装台</strong><span class="sub" data-i18n="feWinSkillTab4Sub" data-zh="按阶段自由拼装并导出复合 SKILL.md" data-en="Compose multi-stage SKILL.md pipelines">按阶段自由拼装并导出复合 SKILL.md</span></div>
+                        <span class="pill pill-violet">04</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="fe-float-pill fe-float-bl">
+              <span class="pill-ico" aria-hidden="true">⇄</span>
+              <span data-i18n="feFloatTools" data-zh="9 款 AI 工具一键接入" data-en="9 AI Tools in 1 Click">9 款 AI 工具一键接入</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Hero Capability Strip (FlyEnv "One workspace for ...") -->
+      <div class="fe-hero-strip">
+        <div class="container fe-strip-inner">
+          <span class="fe-strip-label" data-i18n="feStripLabel" data-zh="一个工作台覆盖" data-en="One workspace for">一个工作台覆盖</span>
+          <div class="fe-strip-items">
+            <span class="fe-strip-item"><span class="ico" aria-hidden="true">✦</span><span data-i18n="feStrip1" data-zh="永久加密记忆" data-en="Encrypted Memory">永久加密记忆</span></span>
+            <span class="fe-strip-item"><span class="ico" aria-hidden="true">⇄</span><span data-i18n="feStrip2" data-zh="本地 MCP 网关" data-en="Local MCP Hub">本地 MCP 网关</span></span>
+            <span class="fe-strip-item"><span class="ico" aria-hidden="true">⚑</span><span data-i18n="feStrip3" data-zh="防跳过护栏" data-en="Hook Guardrails">防跳过护栏</span></span>
+            <span class="fe-strip-item"><span class="ico" aria-hidden="true">⌥</span><span data-i18n="feStrip4" data-zh="Git/WSL 分支雷达" data-en="Git/WSL Radar">Git/WSL 分支雷达</span></span>
+            <span class="fe-strip-item"><span class="ico" aria-hidden="true">⊞</span><span data-i18n="feStrip5" data-zh="通用插件运行时" data-en="Plugin Runtime">通用插件运行时</span></span>
+            <span class="fe-strip-item"><span class="ico" aria-hidden="true">⌘</span><span data-i18n="feStrip6" data-zh="四栏技能市场" data-en="Skill Market">四栏技能市场</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · Core Value 2x2 Bento (FlyEnv "Built for your machine.") -->
+    <section id="features" class="fe-section">
+      <div class="container">
+        <div class="section-head center" data-reveal>
+          <div class="eyebrow" data-i18n="feBentoEyebrow" data-zh="LOCAL-FIRST BY DESIGN" data-en="LOCAL-FIRST BY DESIGN">LOCAL-FIRST BY DESIGN</div>
+          <h2 class="section-title" data-i18n="feBentoTitle" data-zh="为你的开发机器原生打造。" data-en="Built for your development machine.">为你的开发机器原生打造。</h2>
+          <p class="section-desc" data-i18n="feBentoDesc" data-zh="把记忆、工具接入、任务闭环和仓库感知集成在一个轻盈原生工作台中。" data-en="Keep shared memory, MCP onboarding, task discipline, and branch radar in one fast native workspace.">把记忆、工具接入、任务闭环和仓库感知集成在一个轻盈原生工作台中。</p>
+        </div>
+
+        <div class="fe-bento-grid" data-reveal>
+          <!-- Card 1 -->
+          <article class="fe-bento-card">
+            <div class="fe-bento-copy">
+              <div class="eyebrow">LOCAL VAULT</div>
+              <h3 data-i18n="feBento1Title" data-zh="本机加密，断网也能用" data-en="Encrypted locally, works offline">本机加密，断网也能用</h3>
+              <p data-i18n="feBento1Desc" data-zh="所有记忆与任务默认保存在本机 SQLCipher + AES-256-GCM 加密金库中，无需登录账号即可随时启动，彻底取消 90 天强制限制。" data-en="Store memories and tasks in a local SQLCipher + AES-256-GCM vault. Start offline with zero account required and zero 90-day locks.">所有记忆与任务默认保存在本机 SQLCipher + AES-256-GCM 加密金库中，无需登录账号即可随时启动，彻底取消 90 天强制限制。</p>
+              <a class="fe-text-link" href="/privacy.html" data-i18n="feBento1Link" data-zh="查看隐私与加密架构 →" data-en="Security architecture →">查看隐私与加密架构 →</a>
+            </div>
+            <div class="fe-mini-ui">
+              <div class="fe-mini-tree">
+                <div class="fe-tree-pill">MIPO Desktop (Open Core)</div>
+                <div class="fe-tree-stem" aria-hidden="true"></div>
+                <div class="fe-tree-row">
+                  <span class="fe-tree-pill">macOS</span>
+                  <span class="fe-tree-pill">Windows</span>
+                  <span class="fe-tree-pill">Linux</span>
+                </div>
+                <div class="fe-tree-stem" aria-hidden="true"></div>
+                <div class="fe-tree-row">
+                  <span class="fe-tree-pill">SQLCipher</span>
+                  <span class="fe-tree-pill">AES-256</span>
+                  <span class="fe-tree-pill" data-i18n="feBento1UiVault" data-zh="离线金库" data-en="Offline Vault">离线金库</span>
+                </div>
+                <div class="fe-tree-cap" data-i18n="feBento1UiLabel" data-zh="本机直连运行 · 零强制云上传" data-en="Direct on your machine">本机直连运行 · 零强制云上传</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="fe-bento-card">
+            <div class="fe-bento-copy">
+              <div class="eyebrow">SHARED MEMORY</div>
+              <h3 data-i18n="feBento2Title" data-zh="跨工具共享，自动去重整理" data-en="Shared memory, auto-deduplicated">跨工具共享，自动去重整理</h3>
+              <p data-i18n="feBento2Desc" data-zh="支持新增、强化、修正智能去重，避免记忆越用越乱。在 Cursor 记住的规则，打开 Claude Code 或 Codex 立刻生效。" data-en="Smart NEW, REINFORCE, and CORRECT deduplication keeps memory clean. Rules saved in Cursor apply instantly in Claude Code and Codex.">支持新增、强化、修正智能去重，避免记忆越用越乱。在 Cursor 记住的规则，打开 Claude Code 或 Codex 立刻生效。</p>
+              <a class="fe-text-link" href="/guide.html" data-i18n="feBento2Link" data-zh="阅读 3 分钟上手 →" data-en="3-minute quickstart →">阅读 3 分钟上手 →</a>
+            </div>
+            <div class="fe-mini-ui">
+              <div class="fe-mini-top">
+                <span data-i18n="feBento2UiHead" data-zh="跨工具记忆同步" data-en="Shared Memory Hub">跨工具记忆同步</span>
+                <span>127.0.0.1</span>
+              </div>
+              <div class="fe-mini-row"><span>Claude Code</span><span class="pill pill-green" data-i18n="feBento2UiStatus" data-zh="已同步" data-en="Synced">已同步</span></div>
+              <div class="fe-mini-row"><span>Cursor IDE</span><span class="pill pill-green" data-i18n="feBento2UiStatus" data-zh="已同步" data-en="Synced">已同步</span></div>
+              <div class="fe-mini-row"><span>Codex CLI</span><span class="pill pill-green" data-i18n="feBento2UiStatus" data-zh="已同步" data-en="Synced">已同步</span></div>
+              <div class="fe-mini-row"><span>WorkBuddy</span><span class="pill pill-blue" data-i18n="feStatusReady" data-zh="就绪" data-en="Ready">就绪</span></div>
+            </div>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="fe-bento-card">
+            <div class="fe-bento-copy">
+              <div class="eyebrow">RADAR &amp; HOOKS</div>
+              <h3 data-i18n="feBento3Title" data-zh="防跳过护栏与 Git/WSL 分支雷达" data-en="Hook guardrails &amp; Git/WSL Radar">防跳过护栏与 Git/WSL 分支雷达</h3>
+              <p data-i18n="feBento3Desc" data-zh="自动写入防跳过 MCP 规则，客户端断开时按用户策略提示；内置 Git 与 Windows WSL 分支雷达，支持无限仓库未合并提醒。" data-en="Enforce MIPO MCP policies across agents and track unmerged Git &amp; Windows WSL branches across unlimited local repositories.">自动写入防跳过 MCP 规则，客户端断开时按用户策略提示；内置 Git 与 Windows WSL 分支雷达，支持无限仓库未合并提醒。</p>
+              <a class="fe-text-link" href="#mcp" data-i18n="feBento3Link" data-zh="查看 MCP 护栏机制 →" data-en="Explore MCP &amp; hooks →">查看 MCP 护栏机制 →</a>
+            </div>
+            <div class="fe-mini-ui">
+              <div class="fe-mini-top">
+                <span data-i18n="feBento3UiHead" data-zh="Git/WSL 分支雷达" data-en="Branch Radar">Git/WSL 分支雷达</span>
+                <span data-i18n="feBento3UiMode" data-zh="无限仓库" data-en="Unlimited">无限仓库</span>
+              </div>
+              <div class="fe-mini-row"><span>feat/mcp-gateway</span><span class="pill pill-blue" data-i18n="feBento3UiBadge1" data-zh="未合并提醒" data-en="Unmerged">未合并提醒</span></div>
+              <div class="fe-mini-row"><span>wsl://ubuntu/api</span><span class="pill pill-sky" data-i18n="feBento3UiBadge2" data-zh="WSL 就绪" data-en="WSL Ready">WSL 就绪</span></div>
+              <div class="fe-mini-row"><span>fix/auth-scope</span><span class="pill pill-green" data-i18n="feBento3UiBadge3" data-zh="已对齐" data-en="Clean">已对齐</span></div>
+            </div>
+          </article>
+
+          <!-- Card 4 -->
+          <article class="fe-bento-card">
+            <div class="fe-bento-copy">
+              <div class="eyebrow">MODULAR RUNTIME</div>
+              <h3 data-i18n="feBento4Title" data-zh="通用插件运行时，按需轻盈扩展" data-en="Universal runtime, extend on demand">通用插件运行时，按需轻盈扩展</h3>
+              <p data-i18n="feBento4Desc" data-zh="核心工作台开源且轻量化，按 Apache-2.0 开放 .mipoapp 插件规范、Sidecar 隔离机制与四栏技能市场，需要什么装什么。" data-en="Keep your daily workbench lean. Extend with sandboxed .mipoapp modules and curated SKILL.md workflows only when your project needs them.">核心工作台开源且轻量化，按 Apache-2.0 开放 .mipoapp 插件规范、Sidecar 隔离机制与四栏技能市场，需要什么装什么。</p>
+              <a class="fe-text-link" href="/docs.html#app-spec" data-i18n="feBento4Link" data-zh="查看应用规范 →" data-en="Explore plugin spec →">查看应用规范 →</a>
+            </div>
+            <div class="fe-mini-ui">
+              <div class="fe-mini-top">
+                <span data-i18n="feBento4UiHead" data-zh="模块化扩展中心" data-en="Module Runtime">模块化扩展中心</span>
+                <span>Spec v2</span>
+              </div>
+              <div class="fe-mini-row"><span>MCP Gateway</span><span class="pill pill-green" data-i18n="feStatusBuiltIn" data-zh="内置" data-en="Built-in">内置</span></div>
+              <div class="fe-mini-row"><span>3D Nebula View</span><span class="pill pill-green" data-i18n="feStatusBuiltIn" data-zh="内置" data-en="Built-in">内置</span></div>
+              <div class="fe-mini-row"><span>.mipoapp Runtime</span><span class="pill pill-blue" data-i18n="feStatusMod" data-zh="按需" data-en="Modular">按需</span></div>
+              <div class="fe-tree-cap" style="text-align:center;" data-i18n="feBento4UiFoot" data-zh="按需启用 · 最小权限隔离" data-en="Least-privilege isolation">按需启用 · 最小权限隔离</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · Dark Navy Ecosystem Showcase (FlyEnv "Broad in capability. Focused in experience.") -->
+    <section class="fe-section" style="padding-top: 12px;">
+      <div class="container">
+        <div class="fe-dark-showcase" data-reveal>
+          <div class="fe-dark-top">
+            <div>
+              <div class="fe-dark-eyebrow" data-i18n="feDarkEyebrow" data-zh="OPEN ECOSYSTEM" data-en="OPEN ECOSYSTEM">OPEN ECOSYSTEM</div>
+              <h2 data-i18n="feDarkTitle" data-zh="能力足够丰富，日常依然专注。" data-en="Broad in capability. Focused in experience.">能力足够丰富，日常依然专注。</h2>
+              <p class="fe-dark-lead" data-i18n="feDarkDesc" data-zh="本机记忆核心与 14 款官方子应用均已开源免费；需要跨端云同步或私有化服务端部署时，随时通过统一授权解锁。" data-en="Your core memory workbench and all 14 official sub-apps are open source and free—add official cloud sync or self-hosted server deployment only when your workflow calls for them.">本机记忆核心与 14 款官方子应用均已开源免费；需要跨端云同步或私有化服务端部署时，随时通过统一授权解锁。</p>
+
+              <ul class="fe-dark-checks">
+                <li data-i18n="feDarkCheck1" data-zh="开源核心保留完整记忆、星云图谱、任务、分支雷达与插件运行时" data-en="Full memory, 3D nebula, tasks, Branch Radar &amp; plugin runtime open under Apache-2.0">开源核心保留完整记忆、星云图谱、任务、分支雷达与插件运行时</li>
+                <li data-i18n="feDarkCheck2" data-zh=".mipoapp 独立进程隔离与最小权限白名单审批" data-en="Sandboxed .mipoapp processes with least-privilege permission prompts">.mipoapp 独立进程隔离与最小权限白名单审批</li>
+                <li data-i18n="feDarkCheck3" data-zh="支持赞助或提交开源 PR、原创文章与视频兑换官方商业生态" data-en="Unlock official commercial add-ons via sponsorship or merged PR/article/video contributions">支持赞助或提交开源 PR、原创文章与视频兑换官方商业生态</li>
+              </ul>
+
+              <a class="btn fe-btn-white" href="/docs.html" data-i18n="feDarkBtn" data-zh="查看完整使用指南 →" data-en="Explore User Guide →">查看完整使用指南 →</a>
+
+              <div class="fe-dark-note">
+                <span data-i18n="feDarkNotePrefix" data-zh="官方增值生态支持赞助与开源贡献解锁，" data-en="Unlock commercial add-ons via sponsorship or contributions—">官方增值生态支持赞助与开源贡献解锁，</span>
+                <a href="/buy.html" data-i18n="feDarkNoteLink" data-zh="查看授权与赞赏方式" data-en="view licensing options">查看授权与赞赏方式</a>
+              </div>
+            </div>
+
+            <div class="fe-dark-preview">
+              <div class="fe-dark-frame">
+                <div class="fe-dark-frame-bar">
+                  <span data-i18n="feDarkFrameHead" data-zh="MIPO 工作台 · 开源核心 + 可扩展生态" data-en="MIPO Workbench · Open Core + Modular Add-Ons">MIPO 工作台 · 开源核心 + 可扩展生态</span>
+                  <span>Apache-2.0</span>
+                </div>
+                <div class="fe-dark-frame-body">
+                  <div class="fe-plugin-item">
+                    <div>
+                      <strong data-i18n="feWinAppBrowser" data-zh="内置 AI 浏览器" data-en="Built-in AI Browser">内置 AI 浏览器</strong>
+                      <span data-i18n="feWinAppBrowserSub" data-zh="多标签受控浏览与截图诊断" data-en="Controlled multi-tab web automation">多标签受控浏览与截图诊断</span>
+                    </div>
+                    <span class="pill pill-green" data-i18n="feStatusBuiltIn" data-zh="内置" data-en="Built-in">内置</span>
+                  </div>
+                  <div class="fe-plugin-item">
+                    <div>
+                      <strong data-i18n="feWinAppRemote" data-zh="远程桌面协同" data-en="Remote Desktop Relay">远程桌面协同</strong>
+                      <span data-i18n="feWinAppRemoteSub" data-zh="跨设备画面查看与权限受控连接" data-en="Permission-scoped cross-device relay">跨设备画面查看与权限受控连接</span>
+                    </div>
+                    <span class="pill pill-blue" data-i18n="feStatusMod" data-zh="按需" data-en="Modular">按需</span>
+                  </div>
+                  <div class="fe-plugin-item">
+                    <div>
+                      <strong data-i18n="feWinSkillTab4" data-zh="工作流组装台" data-en="Skill Assembler">工作流组装台</strong>
+                      <span data-i18n="feWinSkillTab4Sub" data-zh="按阶段自由拼装并导出复合 SKILL.md" data-en="Compose multi-stage SKILL.md pipelines">按阶段自由拼装并导出复合 SKILL.md</span>
+                    </div>
+                    <span class="pill pill-green" data-i18n="t059" data-zh="即装即用" data-en="Ready">即装即用</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="fe-dark-badge-float">
+                <span class="pill pill-blue">⊞</span>
+                <div>
+                  <strong data-i18n="feDarkBadgeTitle" data-zh="一个工作台，按需无限扩展" data-en="One workspace, more possibilities.">一个工作台，按需无限扩展</strong>
+                  <span data-i18n="feDarkBadgeSub" data-zh="开源本地核心永远免费，拒绝强制捆绑" data-en="Free open core forever, zero bloat.">开源本地核心永远免费，拒绝强制捆绑</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fe-dark-bar">
+            <a class="fe-dark-bar-item" href="#top">
+              <div>
+                <strong data-i18n="feDarkBar1" data-zh="3D 记忆星云" data-en="3D Memory Nebula">3D 记忆星云</strong>
+                <span data-i18n="feDarkBar1Sub" data-zh="交互式星体检索与自动暂停" data-en="Interactive node inspection">交互式星体检索与自动暂停</span>
+              </div>
+              <span class="fe-dark-bar-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="fe-dark-bar-item" href="#mcp">
+              <div>
+                <strong data-i18n="feDarkBar2" data-zh="MCP 接入与护栏" data-en="MCP &amp; Guardrails">MCP 接入与护栏</strong>
+                <span data-i18n="feDarkBar2Sub" data-zh="一键合并 9 款 AI 编程工具" data-en="Safe merge for 9 coding tools">一键合并 9 款 AI 编程工具</span>
+              </div>
+              <span class="fe-dark-bar-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="fe-dark-bar-item" href="/docs.html#skills">
+              <div>
+                <strong data-i18n="feDarkBar3" data-zh="四栏技能市场" data-en="4-Tab Skill Market">四栏技能市场</strong>
+                <span data-i18n="feDarkBar3Sub" data-zh="安装、自制与组装 SKILL.md" data-en="Install &amp; assemble SKILL.md">安装、自制与组装 SKILL.md</span>
+              </div>
+              <span class="fe-dark-bar-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="fe-dark-bar-item" href="/selfhost.html">
+              <div>
+                <strong data-i18n="feDarkBar4" data-zh="零源码私有部署" data-en="Self-Hosted Server">零源码私有部署</strong>
+                <span data-i18n="feDarkBar4Sub" data-zh="单包二进制与离线 Docker Sync" data-en="Single binary &amp; offline Docker">单包二进制与离线 Docker Sync</span>
+              </div>
+              <span class="fe-dark-bar-arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · AI Agents & MCP Architecture (FlyEnv "AI writes your code. FlyEnv runs your stack.") -->
+    <section id="mcp" class="fe-section">
+      <div class="container">
+        <div class="section-head center" data-reveal>
+          <div class="eyebrow" data-i18n="feAiEyebrow" data-zh="READY FOR EVERY AI AGENT" data-en="READY FOR EVERY AI AGENT">READY FOR EVERY AI AGENT</div>
+          <h2 class="section-title" data-i18n="feAiTitle" data-zh="AI 负责写代码，MIPO 负责记住一切。" data-en="AI writes your code. MIPO remembers everything.">AI 负责写代码，MIPO 负责记住一切。</h2>
+          <p class="section-desc" data-i18n="feAiDesc" data-zh="通过本地 MCP 网关为 Claude Code、Codex、Cursor 等编程助手接入统一的持久化记忆、任务状态追踪与强安全护栏。" data-en="Connect your coding agents through MIPO's local MCP server for unified long-term memory, task state tracking, and fail-closed permission guardrails.">通过本地 MCP 网关为 Claude Code、Codex、Cursor 等编程助手接入统一的持久化记忆、任务状态追踪与强安全护栏。</p>
+        </div>
+
+        <div class="fe-ai-grid" data-reveal>
+          <div class="fe-diagram-card">
+            <div class="fe-diagram-top">
+              <span class="fe-diagram-label" data-i18n="feAiDiagLabel" data-zh="ONE VAULT · MULTIPLE AGENTS" data-en="ONE VAULT · MULTIPLE AGENTS">ONE VAULT · MULTIPLE AGENTS</span>
+              <span class="pill pill-blue">MCP 127.0.0.1:27645</span>
+            </div>
+
+            <div class="fe-agent-row-3">
+              <div class="fe-agent-box"><span>Claude Code</span></div>
+              <div class="fe-agent-box"><span>Codex</span></div>
+              <div class="fe-agent-box"><span>Cursor</span></div>
+            </div>
+
+            <div class="fe-agent-more-row">
+              <span class="fe-agent-pill">OpenCode</span>
+              <span class="fe-agent-pill">Windsurf</span>
+              <span class="fe-agent-pill">Antigravity</span>
+              <span class="fe-agent-pill">VS Code</span>
+              <span class="fe-agent-pill">Trae</span>
+              <span class="fe-agent-pill">Zed</span>
+            </div>
+
+            <div class="fe-flow-connector" aria-hidden="true"></div>
+
+            <div class="fe-hub-node">
+              <div class="fe-hub-left">
+                <img src="/assets/mipo-logo.png" alt="MIPO" />
+                <div>
+                  <strong data-i18n="feAiHubTitle" data-zh="MIPO 本地 MCP 网关 &amp; 护栏" data-en="MIPO Local MCP Hub &amp; Guardrails">MIPO 本地 MCP 网关 &amp; 护栏</strong>
+                  <span data-i18n="feAiHubSub" data-zh="127.0.0.1 本地回环通信 · 永不读取第三方 API Key" data-en="Loopback IPC · Never reads third-party API keys">127.0.0.1 本地回环通信 · 永不读取第三方 API Key</span>
+                </div>
+              </div>
+              <span class="pill pill-blue">MCP</span>
+            </div>
+
+            <div class="fe-flow-connector" aria-hidden="true"></div>
+
+            <div class="fe-diagram-bottom">
+              <div class="fe-vault-node">
+                <strong data-i18n="feAiVault1Title" data-zh="SQLCipher 加密记忆库" data-en="SQLCipher Encrypted Vault">SQLCipher 加密记忆库</strong>
+                <span data-i18n="feAiVault1Sub" data-zh="偏好、事实、经验、3D 图谱" data-en="Preferences, facts, lessons, 3D graph">偏好、事实、经验、3D 图谱</span>
+                <em data-i18n="feAiVault1Tag" data-zh="✓ 本机 AES-256 离线就绪" data-en="✓ Local AES-256 Ready">✓ 本机 AES-256 离线就绪</em>
+              </div>
+              <div class="fe-vault-node violet">
+                <strong data-i18n="feAiVault2Title" data-zh="任务与权限审计台" data-en="Task Center &amp; Scope Audit">任务与权限审计台</strong>
+                <span data-i18n="feAiVault2Sub" data-zh="task_begin / finish 闭环 &amp; 防跳过" data-en="Closed-loop tasks &amp; fail-closed permissions">task_begin / finish 闭环 &amp; 防跳过</span>
+                <em data-i18n="feAiVault2Tag" data-zh="✓ 实时可控与脱敏日志" data-en="✓ Live pause &amp; scrubbed logs">✓ 实时可控与脱敏日志</em>
+              </div>
+            </div>
+          </div>
+
+          <div class="fe-ai-stack">
+            <div class="fe-ai-point">
+              <div class="fe-soft-ico" aria-hidden="true">⇄</div>
+              <div>
+                <h3 data-i18n="feAiPt1Title" data-zh="自动扫描并一键安全写入" data-en="Auto-detect &amp; safe config merge">自动扫描并一键安全写入</h3>
+                <p data-i18n="feAiPt1Desc" data-zh="纯本地识别 9 款主流 AI 编程工具，前 6 款支持一键合并写入 MCP 与强制规则，其余 3 款提供向导接入，完整保留你原有的插件。" data-en="Locally detects 9 popular AI coding tools—1-click safe merge for the first 6 and guided onboarding for the rest without overwriting existing MCP servers.">纯本地识别 9 款主流 AI 编程工具，前 6 款支持一键合并写入 MCP 与强制规则，其余 3 款提供向导接入，完整保留你原有的插件。</p>
+                <a class="fe-text-link" href="/guide.html" data-i18n="feAiPt1Link" data-zh="查看接入教程 →" data-en="View onboarding guide →">查看接入教程 →</a>
+              </div>
+            </div>
+
+            <div class="fe-ai-point">
+              <div class="fe-soft-ico violet" aria-hidden="true">⚑</div>
+              <div>
+                <h3 data-i18n="feAiPt2Title" data-zh="防跳过护栏与人工策略切换" data-en="Fail-closed guardrails &amp; user control">防跳过护栏与人工策略切换</h3>
+                <p data-i18n="feAiPt2Desc" data-zh="若 MIPO 断开或权限受限，强制要求 AI 停止并直报原因与恢复方案（由你决定继续或等待重连），拒绝静默跳过记忆体系。" data-en="Mandates agents to halt and report disconnections or denied scopes clearly with recovery choices instead of silently skipping memory.">若 MIPO 断开或权限受限，强制要求 AI 停止并直报原因与恢复方案（由你决定继续或等待重连），拒绝静默跳过记忆体系。</p>
+                <a class="fe-text-link" href="/privacy.html" data-i18n="feAiPt2Link" data-zh="了解安全与权限模型 →" data-en="Read security model →">了解安全与权限模型 →</a>
+              </div>
+            </div>
+
+            <div class="fe-ai-point">
+              <div class="fe-soft-ico emerald" aria-hidden="true">☁</div>
+              <div>
+                <h3 data-i18n="feAiPt3Title" data-zh="可选云同步与零源码私有部署" data-en="Optional cloud sync or self-hosting">可选云同步与零源码私有部署</h3>
+                <p data-i18n="feAiPt3Desc" data-zh="断网可永久本地运行；需要多台电脑协同或团队部署时，可开启官方云端双向事件同步，或下载单包零源码私有服务端。" data-en="Run locally offline forever—or enable bidirectional event sync or deploy the zero-source self-hosted server bundle across machines.">断网可永久本地运行；需要多台电脑协同或团队部署时，可开启官方云端双向事件同步，或下载单包零源码私有服务端。</p>
+                <a class="fe-text-link" href="/selfhost.html" data-i18n="feAiPt3Link" data-zh="查看私有部署方案 →" data-en="Explore self-hosting →">查看私有部署方案 →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fe-loop-bar" data-reveal>
+          <span class="fe-loop-step">01 · <span data-i18n="feLoop1" data-zh="提问检索" data-en="Ask">提问检索</span></span>
+          <span class="fe-loop-sep" aria-hidden="true">→</span>
+          <span class="fe-loop-step">02 · <span data-i18n="feLoop2" data-zh="自动召回" data-en="Recall">自动召回</span></span>
+          <span class="fe-loop-sep" aria-hidden="true">→</span>
+          <span class="fe-loop-step">03 · <span data-i18n="feLoop3" data-zh="编码执行" data-en="Code">编码执行</span></span>
+          <span class="fe-loop-sep" aria-hidden="true">→</span>
+          <span class="fe-loop-step">04 · <span data-i18n="feLoop4" data-zh="沉淀经验" data-en="Record">沉淀经验</span></span>
+          <span class="fe-loop-sep" aria-hidden="true">→</span>
+          <span class="fe-loop-step">05 · <span data-i18n="feLoop5" data-zh="跨工具共享" data-en="Share">跨工具共享</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · Open Source Section (FlyEnv "Open source, not a black box.") -->
+    <section id="opensource" class="fe-section" style="border-top: 1px solid var(--border);">
+      <div class="container">
+        <div class="fe-oss-grid" data-reveal>
+          <div>
+            <div class="eyebrow" data-i18n="feOssEyebrow" data-zh="BUILT IN THE OPEN" data-en="BUILT IN THE OPEN">BUILT IN THE OPEN</div>
+            <h2 class="section-title" data-i18n="feOssTitle" data-zh="核心开源，拒绝黑盒。" data-en="Open source, not a black box.">核心开源，拒绝黑盒。</h2>
+            <p class="section-desc" style="margin-bottom: 24px;" data-i18n="feOssDesc" data-zh="MIPO 将完整桌面客户端、14 款官方子应用、11 个 Rust Sidecar、通用插件运行时与官方网站全部按 Apache-2.0 协议开源，仅保留托管云端后端闭源；6 层安全审计与第三方许可声明完整透明。" data-en="MIPO publishes the desktop workbench, all 14 official sub-apps, 11 Rust sidecars, universal plugin runtime, and official website under Apache-2.0—only the hosted backend service remains closed source, verified by 6-layer security audits.">MIPO 将完整桌面客户端、14 款官方子应用、11 个 Rust Sidecar、通用插件运行时与官方网站全部按 Apache-2.0 协议开源，仅保留托管云端后端闭源；6 层安全审计与第三方许可声明完整透明。</p>
+            <div class="fe-hero-cta" style="margin-bottom: 0;">
+              <a class="btn btn-navy" href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-i18n="feOssBtnGithub" data-zh="在 GitHub 查看源码" data-en="View on GitHub">在 GitHub 查看源码</a>
+              <a class="btn btn-secondary" href="/guide.html" data-i18n="feOssBtnQuick" data-zh="3 分钟上手 →" data-en="Quick Start →">3 分钟上手 →</a>
+            </div>
+          </div>
+
+          <div class="fe-oss-card">
+            <div class="fe-oss-head">
+              <div class="fe-oss-repo">
+                <span>mipo-ai / <strong>mipo</strong></span>
+              </div>
+              <span class="fe-oss-pill">Apache-2.0 · Public</span>
+            </div>
+            <p class="fe-oss-sub" data-i18n="feOssCardSub" data-zh="本地优先跨 AI 工具记忆工作台（Open Core）" data-en="Local-first cross-agent AI memory workbench (Open Core)">本地优先跨 AI 工具记忆工作台（Open Core）</p>
+
+            <div class="fe-oss-links">
+              <a class="fe-oss-row" href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer">
+                <div>
+                  <strong data-i18n="feOssRow1Title" data-zh="开放源代码" data-en="Source code">开放源代码</strong>
+                  <span data-i18n="feOssRow1Desc" data-zh="检查 Qt/QML 界面、14 款官方子应用、11 个 Sidecar 与官网源码" data-en="Inspect Qt/QML UI, 14 official sub-apps, 11 sidecars &amp; website source">检查 Qt/QML 界面、14 款官方子应用、11 个 Sidecar 与官网源码</span>
+                </div>
+                <span style="color:var(--accent);font-weight:700;" aria-hidden="true">→</span>
+              </a>
+              <a class="fe-oss-row" href="https://github.com/mipo-ai/mipo/releases" target="_blank" rel="noopener noreferrer">
+                <div>
+                  <strong data-i18n="feOssRow2Title" data-zh="跨平台发行版 Releases" data-en="Multi-platform Releases">跨平台发行版 Releases</strong>
+                  <span data-i18n="feOssRow2Desc" data-zh="下载经 SHA-256 校验的 macOS、Windows 与 Linux 官方安装包" data-en="Checksum-verified macOS, Windows &amp; Linux packages">下载经 SHA-256 校验的 macOS、Windows 与 Linux 官方安装包</span>
+                </div>
+                <span style="color:var(--accent);font-weight:700;" aria-hidden="true">→</span>
+              </a>
+              <a class="fe-oss-row" href="https://github.com/mipo-ai/mipo/issues" target="_blank" rel="noopener noreferrer">
+                <div>
+                  <strong data-i18n="feOssRow3Title" data-zh="提交 Issue 与 PR 贡献" data-en="Issues &amp; Pull Requests">提交 Issue 与 PR 贡献</strong>
+                  <span data-i18n="feOssRow3Desc" data-zh="参与功能改进、Bug 修复，并可用合并 PR 兑换商业授权" data-en="Report bugs or submit merged PRs eligible for add-on licenses">参与功能改进、Bug 修复，并可用合并 PR 兑换商业授权</span>
+                </div>
+                <span style="color:var(--accent);font-weight:700;" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 · Plans & FlyEnv-Style Licensing (FlyEnv "Start free. Go Pro your way.") -->
+    <section id="editions" class="fe-section fe-section-tint">
+      <div class="container">
+        <div class="section-head center" data-reveal>
+          <div class="eyebrow" data-i18n="fePlanEyebrow" data-zh="FAIR &amp; FLEXIBLE LICENSING" data-en="FAIR &amp; FLEXIBLE LICENSING">FAIR &amp; FLEXIBLE LICENSING</div>
+          <h2 class="section-title" data-i18n="fePlanTitle" data-zh="核心永久免费，按你的方式解锁进阶生态。" data-en="Start free forever. Unlock add-ons your way.">核心永久免费，按你的方式解锁进阶生态。</h2>
+          <p class="section-desc" data-i18n="fePlanDesc" data-zh="客户端与 14 款官方子应用全部 Apache-2.0 开源免费（无 90 天锁定、无子应用单独收费）；如需云同步与私有部署，仅保留单一统一赞赏 / 贡献永久授权。" data-en="Zero 90-day lockouts and zero per-sub-app fees—all 14 sub-apps are open source under Apache-2.0. Unlock cloud sync and self-hosting with a single unified sponsor or contributor license.">客户端与 14 款官方子应用全部 Apache-2.0 开源免费（无 90 天锁定、无子应用单独收费）；如需云同步与私有部署，仅保留单一统一赞赏 / 贡献永久授权。</p>
+        </div>
+
+        <div class="fe-pricing-grid" data-reveal>
+          <!-- Free Open Core Card -->
+          <article class="fe-price-card">
+            <div class="fe-price-tier" data-i18n="fePlanFreeTag" data-zh="OPEN CORE · APACHE-2.0" data-en="OPEN CORE · APACHE-2.0">OPEN CORE · APACHE-2.0</div>
+            <div class="fe-price-amt">
+              <strong data-i18n="fePlanFreePrice" data-zh="免费" data-en="Free">免费</strong>
+              <span data-i18n="fePlanFreeUnit" data-zh="永久免登录" data-en="Forever · No Sign-In">永久免登录</span>
+            </div>
+            <h3 data-i18n="fePlanFreeH3" data-zh="开箱即用，无限制本地工作台。" data-en="Full local workbench, zero artificial caps.">开箱即用，无限制本地工作台。</h3>
+            <p class="fe-price-desc" data-i18n="fePlanFreeDesc" data-zh="所有核心能力本地运行，离线与个人日常开发永久免费。" data-en="All local core capabilities run natively offline, free forever.">所有核心能力本地运行，离线与个人日常开发永久免费。</p>
+
+            <ul class="fe-price-list">
+              <li data-i18n="fePlanFreeLi1" data-zh="本地 SQLCipher + AES-256-GCM 加密永久记忆与 3D 星云" data-en="Encrypted SQLCipher + AES-256-GCM memory &amp; 3D Nebula">本地 SQLCipher + AES-256-GCM 加密永久记忆与 3D 星云</li>
+              <li data-i18n="fePlanFreeLi2" data-zh="本地 MCP 网关（9 款 AI 工具一键/向导接入）与防跳过护栏" data-en="Local MCP Hub (9 AI coding tools) &amp; fail-closed hooks">本地 MCP 网关（9 款 AI 工具一键/向导接入）与防跳过护栏</li>
+              <li data-i18n="fePlanFreeLi3" data-zh="不限仓库数的 Git / Windows WSL 分支雷达与工作总结" data-en="Unlimited Git / Windows WSL Branch Radar &amp; Work Summary">不限仓库数的 Git / Windows WSL 分支雷达与工作总结</li>
+              <li data-i18n="fePlanFreeLi4" data-zh="全套 14 款开源官方子应用、11 个 Sidecar 与 .mipoapp 插件运行时" data-en="All 14 open-source official sub-apps, 11 sidecars &amp; .mipoapp runtime">全套 14 款开源官方子应用、11 个 Sidecar 与 .mipoapp 插件运行时</li>
+              <li data-i18n="fePlanFreeLi5" data-zh="已彻底移除 90 天强制限制，断网可永久独立使用" data-en="Zero 90-day limits, 100% offline &amp; open-source auditable">已彻底移除 90 天强制限制，断网可永久独立使用</li>
+            </ul>
+
+            <a class="btn btn-secondary fe-price-cta" href="#downloads" data-i18n="fePlanFreeCta" data-zh="免费下载 MIPO" data-en="Download MIPO Free">免费下载 MIPO</a>
+            <a class="fe-price-sublink" href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-i18n="fePlanFreeLink" data-zh="查看 GitHub 开源仓库 →" data-en="Inspect Open Source Repo →">查看 GitHub 开源仓库 →</a>
+          </article>
+
+          <!-- Official Commercial Add-Ons / Sponsor Card -->
+          <article class="fe-price-card featured">
+            <div class="fe-price-tier" data-i18n="fePlanProTag" data-zh="OFFICIAL ADD-ONS · ED25519 授权" data-en="OFFICIAL ADD-ONS · ED25519 LICENSE">OFFICIAL ADD-ONS · ED25519 授权</div>
+            <div class="fe-price-amt">
+              <strong data-i18n="fePlanProPrice" data-zh="赞助 / 贡献" data-en="Sponsor / Contribute">赞助 / 贡献</strong>
+              <span data-i18n="fePlanProUnit" data-zh="单一统一授权（无子应用单独收费）" data-en="One Unified License · Zero Per-App Fees">单一统一授权（无子应用单独收费）</span>
+            </div>
+            <h3 data-i18n="fePlanProH3" data-zh="官方增值生态与跨端协同，绝不强制付费。" data-en="Official commercial add-ons without subscription lock-in.">官方增值生态与跨端协同，绝不强制付费。</h3>
+            <p class="fe-price-desc" data-i18n="fePlanProDesc" data-zh="统一单机永久授权，支持赞赏、PR、原创文章或视频兑换，支持换机迁移。" data-en="One unified perpetual license (sponsorship, merged PR, article, or video) with transferable Ed25519 keys.">统一单机永久授权，支持赞赏、PR、原创文章或视频兑换，支持换机迁移。</p>
+
+            <ul class="fe-price-list">
+              <li data-i18n="fePlanProLi1" data-zh="与全套开源客户端及 14 款官方子应用无缝集成的云端中继与远程接管" data-en="Cloud relay &amp; remote control integrated with all 14 open-source sub-apps">与全套开源客户端及 14 款官方子应用无缝集成的云端中继与远程接管</li>
+              <li data-i18n="fePlanProLi2" data-zh="官方云端双向事件同步（多台设备共享与云端回退）" data-en="Official multi-device cloud sync &amp; cloud fallback">官方云端双向事件同步（多台设备共享与云端回退）</li>
+              <li data-i18n="fePlanProLi3" data-zh="零源码单包私有部署服务端离线包与专属支持" data-en="Zero-source self-hosted server bundle &amp; offline Docker image">零源码单包私有部署服务端离线包与专属支持</li>
+              <li data-i18n="fePlanProLi4" data-zh="仅保留统一授权体系，无任何子应用拆分收费与 90 天锁死" data-en="One simple unified Ed25519 license—zero per-sub-app fees or lockouts">仅保留统一授权体系，无任何子应用拆分收费与 90 天锁死</li>
+            </ul>
+
+            <div class="fe-way-box">
+              <div class="fe-way-title" data-i18n="fePlanWayTitle" data-zh="多种获取方式（社区友好机制）" data-en="Choose how to unlock">多种获取方式（社区友好机制）</div>
+              <div class="fe-way-pills">
+                <span class="fe-way-pill" data-i18n="fePlanWay1" data-zh="赞赏支持" data-en="Sponsor / Tip">赞赏支持</span>
+                <span class="fe-way-pill" data-i18n="fePlanWay2" data-zh="提交开源 PR" data-en="Merged PR">提交开源 PR</span>
+                <span class="fe-way-pill" data-i18n="fePlanWay3" data-zh="文章 / 视频分享" data-en="Article / Video">文章 / 视频分享</span>
+              </div>
+            </div>
+
+            <a class="btn btn-primary fe-price-cta" href="/buy.html" data-i18n="fePlanProCta" data-zh="查看赞赏码与授权获取方式 →" data-en="View Sponsor QR &amp; Licensing →">查看赞赏码与授权获取方式 →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 · Downloads Section (FlyEnv /download Card Grid Style + #dlDetectBar + Collapsible Safety Guide) -->
+    <section id="downloads" class="fe-section">
+      <div class="container">
+        <div class="section-head center" data-reveal>
+          <div class="eyebrow">
+            <span data-i18n="feDlBadge" data-zh="官方校验发行版" data-en="VERIFIED RELEASE">官方校验发行版</span> ·
+            <strong data-release-version>v4.3.5</strong>
+            <span data-release-date style="opacity:0.75;"></span>
+          </div>
+          <h2 class="section-title" data-i18n="t173" data-zh="下载 MIPO" data-en="Download MIPO">下载 MIPO</h2>
+          <p class="section-desc" data-i18n="t174" data-zh="全平台支持，下载后支持软件内一键更新。" data-en="Available for macOS, Windows, and Linux with built-in updates.">全平台支持，下载后支持软件内一键更新。</p>
+          <div class="fe-dl-links">
+            <a href="https://github.com/mipo-ai/mipo/releases" target="_blank" rel="noopener noreferrer" data-i18n="feDlReleaseNotes" data-zh="查看更新日志" data-en="Release notes ↗">查看更新日志</a>
+            <a href="/selfhost.html" data-i18n="feDlSelfhostLink" data-zh="私有部署离线包" data-en="Self-hosted server →">私有部署离线包</a>
+          </div>
+        </div>
+
+        <div id="dlDetectBar" class="dl-detect-bar" data-reveal>
+          <div class="dl-detect-main">
+            <span class="dl-detect-dot" aria-hidden="true"></span>
+            <span id="dlDetectText" data-i18n="t175" data-zh="正在为你匹配最合适的安装包…" data-en="Detecting the best installer for your system…">正在为你匹配最合适的安装包…</span>
+          </div>
+          <div id="dlMirrorWrap" class="dl-mirror-wrap" hidden>
+            <span id="dlMirrorBadge" class="dl-mirror-badge"></span>
+            <button id="dlMirrorSwitch" type="button" class="dl-mirror-btn"></button>
+          </div>
+        </div>
+
+        <div class="download-grid" data-reveal>
+          <div class="dl-card" data-dl-card="macos-arm64">
+            <div>
+              <div class="dl-card-top">
+                <div>
+                  <div class="dl-card-head">
+                    <h3>macOS Apple Silicon</h3>
+                    <span class="dl-rec-badge" data-dl-rec hidden data-i18n="t176" data-zh="推荐" data-en="Recommended">推荐</span>
+                  </div>
+                  <div class="dl-sub" data-i18n="t177" data-zh="M1 / M2 / M3 / M4 芯片 Mac" data-en="Apple Silicon Macs (macOS 14+)">M1 / M2 / M3 / M4 芯片 Mac</div>
+                </div>
+                <span class="dl-os-badge">ARM64</span>
+              </div>
+              <div class="dl-meta" data-dl-meta>MIPO-macos-arm64.dmg</div>
+            </div>
+            <a class="btn btn-secondary btn-sm" data-dl-link href="/download/macos-arm64" data-i18n="t178" data-zh="下载 .dmg" data-en="Download .dmg">下载 .dmg</a>
+          </div>
+
+          <div class="dl-card" data-dl-card="macos-x64">
+            <div>
+              <div class="dl-card-top">
+                <div>
+                  <div class="dl-card-head">
+                    <h3>macOS Intel</h3>
+                    <span class="dl-rec-badge" data-dl-rec hidden data-i18n="t176" data-zh="推荐" data-en="Recommended">推荐</span>
+                  </div>
+                  <div class="dl-sub" data-i18n="t179" data-zh="Intel 芯片 Mac" data-en="Intel Macs (macOS 14+)">Intel 芯片 Mac</div>
+                </div>
+                <span class="dl-os-badge">X64</span>
+              </div>
+              <div class="dl-meta" data-dl-meta>MIPO-macos-x64.dmg</div>
+            </div>
+            <a class="btn btn-secondary btn-sm" data-dl-link href="/download/macos-x64" data-i18n="t180" data-zh="下载 .dmg" data-en="Download .dmg">下载 .dmg</a>
+          </div>
+
+          <div class="dl-card" data-dl-card="windows-x64">
+            <div>
+              <div class="dl-card-top">
+                <div>
+                  <div class="dl-card-head">
+                    <h3>Windows x64</h3>
+                    <span class="dl-rec-badge" data-dl-rec hidden data-i18n="t176" data-zh="推荐" data-en="Recommended">推荐</span>
+                  </div>
+                  <div class="dl-sub" data-i18n="t181" data-zh="Windows 10 / 11 (64 位)" data-en="64-bit Windows 10 / 11">Windows 10 / 11 (64 位)</div>
+                </div>
+                <span class="dl-os-badge">WIN64</span>
+              </div>
+              <div class="dl-meta" data-dl-meta>MIPO-windows-x64-Setup.exe</div>
+            </div>
+            <a class="btn btn-secondary btn-sm" data-dl-link href="/download/windows-x64" data-i18n="t182" data-zh="下载 Setup.exe" data-en="Download Setup.exe">下载 Setup.exe</a>
+          </div>
+
+          <div class="dl-card" data-dl-card="linux-x64">
+            <div>
+              <div class="dl-card-top">
+                <div>
+                  <div class="dl-card-head">
+                    <h3>Linux x64</h3>
+                    <span class="dl-rec-badge" data-dl-rec hidden data-i18n="t176" data-zh="推荐" data-en="Recommended">推荐</span>
+                  </div>
+                  <div class="dl-sub" data-i18n="t183" data-zh="Ubuntu / Debian (64 位)" data-en="Ubuntu / Debian (64-bit)">Ubuntu / Debian (64 位)</div>
+                </div>
+                <span class="dl-os-badge">DEB</span>
+              </div>
+              <div class="dl-meta" data-dl-meta>MIPO-linux-x64.deb</div>
+            </div>
+            <a class="btn btn-secondary btn-sm" data-dl-link href="/download/linux-x64" data-i18n="t184" data-zh="下载 .deb" data-en="Download .deb">下载 .deb</a>
+          </div>
+        </div>
+
+        <!-- Collapsible First-Launch Security Prompt Guide -->
+        <details class="trust-guide safety-collapsible" id="install-safety" data-reveal>
+          <summary class="safety-summary">
+            <span class="safety-summary-left">
+              <span class="status-dot" aria-hidden="true"></span>
+              <strong data-i18n="t186" data-zh="首次打开遇到 macOS / Windows 系统安全提示？点此查看 10 秒放行方法" data-en="Seeing a macOS or Windows first-launch prompt? Click for quick steps">首次打开遇到 macOS / Windows 系统安全提示？点此查看 10 秒放行方法</strong>
+            </span>
+            <span class="safety-summary-caret" aria-hidden="true">▾</span>
+          </summary>
+
+          <div class="safety-body">
+            <p class="safety-lead" data-i18n="t187" data-zh="软件安全无毒，请放心安装。macOS「无法验证开发者」与 Windows「SmartScreen」提示仅因未购买高价商业证书，官方包均经过完整性校验，绝无广告插件。" data-en="Completely safe to install. macOS Gatekeeper and Windows SmartScreen prompts appear for apps without paid EV certificates. Every MIPO release is checksum-verified with zero adware.">软件安全无毒，请放心安装。macOS「无法验证开发者」与 Windows「SmartScreen」提示仅因未购买高价商业证书，官方包均经过完整性校验，绝无广告插件。</p>
+
+            <div class="trust-os-grid">
+              <div class="trust-os-card">
+                <div class="trust-os-title">
+                  <strong data-i18n="t189" data-zh="macOS 放行步骤" data-en="macOS">macOS 放行步骤</strong>
+                  <span class="pill pill-sky" data-i18n="t190" data-zh="仅首次" data-en="Once">仅首次</span>
+                </div>
+                <ol class="trust-steps">
+                  <li data-i18n="t191" data-zh="拖入「应用程序」后首次打开如遇提示，点「好」（不要移到废纸篓）。" data-en="Drag MIPO to Applications. If prompted on launch, click OK (not Trash).">拖入「应用程序」后首次打开如遇提示，点「好」（不要移到废纸篓）。</li>
+                  <li data-i18n="t192" data-zh="打开「系统设置 → 隐私与安全性」，拉到底部找到 MIPO 提示。" data-en="Open System Settings → Privacy &amp; Security and scroll down to the MIPO notice.">打开「系统设置 → 隐私与安全性」，拉到底部找到 MIPO 提示。</li>
+                  <li data-i18n="t193" data-zh="点击右侧「仍要打开」确认即可正常使用。" data-en="Click Open Anyway to launch normally.">点击右侧「仍要打开」确认即可正常使用。</li>
+                </ol>
+              </div>
+
+              <div class="trust-os-card">
+                <div class="trust-os-title">
+                  <strong data-i18n="t194" data-zh="Windows 放行步骤" data-en="Windows">Windows 放行步骤</strong>
+                  <span class="pill pill-green" data-i18n="t195" data-zh="仅首次" data-en="Once">仅首次</span>
+                </div>
+                <ol class="trust-steps">
+                  <li data-i18n="t196" data-zh="浏览器若提示「不常下载」，选择「保留」完成下载。" data-en="If your browser flags the download, choose Keep.">浏览器若提示「不常下载」，选择「保留」完成下载。</li>
+                  <li data-i18n="t197" data-zh="双击安装包出现蓝色 SmartScreen 弹窗时，点击「更多信息」。" data-en="On the blue SmartScreen prompt, click More info.">双击安装包出现蓝色 SmartScreen 弹窗时，点击「更多信息」。</li>
+                  <li data-i18n="t198" data-zh="点击「仍要运行」即可完成安装，后续使用不再提示。" data-en="Click Run anyway to finish installing.">点击「仍要运行」即可完成安装，后续使用不再提示。</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 08 · FAQ Section -->
+    <section id="faq" class="fe-section fe-section-tint">
+      <div class="container">
+        <div class="section-head center" data-reveal>
+          <div class="eyebrow" data-i18n="faq01" data-zh="常见问题与检索索引" data-en="Frequently Asked Questions">常见问题与检索索引</div>
+          <h2 class="section-title" data-i18n="faq02" data-zh="关于 MIPO AI 开源免费、MCP 共享记忆与数据安全的常见解答" data-en="Common Questions on Open Core, Shared AI Memory &amp; Privacy">关于 MIPO AI 开源免费、MCP 共享记忆与数据安全的常见解答</h2>
+        </div>
+
+        <div class="trust-os-grid" style="max-width: 1040px; margin: 0 auto;" data-reveal>
+          <article class="trust-os-card">
+            <h3 style="margin:0 0 8px;font-size:17px;" data-i18n="faq03" data-zh="MIPO AI 开源版是否永久免费？会有 90 天锁定或数量上限吗？" data-en="Is MIPO Open Core free forever with no lockouts or caps?">MIPO AI 开源版是否永久免费？会有 90 天锁定或数量上限吗？</h3>
+            <p class="buy-muted" style="margin:0;" data-i18n="faq04" data-zh="永久免费且已彻底取消 90 天锁定。桌面客户端、14 款官方子应用与 11 个 Sidecar、本机加密记忆、3D 星云、Hook 护栏、MCP 网关及不限仓库数的分支雷达均按 Apache-2.0 免登录开放，仅后端服务保持闭源。" data-en="Yes, completely free forever with zero 90-day locks. The desktop app, all 14 sub-apps &amp; 11 sidecars, local encrypted memory, 3D nebula, hook guards, MCP gateway, and unlimited Branch Radar are open source under Apache-2.0; only the backend server stays closed source.">永久免费且已彻底取消 90 天锁定。桌面客户端、14 款官方子应用与 11 个 Sidecar、本机加密记忆、3D 星云、Hook 护栏、MCP 网关及不限仓库数的分支雷达均按 Apache-2.0 免登录开放，仅后端服务保持闭源。</p>
+          </article>
+          <article class="trust-os-card">
+            <h3 style="margin:0 0 8px;font-size:17px;" data-i18n="faq05" data-zh="如何在 Claude Code、Cursor、Codex、WorkBuddy 之间共享记忆？" data-en="How do Claude Code, Cursor, Codex, and WorkBuddy share memory?">如何在 Claude Code、Cursor、Codex、WorkBuddy 之间共享记忆？</h3>
+            <p class="buy-muted" style="margin:0;" data-i18n="faq06" data-zh="打开 MIPO 客户端进入 Agent 管理，可自动扫描本机已安装的 AI 工具并一键安全合并 MCP 与规则配置（不覆盖已有服务），或复制引导文案交由 AI 自动完成接入。" data-en="Open MIPO Desktop → Agent Management to scan installed AI tools and merge local MCP + hook configurations safely in one click without overwriting existing entries, or copy the universal setup prompt.">打开 MIPO 客户端进入 Agent 管理，可自动扫描本机已安装的 AI 工具并一键安全合并 MCP 与规则配置（不覆盖已有服务），或复制引导文案交由 AI 自动完成接入。</p>
+          </article>
+          <article class="trust-os-card">
+            <h3 style="margin:0 0 8px;font-size:17px;" data-i18n="faq07" data-zh="断网或未登录账号时能正常使用吗？本地数据如何加密？" data-en="Does MIPO work offline without signing in, and how is data encrypted?">断网或未登录账号时能正常使用吗？本地数据如何加密？</h3>
+            <p class="buy-muted" style="margin:0;" data-i18n="faq08" data-zh="可以离线完整使用本地功能。记忆与任务全部存储在本地 AES-256-GCM + SQLCipher 加密金库中，不强制连接远程服务器；设置页发送的问题日志也会自动剥离路径、密钥与 Token。" data-en="Yes. Local memory, tasks, and plugins run fully offline inside an AES-256-GCM + SQLCipher encrypted vault with OS keychain protection, and problem logs strip paths, keys, and tokens automatically.">可以离线完整使用本地功能。记忆与任务全部存储在本地 AES-256-GCM + SQLCipher 加密金库中，不强制连接远程服务器；设置页发送的问题日志也会自动剥离路径、密钥与 Token。</p>
+          </article>
+          <article class="trust-os-card">
+            <h3 style="margin:0 0 8px;font-size:17px;" data-i18n="faq09" data-zh="如何打赏作者，或通过开源贡献兑换商业生态授权？" data-en="How can I sponsor development or redeem a license via contributions?">如何打赏作者，或通过开源贡献兑换商业生态授权？</h3>
+            <p class="buy-muted" style="margin:0;" data-i18n="faq10" data-zh="欢迎访问「获取授权」页面查看赞赏支持收款码，或通过提交被合并的开源 PR、发布原创技术教程或视频在客户端内提交链接，即可申请统一 MIPO 商业与云端协同永久授权（无子应用单独收费）。" data-en="Visit the Licensing page to sponsor development via QR/payment options, or submit a merged PR, original article, or video walkthrough in MIPO Desktop to redeem a unified MIPO Pro license (zero per-sub-app fees).">欢迎访问「获取授权」页面查看赞赏支持收款码，或通过提交被合并的开源 PR、发布原创技术教程或视频在客户端内提交链接，即可申请统一 MIPO 商业与云端协同永久授权（无子应用单独收费）。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 · Vivid Blue Final CTA Banner (Exact FlyEnv Finale) -->
+    <section class="fe-cta-banner-wrap">
+      <div class="container">
+        <div class="fe-cta-banner" data-reveal>
+          <div>
+            <div class="fe-cta-eyebrow" data-i18n="feCtaEyebrow" data-zh="YOUR AI WORKSPACE STARTS HERE" data-en="YOUR AI WORKSPACE STARTS HERE">YOUR AI WORKSPACE STARTS HERE</div>
+            <h2 data-i18n="feCtaTitle" data-zh="一个工作台，记住你所有的 AI 对话。" data-en="One workspace. Ready when you are.">一个工作台，记住你所有的 AI 对话。</h2>
+            <p data-i18n="feCtaDesc" data-zh="免费下载 MIPO Open Core，让 Claude Code、Codex、Cursor 从此共享同一套项目大脑。" data-en="Download MIPO Open Core and share one encrypted project brain across Claude Code, Codex, and Cursor.">免费下载 MIPO Open Core，让 Claude Code、Codex、Cursor 从此共享同一套项目大脑。</p>
+          </div>
+
+          <div class="fe-cta-actions">
+            <a class="btn fe-btn-white" href="#downloads">
+              <svg class="fe-cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="feCtaBtn" data-zh="立即免费下载" data-en="Download MIPO Free">立即免费下载</span>
+            </a>
+            <a class="fe-cta-sub" href="/guide.html" data-i18n="feCtaSub" data-zh="3 分钟快速上手 >" data-en="Read quickstart guide >">3 分钟快速上手 &gt;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-top-row">
+        <a class="brand" href="/" style="font-size:14.5px;">
+          <img src="/assets/mipo-logo.png" alt="MIPO" width="22" height="22" style="border-radius:6px;" />
+          <span>MIPO</span>
+        </a>
+        <div class="footer-links">
+          <a href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-i18n="navOpenSource" data-zh="开源仓库" data-en="Open Source">开源仓库</a>
+          <a href="/buy.html" data-i18n="navPricing" data-zh="获取授权" data-en="Licensing">获取授权</a>
+          <a href="/selfhost.html" data-i18n="navSelfhost" data-zh="私有部署" data-en="Self-Host">私有部署</a>
+          <a href="/guide.html" data-i18n="t200" data-zh="快速上手" data-en="Quick Start">快速上手</a>
+          <a href="/docs.html" data-i18n="t008" data-zh="使用指南" data-en="Guide">使用指南</a>
+          <a href="/privacy.html" data-i18n="t201" data-zh="隐私与安全" data-en="Privacy">隐私与安全</a>
+          <a href="/refund.html" data-i18n="navRefund" data-zh="退款与条款" data-en="Refund Policy">退款与条款</a>
+        </div>
+      </div>
+      <div class="footer-copyright" data-i18n="feFooterCopy" data-zh="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)" data-en="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)">Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)</div>
+    </div>
+  </footer>
+
+  <script src="/app.js?v=4.3.5" defer></script>
+  <script src="/motion.js?v=4.3.5" defer></script>
+</body>
+</html>

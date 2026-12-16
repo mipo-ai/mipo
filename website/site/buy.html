@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>获取 MIPO 授权 — 赞助打赏、贡献兑换与增值权益</title>
+  <meta name="description" content="MIPO AI 客户端与全部 14 款官方子应用按 Apache-2.0 永久开源免费（仅后端服务闭源）；仅保留单一统一永久授权，可通过赞赏打赏（微信/支付宝）或 PR/文章/视频贡献解锁云同步与私有部署离线包。" />
+  <meta name="keywords" content="MIPO 授权, MIPO 打赏赞助, MIPO 贡献兑换, Apache-2.0 开源免费, Ed25519 授权码" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta name="applicable-device" content="pc,mobile" />
+  <link rel="canonical" href="https://mipo.aivora.win/buy.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MIPO AI" />
+  <meta property="og:title" content="获取 MIPO 授权 — 永久免费 Open Core、赞赏支持与贡献兑换" />
+  <meta property="og:description" content="MIPO 客户端与 14 款官方子应用全量开源免费，取消子应用单独收费；支持赞赏打赏或 PR/文章/视频兑换统一授权。" />
+  <meta property="og:url" content="https://mipo.aivora.win/buy.html" />
+  <meta property="og:image" content="https://mipo.aivora.win/assets/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://mipo.aivora.win/assets/og-cover.png" />
+  <link rel="icon" type="image/png" href="/assets/mipo-logo.png" />
+  <link rel="stylesheet" href="/styles.css?v=4.3.5" />
+  <style>
+    [hidden] { display: none !important; }
+    .buy-shell { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    .fe-license-hero-inner { text-align: center; max-width: 720px; margin: 0 auto; }
+    .fe-license-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+    .fe-license-pill { padding: 6px 14px; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--border); box-shadow: var(--shadow-sm); font-size: 13px; font-weight: 600; color: var(--heading); }
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .guide-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px; display: flex; flex-direction: column; gap: 10px; background: var(--bg-elevated); box-shadow: var(--shadow-sm); }
+    .pending-section { display: flex; flex-direction: column; gap: 14px; }
+    .buy-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .region-tabs { display: inline-flex; gap: 6px; padding: 4px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-muted); }
+    .region-tab { border: 0; background: transparent; color: inherit; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .region-tab.active { background: var(--accent); color: #fff; }
+    .buy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .prod-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px; display: flex; flex-direction: column; gap: 12px; background: var(--bg-elevated); box-shadow: var(--shadow-sm); cursor: pointer; transition: border-color .15s, transform .15s, box-shadow .15s; }
+    .prod-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow-md); }
+    .prod-price { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: var(--heading); }
+    .prod-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--accent-soft); color: var(--accent); width: fit-content; }
+    .checkout-panel { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 26px; display: flex; flex-direction: column; gap: 16px; background: var(--bg-elevated); box-shadow: var(--shadow-sm); }
+    .method-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .method-btn { border: 1px solid var(--border-strong); background: var(--bg-elevated); color: inherit; padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    .method-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .buy-input { width: 100%; max-width: 440px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); color: inherit; font-size: 14px; }
+    .qr-box { width: 224px; height: 224px; padding: 10px; background: #fff; border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: center; }
+    .qr-box svg { width: 100%; height: 100%; display: block; }
+    .key-box { padding: 16px; border-radius: 12px; border: 1px solid rgba(22,164,125,0.45); background: var(--emerald-soft); display: flex; flex-direction: column; gap: 10px; }
+    .key-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 20px; font-weight: 700; letter-spacing: 1px; word-break: break-all; }
+    .buy-alert { padding: 12px 14px; border-radius: 10px; font-size: 13px; border: 1px solid rgba(239,68,68,0.4); background: rgba(239,68,68,0.1); color: #ef4444; }
+    .buy-muted { opacity: 0.85; font-size: 13.5px; line-height: 1.6; }
+  </style>
+</head>
+<body
+  data-title-zh="获取 MIPO 授权 — 赞助支持、贡献兑换与增值权益"
+  data-title-en="MIPO Licensing — Sponsorship, Contributions &amp; Add-Ons"
+  data-desc-zh="MIPO 客户端与 14 款官方子应用均已 Apache-2.0 开源且永久免费（无子应用单独收费），支持单一统一赞赏或贡献授权解锁云同步与私有部署。"
+  data-desc-en="MIPO Desktop and all 14 official sub-apps are open source and free under Apache-2.0 with zero per-sub-app fees. Only one unified sponsor/contributor license remains for cloud sync and self-hosting.">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/assets/mipo-logo.png" alt="MIPO" />
+        <span>MIPO</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#downloads" data-i18n="feNavDl" data-zh="下载" data-en="Download">下载</a>
+        <a href="/#features" data-i18n="t004" data-zh="核心功能" data-en="Features">核心功能</a>
+        <a href="/#mcp" data-i18n="feNavAiMcp" data-zh="AI 与 MCP" data-en="AI &amp; MCP">AI 与 MCP</a>
+        <a href="/#opensource" data-i18n="feNavOss" data-zh="开源" data-en="Open Source">开源</a>
+        <a href="/buy.html" class="active" data-i18n="navPricing" data-zh="获取授权" data-en="License">获取授权</a>
+        <a href="/selfhost.html" data-i18n="navSelfhost" data-zh="私有部署" data-en="Self-Host">私有部署</a>
+        <a href="/docs.html" data-i18n="t008" data-zh="使用指南" data-en="Guide">使用指南</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-picker" id="langPicker">
+          <button id="langToggle" class="icon-btn lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Switch language">
+            <span class="lang-globe" aria-hidden="true">🌐</span>
+            <span id="langLabel">简体中文</span>
+            <span class="lang-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="langMenu" class="lang-menu" role="listbox" aria-label="Select language" hidden></div>
+        </div>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">☾</button>
+        <a class="icon-btn nav-github-link" href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="fe-subpage-hero">
+      <div class="container">
+        <div class="fe-license-hero-inner">
+          <div class="eyebrow" data-zh="MIPO LICENSE · APACHE-2.0 OPEN CORE" data-en="MIPO LICENSE · APACHE-2.0 OPEN CORE">MIPO LICENSE · APACHE-2.0 OPEN CORE</div>
+          <h1 class="hero-title" style="font-size:clamp(30px,3.8vw,46px);" data-zh="获取 MIPO 增值生态与授权" data-en="Get Your MIPO Add-On License">获取 MIPO 增值生态与授权</h1>
+          <p class="section-desc" data-zh="MIPO 客户端、14 款官方子应用与 11 个 Sidecar 已全部 Apache-2.0 开源免费（无子应用单独收费，仅云端后端保持闭源）。如愿支持项目发展或解锁云端同步与私有部署离线包，仅保留一份统一的赞助 / 贡献永久授权。" data-en="MIPO Desktop, all 14 official sub-apps, and 11 sidecars are open source and free under Apache-2.0 with zero per-sub-app fees (only the hosted backend server stays closed source). One unified sponsor/contributor license unlocks official cloud sync and self-hosted packages.">MIPO 客户端、14 款官方子应用与 11 个 Sidecar 已全部 Apache-2.0 开源免费（无子应用单独收费，仅云端后端保持闭源）。如愿支持项目发展或解锁云端同步与私有部署离线包，仅保留一份统一的赞助 / 贡献永久授权。</p>
+          <div class="fe-license-pills">
+            <span class="fe-license-pill" data-zh="核心永久免费" data-en="Free Core Forever">核心永久免费</span>
+            <span class="fe-license-pill" data-zh="赞赏 / 贡献发码" data-en="Sponsor / Contribute">赞赏 / 贡献发码</span>
+            <span class="fe-license-pill" data-zh="Ed25519 离线签名" data-en="Ed25519 Offline Key">Ed25519 离线签名</span>
+            <span class="fe-license-pill" data-zh="支持换机迁移" data-en="Device Migration">支持换机迁移</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" style="padding-top:40px;">
+      <div class="container buy-shell">
+
+      <section class="guide-grid" aria-label="Licensing Channels">
+        <article class="guide-card">
+          <span class="prod-badge" data-zh="Apache-2.0 · 永久免费" data-en="Apache-2.0 · Free Forever">Apache-2.0 · 永久免费</span>
+          <strong style="font-size:17px;" data-zh="客户端与 14 款子应用 · 全量开源免费" data-en="Client &amp; 14 Sub-Apps · Open Source Free">客户端与 14 款子应用 · 全量开源免费</strong>
+          <p class="buy-muted" style="margin:0;" data-zh="本地加密记忆、星云图谱、MCP、分支雷达与全部 14 款官方子应用均按 Apache-2.0 开源永久免费，彻底取消 90 天锁定与任何子应用单独收费。" data-en="Local encrypted memory, Nebula Graph, MCP, Branch Radar, and all 14 official sub-apps are open source and free forever under Apache-2.0 with zero 90-day locks or per-app fees.">本地加密记忆、星云图谱、MCP、分支雷达与全部 14 款官方子应用均按 Apache-2.0 开源永久免费，彻底取消 90 天锁定与任何子应用单独收费。</p>
+        </article>
+        <article class="guide-card">
+          <span class="prod-badge" data-zh="赞赏支持" data-en="Sponsor">赞赏支持</span>
+          <strong style="font-size:17px;" data-zh="赞赏支持 · 单一统一永久授权" data-en="Sponsor · Unified Pro License">赞赏支持 · 单一统一永久授权</strong>
+          <p class="buy-muted" style="margin:0;" data-zh="取消繁杂子应用拆分收费，仅保留单一统一永久授权（支持换机迁移）。打开客户端「设置 → 授权管理」查看赞赏方式即可申请 Ed25519 授权码。" data-en="No per-sub-app fees—only one unified Ed25519 perpetual license (transferable across devices). Open Settings → Authorization in MIPO Desktop to sponsor and apply.">取消繁杂子应用拆分收费，仅保留单一统一永久授权（支持换机迁移）。打开客户端「设置 → 授权管理」查看赞赏方式即可申请 Ed25519 授权码。</p>
+        </article>
+        <article class="guide-card">
+          <span class="prod-badge" data-zh="开源贡献" data-en="Contribute">开源贡献</span>
+          <strong style="font-size:17px;" data-zh="贡献兑换 · PR / 文章 / 视频" data-en="Contribute · PR / Article / Video">贡献兑换 · PR / 文章 / 视频</strong>
+          <p class="buy-muted" style="margin:0;" data-zh="向 MIPO 开源仓库提交被合并的 Pull Request，或公开发表原创技术文章与视频评测，在客户端提交贡献链接即可免费兑换统一 MIPO 云端协同与私有部署授权。" data-en="Submit a merged Pull Request or publish an original tutorial/video, then submit your URL in MIPO Desktop to redeem a unified Pro license for cloud sync &amp; self-hosting.">向 MIPO 开源仓库提交被合并的 Pull Request，或公开发表原创技术文章与视频评测，在客户端提交贡献链接即可免费兑换统一 MIPO 云端协同与私有部署授权。</p>
+        </article>
+      </section>
+
+      <div id="buyBar" class="buy-bar" hidden>
+        <div class="region-tabs" role="tablist" aria-label="Billing region">
+          <button type="button" class="region-tab" id="regionCnBtn" data-region="CN" data-zh="中国大陆 · CNY ¥" data-en="Mainland China · CNY ¥">中国大陆 · CNY ¥</button>
+          <button type="button" class="region-tab" id="regionGlobalBtn" data-region="GLOBAL" data-zh="海外 / 国际 · USD $" data-en="International · USD $">海外 / 国际 · USD $</button>
+        </div>
+        <span id="regionDetectedNote" class="buy-muted"></span>
+      </div>
+
+      <div id="buyError" class="buy-alert" hidden></div>
+
+      <section id="manualSponsorPanel" class="checkout-panel" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2 style="margin:0 0 6px;" data-zh="赞赏支持 / 人工发码" data-en="Sponsor / Tipping &amp; Manual Licensing">赞赏支持 / 人工发码</h2>
+            <p id="manualSponsorInstructions" class="buy-muted" style="margin:0;" data-zh="如你希望直接赞赏支持作者或通过人工通道获取授权码，可扫描下方收款码并在 MIPO 客户端内提交备注申请。" data-en="Scan a QR code below to sponsor development directly, or submit your request inside MIPO Desktop → Settings → Authorization.">如你希望直接赞赏支持作者或通过人工通道获取授权码，可扫描下方收款码并在 MIPO 客户端内提交备注申请。</p>
+          </div>
+          <span id="manualSponsorContact" class="prod-badge" hidden></span>
+        </div>
+        <div id="manualQrGrid" style="display:flex;flex-wrap:wrap;gap:20px;">
+          <div id="manualWechatWrap" hidden style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <div class="qr-box"><img id="manualWechatImg" alt="WeChat Pay QR" style="width:100%;height:100%;object-fit:contain;" /></div>
+            <span class="buy-muted" data-zh="微信赞赏 / 收款码" data-en="WeChat Pay">微信赞赏 / 收款码</span>
+          </div>
+          <div id="manualAlipayWrap" hidden style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <div class="qr-box"><img id="manualAlipayImg" alt="Alipay QR" style="width:100%;height:100%;object-fit:contain;" /></div>
+            <span class="buy-muted" data-zh="支付宝赞赏 / 收款码" data-en="Alipay">支付宝赞赏 / 收款码</span>
+          </div>
+        </div>
+      </section>
+
+      <div id="productGrid" class="buy-grid" hidden></div>
+
+      <section id="checkoutPanel" class="checkout-panel" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2 id="selectedProductName" style="margin:0 0 4px;"></h2>
+            <p id="selectedProductDesc" class="buy-muted" style="margin:0;"></p>
+          </div>
+          <div id="selectedProductPrice" class="prod-price"></div>
+        </div>
+
+        <div id="orderFormSection" style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <div style="font-size:13px;font-weight:600;margin-bottom:8px;" data-zh="选择支付方式" data-en="Payment Method">选择支付方式</div>
+            <div id="methodButtons" class="method-row"></div>
+            <p id="methodUnavailableHint" class="buy-muted" hidden></p>
+          </div>
+
+          <div>
+            <label for="buyerEmailInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;" data-zh="接收授权码的邮箱（推荐填写，用于邮件备份）" data-en="Email Address (Recommended for license key backup)">接收授权码的邮箱（推荐填写，用于邮件备份）</label>
+            <input id="buyerEmailInput" class="buy-input" type="email" autocomplete="email" placeholder="you@example.com" />
+          </div>
+
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
+            <button id="createOrderBtn" class="btn btn-primary" type="button" data-zh="立即前往支付" data-en="Proceed to Payment">立即前往支付</button>
+            <span class="buy-muted">
+              <span data-zh="下单即表示同意" data-en="By ordering you agree to our">下单即表示同意</span>
+              <a href="/refund.html" data-zh="退款政策与购买条款" data-en="Refund Policy &amp; Terms">退款政策与购买条款</a>
+              ·
+              <a href="/privacy.html" data-zh="隐私与安全政策" data-en="Privacy Policy">隐私与安全政策</a>
+            </span>
+          </div>
+        </div>
+
+        <div id="pendingOrderSection" class="pending-section" hidden>
+          <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;">
+            <div id="qrBox" class="qr-box" hidden></div>
+            <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:8px;">
+              <strong id="pendingTitle"></strong>
+              <p id="pendingDesc" class="buy-muted" style="margin:0;"></p>
+              <div class="buy-muted"><span data-zh="订单号：" data-en="Order No: ">订单号：</span><code id="pendingOrderNo"></code></div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;">
+                <a id="openCheckoutLink" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer" hidden data-zh="前往收银台支付" data-en="Open Payment Page">前往收银台支付</a>
+                <button id="checkNowBtn" class="btn btn-secondary btn-sm" type="button" data-zh="我已支付，立即查询" data-en="I Have Paid — Check Status">我已支付，立即查询</button>
+                <button id="cancelOrderBtn" class="btn btn-ghost btn-sm" type="button" data-zh="更换商品或支付方式" data-en="Change Method">更换商品或支付方式</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="fulfilledSection" class="key-box" hidden>
+          <strong style="font-size:16px;" data-zh="支付成功！你的专属单机永久授权码已签发" data-en="Payment Confirmed! Your Perpetual Activation Key">支付成功！你的专属单机永久授权码已签发</strong>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+            <code id="claimedKeyText" class="key-code"></code>
+            <button id="copyKeyBtn" class="btn btn-primary btn-sm" type="button" data-zh="复制授权码" data-en="Copy Key">复制授权码</button>
+            <a id="goSelfhostBtn" class="btn btn-secondary btn-sm" href="/selfhost.html" hidden data-zh="前往下载私有部署离线包 →" data-en="Download Self-Hosted Server →">前往下载私有部署离线包 →</a>
+          </div>
+          <p id="fulfilledHint" class="buy-muted" style="margin:0;" data-zh="打开 MIPO 客户端 → 进入「设置 → 授权管理」→ 粘贴上方授权码并点击「激活永久授权」。" data-en="Open MIPO Desktop → Settings → Authorization → paste the key above and click Activate.">打开 MIPO 客户端 → 进入「设置 → 授权管理」→ 粘贴上方授权码并点击「激活永久授权」。</p>
+        </div>
+      </section>
+    </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-top-row">
+        <a class="brand" href="/" style="font-size:14.5px;">
+          <img src="/assets/mipo-logo.png" alt="MIPO" width="22" height="22" style="border-radius:6px;" />
+          <span>MIPO</span>
+        </a>
+        <div class="footer-links">
+          <a href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-i18n="navOpenSource" data-zh="开源仓库" data-en="Open Source">开源仓库</a>
+          <a href="/" data-i18n="t206" data-zh="首页" data-en="Home">首页</a>
+          <a href="/selfhost.html" data-i18n="navSelfhost" data-zh="私有部署" data-en="Self-Host">私有部署</a>
+          <a href="/docs.html" data-i18n="t008" data-zh="使用指南" data-en="Guide">使用指南</a>
+          <a href="/privacy.html" data-i18n="t201" data-zh="隐私与安全" data-en="Privacy">隐私与安全</a>
+          <a href="/refund.html" data-i18n="navRefund" data-zh="退款与条款" data-en="Refund Policy">退款与条款</a>
+        </div>
+      </div>
+      <div class="footer-copyright" data-i18n="feFooterCopy" data-zh="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)" data-en="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)">Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)</div>
+    </div>
+  </footer>
+
+  <script src="/app.js?v=4.3.5" defer></script>
+  <script src="/buy.js?v=4.3.5" defer></script>
+</body>
+</html>

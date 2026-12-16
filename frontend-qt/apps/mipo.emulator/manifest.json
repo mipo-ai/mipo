@@ -1,0 +1,242 @@
+{
+  "spec_version": "4.0",
+  "schema_version": 4,
+  "app_id": "mipo.emulator",
+  "id": "mipo.emulator",
+  "name": {
+    "zh-CN": "设备模拟器",
+    "zh-TW": "裝置模擬器",
+    "en-US": "MIPO Device Studio",
+    "ja": "デバイスエミュレータ",
+    "ko": "디바이스 에뮬레이터",
+    "fr": "Émulateur d'appareils",
+    "de": "Geräte-Emulator",
+    "es": "Emulador de dispositivos",
+    "pt-BR": "Emulador de dispositivos",
+    "ru": "Эмулятор устройств"
+  },
+  "version": "1.0.4",
+  "publisher": "MIPO Official",
+  "author": {
+    "name": "MIPO Official"
+  },
+  "description": {
+    "zh-CN": "全平台三端移动模拟器工作台：统一管理 Android、鸿蒙与 iOS 模拟器，内嵌桌面级键鼠操控（滚轮滑动、双指缩放、可视键鼠映射、操作录制、多开同步与拖拽安装）并支持 MCP AI 自动化调试",
+    "zh-TW": "全平台三端行動模擬器工作台：統一管理 Android、鴻蒙與 iOS 模擬器，內建桌面級鍵鼠操控（滾輪滑動、雙指縮放、視覺化鍵鼠映射、操作錄製、多開同步與拖曳安裝）並支援 MCP AI 自動化除錯",
+    "en-US": "Cross-platform mobile emulator studio unifying Android, HarmonyOS, and iOS simulators with desktop-grade mouse & keyboard controls (wheel scroll, pinch zoom, visual keymap, macro recorder, multi-instance sync, drag-drop install) and MCP AI automation.",
+    "ja": "Android・HarmonyOS・iOS に対応したクロスプラットフォームモバイルエミュレータ：ホイール操作・ピンチズーム・キーマッピング・操作録画・マルチ同期・ドラッグ＆ドロップ導入と MCP AI 自動化を統合",
+    "ko": "Android, HarmonyOS, iOS를 통합 관리하는 크로스 플랫폼 모바일 에뮬레이터: 휠 스크롤, 핀치 줌, 키 매핑, 작업 녹화, 멀티 동기화, 드래그 설치 및 MCP AI 자동화 지원",
+    "fr": "Studio d'émulation mobile multiplateforme unifiant Android, HarmonyOS et iOS avec contrôles souris/clavier avancés (molette, zoom pincé, mappage visuel, enregistreur, synchronisation multi-instances, glisser-déposer) et automatisation MCP AI",
+    "de": "Plattformübergreifendes Mobil-Emulator-Studio für Android, HarmonyOS und iOS mit komfortabler Maus-/Tastatursteuerung (Scrollrad, Pinch-Zoom, Keymapping, Makro-Rekorder, Multi-Instanz-Sync, Drag-and-Drop-Installation) und MCP-KI-Automatisierung",
+    "es": "Estudio emulador móvil multiplataforma para Android, HarmonyOS e iOS con controles de ratón y teclado de escritorio (rueda, pellizco, mapeo visual, grabador, sincronización multiinstancia, instalación por arrastre) y automatización MCP AI",
+    "pt-BR": "Estúdio emulador móvel multiplataforma para Android, HarmonyOS e iOS com controles avançados de mouse e teclado (rolagem, pinça, mapeamento visual, gravador, sincronização multi-instância, arrastar e instalar) e automação MCP AI",
+    "ru": "Кроссплатформенная студия мобильных эмуляторов Android, HarmonyOS и iOS с удобным управлением мышью и клавиатурой (прокрутка, щипок, визуальный маппинг, запись макросов, мультисинхронизация, перетаскивание) и автоматизацией MCP AI"
+  },
+  "category": "developer",
+  "icon": "cube",
+  "type": "qml",
+  "entry": "main.qml",
+  "platforms": {
+    "any": {
+      "entry": "main.qml"
+    }
+  },
+  "compatibility": {
+    "min_platform_version": "2.0.0",
+    "api_version": "1"
+  },
+  "runtime": {
+    "standalone": true,
+    "requires_mipo": false,
+    "single_instance": true,
+    "isolated_process": true
+  },
+  "sidecar": {
+    "protocol": "jsonrpc-stdio-v1",
+    "restart_policy": "on-failure",
+    "platforms": {
+      "macos-arm64": {
+        "entry": "bin/macos-arm64/mipo-sidecar-emulator"
+      },
+      "macos-x64": {
+        "entry": "bin/macos-x64/mipo-sidecar-emulator"
+      },
+      "windows-x64": {
+        "entry": "bin/windows-x64/mipo-sidecar-emulator.exe"
+      },
+      "linux-x64": {
+        "entry": "bin/linux-x64/mipo-sidecar-emulator"
+      }
+    }
+  },
+  "permissions": {
+    "memory.read": "optional",
+    "memory.write": "optional",
+    "storage.local": "optional",
+    "files.app_data": "optional",
+    "network.access": "optional",
+    "files.user_selected": "required",
+    "clipboard": "optional",
+    "agent.invoke": "optional"
+  },
+  "storage": {
+    "isolated": true,
+    "encryption": "optional",
+    "sync": "optional"
+  },
+  "official": true,
+  "automation": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "emulator.list_devices",
+        "title": "列出三端模拟器与真机设备",
+        "description": "返回 Android、HarmonyOS 与 iOS 的所有模拟器实例及在线 ADB/hdc 设备",
+        "access": "read"
+      },
+      {
+        "id": "emulator.start_device",
+        "title": "启动指定模拟器",
+        "description": "以内嵌画布或原生窗口模式启动指定平台的模拟器实例",
+        "access": "write"
+      },
+      {
+        "id": "emulator.stop_device",
+        "title": "停止指定模拟器",
+        "description": "安全关闭运行中的模拟器或断开远程 ADB 连接",
+        "access": "write"
+      },
+      {
+        "id": "emulator.screenshot",
+        "title": "截取模拟器屏幕",
+        "description": "抓取当前模拟器高清截图并保存到本地截图目录",
+        "access": "read"
+      },
+      {
+        "id": "emulator.ui_tree",
+        "title": "导出设备 UI 控件树",
+        "description": "读取 Android uiautomator、鸿蒙 uitest 或 iOS idb 控件层级用于 AI 自动化定位",
+        "access": "read"
+      },
+      {
+        "id": "emulator.tap",
+        "title": "点击设备屏幕坐标",
+        "description": "按归一化坐标 (0~1) 向目标设备发送点击触控事件",
+        "access": "write"
+      },
+      {
+        "id": "emulator.swipe",
+        "title": "滑动设备屏幕",
+        "description": "按归一化起止坐标在目标设备上执行平滑滑动手势",
+        "access": "write"
+      },
+      {
+        "id": "emulator.input_text",
+        "title": "向设备输入文本",
+        "description": "向当前焦点输入框注入英文或中文 UTF-8 文本",
+        "access": "write"
+      },
+      {
+        "id": "emulator.install_app",
+        "title": "安装应用包",
+        "description": "安装 .apk / .xapk / .hap / .app 应用包到指定模拟器",
+        "access": "write"
+      },
+      {
+        "id": "emulator.logs",
+        "title": "读取设备运行日志",
+        "description": "按关键字过滤读取 logcat、hilog 或 iOS Simulator 日志",
+        "access": "read"
+      }
+    ]
+  },
+  "i18n": {
+    "dir": "i18n",
+    "default_locale": "zh-CN",
+    "supported": [
+      "zh-CN",
+      "zh-TW",
+      "en-US",
+      "ja",
+      "ko",
+      "fr",
+      "de",
+      "es",
+      "pt-BR",
+      "ru"
+    ]
+  },
+  "theme": {
+    "primary": "#169873",
+    "dark_primary": "#3CD3A4",
+    "gradient_start": "#0E6B51",
+    "gradient_mid": "#169873",
+    "gradient_end": "#4BE3B4",
+    "glow": "#9CF2D5"
+  },
+  "mcp": {
+    "protocol": "jsonrpc-stdio-v1",
+    "actions": [
+      {
+        "id": "emulator.list_devices",
+        "title": "列出三端模拟器与真机设备",
+        "description": "返回 Android、HarmonyOS 与 iOS 的所有模拟器实例及在线 ADB/hdc 设备",
+        "access": "read"
+      },
+      {
+        "id": "emulator.start_device",
+        "title": "启动指定模拟器",
+        "description": "以内嵌画布或原生窗口模式启动指定平台的模拟器实例",
+        "access": "write"
+      },
+      {
+        "id": "emulator.stop_device",
+        "title": "停止指定模拟器",
+        "description": "安全关闭运行中的模拟器或断开远程 ADB 连接",
+        "access": "write"
+      },
+      {
+        "id": "emulator.screenshot",
+        "title": "截取模拟器屏幕",
+        "description": "抓取当前模拟器高清截图并保存到本地截图目录",
+        "access": "read"
+      },
+      {
+        "id": "emulator.ui_tree",
+        "title": "导出设备 UI 控件树",
+        "description": "读取 Android uiautomator、鸿蒙 uitest 或 iOS idb 控件层级用于 AI 自动化定位",
+        "access": "read"
+      },
+      {
+        "id": "emulator.tap",
+        "title": "点击设备屏幕坐标",
+        "description": "按归一化坐标 (0~1) 向目标设备发送点击触控事件",
+        "access": "write"
+      },
+      {
+        "id": "emulator.swipe",
+        "title": "滑动设备屏幕",
+        "description": "按归一化起止坐标在目标设备上执行平滑滑动手势",
+        "access": "write"
+      },
+      {
+        "id": "emulator.input_text",
+        "title": "向设备输入文本",
+        "description": "向当前焦点输入框注入英文或中文 UTF-8 文本",
+        "access": "write"
+      },
+      {
+        "id": "emulator.install_app",
+        "title": "安装应用包",
+        "description": "安装 .apk / .xapk / .hap / .app 应用包到指定模拟器",
+        "access": "write"
+      },
+      {
+        "id": "emulator.logs",
+        "title": "读取设备运行日志",
+        "description": "按关键字过滤读取 logcat、hilog 或 iOS Simulator 日志",
+        "access": "read"
+      }
+    ]
+  }
+}

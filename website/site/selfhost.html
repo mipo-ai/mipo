@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MIPO 私有部署服务端 — 无源码全平台离线包与部署指南</title>
+  <meta name="description" content="MIPO AI 私有部署服务端无源码单包下载与完整部署操作指南：支持 Docker 离线单包（Linux amd64/arm64）与纯原生单二进制绿色包（Linux/macOS/Windows），内置 SQLite WAL，零源码、不限速、端到端加密。" />
+  <meta name="keywords" content="MIPO 私有部署, AI 记忆自建服务端, SQLite WAL 云同步, Ed25519 离线包" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta name="applicable-device" content="pc,mobile" />
+  <link rel="canonical" href="https://mipo.aivora.win/selfhost.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="MIPO AI" />
+  <meta property="og:title" content="MIPO AI 私有部署服务端 — 离线包与部署指南" />
+  <meta property="og:url" content="https://mipo.aivora.win/selfhost.html" />
+  <meta property="og:image" content="https://mipo.aivora.win/assets/og-cover.png" />
+  <link rel="icon" type="image/png" href="/assets/mipo-logo.png" />
+  <link rel="stylesheet" href="/styles.css?v=4.3.5" />
+  <style>
+    .sh-shell { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
+    .sh-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .sh-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--bg-elevated); }
+    .sh-badge.ok { border-color: rgba(22,164,125,0.45); background: var(--emerald-soft); color: var(--emerald); }
+    .sh-badge.warn { border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); color: #f59e0b; }
+    .sh-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; background: var(--bg-elevated); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 16px; }
+    .sh-card.accent { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow-md); }
+    .sh-lock-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .sh-input { flex: 1; min-width: 260px; max-width: 460px; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); color: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; letter-spacing: 0.5px; }
+    .sh-alert { padding: 12px 14px; border-radius: 10px; font-size: 13px; border: 1px solid rgba(239,68,68,0.42); background: rgba(239,68,68,0.1); color: #ef4444; }
+    .sh-notice { padding: 14px 16px; border-radius: 12px; font-size: 13px; line-height: 1.65; border: 1px solid rgba(245,158,11,0.4); background: rgba(245,158,11,0.09); }
+    .sh-muted { opacity: 0.85; font-size: 13.5px; line-height: 1.65; margin: 0; }
+    .sh-tabs { display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-muted); width: fit-content; }
+    .sh-tab { border: 0; background: transparent; color: inherit; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .sh-tab.active { background: var(--accent); color: #fff; }
+    .sh-pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .sh-pkg { border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--bg-muted); }
+    .sh-pkg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .sh-pkg-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .sh-pkg-meta { font-size: 12px; opacity: 0.72; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+    .sh-pkg-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: auto; }
+    .sh-step { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--border, rgba(148,163,184,0.2)); }
+    .sh-step:first-child { border-top: 0; padding-top: 0; }
+    .sh-step-head { display: flex; align-items: center; gap: 10px; }
+    .sh-step-num { width: 26px; height: 26px; border-radius: 999px; background: var(--accent, #2563eb); color: #fff; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sh-code-wrap { position: relative; }
+    .sh-code { margin: 0; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border, rgba(148,163,184,0.25)); background: rgba(15,23,42,0.88); color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6; overflow-x: auto; white-space: pre; }
+    .sh-copy-btn { position: absolute; top: 8px; right: 8px; padding: 4px 10px; border-radius: 7px; border: 1px solid rgba(148,163,184,0.35); background: rgba(30,41,59,0.9); color: #e2e8f0; font-size: 11px; cursor: pointer; }
+    .sh-copy-btn:hover { border-color: #60a5fa; color: #fff; }
+    .sh-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .sh-table th, .sh-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border, rgba(148,163,184,0.2)); vertical-align: top; }
+    .sh-table th { font-weight: 700; opacity: 0.85; }
+    .sh-table code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .sh-faq { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .sh-faq-item { border: 1px solid var(--border, rgba(148,163,184,0.24)); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+    .sh-faq-item strong { font-size: 14px; }
+  </style>
+</head>
+<body
+  data-title-zh="MIPO 私有部署服务端 — 无源码全平台离线包与部署指南"
+  data-title-en="MIPO Self-Hosted Server — Zero-Source Packages & Deployment Guide"
+  data-desc-zh="MIPO AI 私有部署服务端无源码单包下载与完整部署操作指南：支持 Docker 离线单包与纯原生单二进制绿色包，覆盖 Linux/macOS/Windows 全平台。"
+  data-desc-en="Download prebuilt zero-source MIPO self-hosted server packages (Docker offline bundles and native binaries across Linux, macOS, and Windows) with complete setup instructions.">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/assets/mipo-logo.png" alt="MIPO" />
+        <span>MIPO</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#downloads" data-i18n="feNavDl" data-zh="下载" data-en="Download">下载</a>
+        <a href="/#features" data-i18n="t004" data-zh="核心功能" data-en="Features">核心功能</a>
+        <a href="/#mcp" data-i18n="feNavAiMcp" data-zh="AI 与 MCP" data-en="AI &amp; MCP">AI 与 MCP</a>
+        <a href="/#opensource" data-i18n="feNavOss" data-zh="开源" data-en="Open Source">开源</a>
+        <a href="/buy.html" data-i18n="navPricing" data-zh="获取授权" data-en="License">获取授权</a>
+        <a href="/selfhost.html" class="active" data-i18n="navSelfhost" data-zh="私有部署" data-en="Self-Host">私有部署</a>
+        <a href="/docs.html" data-i18n="t008" data-zh="使用指南" data-en="Guide">使用指南</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-picker" id="langPicker">
+          <button id="langToggle" class="icon-btn lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Switch language">
+            <span class="lang-globe" aria-hidden="true">🌐</span>
+            <span id="langLabel">简体中文</span>
+            <span class="lang-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="langMenu" class="lang-menu" role="listbox" aria-label="Select language" hidden></div>
+        </div>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">☾</button>
+        <a class="icon-btn nav-github-link" href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container sh-shell">
+      <div class="section-head" style="margin-bottom:0;">
+        <div class="eyebrow" data-zh="无源码单包 · 零外部数据库 · 全平台" data-en="Zero-Source Single Bundle · Embedded SQLite · All Platforms">无源码单包 · 零外部数据库 · 全平台</div>
+        <h1 class="hero-title" style="font-size:clamp(28px,3.6vw,42px);" data-zh="MIPO 私有部署离线包与指南" data-en="MIPO Self-Hosted Server">MIPO 私有部署离线包与指南</h1>
+        <p class="section-desc" data-zh="一个压缩包即包含完整服务端，无需 MySQL / Redis，同步不限速。支持 Docker 离线包（断网可用）与纯原生单文件包（无需 Docker）。" data-en="One prebuilt package with zero source code and embedded SQLite—no MySQL or Redis, full-speed sync, available as offline Docker bundles or standalone binaries.">一个压缩包即包含完整服务端，无需 MySQL / Redis，同步不限速。支持 Docker 离线包（断网可用）与纯原生单文件包（无需 Docker）。</p>
+        <div class="sh-badges">
+          <span class="sh-badge" data-zh="无源码单包" data-en="Zero Source">无源码单包</span>
+          <span class="sh-badge" data-zh="Docker 离线包" data-en="Offline Docker">Docker 离线包</span>
+          <span class="sh-badge" data-zh="原生单文件（免 Docker）" data-en="Native Binary">原生单文件（免 Docker）</span>
+          <span class="sh-badge" data-zh="全速不限速" data-en="Unthrottled">全速不限速</span>
+        </div>
+      </div>
+
+      <!-- 1. Paid-Gated Download Vault -->
+      <section id="downloadVault" class="sh-card accent">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h2 style="margin:0 0 4px;font-size:20px;" data-zh="一、全平台服务端离线包下载" data-en="1. Download Self-Hosted Server Packages">一、全平台服务端离线包下载</h2>
+            <p class="sh-muted" data-zh="服务端离线包仅向已完成单机永久买断授权支付的用户开放展开与下载。" data-en="Server deployment bundles unlock exclusively for verified perpetual license holders.">服务端离线包仅向已完成单机永久买断授权支付的用户开放展开与下载。</p>
+          </div>
+          <span id="vaultStatusBadge" class="sh-badge warn" data-zh="🔒 支付验证后展开下载" data-en="🔒 Locked · Payment Required">🔒 支付验证后展开下载</span>
+        </div>
+
+        <div id="selfhostError" class="sh-alert" hidden></div>
+
+        <!-- Locked State (default until verified) -->
+        <div id="lockedGate" style="display:flex;flex-direction:column;gap:14px;">
+          <p class="sh-muted" data-zh="从已激活永久授权的 MIPO 客户端点击「私有部署离线包」会自动解锁本页；也可以在下方直接输入永久授权码展开下载：" data-en="Click Self-Hosted Server Package inside an activated MIPO client to unlock automatically, or enter your perpetual license key below:">
+            从已激活永久授权的 MIPO 客户端点击「私有部署离线包」会自动解锁本页；也可以在下方直接输入永久授权码展开下载：
+          </p>
+
+          <div class="sh-lock-row">
+            <input id="unlockKeyInput" class="sh-input" type="text" autocomplete="off" spellcheck="false" placeholder="MIPO-XXXX-XXXX-XXXX-XXXX" />
+            <button id="unlockBtn" class="btn btn-primary" type="button" data-zh="验证授权码并展开下载" data-en="Verify Key &amp; Unlock">验证授权码并展开下载</button>
+            <a class="btn btn-secondary" href="/buy.html" data-zh="购买永久授权 →" data-en="Buy License →">购买永久授权 →</a>
+          </div>
+        </div>
+
+        <!-- Unlocked State (hidden until server verifies paid entitlement) -->
+        <div id="unlockedDeck" hidden style="display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid rgba(22,163,74,0.38);background:rgba(22,163,74,0.09);">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;">
+              <strong id="unlockedSummary"></strong>
+              <span id="unlockedVersionBadge" class="sh-badge ok"></span>
+              <span id="unlockedExpiryText" class="sh-muted"></span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <select id="mirrorSelect" class="sh-input" style="min-width:140px;max-width:190px;padding:6px 10px;font-size:12px;font-family:inherit;">
+                <option value="auto" data-zh="下载线路：自动选择" data-en="Mirror: Auto">下载线路：自动选择</option>
+                <option value="gitee" data-zh="国内高速线路" data-en="China Mirror">国内高速线路</option>
+                <option value="github" data-zh="海外国际线路" data-en="Global CDN">海外国际线路</option>
+              </select>
+              <button id="relockBtn" class="btn btn-ghost btn-sm" type="button" data-zh="收起并清除凭证" data-en="Lock">收起并清除凭证</button>
+            </div>
+          </div>
+
+          <div id="packagesSyncingNotice" class="sh-notice" hidden data-zh="你的永久授权已验证通过！当前服务端离线包正在同步至分发节点，请几分钟后刷新本页即可看到全平台下载按钮；你也可以先阅读下方的详细部署与操作指南。" data-en="Your perpetual license is verified! The server bundles are currently syncing to our distribution CDN—please refresh shortly, or review the complete setup guide below in the meantime.">
+            你的永久授权已验证通过！当前服务端离线包正在同步至分发节点，请几分钟后刷新本页即可看到全平台下载按钮；你也可以先阅读下方的详细部署与操作指南。
+          </div>
+
+          <div id="packageTabsWrap" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="sh-tabs" role="tablist" aria-label="Package format">
+              <button type="button" class="sh-tab active" data-pkg-tab="docker" data-zh="Docker 离线单包（推荐 · 断网可用）" data-en="Docker Offline Bundle (Recommended)">Docker 离线单包（推荐 · 断网可用）</button>
+              <button type="button" class="sh-tab" data-pkg-tab="native" data-zh="纯原生单二进制绿色包（无需 Docker）" data-en="Native Standalone Binary (No Docker)">纯原生单二进制绿色包（无需 Docker）</button>
+            </div>
+            <div id="dockerPkgGrid" class="sh-pkg-grid"></div>
+            <div id="nativePkgGrid" class="sh-pkg-grid" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Complete Deployment & Operations Guide (always readable) -->
+      <section id="deployGuide" class="sh-card">
+        <div>
+          <h2 style="margin:0 0 6px;font-size:20px;" data-zh="二、完整部署与操作指南" data-en="2. Complete Deployment &amp; Operations Guide">二、完整部署与操作指南</h2>
+          <p class="sh-muted" data-zh="选择你下载的部署包形态，按照下面 5 个步骤即可在 3 分钟内完成企业内网、云服务器、NAS 或家庭主机的私有部署。" data-en="Select your package type below and follow the 5 steps to launch on any cloud VM, enterprise intranet server, NAS, Mac mini, or Windows host in under 3 minutes.">选择你下载的部署包形态，按照下面 5 个步骤即可在 3 分钟内完成企业内网、云服务器、NAS 或家庭主机的私有部署。</p>
+        </div>
+
+        <div class="sh-tabs" role="tablist" aria-label="Deployment guide tabs">
+          <button type="button" class="sh-tab active" data-guide-tab="docker" data-zh="方案 A：Docker 离线单包（Linux / NAS / Mac）" data-en="Option A: Docker Offline Bundle">方案 A：Docker 离线单包（Linux / NAS / Mac）</button>
+          <button type="button" class="sh-tab" data-guide-tab="native-unix" data-zh="方案 B：Linux / macOS 原生绿色包（无需 Docker）" data-en="Option B: Linux / macOS Native">方案 B：Linux / macOS 原生绿色包（无需 Docker）</button>
+          <button type="button" class="sh-tab" data-guide-tab="native-win" data-zh="方案 C：Windows x64 绿色包" data-en="Option C: Windows x64 Native">方案 C：Windows x64 绿色包</button>
+        </div>
+
+        <!-- Step 1: Launch -->
+        <div class="sh-step">
+          <div class="sh-step-head">
+            <span class="sh-step-num">1</span>
+            <strong style="font-size:16px;" data-zh="解压离线包并一键启动（自动初始化密钥与配置）" data-en="Extract Package &amp; One-Click Start">解压离线包并一键启动（自动初始化密钥与配置）</strong>
+          </div>
+
+          <div data-guide-panel="docker">
+            <p class="sh-muted" style="margin-bottom:8px;" data-zh="前提：宿主机已安装 Docker Engine 与 Docker Compose v2。部署包内已包含完整离线镜像（images.tar.gz），内网完全断网也能直接导入启动：" data-en="Requires Docker Engine + Docker Compose v2. Offline container images are embedded inside images.tar.gz—no internet pull required:">前提：宿主机已安装 Docker Engine 与 Docker Compose v2。部署包内已包含完整离线镜像（images.tar.gz），内网完全断网也能直接导入启动：</p>
+            <div class="sh-code-wrap">
+              <button type="button" class="sh-copy-btn" data-copy-code>复制</button>
+              <pre class="sh-code"># 1. 解压离线部署包并进入目录（将版本号替换为实际文件名）
+tar xzf mipo-server-docker-linux-amd64-v*.tar.gz
+cd mipo-server-docker-linux-amd64-v*
+
+# 2. 一键导入离线镜像、自动生成加密密钥与 .env 并启动服务
+./deploy.sh start
+
+# 3. 验证健康状态（返回 {"status":"ok"} 即成功）
+curl http://127.0.0.1:8790/healthz</pre>
+            </div>
+          </div>
+
+          <div data-guide-panel="native-unix" hidden>
+            <p class="sh-muted" style="margin-bottom:8px;" data-zh="无需 Docker、无需安装 SQLite 或 OpenSSL 依赖，解压即可直接运行（Linux 推荐顺手注册 systemd 开机自启）：" data-en="Zero Docker and zero external database dependencies—extract and launch immediately:">无需 Docker、无需安装 SQLite 或 OpenSSL 依赖，解压即可直接运行（Linux 推荐顺手注册 systemd 开机自启）：</p>
+            <div class="sh-code-wrap">
+              <button type="button" class="sh-copy-btn" data-copy-code>复制</button>
+              <pre class="sh-code"># 1. 解压绿色包并进入目录（Linux x64 / ARM64 / macOS ARM64 通用）
+tar xzf mipo-server-native-*.tar.gz
+cd mipo-server-native-*
+
+# 2. 一键初始化密钥并后台启动
+./mipo-server.sh start
+
+# 3. 验证健康检查（返回 {"status":"ok"}）
+curl http://127.0.0.1:8790/healthz
+
+# （可选，仅 Linux 生产环境推荐）注册 systemd 开机自启服务：
+sudo ./mipo-server.sh install-systemd</pre>
+            </div>
+          </div>
+
+          <div data-guide-panel="native-win" hidden>
+            <p class="sh-muted" style="margin-bottom:8px;" data-zh="解压 .zip 到任意英文路径（例如 C:\mipo-server），在目录内打开 PowerShell 或命令提示符执行：" data-en="Extract the .zip archive to a folder (e.g. C:\mipo-server) and run from PowerShell or Command Prompt:">解压 .zip 到任意英文路径（例如 C:\mipo-server），在目录内打开 PowerShell 或命令提示符执行：</p>
+            <div class="sh-code-wrap">
+              <button type="button" class="sh-copy-btn" data-copy-code>复制</button>
+              <pre class="sh-code"># 1. 首次自动生成加密主密钥与 .env 并后台启动
+.\mipo-server.bat start
+
+# 2. 查看运行状态与健康检查
+.\mipo-server.bat status
+
+# 3. 查看首次生成的 admin 初始密码
+.\mipo-server.bat initial-password</pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Admin Initial Password & Security -->
+        <div class="sh-step">
+          <div class="sh-step-head">
+            <span class="sh-step-num">2</span>
+            <strong style="font-size:16px;" data-zh="获取超级管理员初始密码并关闭公开注册" data-en="Retrieve Initial Admin Password &amp; Lock Down Registration">获取超级管理员初始密码并关闭公开注册</strong>
+          </div>
+          <p class="sh-muted" data-zh="首次启动会自动创建唯一超级管理员账号 <code>admin</code> 及随机初始密码并在终端打印。登录后请立即修改密码；建完你和团队的账号后，强烈建议编辑 <code>.env</code> 关闭公开注册（<code>MIPO_OPEN_REGISTRATION=0</code> 或原生包 <code>MIPO_SERVER_OPEN_REGISTRATION=0</code>），然后重启服务。" data-en="First boot creates the built-in superadmin account `admin` with a random initial password printed in your terminal. Change it immediately after signing in, then disable open sign-ups in `.env` (`=0`) and restart.">首次启动会自动创建唯一超级管理员账号 <code>admin</code> 及随机初始密码并在终端打印。登录后请立即修改密码；建完你和团队的账号后，强烈建议编辑 <code>.env</code> 关闭公开注册（Docker 包设 <code>MIPO_OPEN_REGISTRATION=0</code>，原生包设 <code>MIPO_SERVER_OPEN_REGISTRATION=0</code>），然后重启服务。</p>
+          <div class="sh-code-wrap">
+            <button type="button" class="sh-copy-btn" data-copy-code>复制</button>
+            <pre class="sh-code"># Docker 包查询初始密码 / 重置密码 / 重启：
+./deploy.sh initial-password
+./deploy.sh reset-password admin
+./deploy.sh restart
+
+# 原生绿色包（Linux/macOS）对应命令（Windows 替换为 .\mipo-server.bat）：
+./mipo-server.sh initial-password
+./mipo-server.sh reset-password admin
+./mipo-server.sh restart</pre>
+          </div>
+        </div>
+
+        <!-- Step 3: Collapsible HTTPS Reverse Proxy -->
+        <details class="sh-step safety-collapsible" style="border:1px solid var(--border, rgba(148,163,184,0.22));border-radius:12px;">
+          <summary class="safety-summary" style="padding:12px 16px;">
+            <span class="sh-step-head">
+              <span class="sh-step-num">3</span>
+              <strong style="font-size:15px;" data-zh="（公网访问必看）配置 HTTPS 反向代理 — 局域网直连可跳过" data-en="(Public Domain Only) Configure HTTPS Proxy — Skip for LAN">（公网访问必看）配置 HTTPS 反向代理 — 局域网直连可跳过</strong>
+            </span>
+            <span class="safety-summary-caret">▾</span>
+          </summary>
+          <div class="safety-body" style="padding-top:12px;display:flex;flex-direction:column;gap:10px;">
+            <p class="sh-muted" data-zh="局域网允许直接连 <code>http://内网IP:8790</code>；公网域名必须使用 <code>https://</code>。推荐使用 Caddy（自动签免费证书）或 Cloudflare Tunnel：" data-en="LAN allows plain http://LAN-IP:8790; public domains require HTTPS. Recommended: Caddy or Cloudflare Tunnel:">局域网允许直接连 <code>http://内网IP:8790</code>；公网域名必须使用 <code>https://</code>。推荐使用 Caddy（自动签免费证书）或 Cloudflare Tunnel：</p>
+            <div class="sh-code-wrap">
+              <button type="button" class="sh-copy-btn" data-copy-code>复制</button>
+              <pre class="sh-code"># 方式一：Caddy 自动 HTTPS（/etc/caddy/Caddyfile）
+mipo.yourdomain.com {
+    encode gzip
+    reverse_proxy 127.0.0.1:8790 {
+        header_up X-Real-IP {remote_host}
+        flush_interval -1
+    }
+}
+
+# 方式二：无公网 IP 使用 Cloudflare Tunnel
+cloudflared tunnel --url http://127.0.0.1:8790</pre>
+            </div>
+          </div>
+        </details>
+
+        <!-- Step 4: Connect Client -->
+        <div class="sh-step">
+          <div class="sh-step-head">
+            <span class="sh-step-num">4</span>
+            <strong style="font-size:16px;" data-zh="在 MIPO 桌面客户端接入自建服务器" data-en="Connect MIPO Desktop to Your Self-Hosted Server">在 MIPO 桌面客户端接入自建服务器</strong>
+          </div>
+          <ol class="sh-muted" style="padding-left:20px;display:flex;flex-direction:column;gap:6px;">
+            <li data-zh="打开 MIPO 客户端 → 进入 <strong>设置 → 授权管理</strong>（确保永久授权已激活，离线买断版默认可用）。" data-en="Open MIPO Desktop → Settings → Authorization (ensure your perpetual license is active).">打开 MIPO 客户端 → 进入 <strong>设置 → 授权管理</strong>（确保永久授权已激活，离线买断版默认可用）。</li>
+            <li data-zh="在下方 <strong>自建服务器</strong> 卡片打开「<strong>启用自建服务器</strong>」开关。" data-en="Toggle on <strong>Enable Self-Hosted Server</strong> in the Custom Server card.">在下方 <strong>自建服务器</strong> 卡片打开「<strong>启用自建服务器</strong>」开关。</li>
+            <li data-zh="填入你的服务器地址（如 <code>https://mipo.yourdomain.com</code> 或局域网 <code>http://192.168.1.10:8790</code>）。" data-en="Enter your server URL (e.g. https://mipo.yourdomain.com or http://192.168.1.10:8790).">填入你的服务器地址（如 <code>https://mipo.yourdomain.com</code> 或局域网 <code>http://192.168.1.10:8790</code>）。</li>
+            <li data-zh="点击「<strong>测试连接</strong>」确认返回延迟正常，再点击「<strong>保存并应用</strong>」。" data-en="Click <strong>Test Connection</strong> to confirm /healthz latency, then click <strong>Save &amp; Apply</strong>.">点击「<strong>测试连接</strong>」确认返回延迟正常，再点击「<strong>保存并应用</strong>」。</li>
+            <li data-zh="使用自建服务器上的 <code>admin</code> 或新注册账号登录，并立即修改 <code>admin</code> 默认密码。客户端会按服务器地址自动隔离本地 SQLCipher 加密库，所有业务数据 100% 仅与你的自建服务器同步。" data-en="Sign in with your self-hosted account (and immediately change admin's initial password). Local encrypted vaults are isolated per server scope—zero business data ever touches official servers.">使用自建服务器上的 <code>admin</code> 或新注册账号登录，并立即修改 <code>admin</code> 默认密码。客户端会按服务器地址自动隔离本地 SQLCipher 加密库，所有业务数据 100% 仅与你的自建服务器同步。</li>
+          </ol>
+        </div>
+
+        <!-- Step 5: Collapsible Operations & Backup -->
+        <details class="sh-step safety-collapsible" style="border:1px solid var(--border, rgba(148,163,184,0.22));border-radius:12px;">
+          <summary class="safety-summary" style="padding:12px 16px;">
+            <span class="sh-step-head">
+              <span class="sh-step-num">5</span>
+              <strong style="font-size:15px;" data-zh="日常运维、数据备份与升级命令速查" data-en="Daily Operations, Backup &amp; Upgrade Commands">日常运维、数据备份与升级命令速查</strong>
+            </span>
+            <span class="safety-summary-caret">▾</span>
+          </summary>
+          <div class="safety-body" style="padding-top:12px;display:flex;flex-direction:column;gap:12px;">
+            <div style="overflow-x:auto;">
+              <table class="sh-table">
+                <thead>
+                  <tr>
+                    <th data-zh="操作" data-en="Task">操作</th>
+                    <th data-zh="Docker 离线包" data-en="Docker Bundle">Docker 离线包</th>
+                    <th data-zh="原生绿色包（Linux/macOS）" data-en="Native (Unix)">原生绿色包（Linux/macOS）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-zh="启停 / 重启" data-en="Start / Stop">启停 / 重启</td>
+                    <td><code>./deploy.sh start | restart | stop</code></td>
+                    <td><code>./mipo-server.sh start | restart | stop</code></td>
+                  </tr>
+                  <tr>
+                    <td data-zh="状态 / 日志" data-en="Status / Logs">状态 / 日志</td>
+                    <td><code>./deploy.sh status</code> / <code>logs</code></td>
+                    <td><code>./mipo-server.sh status</code> / <code>logs</code></td>
+                  </tr>
+                  <tr>
+                    <td data-zh="备份数据" data-en="Backup">备份数据</td>
+                    <td><code>./deploy.sh backup</code></td>
+                    <td><code>./mipo-server.sh backup</code></td>
+                  </tr>
+                  <tr>
+                    <td data-zh="升级版本" data-en="Upgrade">升级版本</td>
+                    <td><code>./deploy.sh load-images && ./deploy.sh start</code></td>
+                    <td data-zh="停服后覆盖 <code>bin/mipo-account-server</code> 再启动" data-en="Stop, replace bin/mipo-account-server, start">停服后覆盖 <code>bin/mipo-account-server</code> 再启动</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="sh-notice" data-zh="<strong>⚠️ 备份提醒：</strong>请把 <code>./secrets/vault-key</code> 和数据库备份<strong>分开保存</strong>；丢失密钥会导致历史加密备份无法打开。" data-en="<strong>⚠️ Backup Tip:</strong> Store <code>./secrets/vault-key</code> separately from database backups.">
+              <strong>⚠️ 备份提醒：</strong>请把 <code>./secrets/vault-key</code> 和数据库备份<strong>分开保存</strong>；丢失密钥会导致历史加密备份无法打开。
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3. Collapsible FAQ -->
+      <details class="sh-card safety-collapsible">
+        <summary class="safety-summary">
+          <strong style="font-size:16px;" data-zh="三、常见排错问题（点击展开）" data-en="3. Troubleshooting FAQ (Click to Expand)">三、常见排错问题（点击展开）</strong>
+          <span class="safety-summary-caret">▾</span>
+        </summary>
+        <div class="safety-body" style="padding-top:14px;">
+          <div class="sh-faq">
+            <div class="sh-faq-item">
+              <strong data-zh="提示「请使用 HTTPS 地址」？" data-en="Client says 'HTTPS required'?">提示「请使用 HTTPS 地址」？</strong>
+              <p class="sh-muted" data-zh="仅本机和局域网内网 IP 允许 <code>http://</code>，公网域名需按第 3 步配置 HTTPS 反代。" data-en="Only localhost and LAN IPs allow plain HTTP; public hosts require HTTPS (Step 3).">仅本机和局域网内网 IP 允许 <code>http://</code>，公网域名需按第 3 步配置 HTTPS 反代。</p>
+            </div>
+            <div class="sh-faq-item">
+              <strong data-zh="局域网连不上 8790 端口？" data-en="LAN devices cannot reach 8790?">局域网连不上 8790 端口？</strong>
+              <p class="sh-muted" data-zh="确认 <code>.env</code> 监听 <code>0.0.0.0</code> 且服务器防火墙放行了 TCP 8790 端口。" data-en="Ensure .env binds 0.0.0.0 and your firewall allows TCP 8790.">确认 <code>.env</code> 监听 <code>0.0.0.0</code> 且服务器防火墙放行了 TCP 8790 端口。</p>
+            </div>
+            <div class="sh-faq-item">
+              <strong data-zh="提示「下载凭证已过期」？" data-en="Download ticket expired?">提示「下载凭证已过期」？</strong>
+              <p class="sh-muted" data-zh="跳转凭证 2 小时有效，从客户端重新点一次或在上方粘贴授权码即可。" data-en="Tickets last 2 hours—click again from MIPO Desktop or paste your key above.">跳转凭证 2 小时有效，从客户端重新点一次或在上方粘贴授权码即可。</p>
+            </div>
+            <div class="sh-faq-item">
+              <strong data-zh="需要额外装 MySQL / Redis 吗？" data-en="Need MySQL or Redis?">需要额外装 MySQL / Redis 吗？</strong>
+              <p class="sh-muted" data-zh="不需要，内置 SQLite WAL，512 MB 内存小主机就能流畅跑。" data-en="No—embedded SQLite WAL runs smoothly even on a 512 MB VM.">不需要，内置 SQLite WAL，512 MB 内存小主机就能流畅跑。</p>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-top-row">
+        <a class="brand" href="/" style="font-size:14.5px;">
+          <img src="/assets/mipo-logo.png" alt="MIPO" width="22" height="22" style="border-radius:6px;" />
+          <span>MIPO</span>
+        </a>
+        <div class="footer-links">
+          <a href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-i18n="navOpenSource" data-zh="开源仓库" data-en="Open Source">开源仓库</a>
+          <a href="/" data-i18n="t206" data-zh="首页" data-en="Home">首页</a>
+          <a href="/buy.html" data-i18n="navPricing" data-zh="获取授权" data-en="Licensing">获取授权</a>
+          <a href="/docs.html" data-i18n="t008" data-zh="使用指南" data-en="Guide">使用指南</a>
+          <a href="/privacy.html" data-i18n="t201" data-zh="隐私与安全" data-en="Privacy">隐私与安全</a>
+          <a href="/refund.html" data-i18n="navRefund" data-zh="退款与条款" data-en="Refund Policy">退款与条款</a>
+        </div>
+      </div>
+      <div class="footer-copyright" data-i18n="feFooterCopy" data-zh="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)" data-en="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)">Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)</div>
+    </div>
+  </footer>
+
+  <script src="/app.js?v=4.3.5" defer></script>
+  <script src="/selfhost.js?v=4.3.5" defer></script>
+</body>
+</html>

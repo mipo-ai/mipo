@@ -4,7 +4,7 @@ if(APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
     set(CMAKE_OSX_DEPLOYMENT_TARGET "14.0" CACHE STRING "Minimum macOS deployment target (macOS 14 Sonoma)" FORCE)
 endif()
 
-project(MipoAi VERSION 4.3.4 LANGUAGES CXX)
+project(MipoAi VERSION 4.3.5 LANGUAGES CXX)
 
 option(MIPO_HARDENED_BUILD "Strip QML sources, symbols, debug paths, and build Rust host in release mode" ON)
 option(MIPO_STORE_BUILD "Build for Microsoft Store / App Store without restricted proxy apps or external self-update" OFF)
@@ -171,7 +171,7 @@ if(RUSTUP_EXECUTABLE)
         COMMENT "Building the Rust memory host with Rust 1.95 (${MIPO_RUST_PROFILE_DIR}, target=${MIPO_BUILD_TARGET})"
         VERBATIM
     )
-    if(MIPO_OFFICIAL_FULL AND EXISTS "${SIDECARS_MANIFEST}")
+    if(EXISTS "${SIDECARS_MANIFEST}")
     add_custom_target(mipo-sidecars ALL
         COMMAND "${CMAKE_COMMAND}" -E env
             CARGO_TARGET_DIR=${SIDECARS_TARGET_DIR}
@@ -197,7 +197,7 @@ else()
         COMMENT "Building the Rust memory host (${MIPO_RUST_PROFILE_DIR}, target=${MIPO_BUILD_TARGET})"
         VERBATIM
     )
-    if(MIPO_OFFICIAL_FULL AND EXISTS "${SIDECARS_MANIFEST}")
+    if(EXISTS "${SIDECARS_MANIFEST}")
     add_custom_target(mipo-sidecars ALL
         COMMAND "${CMAKE_COMMAND}" -E env
             CARGO_TARGET_DIR=${SIDECARS_TARGET_DIR}
@@ -437,6 +437,8 @@ set(MIPO_OPEN_QML_FILES
         qml/MipoLoadingOverlay.qml
         qml/MipoLoadingIndicator.qml
         qml/PageLoadState.js
+        qml/PlatformHomePage.qml
+        qml/PlatformNavRail.qml
         qml/RefreshButton.qml
         qml/RefreshFeedback.qml
         qml/AppLauncherPopup.qml
@@ -476,11 +478,20 @@ set(MIPO_OPEN_QML_FILES
         qml/TopNavButton.qml
         qml/WindowChrome.qml
         qml/SettingsPage.qml
+        qml/AppMarketPage.qml
+        qml/AppMarketCatalogTab.qml
+        qml/AppMarketInstalledTab.qml
+        qml/AppMarketDialogs.qml
+        qml/AppInstallQueue.js
+        qml/AppInstallQueuePanel.qml
+        qml/AccountEntryPage.qml
+        qml/SettingsVaultSyncCard.qml
+        qml/SyncActionDialog.qml
+        qml/ManualPaymentRequestPanel.qml
         qml/LocaleStrings.js
         qml/McpConnectionActions.qml
         qml/McpConnectionHelpers.js
         qml/McpDetectedAgentsDialog.qml
-        qml/AdminHelpers.js
         qml/SettingsLocalAppsCard.qml
         qml/SettingsLicenseCard.qml
         qml/SettingsServerOfflineCard.qml
@@ -624,7 +635,7 @@ if(APPLE AND NOT CMAKE_CROSSCOMPILING)
     )
     find_program(MIPO_CODESIGN_EXECUTABLE codesign REQUIRED)
     find_program(MIPO_STRIP_EXECUTABLE strip)
-    if(NOT MIPO_OFFICIAL_FULL)
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/apps/mipo.browser" OR NOT TARGET mipo-sidecars)
         set(MIPO_OFFICIAL_APPS_STEP
             COMMAND "${CMAKE_COMMAND}" -E rm -rf
                 "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/official-apps"
@@ -669,7 +680,7 @@ if(APPLE AND NOT CMAKE_CROSSCOMPILING)
         list(APPEND MIPO_WEBVIEW_QMLSCAN_ARGS "-qmldir=${MIPO_WEBVIEW_QMLSCAN_DIR}")
     endif()
     set(MIPO_APPS_QMLDIR_ARG)
-    if(MIPO_OFFICIAL_FULL AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/apps")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/apps")
         set(MIPO_APPS_QMLDIR_ARG "-qmldir=${CMAKE_CURRENT_SOURCE_DIR}/apps")
     endif()
     add_custom_command(TARGET mipo-ai POST_BUILD
@@ -937,7 +948,7 @@ set_tests_properties(mipo-ai-app-registry PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MIPO_SIDECARS_DIR=${SIDECARS_BIN_DIR};MIPO_OFFICIAL_APPS_DIR=${CMAKE_CURRENT_SOURCE_DIR}/apps"
 )
 
-if(MIPO_OFFICIAL_FULL AND TARGET mipo-sidecars)
+if(TARGET mipo-sidecars AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/apps/mipo.solidcraft")
 qt_add_executable(mipo-ai-cad-test
     tests/cadkernel_test.cpp
 )
@@ -1017,7 +1028,7 @@ if(APPLE)
     install(PROGRAMS "${RUST_HOST_BINARY}"
         DESTINATION "mipo-ai.app/Contents/Resources"
     )
-    if(MIPO_OFFICIAL_FULL)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/apps/mipo.browser" AND TARGET mipo-sidecars)
         install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/apps/"
             DESTINATION "mipo-ai.app/Contents/Resources/official-apps"
             PATTERN "_devkit" EXCLUDE
@@ -1032,7 +1043,7 @@ else()
         RUNTIME DESTINATION .
     )
     install(PROGRAMS "${RUST_HOST_BINARY}" DESTINATION .)
-    if(MIPO_OFFICIAL_FULL)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/apps/mipo.browser" AND TARGET mipo-sidecars)
         install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/apps/"
             DESTINATION "official-apps"
             PATTERN "_devkit" EXCLUDE

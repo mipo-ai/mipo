@@ -1,0 +1,153 @@
+{
+  "schema_version": 4,
+  "id": "mipo.solidcraft",
+  "name": {
+    "zh-CN": "三维建模",
+    "zh-TW": "3D 建模",
+    "en-US": "MIPO SolidCraft",
+    "ja": "3D モデリング",
+    "ko": "3D 모델링",
+    "fr": "Modélisation 3D",
+    "de": "3D-Modellierung",
+    "es": "Modelado 3D",
+    "pt-BR": "Modelagem 3D",
+    "ru": "3D-моделирование"
+  },
+  "version": "2.1.4",
+  "description": {
+    "zh-CN": "MIPO 自研参数化 3D CAD 建模工作台：2D 参数草图、拉伸/旋转/打孔/抽壳/倒角/圆角/布尔/阵列、可回滚历史时间轴、剖切与测量、AI JSON 指令及 STL/OBJ/STEP 导出",
+    "zh-TW": "MIPO 自研參數化 3D CAD 建模工作台：2D 參數草圖、拉伸/旋轉/鑽孔/薄殼/倒角/圓角/布林運算/陣列、可回溯歷史時間軸、剖面與測量、AI JSON 指令及 STL/OBJ/STEP 匯出",
+    "en-US": "MIPO native parametric 3D CAD studio with 2D sketching, extrude/revolve/hole/shell/chamfer/fillet/boolean/pattern features, rollback history timeline, section & measurement, JSON command automation, and STL/OBJ/STEP export.",
+    "ja": "MIPO 自社開発パラメトリック 3D CAD モデリングワークベンチ：2D パラメトリックスケッチ、押し出し/回転/穴あけ/シェル/面取り/フィレット/ブーリアン/配列、ロールバック可能な履歴タイムライン、断面表示・計測、AI JSON コマンド、STL/OBJ/STEP 書き出しに対応",
+    "ko": "MIPO 자체 개발 파라메트릭 3D CAD 모델링 워크벤치: 2D 파라메트릭 스케치, 돌출/회전/구멍/셸/모따기/필렛/불리언/배열, 롤백 가능한 히스토리 타임라인, 단면 및 측정, AI JSON 명령 및 STL/OBJ/STEP 내보내기",
+    "fr": "Atelier de modélisation CAO 3D paramétrique MIPO : esquisses 2D paramétriques, extrusion/révolution/perçage/coque/chanfrein/congé/opérations booléennes/répétition, historique réversible, coupe et mesure, commandes JSON IA et export STL/OBJ/STEP",
+    "de": "MIPO Parametrische 3D-CAD-Workbench: 2D-Skizzen, Extrusion/Rotation/Bohrung/Schale/Fase/Verrundung/Boolesch/Muster, Rollback-Verlauf, Schnitt & Messung, KI-JSON-Befehle & STL/OBJ/STEP-Export",
+    "es": "Estación CAD 3D paramétrica propia de MIPO: bocetos 2D paramétricos, extrusión/revolución/taladro/vaciado/chaflán/redondeo/booleana/patrón, historial reversible, corte y medición, comandos JSON con IA y exportación STL/OBJ/STEP",
+    "pt-BR": "Workbench nativo MIPO de modelagem CAD 3D paramétrica: esboço 2D paramétrico, extrusão/revolução/furo/casca/chanfro/arredondamento/booleana/padrão, linha do tempo com reversão, corte em seção e medição, comandos JSON por IA e exportação STL/OBJ/STEP",
+    "ru": "Параметрическая 3D CAD-среда MIPO: 2D-эскизы, выдавливание/вращение/отверстия/оболочка/фаска/скругление/булевы операции/массивы, история с откатом, сечения и измерения, AI JSON-команды и экспорт STL/OBJ/STEP"
+  },
+  "author": "MIPO Official",
+  "category": "design",
+  "icon": "cube",
+  "runtime": "qml",
+  "entry": "main.qml",
+  "permissions": [
+    "files",
+    "clipboard"
+  ],
+  "min_platform_version": "1.3.0",
+  "official": true,
+  "automation": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "solidcraft.get_model_tree",
+        "title": "读取三维特征时间轴与测量信息",
+        "description": "获取 2D 草图、特征参数树、当前视口剖切与几何尺寸测量数据",
+        "access": "read"
+      },
+      {
+        "id": "solidcraft.create_sketch_feature",
+        "title": "创建参数草图与拉伸/旋转实体",
+        "description": "创建二维参数草图并生成拉伸凸台、旋转或放样三维实体",
+        "access": "write"
+      },
+      {
+        "id": "solidcraft.modify_feature",
+        "title": "打孔、倒角、圆角与抽壳阵列",
+        "description": "对三维实体执行打孔、抽壳、倒角、圆角、布尔运算或阵列复制",
+        "access": "write"
+      },
+      {
+        "id": "solidcraft.run_json_command",
+        "title": "执行 AI JSON 参数化建模指令",
+        "description": "通过结构化 JSON 指令批量创建特征或回滚特征时间轴",
+        "access": "write"
+      },
+      {
+        "id": "solidcraft.export_cad",
+        "title": "导出 STL / OBJ / STEP 模型",
+        "description": "将当前三维零件或装配体导出为 STL、OBJ 或 STEP 标准格式",
+        "access": "write"
+      }
+    ]
+  },
+  "spec_version": "4.0",
+  "sidecar": {
+    "protocol": "jsonrpc-stdio-v1",
+    "restart_policy": "on-failure",
+    "platforms": {
+      "macos-arm64": {
+        "entry": "bin/macos-arm64/mipo-sidecar-solidcraft"
+      },
+      "macos-x64": {
+        "entry": "bin/macos-x64/mipo-sidecar-solidcraft"
+      },
+      "windows-x64": {
+        "entry": "bin/windows-x64/mipo-sidecar-solidcraft.exe"
+      },
+      "linux-x64": {
+        "entry": "bin/linux-x64/mipo-sidecar-solidcraft"
+      }
+    }
+  },
+  "i18n": {
+    "dir": "i18n",
+    "default_locale": "zh-CN",
+    "supported": [
+      "zh-CN",
+      "zh-TW",
+      "en-US",
+      "ja",
+      "ko",
+      "fr",
+      "de",
+      "es",
+      "pt-BR",
+      "ru"
+    ]
+  },
+  "theme": {
+    "primary": "#2B78D6",
+    "dark_primary": "#5CA2FA",
+    "gradient_start": "#1C5196",
+    "gradient_mid": "#2B78D6",
+    "gradient_end": "#68A8FF",
+    "glow": "#9DC8FF"
+  },
+  "mcp": {
+    "protocol": "jsonrpc-stdio-v1",
+    "actions": [
+      {
+        "id": "solidcraft.get_model_tree",
+        "title": "读取三维特征时间轴与测量信息",
+        "description": "获取 2D 草图、特征参数树、当前视口剖切与几何尺寸测量数据",
+        "access": "read"
+      },
+      {
+        "id": "solidcraft.create_sketch_feature",
+        "title": "创建参数草图与拉伸/旋转实体",
+        "description": "创建二维参数草图并生成拉伸凸台、旋转或放样三维实体",
+        "access": "write"
+      },
+      {
+        "id": "solidcraft.modify_feature",
+        "title": "打孔、倒角、圆角与抽壳阵列",
+        "description": "对三维实体执行打孔、抽壳、倒角、圆角、布尔运算或阵列复制",
+        "access": "write"
+      },
+      {
+        "id": "solidcraft.run_json_command",
+        "title": "执行 AI JSON 参数化建模指令",
+        "description": "通过结构化 JSON 指令批量创建特征或回滚特征时间轴",
+        "access": "write"
+      },
+      {
+        "id": "solidcraft.export_cad",
+        "title": "导出 STL / OBJ / STEP 模型",
+        "description": "将当前三维零件或装配体导出为 STL、OBJ 或 STEP 标准格式",
+        "access": "write"
+      }
+    ]
+  }
+}

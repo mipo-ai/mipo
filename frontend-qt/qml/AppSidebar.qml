@@ -71,7 +71,6 @@ Rectangle {
             {key: "admin.payment_settings", icon: "globe", label: qsTr("付款设置")},
             {key: "admin.policies", icon: "settings", label: qsTr("全局策略")},
             {key: "admin.market", icon: "layers", label: qsTr("应用上架")},
-            {key: "admin.subapps", icon: "cube", label: qsTr("子应用定价")},
             {key: "admin.skills", icon: "toolbox", label: qsTr("技能设置")},
             {key: "admin.app_grants", icon: "lock", label: qsTr("权限设置")}
         ];

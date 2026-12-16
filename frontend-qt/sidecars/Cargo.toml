@@ -1,0 +1,39 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/mipo-sidecar-rpc",
+    "mipo-sidecar-concat",
+    "mipo-sidecar-devproxy",
+    "mipo-sidecar-gcompute",
+    "mipo-sidecar-openide",
+    "mipo-sidecar-loadtest",
+    "mipo-sidecar-sniffer",
+    "mipo-sidecar-appguard",
+    "mipo-sidecar-netcatty",
+    "mipo-sidecar-remote",
+    "mipo-sidecar-solidcraft",
+    "mipo-sidecar-emulator",
+]
+
+[workspace.package]
+version = "4.0.0"
+edition = "2024"
+rust-version = "1.95"
+
+[workspace.dependencies]
+base64 = "0.22"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+uuid = { version = "1", features = ["v4"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "gzip", "rustls-tls"] }
+tokio = { version = "1", features = ["full"] }
+tempfile = "3"
+
+[profile.release]
+opt-level = "z"
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+debug = false

@@ -1,0 +1,157 @@
+{
+  "spec_version": "4.0",
+  "schema_version": 4,
+  "app_id": "mipo.loadtest",
+  "id": "mipo.loadtest",
+  "name": {
+    "zh-CN": "压测工具",
+    "zh-TW": "壓測工具",
+    "en-US": "MIPO LoadTest",
+    "ja": "負荷テストツール",
+    "ko": "부하 테스트 도구",
+    "fr": "Outil de test de charge",
+    "de": "Lasttest-Tool",
+    "es": "Herramienta de prueba de carga",
+    "pt-BR": "Ferramenta de teste de carga",
+    "ru": "Нагрузочное тестирование"
+  },
+  "version": "2.1.4",
+  "publisher": "MIPO Official",
+  "author": {
+    "name": "MIPO Official"
+  },
+  "description": {
+    "zh-CN": "MIPO 原生 HTTP/HTTPS 并发压测工作台：支持自定义方法、并发数、持续时间或总请求数、请求头与 JSON 负载、实时 QPS 与 P50/P95/P99 延迟趋势图、状态码分布及 JSON/CSV 报告导出",
+    "zh-TW": "MIPO 原生 HTTP/HTTPS 並行壓力測試工作台：支援自訂方法、並行數、持續時間或總請求數、請求標頭與 JSON 負載、即時 QPS 與 P50/P95/P99 延遲趨勢圖、狀態碼分佈及 JSON/CSV 報告匯出",
+    "en-US": "Native MIPO HTTP/HTTPS load testing studio: configure concurrency, duration or request count, custom headers/payloads, live RPS & P50/P95/P99 latency charts, status breakdown, and JSON/CSV export.",
+    "ja": "MIPO ネイティブ HTTP/HTTPS 並行負荷テストワークベンチ：カスタムメソッド、同時接続数、実行時間または総リクエスト数、ヘッダーと JSON ペイロード、リアルタイム QPS と P50/P95/P99 レイテンシ推移グラフ、ステータスコード分布、JSON/CSV レポート出力に対応",
+    "ko": "MIPO 네이티브 HTTP/HTTPS 동시 부하 테스트 워크벤치: 사용자 지정 메서드, 동시성 수, 지속 시간 또는 총 요청 수, 요청 헤더 및 JSON 페이로드, 실시간 QPS 및 P50/P95/P99 지연 시간 추이 차트, 상태 코드 분포 및 JSON/CSV 보고서 내보내기 지원",
+    "fr": "Atelier natif de tests de charge HTTP/HTTPS concurrents MIPO : méthodes personnalisées, concurrence, durée ou nombre de requêtes, en-têtes et charge utile JSON, graphiques temps réel QPS et latence P50/P95/P99, répartition des codes d'état et export JSON/CSV",
+    "de": "MIPO Native HTTP/HTTPS-Lasttest-Workbench: Benutzerdefinierte Methoden, Parallelität, Dauer/Anfragenzahl, Header & JSON-Payload, Echtzeit-QPS & P50/P95/P99-Latenzcharts, Statuscode-Verteilung & JSON/CSV-Export",
+    "es": "Banco de pruebas de carga HTTP/HTTPS nativo de MIPO: métodos personalizados, concurrencia, duración o total de solicitudes, cabeceras y carga JSON, gráficos en vivo de QPS y latencia P50/P95/P99, distribución de códigos y exportación JSON/CSV",
+    "pt-BR": "Workbench nativo MIPO de teste de carga HTTP/HTTPS concorrente: métodos personalizados, nível de concorrência, duração ou total de requisições, cabeçalhos e payload JSON, gráficos em tempo real de QPS e latência P50/P95/P99, distribuição de códigos de status e exportação de relatórios JSON/CSV",
+    "ru": "Нативная среда нагрузочного HTTP/HTTPS-тестирования MIPO: выбор метода, числа потоков, длительности или числа запросов, заголовки и JSON-нагрузка, графики QPS и задержек P50/P95/P99 в реальном времени, распределение кодов и экспорт отчётов в JSON/CSV"
+  },
+  "category": "developer",
+  "icon": "bolt",
+  "type": "qml",
+  "entry": "main.qml",
+  "platforms": {
+    "any": {
+      "entry": "main.qml"
+    }
+  },
+  "compatibility": {
+    "min_platform_version": "2.0.0",
+    "api_version": "1"
+  },
+  "runtime": {
+    "standalone": true,
+    "requires_mipo": false,
+    "single_instance": true,
+    "isolated_process": true
+  },
+  "permissions": {
+    "memory.read": "optional",
+    "memory.write": "optional",
+    "storage.local": "optional",
+    "files.app_data": "optional",
+    "network.access": "optional",
+    "files.user_selected": "required",
+    "clipboard": "optional"
+  },
+  "storage": {
+    "isolated": true,
+    "encryption": "optional",
+    "sync": "optional"
+  },
+  "official": true,
+  "automation": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "loadtest.start",
+        "title": "启动 HTTP 并发压测任务",
+        "description": "配置目标 URL、请求方法、并发数、持续时间或总请求数并开始执行压测",
+        "access": "write"
+      },
+      {
+        "id": "loadtest.stop",
+        "title": "停止当前压测任务",
+        "description": "立即中止正在运行的压测工作线程并汇总最终指标",
+        "access": "write"
+      },
+      {
+        "id": "loadtest.status",
+        "title": "读取压测实时指标与延迟分位",
+        "description": "获取已完成请求数、当前/平均 QPS、成功率及 P50/P95/P99 延迟数据",
+        "access": "read"
+      }
+    ]
+  },
+  "i18n": {
+    "dir": "i18n",
+    "default_locale": "zh-CN",
+    "supported": [
+      "zh-CN",
+      "zh-TW",
+      "en-US",
+      "ja",
+      "ko",
+      "fr",
+      "de",
+      "es",
+      "pt-BR",
+      "ru"
+    ]
+  },
+  "theme": {
+    "primary": "#B88224",
+    "dark_primary": "#E5B75B",
+    "gradient_start": "#7D5512",
+    "gradient_mid": "#B88224",
+    "gradient_end": "#F5C469",
+    "glow": "#FBE0A3"
+  },
+  "mcp": {
+    "protocol": "jsonrpc-stdio-v1",
+    "actions": [
+      {
+        "id": "loadtest.start",
+        "title": "启动 HTTP 并发压测任务",
+        "description": "配置目标 URL、请求方法、并发数、持续时间或总请求数并开始执行压测",
+        "access": "write"
+      },
+      {
+        "id": "loadtest.stop",
+        "title": "停止当前压测任务",
+        "description": "立即中止正在运行的压测工作线程并汇总最终指标",
+        "access": "write"
+      },
+      {
+        "id": "loadtest.status",
+        "title": "读取压测实时指标与延迟分位",
+        "description": "获取已完成请求数、当前/平均 QPS、成功率及 P50/P95/P99 延迟数据",
+        "access": "read"
+      }
+    ]
+  },
+  "sidecar": {
+    "protocol": "jsonrpc-stdio-v1",
+    "restart_policy": "on-failure",
+    "platforms": {
+      "macos-arm64": {
+        "entry": "bin/macos-arm64/mipo-sidecar-loadtest"
+      },
+      "macos-x64": {
+        "entry": "bin/macos-x64/mipo-sidecar-loadtest"
+      },
+      "windows-x64": {
+        "entry": "bin/windows-x64/mipo-sidecar-loadtest.exe"
+      },
+      "linux-x64": {
+        "entry": "bin/linux-x64/mipo-sidecar-loadtest"
+      }
+    }
+  }
+}

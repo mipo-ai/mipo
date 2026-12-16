@@ -1,0 +1,158 @@
+{
+  "spec_version": "4.0",
+  "schema_version": 4,
+  "app_id": "mipo.devproxy",
+  "id": "mipo.devproxy",
+  "name": {
+    "zh-CN": "开发代理启动器",
+    "zh-TW": "開發代理啟動器",
+    "en-US": "Dev Proxy Launcher",
+    "ja": "開発プロキシランチャー",
+    "ko": "개발 프록시 런처",
+    "fr": "Lanceur d'agent de dév",
+    "de": "Dev-Proxy-Starter",
+    "es": "Lanzador de proxy de desarrollo",
+    "pt-BR": "Inicializador de proxy de desenvolvimento",
+    "ru": "Запуск прокси для разработки"
+  },
+  "version": "2.2.0",
+  "publisher": "MIPO Official",
+  "author": {
+    "name": "MIPO Official"
+  },
+  "description": {
+    "zh-CN": "通用本地开发代理启动器（不内置代理服务）：默认配合「抓包工具 (127.0.0.1:8888)」或自定义本地 HTTP/SOCKS5 调试代理使用，为指定浏览器、IDE 与桌面应用注入进程级代理环境变量与 --proxy-server 参数，并支持导出独立调试启动脚本",
+    "zh-TW": "通用本機開發代理啟動器（不內建代理服務）：預設搭配「封包擷取工具 (127.0.0.1:8888)」或自訂本機 HTTP/SOCKS5 偵錯代理使用，為指定瀏覽器、IDE 與桌面應用程式注入處理程序級代理環境變數與 --proxy-server 參數，並支援匯出獨立偵錯啟動腳本",
+    "en-US": "Local dev proxy launcher (no built-in proxy service): pairs with MIPO Sniffer (127.0.0.1:8888) or any custom local HTTP/SOCKS5 debugging proxy to inject isolated proxy env vars and --proxy-server flags per app and export standalone launch scripts.",
+    "ja": "汎用ローカル開発プロキシランチャー（プロキシサービス非内蔵）：デフォルトで「パケットキャプチャツール (127.0.0.1:8888)」またはカスタムのローカル HTTP/SOCKS5 デバッグプロキシと連携し、指定したブラウザ、IDE、デスクトップアプリにプロセスレベルのプロキシ環境変数と --proxy-server 引数を注入します。スタンドアロンのデバッグ起動スクリプトのエクスポートにも対応しています",
+    "ko": "범용 로컬 개발 프록시 런처(프록시 서비스 미내장): 기본적으로 「패킷 캡처 도구 (127.0.0.1:8888)」 또는 사용자 지정 로컬 HTTP/SOCKS5 디버깅 프록시와 함께 사용되며, 지정된 브라우저, IDE 및 데스크톱 앱에 프로세스 수준 프록시 환경 변수와 --proxy-server 인수를 주입하고 독립 디버깅 실행 스크립트 내보내기를 지원합니다",
+    "fr": "Lanceur de proxy local générique (sans service intégré) : fonctionne par défaut avec le sniffer (127.0.0.1:8888) ou un proxy HTTP/SOCKS5 personnalisé, injecte les variables d'environnement proxy et --proxy-server dans les apps cibles, et exporte des scripts de débogage autonomes",
+    "de": "Universeller lokaler Dev-Proxy-Launcher (ohne integrierten Proxy-Dienst): Arbeitet standardmäßig mit „Sniffer (127.0.0.1:8888)“ oder einem benutzerdefinierten lokalen HTTP/SOCKS5-Debug-Proxy zusammen, injiziert prozessbezogene Proxy-Umgebungsvariablen sowie --proxy-server für ausgewählte Browser, IDEs und Desktop-Apps und unterstützt den Export eigenständiger Debug-Startskripte",
+    "es": "Lanzador universal de proxy de desarrollo local (sin servicio de proxy integrado): pensado por defecto para «Capturador (127.0.0.1:8888)» o un proxy local HTTP/SOCKS5 de depuración personalizado; inyecta variables de entorno de proxy y el parámetro --proxy-server en los navegadores, IDE y apps de escritorio indicados, y permite exportar scripts independientes de inicio",
+    "pt-BR": "Inicializador genérico de proxy local para dev (sem serviço de proxy embutido): funciona por padrão com a ferramenta de captura (127.0.0.1:8888) ou proxy local HTTP/SOCKS5 personalizado, injetando variáveis de ambiente de proxy no processo e o argumento --proxy-server em navegadores, IDEs e apps desktop especificados, com suporte para exportar script de inicialização independente",
+    "ru": "Универсальный лаунчер локального прокси для разработки (без встроенного прокси): по умолчанию работает со сниффером (127.0.0.1:8888) или пользовательским HTTP/SOCKS5 прокси отладки; передает переменные окружения и --proxy-server выбранным браузерам, IDE и десктоп-приложениям, поддерживает экспорт автономного скрипта запуска"
+  },
+  "category": "developer",
+  "icon": "shield",
+  "type": "qml",
+  "entry": "main.qml",
+  "platforms": {
+    "any": {
+      "entry": "main.qml"
+    }
+  },
+  "compatibility": {
+    "min_platform_version": "2.0.0",
+    "api_version": "1"
+  },
+  "runtime": {
+    "standalone": true,
+    "requires_mipo": false,
+    "single_instance": true,
+    "isolated_process": true
+  },
+  "permissions": {
+    "memory.read": "optional",
+    "memory.write": "optional",
+    "storage.local": "optional",
+    "files.app_data": "optional",
+    "network.access": "optional",
+    "files.user_selected": "required",
+    "clipboard": "optional",
+    "agent.invoke": "optional"
+  },
+  "storage": {
+    "isolated": true,
+    "encryption": "optional",
+    "sync": "optional"
+  },
+  "official": true,
+  "automation": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "devproxy.get_status",
+        "title": "读取本地调试代理连通状态",
+        "description": "检查当前配置的本地调试代理端口连通性与可用代理端口列表",
+        "access": "read"
+      },
+      {
+        "id": "devproxy.list_apps",
+        "title": "扫描可注入代理的本机开发应用",
+        "description": "识别本机已安装的 IDE、浏览器与调试客户端列表",
+        "access": "read"
+      },
+      {
+        "id": "devproxy.launch_apps",
+        "title": "为选定应用注入开发代理并启动",
+        "description": "为选定本机应用注入进程级 HTTP/SOCKS5 代理变量与 --proxy-server 参数并启动",
+        "access": "write"
+      }
+    ]
+  },
+  "i18n": {
+    "dir": "i18n",
+    "default_locale": "zh-CN",
+    "supported": [
+      "zh-CN",
+      "zh-TW",
+      "en-US",
+      "ja",
+      "ko",
+      "fr",
+      "de",
+      "es",
+      "pt-BR",
+      "ru"
+    ]
+  },
+  "theme": {
+    "primary": "#4E5CE6",
+    "dark_primary": "#7C8BFF",
+    "gradient_start": "#323CA8",
+    "gradient_mid": "#4E5CE6",
+    "gradient_end": "#818CF8",
+    "glow": "#B0BAFF"
+  },
+  "mcp": {
+    "protocol": "jsonrpc-stdio-v1",
+    "actions": [
+      {
+        "id": "devproxy.get_status",
+        "title": "读取本地调试代理连通状态",
+        "description": "检查当前配置的本地调试代理端口连通性与可用代理端口列表",
+        "access": "read"
+      },
+      {
+        "id": "devproxy.list_apps",
+        "title": "扫描可注入代理的本机开发应用",
+        "description": "识别本机已安装的 IDE、浏览器与调试客户端列表",
+        "access": "read"
+      },
+      {
+        "id": "devproxy.launch_apps",
+        "title": "为选定应用注入开发代理并启动",
+        "description": "为选定本机应用注入进程级 HTTP/SOCKS5 代理变量与 --proxy-server 参数并启动",
+        "access": "write"
+      }
+    ]
+  },
+  "sidecar": {
+    "protocol": "jsonrpc-stdio-v1",
+    "restart_policy": "on-failure",
+    "platforms": {
+      "macos-arm64": {
+        "entry": "bin/macos-arm64/mipo-sidecar-devproxy"
+      },
+      "macos-x64": {
+        "entry": "bin/macos-x64/mipo-sidecar-devproxy"
+      },
+      "windows-x64": {
+        "entry": "bin/windows-x64/mipo-sidecar-devproxy.exe"
+      },
+      "linux-x64": {
+        "entry": "bin/linux-x64/mipo-sidecar-devproxy"
+      }
+    }
+  }
+}

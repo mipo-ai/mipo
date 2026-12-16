@@ -110,7 +110,7 @@ ColumnLayout {
             requestType: "sponsor | pr | article | video | manual",
             referenceUrl: "",
             productCode: "mipo.pro.perpetual",
-            appVersion: "4.3.2"
+            appVersion: "4.3.5"
         }, null, 2);
     }
     function serverCfg() {
@@ -253,7 +253,7 @@ ColumnLayout {
         }
     }
 
-    // 1. Perpetual Single-Device Authorization Card (FlyEnv-style, zero login required)
+    // 1. Perpetual Single-Device Authorization Card (zero login required)
     MipoCard {
         Layout.fillWidth: true
         implicitHeight: licCol.implicitHeight + 40
@@ -312,7 +312,7 @@ ColumnLayout {
                         }
                     }
                     Label {
-                        text: qsTr("基础本地能力（AI 记忆、星云图谱、任务、MCP、技能、分支雷达、通用 .mipoapp 插件运行时）永久免费且无需登录；官方商业子应用、官方云同步与扩展商业权益支持通过赞助、PR / 原创文章 / 视频贡献或人工发放 Ed25519 授权获取。")
+                        text: qsTr("本地核心能力与全套 14 款官方子应用及 Sidecar 均已 Apache-2.0 开源且永久免费使用；仅保留一份统一的 MIPO 单机商业/赞助授权（支持打赏赞助，或通过 PR / 原创文章 / 视频贡献免费换取），无任何子应用单独收费。")
                         color: themeManager.colors.muted
                         font.pixelSize: 12
                         wrapMode: Text.WordWrap
@@ -387,7 +387,7 @@ ColumnLayout {
                             Label { text: qsTr("官方应用商店与官方子应用"); color: themeManager.colors.text; font.pixelSize: 12; font.bold: true; Layout.fillWidth: true; elide: Text.ElideRight }
                         }
                         Label {
-                            text: root.isAppMarketUnlocked() ? qsTr("已授权 · 可按权益下载更新与使用官方子应用") : qsTr("可免费浏览目录与安装第三方本地包 · 官方子应用按权益授权")
+                            text: root.isAppMarketUnlocked() ? qsTr("已授权 · 已开通全套官方云端服务与分发权益") : qsTr("全套客户端与 14 款官方子应用均开源免费 · 可按需赞助支持")
                             color: root.isAppMarketUnlocked() ? themeManager.colors.success : themeManager.colors.muted
                             font.pixelSize: 11
                             wrapMode: Text.WordWrap
@@ -410,10 +410,10 @@ ColumnLayout {
                         RowLayout {
                             spacing: 6
                             Icon { name: "globe"; size: 14; color: root.isCustomServerUnlocked() ? themeManager.colors.success : themeManager.colors.muted }
-                            Label { text: qsTr("商业同步与扩展授权权益"); color: themeManager.colors.text; font.pixelSize: 12; font.bold: true; Layout.fillWidth: true; elide: Text.ElideRight }
+                            Label { text: qsTr("云同步与自建后端商业授权"); color: themeManager.colors.text; font.pixelSize: 12; font.bold: true; Layout.fillWidth: true; elide: Text.ElideRight }
                         }
                         Label {
-                            text: root.isCustomServerUnlocked() ? qsTr("已授权 · 支持单应用 / 组合 / 按期限 / 永久与扩展权益") : qsTr("支持按需激活独立子应用、组合或永久授权")
+                            text: root.isCustomServerUnlocked() ? qsTr("已授权 · 统一商业授权已解锁官方云同步与扩展权益") : qsTr("单一统一永久授权（赞助或社区贡献获取，无子应用单独收费）")
                             color: root.isCustomServerUnlocked() ? themeManager.colors.success : themeManager.colors.muted
                             font.pixelSize: 11
                             wrapMode: Text.WordWrap
@@ -481,7 +481,7 @@ ColumnLayout {
                 }
             }
 
-            // FlyEnv-style Configurable Grant Channels (Official Full Build with catalog loaded)
+            // Configurable Grant Channels (Official Full Build with catalog loaded)
             Rectangle {
                 visible: root.sponsorChannelsList().length > 0 || root.contributionRulesList().length > 0 || root.contactChannelsList().length > 0
                 Layout.fillWidth: true
@@ -496,7 +496,7 @@ ColumnLayout {
                     spacing: 8
 
                     Label {
-                        text: qsTr("FlyEnv 风格商业授权与社区贡献通道")
+                        text: qsTr("MIPO 商业授权与社区贡献通道")
                         color: themeManager.colors.text
                         font.pixelSize: 13
                         font.weight: Font.DemiBold
@@ -676,7 +676,7 @@ ColumnLayout {
                 spacing: 8
 
                 Label {
-                    text: root.hasAnyActivatedLicense() ? qsTr("激活新的永久买断授权码或单子应用授权码") : qsTr("输入永久买断授权码或单子应用授权码（无需登录账号）")
+                    text: root.hasAnyActivatedLicense() ? qsTr("激活新的统一永久买断授权码") : qsTr("输入统一 MIPO 永久授权码（无需登录账号）")
                     color: themeManager.colors.text
                     font.pixelSize: 13
                     font.weight: Font.Medium

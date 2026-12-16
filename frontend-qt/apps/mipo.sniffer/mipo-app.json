@@ -1,0 +1,144 @@
+{
+  "schema_version": 4,
+  "id": "mipo.sniffer",
+  "name": {
+    "zh-CN": "抓包工具",
+    "zh-TW": "封包擷取工具",
+    "en-US": "MIPO Sniffer",
+    "ja": "パケットキャプチャツール",
+    "ko": "패킷 캡처 도구",
+    "fr": "Outil de capture réseau",
+    "de": "Paket-Sniffer",
+    "es": "Herramienta de captura",
+    "pt-BR": "Captura de pacotes",
+    "ru": "Анализатор трафика"
+  },
+  "description": {
+    "zh-CN": "MIPO 原生轻量级 HTTP/HTTPS 代理抓包工作台：内置本地零特权代理监听（HTTP 明文请求与 HTTPS CONNECT TLS 隧道捕获）、方法与状态码筛选、请求/响应头及 JSON 美化检查、一键重放、复制 cURL 与导出 HAR 1.2 文件",
+    "zh-TW": "MIPO 原生輕量級 HTTP/HTTPS 代理封包擷取工作台：內建本機零特權代理監聽（HTTP 明文請求與 HTTPS CONNECT TLS 通道擷取）、方法與狀態碼篩選、請求/回應標頭及 JSON 格式化檢視、一鍵重送、複製 cURL 與匯出 HAR 1.2 檔案",
+    "en-US": "Native lightweight HTTP/HTTPS capture proxy studio: zero-root local capture listener for HTTP flows and HTTPS CONNECT tunnels, filtering, headers/body inspector, JSON pretty-print, one-click replay, cURL export, and HAR 1.2 export.",
+    "ja": "MIPO ネイティブ軽量 HTTP/HTTPS プロキシパケットキャプチャワークベンチ：特権不要のローカルプロキシ待受（HTTP 平文リクエストおよび HTTPS CONNECT TLS トンネルキャプチャ）、メソッド・ステータスコード絞り込み、リクエスト/レスポンスヘッダーおよび JSON 整形検査、ワンクリックリプレイ、cURL コピー、HAR 1.2 ファイル出力に対応",
+    "ko": "MIPO 네이티브 경량 HTTP/HTTPS 프록시 패킷 캡처 워크벤치: 내장 로컬 무권한 프록시 리스너(HTTP 평문 요청 및 HTTPS CONNECT TLS 터널 캡처), 메서드·상태 코드 필터링, 요청/응답 헤더 및 JSON 포맷 검사, 원클릭 재전송, cURL 복사 및 HAR 1.2 파일 내보내기",
+    "fr": "Atelier natif léger de capture proxy HTTP/HTTPS MIPO : écoute proxy locale sans privilèges (requêtes HTTP en clair et capture de tunnels TLS HTTPS CONNECT), filtrage par méthode et code d'état, inspection des en-têtes et JSON formaté, rejeu en un clic, copie cURL et export HAR 1.2",
+    "de": "MIPO Native HTTP/HTTPS-Proxy-Sniffer-Workbench: Privilegienloser lokaler Proxy-Listener (HTTP Klartext & HTTPS CONNECT TLS-Tunnel), Methoden-/Statuscode-Filter, Header- & JSON-Inspektor, Ein-Klick-Replay, cURL kopieren & HAR 1.2-Export",
+    "es": "Inspector proxy HTTP/HTTPS ligero nativo de MIPO: escucha local sin privilegios (HTTP en claro y túnel TLS HTTPS CONNECT), filtros de método y estado, inspección de cabeceras y JSON formateado, reproducción en un clic, copia de cURL y exportación HAR 1.2",
+    "pt-BR": "Workbench nativo e leve MIPO de captura via proxy HTTP/HTTPS: listener de proxy local sem privilégios (captura HTTP em texto simples e túnel TLS HTTPS CONNECT), filtros por método e código de status, inspeção formatada de cabeçalhos e JSON, replay em um clique, cópia de cURL e exportação HAR 1.2",
+    "ru": "Нативный лёгкий HTTP/HTTPS-перехватчик трафика MIPO: встроенный локальный непривилегированный прокси (HTTP и TLS-туннели HTTPS CONNECT), фильтры по методу и статусу, просмотр заголовков и форматирование JSON, повтор в один клик, копирование cURL и экспорт HAR 1.2"
+  },
+  "version": "2.1.4",
+  "author": {
+    "name": "MIPO Official"
+  },
+  "category": "developer",
+  "icon": "search",
+  "runtime": "qml",
+  "entry": "main.qml",
+  "permissions": [
+    "network",
+    "files",
+    "clipboard"
+  ],
+  "min_platform_version": "1.0.0",
+  "official": true,
+  "automation": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "sniffer.start",
+        "title": "启动本地抓包代理监听",
+        "description": "在指定端口开启 HTTP/HTTPS 抓包代理监听器并开始记录网络请求流",
+        "access": "write"
+      },
+      {
+        "id": "sniffer.stop",
+        "title": "停止抓包代理监听",
+        "description": "关闭抓包监听端口，保留已捕获的请求记录供检视或导出",
+        "access": "write"
+      },
+      {
+        "id": "sniffer.list_flows",
+        "title": "查询已捕获的网络请求流",
+        "description": "按关键词、HTTP 方法与状态码筛选并读取已抓包的请求与响应摘要",
+        "access": "read"
+      },
+      {
+        "id": "sniffer.export_har",
+        "title": "导出抓包结果为 HAR 文件",
+        "description": "将已捕获的网络请求与响应记录导出为标准 HAR 1.2 JSON 文件",
+        "access": "write"
+      }
+    ]
+  },
+  "spec_version": "4.0",
+  "i18n": {
+    "dir": "i18n",
+    "default_locale": "zh-CN",
+    "supported": [
+      "zh-CN",
+      "zh-TW",
+      "en-US",
+      "ja",
+      "ko",
+      "fr",
+      "de",
+      "es",
+      "pt-BR",
+      "ru"
+    ]
+  },
+  "theme": {
+    "primary": "#2C7CC4",
+    "dark_primary": "#5AA6E6",
+    "gradient_start": "#1B558A",
+    "gradient_mid": "#2C7CC4",
+    "gradient_end": "#6BB4F0",
+    "glow": "#A4D2F8"
+  },
+  "mcp": {
+    "protocol": "jsonrpc-stdio-v1",
+    "actions": [
+      {
+        "id": "sniffer.start",
+        "title": "启动本地抓包代理监听",
+        "description": "在指定端口开启 HTTP/HTTPS 抓包代理监听器并开始记录网络请求流",
+        "access": "write"
+      },
+      {
+        "id": "sniffer.stop",
+        "title": "停止抓包代理监听",
+        "description": "关闭抓包监听端口，保留已捕获的请求记录供检视或导出",
+        "access": "write"
+      },
+      {
+        "id": "sniffer.list_flows",
+        "title": "查询已捕获的网络请求流",
+        "description": "按关键词、HTTP 方法与状态码筛选并读取已抓包的请求与响应摘要",
+        "access": "read"
+      },
+      {
+        "id": "sniffer.export_har",
+        "title": "导出抓包结果为 HAR 文件",
+        "description": "将已捕获的网络请求与响应记录导出为标准 HAR 1.2 JSON 文件",
+        "access": "write"
+      }
+    ]
+  },
+  "sidecar": {
+    "protocol": "jsonrpc-stdio-v1",
+    "restart_policy": "on-failure",
+    "platforms": {
+      "macos-arm64": {
+        "entry": "bin/macos-arm64/mipo-sidecar-sniffer"
+      },
+      "macos-x64": {
+        "entry": "bin/macos-x64/mipo-sidecar-sniffer"
+      },
+      "windows-x64": {
+        "entry": "bin/windows-x64/mipo-sidecar-sniffer.exe"
+      },
+      "linux-x64": {
+        "entry": "bin/linux-x64/mipo-sidecar-sniffer"
+      }
+    }
+  }
+}

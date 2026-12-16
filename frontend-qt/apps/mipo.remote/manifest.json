@@ -1,0 +1,170 @@
+{
+  "spec_version": "4.0",
+  "schema_version": 4,
+  "app_id": "mipo.remote",
+  "id": "mipo.remote",
+  "name": {
+    "zh-CN": "远程桌面",
+    "zh-TW": "遠端桌面",
+    "en-US": "MIPO Remote Desktop",
+    "ja": "リモートデスクトップ",
+    "ko": "원격 데스크톱",
+    "fr": "Bureau à distance",
+    "de": "Remote-Desktop",
+    "es": "Escritorio remoto",
+    "pt-BR": "Área de trabalho remota",
+    "ru": "Удалённый рабочий стол"
+  },
+  "version": "2.4.0",
+  "publisher": "MIPO Official",
+  "author": {
+    "name": "MIPO Official"
+  },
+  "description": {
+    "zh-CN": "ToDesk 风格固定刷新远程桌面：跨设备查看并直控完整远程桌面，支持固定周期快照刷新（非连续视频流、静态画面 0 KB 传输）、全屏键鼠直控、组合快捷键与远程终端",
+    "zh-TW": "ToDesk 風格固定重新整理遠端桌面：跨裝置檢視並直控完整遠端桌面，支援固定週期快照更新（非連續視訊串流、靜態畫面 0 KB 傳輸）、全螢幕鍵鼠直控、組合快速鍵與遠端終端",
+    "en-US": "ToDesk-style fixed-refresh remote desktop: view and control your full remote computer desktop across devices with configurable periodic snapshots (zero continuous video stream, 0 KB when static), direct mouse/keyboard control, shortcut dock, and remote terminal.",
+    "ja": "ToDesk 風の定周期リフレッシュリモートデスクトップ：デバイス間でリモート PC のデスクトップ全体を表示・直感操作。定期スナップショット更新（静止時は 0 KB 転送）、キーボード・マウス直接操作、ショートカットバー、リモート端末に対応。",
+    "ko": "ToDesk 스타일 고정 주기 원격 데스크톱: 정지 화면 0 KB 전송과 고정 주기 스냅샷 새로고침(비연속 스트리밍)으로 전체 원격 PC 화면을 저대역폭으로 제어하며 마우스/키보드 직관 조작, 단축키 바, 원격 터미널을 지원합니다.",
+    "fr": "Bureau à distance style ToDesk à rafraîchissement fixe : affichez et contrôlez tout le bureau de votre PC distant avec des captures périodiques configurables (0 Ko si statique), contrôle souris/clavier direct, raccourcis et terminal distant.",
+    "de": "Remote-Desktop im ToDesk-Stil mit fester Aktualisierungsrate: Steuern Sie den gesamten Desktop Ihres Remote-PCs per konfigurierbarem Intervall-Snapshot (0 KB bei statischem Bild), direkter Maus-/Tastatureingabe, Shortcut-Leiste und Remote-Terminal.",
+    "es": "Escritorio remoto estilo ToDesk con actualización fija: visualice y controle todo el escritorio remoto mediante capturas periódicas configurables (0 KB sin cambios), control directo de ratón/teclado, barra de atajos y terminal remoto.",
+    "pt-BR": "Área de trabalho remota estilo ToDesk com atualização fixa: controle todo o desktop remoto com capturas periódicas configuráveis (0 KB quando estático), controle direto de mouse/teclado, barra de atalhos e terminal remoto.",
+    "ru": "Удалённый рабочий стол в стиле ToDesk с фиксированным обновлением: полный контроль рабочего стола удалённого ПК через периодические снимки (0 КБ без изменений), прямое управление мышью и клавиатурой, панель сочетаний и удалённый терминал."
+  },
+  "category": "developer",
+  "icon": "agent",
+  "type": "qml",
+  "entry": "main.qml",
+  "platforms": {
+    "any": {
+      "entry": "main.qml"
+    }
+  },
+  "compatibility": {
+    "min_platform_version": "2.0.0",
+    "api_version": "1"
+  },
+  "runtime": {
+    "standalone": true,
+    "requires_mipo": false,
+    "single_instance": true,
+    "isolated_process": true
+  },
+  "sidecar": {
+    "protocol": "jsonrpc-stdio-v1",
+    "restart_policy": "on-failure",
+    "platforms": {
+      "macos-arm64": {
+        "entry": "bin/macos-arm64/mipo-sidecar-remote"
+      },
+      "macos-x64": {
+        "entry": "bin/macos-x64/mipo-sidecar-remote"
+      },
+      "windows-x64": {
+        "entry": "bin/windows-x64/mipo-sidecar-remote.exe"
+      },
+      "linux-x64": {
+        "entry": "bin/linux-x64/mipo-sidecar-remote"
+      }
+    }
+  },
+  "permissions": {
+    "memory.read": "optional",
+    "memory.write": "optional",
+    "storage.local": "optional",
+    "files.app_data": "optional",
+    "network.access": "optional",
+    "files.user_selected": "required",
+    "clipboard": "optional",
+    "agent.invoke": "optional"
+  },
+  "storage": {
+    "isolated": true,
+    "encryption": "optional",
+    "sync": "optional"
+  },
+  "official": true,
+  "automation": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "remote.list_devices",
+        "title": "获取同账号在线设备列表",
+        "description": "查询当前 MIPO 账号下在线的远程电脑与工作台连接状态",
+        "access": "read"
+      },
+      {
+        "id": "remote.probe_agents",
+        "title": "探测目标电脑 AI Agent 工具与项目目录",
+        "description": "自动识别远程主机上已安装的 AI 编程工具、CLI 环境及近期工作区目录",
+        "access": "read"
+      },
+      {
+        "id": "remote.send_input",
+        "title": "低带宽同步或提交指令到远程 Agent",
+        "description": "以极低纯文本带宽将指令实时映射到目标电脑选定 Agent 输入框并触发执行",
+        "access": "write"
+      },
+      {
+        "id": "remote.capture_snapshot",
+        "title": "按需获取压缩静态画面快照",
+        "description": "仅在人工查看时抓取一帧高压缩 JPEG 画面或读取结构化文本回复",
+        "access": "read"
+      }
+    ]
+  },
+  "i18n": {
+    "dir": "i18n",
+    "default_locale": "zh-CN",
+    "supported": [
+      "zh-CN",
+      "zh-TW",
+      "en-US",
+      "ja",
+      "ko",
+      "fr",
+      "de",
+      "es",
+      "pt-BR",
+      "ru"
+    ]
+  },
+  "theme": {
+    "primary": "#2E74C8",
+    "dark_primary": "#5E9EE8",
+    "gradient_start": "#1D4F8E",
+    "gradient_mid": "#2E74C8",
+    "gradient_end": "#6CAEF5",
+    "glow": "#A3CDF8"
+  },
+  "mcp": {
+    "protocol": "jsonrpc-stdio-v1",
+    "actions": [
+      {
+        "id": "remote.list_devices",
+        "title": "获取同账号在线设备列表",
+        "description": "查询当前 MIPO 账号下在线的远程电脑与工作台连接状态",
+        "access": "read"
+      },
+      {
+        "id": "remote.probe_agents",
+        "title": "探测目标电脑 AI Agent 工具与项目目录",
+        "description": "自动识别远程主机上已安装的 AI 编程工具、CLI 环境及近期工作区目录",
+        "access": "read"
+      },
+      {
+        "id": "remote.send_input",
+        "title": "低带宽同步或提交指令到远程 Agent",
+        "description": "以极低纯文本带宽将指令实时映射到目标电脑选定 Agent 输入框并触发执行",
+        "access": "write"
+      },
+      {
+        "id": "remote.capture_snapshot",
+        "title": "按需获取压缩静态画面快照",
+        "description": "仅在人工查看时抓取一帧高压缩 JPEG 画面或读取结构化文本回复",
+        "access": "read"
+      }
+    ]
+  }
+}

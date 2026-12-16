@@ -23,7 +23,8 @@ ColumnLayout {
                         ? (String(modelData.label || "") + " (" + Number(modelData.count || 0) + ")")
                         : String(modelData.label || "")
                     highlighted: root.page.activeBuiltinAppFilter === String(modelData.id || "")
-                    implicitHeight: 32
+                    implicitHeight: 30
+                    cornerRadius: 15
                     onClicked: root.page.activeBuiltinAppFilter = String(modelData.id || "all")
                 }
             }
@@ -55,7 +56,6 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 120
         elevated: true
-        radius: 14
 
         ColumnLayout {
             anchors.centerIn: parent
@@ -70,10 +70,12 @@ ColumnLayout {
         }
     }
 
-    ColumnLayout {
+    GridLayout {
         visible: root.page.filteredBuiltinAppSkills().length > 0
         Layout.fillWidth: true
-        spacing: 10
+        columns: root.width >= 860 ? 2 : 1
+        columnSpacing: 12
+        rowSpacing: 12
 
         Repeater {
             model: root.page.filteredBuiltinAppSkills()
@@ -85,10 +87,11 @@ ColumnLayout {
                     ? String(modelData.brandColorDark || "")
                     : String(modelData.brandColor || "")) || themeManager.colors.info
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.max(84, builtinRow.implicitHeight + 28)
+                Layout.fillHeight: true
+                Layout.preferredWidth: 1
+                implicitHeight: builtinCardCol.implicitHeight + 28
                 elevated: true
                 hovered: builtinCardMouse.containsMouse
-                radius: 14
 
                 MouseArea {
                     id: builtinCardMouse
@@ -98,63 +101,85 @@ ColumnLayout {
                     onClicked: root.page.openSkillPreview(builtinCard.modelData)
                 }
 
-                RowLayout {
-                    id: builtinRow
-                    anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    anchors.leftMargin: 16; anchors.rightMargin: 16
-                    spacing: 14
+                ColumnLayout {
+                    id: builtinCardCol
+                    anchors.fill: parent
+                    anchors.margins: 14
+                    spacing: 10
 
-                    Rectangle {
-                        Layout.preferredWidth: 46; Layout.preferredHeight: 46; radius: 12
-                        color: Qt.alpha(builtinCard.appTint, themeManager.dark ? 0.22 : 0.12)
-                        border.width: 1
-                        border.color: Qt.alpha(builtinCard.appTint, themeManager.dark ? 0.52 : 0.34)
-                        Icon { anchors.centerIn: parent; name: String(modelData.appIcon || "window"); size: 20; color: builtinCard.appTint }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 12
+
+                        Rectangle {
+                            Layout.preferredWidth: 38; Layout.preferredHeight: 38; radius: 10
+                            color: Qt.alpha(builtinCard.appTint, themeManager.dark ? 0.22 : 0.12)
+                            border.width: 1
+                            border.color: Qt.alpha(builtinCard.appTint, themeManager.dark ? 0.52 : 0.34)
+                            Icon { anchors.centerIn: parent; name: String(modelData.appIcon || "window"); size: 18; color: builtinCard.appTint }
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            Flow {
+                                Layout.fillWidth: true
+                                spacing: 6
+                                Label { text: String(modelData.name || ""); color: themeManager.colors.text; font.pixelSize: 14; font.bold: true; height: 20; verticalAlignment: Text.AlignVCenter }
+                                MipoBadge { text: qsTr("应用自带"); tone: "info"; compact: true }
+                                MipoBadge { text: String(modelData.appName || ""); tone: "custom"; customColor: builtinCard.appTint; compact: true }
+                                MipoBadge {
+                                    text: modelData.appInstalled ? (modelData.appEnabled !== false ? qsTr("应用已就绪") : qsTr("应用已停用")) : qsTr("未安装应用")
+                                    tone: modelData.appInstalled && modelData.appEnabled !== false ? "success" : "neutral"
+                                    compact: true
+                                }
+                                MipoBadge { visible: builtinCard.savedInLibrary; text: qsTr("已在技能库"); tone: "success"; dot: true; compact: true }
+                            }
+                        }
                     }
 
-                    ColumnLayout {
+                    Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                        color: themeManager.colors.muted
+                        font.pixelSize: 12
+                        text: String(modelData.summary || modelData.description || "")
+                    }
+
+                    Flow {
+                        visible: root.page.toList(builtinCard.modelData.tags).length > 0
                         Layout.fillWidth: true
                         spacing: 5
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 8
-                            Label { text: String(modelData.name || ""); color: themeManager.colors.text; font.pixelSize: 15; font.bold: true }
-                            MipoBadge { text: qsTr("应用自带"); tone: "info"; compact: true }
-                            MipoBadge { text: String(modelData.appName || ""); tone: "custom"; customColor: builtinCard.appTint; compact: true }
-                            MipoBadge {
-                                text: modelData.appInstalled ? (modelData.appEnabled !== false ? qsTr("应用已就绪") : qsTr("应用已停用")) : qsTr("未安装应用")
-                                tone: modelData.appInstalled && modelData.appEnabled !== false ? "success" : "neutral"
-                                compact: true
-                            }
-                            MipoBadge { visible: builtinCard.savedInLibrary; text: qsTr("已在技能库"); tone: "success"; dot: true; compact: true }
-                            Label { text: String(modelData.slug || ""); color: themeManager.colors.faint; font.pixelSize: 11 }
-                            Item { Layout.fillWidth: true }
+                        Repeater {
+                            model: root.page.toList(builtinCard.modelData.tags).slice(0, 4)
+                            delegate: MipoBadge { required property var modelData; text: String(modelData); tone: "neutral"; compact: true }
                         }
+                    }
 
-                        Label {
-                            Layout.fillWidth: true
-                            wrapMode: Text.WordWrap
-                            color: themeManager.colors.muted
-                            font.pixelSize: 12
-                            text: String(modelData.summary || modelData.description || "")
-                        }
+                    Item { Layout.fillHeight: true }
 
-                        Flow {
-                            Layout.fillWidth: true
-                            spacing: 5
-                            Repeater {
-                                model: root.page.toList(builtinCard.modelData.tags)
-                                delegate: MipoBadge { required property var modelData; text: String(modelData); tone: "neutral"; compact: true }
-                            }
-                        }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 1
+                        color: themeManager.colors.borderSubtle
                     }
 
                     RowLayout {
+                        Layout.fillWidth: true
                         spacing: 8
-                        MipoButton { implicitHeight: 32; text: qsTr("预览"); onClicked: root.page.openSkillPreview(builtinCard.modelData) }
+                        Label {
+                            Layout.fillWidth: true
+                            text: String(modelData.slug || "")
+                            color: themeManager.colors.faint
+                            font.pixelSize: 11
+                            elide: Text.ElideRight
+                        }
+                        MipoButton { flat: true; implicitHeight: 28; cornerRadius: 8; text: qsTr("预览"); onClicked: root.page.openSkillPreview(builtinCard.modelData) }
                         MipoButton {
-                            implicitHeight: 32
+                            implicitHeight: 28
+                            cornerRadius: 8
                             variant: "primary"
                             text: builtinCard.savedInLibrary ? qsTr("更新安装") : qsTr("一键安装")
                             onClicked: root.page.installSingleSkill(builtinCard.modelData)

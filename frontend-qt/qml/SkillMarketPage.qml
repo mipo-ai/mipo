@@ -11,6 +11,7 @@ Item {
     property bool busy: false
     property string errorText: ""
     property string username: ""
+    readonly property bool floatingMode: themeManager.usesLeftRail
     property var catalog: localeManager.catalog
     function tr(key, fallback) { return Strings.text(page.catalog, key, fallback); }
     property string searchQuery: ""
@@ -637,97 +638,119 @@ Item {
         anchors.fill: parent
         spacing: 0
 
-        // Unified 40px Scheme 3 Sub-Navigation Bar (matching SectionSubTabBar)
-        Rectangle {
+        // Unified Sub-Navigation Bar (Floating Glass Pill when left rail is active)
+        Item {
             Layout.fillWidth: true
-            Layout.preferredHeight: 40
-            color: themeManager.colors.surface
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 16
-                anchors.rightMargin: 14
-                spacing: 10
-
-                Flickable {
-                    id: skillTabScroller
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    contentWidth: skillTabStrip.implicitWidth
-                    contentHeight: height
-                    clip: true
-                    flickableDirection: Flickable.HorizontalFlick
-                    boundsBehavior: Flickable.StopAtBounds
-
-                    MipoIconTabStrip {
-                        id: skillTabStrip
-                        anchors.verticalCenter: parent.verticalCenter
-                        activeKey: page.activeTab
-                        items: {
-                            var totalLib = Math.max(Number(page.skillsTotal || 0), page.toList(page.installedSkills).length);
-                            var tabList = [
-                                {
-                                    key: 0, icon: "checkbox", group: "browse",
-                                    objectName: "installedSkillsTabButton",
-                                    label: qsTr("已安装技能"),
-                                    badge: page.effectiveInstalledSkills().length
-                                }
-                            ];
-                            if (typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasOfficialSkillCatalog) {
-                                tabList.push({
-                                    key: 1, icon: "toolbox", group: "browse",
-                                    objectName: "catalogSkillsTabButton",
-                                    label: qsTr("精选技能"),
-                                    badge: page.catalogSkills.length
-                                });
-                            }
-                            tabList.push({
-                                key: 2, icon: "window", group: "browse",
-                                objectName: "builtinSkillsTabButton",
-                                label: qsTr("子应用技能"),
-                                badge: page.combinedBuiltinAndSystemSkills().length
-                            });
-                            tabList.push({
-                                key: 3, icon: "layers", group: "manage",
-                                objectName: "assemblerSkillsTabButton",
-                                label: qsTr("技能组装台"),
-                                badge: page.selectedIds.length > 0 ? (page.selectedIds.length + qsTr(" 已选")) : "",
-                                badgeDot: page.selectedIds.length > 0
-                            });
-                            tabList.push({
-                                key: 4, icon: "database", group: "manage",
-                                objectName: "mySkillsLibraryTabButton",
-                                label: qsTr("我的技能库"),
-                                badge: totalLib > 0 ? totalLib : ""
-                            });
-                            return tabList;
-                        }
-                        onItemSelected: function(key) {
-                            var tabIdx = Number(key);
-                            if (tabIdx === 4) page.activeTab = 4;
-                            else page.activeTab = tabIdx;
-                        }
-                    }
-                }
-
-                MipoBadge { visible: page.loading; text: qsTr("正在同步技能热度…"); tone: "accent"; compact: true }
-                MipoBadge {
-                    visible: !page.loading && (page.catalogOffline || page.catalogStale)
-                    text: page.catalogStale
-                        ? qsTr("离线旧缓存 · 仅支持本地浏览与组装")
-                        : qsTr("离线模式 · 仅浏览本地缓存与已安装技能")
-                    tone: page.catalogStale ? "warning" : "info"
-                    compact: true
-                }
-                MipoBadge { visible: page.notice.length > 0; text: page.notice; tone: "accent"; compact: true }
-            }
+            Layout.preferredHeight: page.floatingMode ? 50 : 40
 
             Rectangle {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                height: 1
-                color: themeManager.colors.border
+                anchors.fill: parent
+                anchors.topMargin: page.floatingMode ? 10 : 0
+                anchors.leftMargin: page.floatingMode ? 10 : 0
+                anchors.rightMargin: page.floatingMode ? 14 : 0
+                radius: page.floatingMode ? Math.max(10, themeManager.cardRadius - 2) : 0
+                color: themeManager.colors.surface
+                border.width: page.floatingMode ? 1 : 0
+                border.color: themeManager.colors.border
+
+                Rectangle {
+                    visible: page.floatingMode && themeManager.dark
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: parent.radius
+                    anchors.rightMargin: parent.radius
+                    height: 1
+                    color: Qt.rgba(1, 1, 1, themeManager.stylePreset === "apple" ? 0.11 : 0.06)
+                }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: page.floatingMode ? 12 : 16
+                    anchors.rightMargin: 14
+                    spacing: 10
+
+                    Flickable {
+                        id: skillTabScroller
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        contentWidth: skillTabStrip.implicitWidth
+                        contentHeight: height
+                        clip: true
+                        flickableDirection: Flickable.HorizontalFlick
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        MipoIconTabStrip {
+                            id: skillTabStrip
+                            anchors.verticalCenter: parent.verticalCenter
+                            activeKey: page.activeTab
+                            items: {
+                                var totalLib = Math.max(Number(page.skillsTotal || 0), page.toList(page.installedSkills).length);
+                                var tabList = [
+                                    {
+                                        key: 0, icon: "checkbox", group: "browse",
+                                        objectName: "installedSkillsTabButton",
+                                        label: qsTr("已安装技能"),
+                                        badge: page.effectiveInstalledSkills().length
+                                    }
+                                ];
+                                if (typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasOfficialSkillCatalog) {
+                                    tabList.push({
+                                        key: 1, icon: "toolbox", group: "browse",
+                                        objectName: "catalogSkillsTabButton",
+                                        label: qsTr("精选技能"),
+                                        badge: page.catalogSkills.length
+                                    });
+                                }
+                                tabList.push({
+                                    key: 2, icon: "window", group: "browse",
+                                    objectName: "builtinSkillsTabButton",
+                                    label: qsTr("子应用技能"),
+                                    badge: page.combinedBuiltinAndSystemSkills().length
+                                });
+                                tabList.push({
+                                    key: 3, icon: "layers", group: "manage",
+                                    objectName: "assemblerSkillsTabButton",
+                                    label: qsTr("技能组装台"),
+                                    badge: page.selectedIds.length > 0 ? (page.selectedIds.length + qsTr(" 已选")) : "",
+                                    badgeDot: page.selectedIds.length > 0
+                                });
+                                tabList.push({
+                                    key: 4, icon: "database", group: "manage",
+                                    objectName: "mySkillsLibraryTabButton",
+                                    label: qsTr("我的技能库"),
+                                    badge: totalLib > 0 ? totalLib : ""
+                                });
+                                return tabList;
+                            }
+                            onItemSelected: function(key) {
+                                var tabIdx = Number(key);
+                                if (tabIdx === 4) page.activeTab = 4;
+                                else page.activeTab = tabIdx;
+                            }
+                        }
+                    }
+
+                    MipoBadge { visible: page.loading; text: qsTr("正在同步技能热度…"); tone: "accent"; compact: true }
+                    MipoBadge {
+                        visible: !page.loading && (page.catalogOffline || page.catalogStale)
+                        text: page.catalogStale
+                            ? qsTr("离线旧缓存 · 仅支持本地浏览与组装")
+                            : qsTr("离线模式 · 仅浏览本地缓存与已安装技能")
+                        tone: page.catalogStale ? "warning" : "info"
+                        compact: true
+                    }
+                    MipoBadge { visible: page.notice.length > 0; text: page.notice; tone: "accent"; compact: true }
+                }
+
+                Rectangle {
+                    visible: !page.floatingMode
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 1
+                    color: themeManager.colors.border
+                }
             }
         }
 
@@ -745,21 +768,20 @@ Item {
 
                 ColumnLayout {
                     id: skillCol
-                    width: Math.min(parent.width - 40, 1240)
+                    width: Math.min(parent.width - 28, 1240)
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.top: parent.top
-                    anchors.topMargin: 18
-                    spacing: 16
+                    anchors.topMargin: 12
+                    spacing: 14
 
                 MipoCard {
                     visible: page.activeTab !== 4
                     Layout.fillWidth: true
-                    implicitHeight: 50
-                    radius: 12
+                    implicitHeight: 40
                     RowLayout {
                         anchors.fill: parent
                         anchors.leftMargin: 14
-                        anchors.rightMargin: 12
+                        anchors.rightMargin: 10
                         spacing: 8
                         Icon { name: "folder"; size: 15; color: themeManager.colors.accent }
                         Label {
@@ -782,16 +804,19 @@ Item {
                             compact: true
                         }
                         MipoButton {
-                            implicitHeight: 28; leftPadding: 9; rightPadding: 9; iconName: "folder"; text: qsTr("选择目录")
+                            flat: true
+                            implicitHeight: 26; leftPadding: 8; rightPadding: 8; cornerRadius: 8; iconName: "folder"; text: qsTr("选择目录")
                             onClicked: skillDialogs.openDefaultSkillsDirPicker()
                         }
                         MipoButton {
                             visible: page.currentSkillsRoot.length > 0 && page.currentSkillsRoot !== page.defaultSkillsRoot
-                            implicitHeight: 28; leftPadding: 9; rightPadding: 9; text: qsTr("恢复默认")
+                            flat: true
+                            implicitHeight: 26; leftPadding: 8; rightPadding: 8; cornerRadius: 8; text: qsTr("恢复默认")
                             onClicked: page.changeDefaultSkillsRoot("")
                         }
                         MipoButton {
-                            implicitHeight: 28; leftPadding: 9; rightPadding: 9; text: qsTr("打开目录")
+                            flat: true
+                            implicitHeight: 26; leftPadding: 8; rightPadding: 8; cornerRadius: 8; text: qsTr("打开目录")
                             onClicked: page.openSkillsRootDirectory(page.currentSkillsRoot)
                         }
                     }

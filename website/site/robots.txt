@@ -1,0 +1,26 @@
+User-agent: Baiduspider
+Allow: /
+Disallow: /api/
+Disallow: /remote/
+
+User-agent: Baiduspider-render
+Allow: /
+Disallow: /api/
+Disallow: /remote/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /api/
+Disallow: /remote/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /api/
+Disallow: /remote/
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /remote/
+
+Sitemap: https://mipo.aivora.win/sitemap.xml

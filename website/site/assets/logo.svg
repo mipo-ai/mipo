@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1428"/>
+      <stop offset="55%" stop-color="#101830"/>
+      <stop offset="100%" stop-color="#0b1530"/>
+    </linearGradient>
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="28%" stop-color="#F59E0B" stop-opacity="0.72"/>
+      <stop offset="68%" stop-color="#6366F1" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+    <linearGradient id="orbitGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="55%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+    <radialGradient id="goldGlow" cx="18%" cy="18%" r="58%">
+      <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#FBBF24" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blueGlow" cx="84%" cy="84%" r="60%">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#bgGrad)"/>
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#goldGlow)"/>
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#blueGlow)"/>
+  <ellipse cx="64" cy="64" rx="48" ry="18" transform="rotate(-17 64 64)" fill="none" stroke="url(#orbitGrad)" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="29" cy="82" r="4.6" fill="#FEF3C7"/>
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="none" stroke="url(#rimGrad)" stroke-width="3.2"/>
+  <g transform="translate(24 41) scale(0.135)">
+    <path fill="#ffffff" fill-rule="evenodd" d="M 19.500 2.702 C 16.838 3.114, 11.743 6.250, 8.294 9.598 C 7.631 10.242, 6.056 12.733, 4.794 15.134 L 2.500 19.500 2.233 182 C 1.971 341.904, 2.185 355, 5.071 355 C 5.582 355, 6 355.676, 6 356.502 C 6 359.290, 12.936 364.664, 18.810 366.428 C 23.609 367.869, 28.023 368.087, 47 367.818 C 69.224 367.504, 69.567 367.466, 75 364.759 C 81.655 361.443, 85.634 356.202, 87.012 348.937 C 87.617 345.745, 88 308.474, 88 252.709 C 88 164.114, 88.049 161.735, 89.856 163.369 C 90.876 164.293, 92.564 166.725, 93.606 168.774 L 159.304 280.500 C 170.500 301.200, 196 312.500, 212 301 C 228 289.500, 240 264, 260 227 L 287 188 L 287 349.894 C 287 364.500, 299 368, 328 368 C 352.804 368, 355.855 367.276, 363.577 359.553 C 369.680 353.450, 369.887 352.536, 370.035 331 L 370.641 313.402 L 404.290 285.500 L 538.807 283 C 562.400 283, 584 261.500, 584 242.450 L 584 142.651 C 584 64.098, 583.483 46.027, 581.097 41.171 C 571.061 20.253, 561.411 11.182, 547.515 5.404 L 540.530 2.500 318.901 3.563 C 299.842 12.113, 289 27.148, 250 100 L 202 184 L 108.500 10.226 C 100.617 -4.444, 83 2.404, 19.500 2.702 M 340.518 47.240 L 523.210 46.079 C 534 46.079, 542.500 58.151, 542.500 144.345 L 542.500 228.641 C 542.500 241.400, 530.791 242.526, 454.500 243 L 381 245.113 L 325.709 285.500 L 324.246 177.146 L 330.071 55.396 Z M 383 79.365 C 406 72, 428 89, 422.500 108.459 C 416 131, 384 142, 371.919 132.731 C 358.404 120.536, 357.301 100.860, 383 79.365 M 469.542 79.729 L 492.512 87.962 L 380.096 206.341 C 365.172 208, 362.817 202.292, 373.464 190.336 Z M 460.500 149.886 C 483.241 139, 504 157, 503.630 174.737 C 504 192, 480.092 208.131, 460 207 C 440 205.5, 439 162, 460.500 149.886"/>
+  </g>
+</svg>

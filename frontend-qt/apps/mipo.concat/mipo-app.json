@@ -1,0 +1,143 @@
+{
+  "schema_version": 4,
+  "id": "mipo.concat",
+  "name": {
+    "zh-CN": "Concat",
+    "zh-TW": "Concat",
+    "en-US": "Concat",
+    "ja": "Concat",
+    "ko": "Concat",
+    "fr": "Concat",
+    "de": "Concat",
+    "es": "Concat",
+    "pt-BR": "Concat",
+    "ru": "Concat"
+  },
+  "description": {
+    "zh-CN": "MIPO AI 自研非线编视频剪辑工作台：支持多轨道时间轴（视频/标题字幕/音频）、实时预览、分割裁剪、变速、滤镜调色、转场特效及高清视频导出",
+    "zh-TW": "MIPO AI 自研非線性影片剪輯工作台：支援多軌時間軸（影片/標題字幕/音訊）、即時預覽、分割裁切、變速、濾鏡調色、轉場特效及高畫質影片匯出",
+    "en-US": "MIPO AI non-linear video editor: multi-track timeline (video/titles/audio), real-time preview, split/trim, speed control, filters, transitions, and HD video export.",
+    "ja": "MIPO AI 自社開発ノンリニア動画編集ワークベンチ：マルチトラックタイムライン（映像/タイトル字幕/音声）、リアルタイムプレビュー、分割・トリミング、速度変更、フィルター・カラー調整、トランジション、高画質動画書き出しに対応",
+    "ko": "MIPO AI 자체 개발 비선형 동영상 편집 워크벤치: 멀티트랙 타임라인(영상/타이틀 자막/오디오), 실시간 미리보기, 분할/자르기, 배속, 필터 색보정, 전환 효과 및 고화질 동영상 내보내기 지원",
+    "fr": "Atelier de montage vidéo non linéaire MIPO AI : timeline multipiste (vidéo/titres et sous-titres/audio), aperçu en temps réel, découpe, vitesse, filtres et étalonnage, transitions et export HD",
+    "de": "MIPO AI NLE-Videoschnitt-Workbench: Mehrspur-Zeitleiste (Video/Titel/Audio), Echtzeit-Vorschau, Schnitt & Trimmen, Geschwindigkeit, Farbfilter, Übergänge & HD-Videoexport",
+    "es": "Editor de video no lineal propio de MIPO AI: línea de tiempo multipista (video/títulos y subtítulos/audio), vista previa en tiempo real, corte, velocidad, filtros de color, transiciones y exportación HD",
+    "pt-BR": "Editor de vídeo não linear nativo do MIPO AI: linha do tempo multipista (vídeo/títulos/áudio), pré-visualização em tempo real, corte e divisão, controle de velocidade, filtros e correção de cor, transições e exportação em HD",
+    "ru": "Собственный нелинейный видеоредактор MIPO AI: многодорожечная шкала (видео/титры/аудио), предпросмотр в реальном времени, обрезка, изменение скорости, фильтры и цветокоррекция, переходы и экспорт в HD"
+  },
+  "version": "2.1.4",
+  "author": {
+    "name": "MIPO Official"
+  },
+  "category": "media",
+  "icon": "window",
+  "runtime": "qml",
+  "entry": "main.qml",
+  "permissions": [
+    "files",
+    "clipboard"
+  ],
+  "min_platform_version": "1.0.0",
+  "official": true,
+  "automation": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "concat.get_project",
+        "title": "读取视频工程与时间轴轨道",
+        "description": "获取当前媒体池、视频/字幕/音频轨道片段配置、播放头位置及导出设置",
+        "access": "read"
+      },
+      {
+        "id": "concat.probe_media",
+        "title": "探测本地视频与音频素材",
+        "description": "使用 FFprobe 分析本地媒体文件的分辨率、帧率、时长与音视频编码信息",
+        "access": "read"
+      },
+      {
+        "id": "concat.add_clip",
+        "title": "向时间轴添加或剪辑片段",
+        "description": "将素材加入时间轴或调整入出点、倍速、滤镜与叠加标题文字",
+        "access": "write"
+      },
+      {
+        "id": "concat.export_video",
+        "title": "调用 FFmpeg 渲染导出成片",
+        "description": "按当前工程参数执行多片段合并渲染并导出 MP4/MOV/WebM 成片",
+        "access": "write"
+      }
+    ]
+  },
+  "spec_version": "4.0",
+  "i18n": {
+    "dir": "i18n",
+    "default_locale": "zh-CN",
+    "supported": [
+      "zh-CN",
+      "zh-TW",
+      "en-US",
+      "ja",
+      "ko",
+      "fr",
+      "de",
+      "es",
+      "pt-BR",
+      "ru"
+    ]
+  },
+  "theme": {
+    "primary": "#365EEB",
+    "dark_primary": "#6A8CFF",
+    "gradient_start": "#223FA8",
+    "gradient_mid": "#365EEB",
+    "gradient_end": "#7496FF",
+    "glow": "#A6BDFF"
+  },
+  "mcp": {
+    "protocol": "jsonrpc-stdio-v1",
+    "actions": [
+      {
+        "id": "concat.get_project",
+        "title": "读取视频工程与时间轴轨道",
+        "description": "获取当前媒体池、视频/字幕/音频轨道片段配置、播放头位置及导出设置",
+        "access": "read"
+      },
+      {
+        "id": "concat.probe_media",
+        "title": "探测本地视频与音频素材",
+        "description": "使用 FFprobe 分析本地媒体文件的分辨率、帧率、时长与音视频编码信息",
+        "access": "read"
+      },
+      {
+        "id": "concat.add_clip",
+        "title": "向时间轴添加或剪辑片段",
+        "description": "将素材加入时间轴或调整入出点、倍速、滤镜与叠加标题文字",
+        "access": "write"
+      },
+      {
+        "id": "concat.export_video",
+        "title": "调用 FFmpeg 渲染导出成片",
+        "description": "按当前工程参数执行多片段合并渲染并导出 MP4/MOV/WebM 成片",
+        "access": "write"
+      }
+    ]
+  },
+  "sidecar": {
+    "protocol": "jsonrpc-stdio-v1",
+    "restart_policy": "on-failure",
+    "platforms": {
+      "macos-arm64": {
+        "entry": "bin/macos-arm64/mipo-sidecar-concat"
+      },
+      "macos-x64": {
+        "entry": "bin/macos-x64/mipo-sidecar-concat"
+      },
+      "windows-x64": {
+        "entry": "bin/windows-x64/mipo-sidecar-concat.exe"
+      },
+      "linux-x64": {
+        "entry": "bin/linux-x64/mipo-sidecar-concat"
+      }
+    }
+  }
+}
