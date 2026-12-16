@@ -1609,6 +1609,10 @@ QVariantList AppRegistry::listInstalledApps() const
 #ifdef MIPO_OFFLINE_EDITION
     return {};
 #endif
+    const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    if (m_installedAppsCacheValid && (nowMs - m_installedAppsCacheAtMs) < 2000) {
+        return m_installedAppsCache;
+    }
     auto withDisplayPrefs = [this](QVariantMap app) {
         const QString id = app.value(QStringLiteral("id")).toString();
         const bool enabled = isAppEnabled(id);
@@ -1654,6 +1658,9 @@ QVariantList AppRegistry::listInstalledApps() const
             return false;
         });
     }
+    m_installedAppsCache = apps;
+    m_installedAppsCacheAtMs = QDateTime::currentMSecsSinceEpoch();
+    m_installedAppsCacheValid = true;
     return apps;
 }
 

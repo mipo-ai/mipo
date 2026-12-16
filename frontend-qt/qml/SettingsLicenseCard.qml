@@ -202,15 +202,26 @@ ColumnLayout {
     Item {
         id: proCheckoutDialog
         visible: false
+        property bool openedOnce: false
+        property string pendingProductCode: ""
+        property string pendingTitleText: ""
         function openForProduct(productCode, titleText) {
+            pendingProductCode = String(productCode || "");
+            pendingTitleText = String(titleText || "");
+            openedOnce = true;
             if (proCheckoutLoader.item && typeof proCheckoutLoader.item.openForProduct === "function") {
-                proCheckoutLoader.item.openForProduct(productCode, titleText);
+                proCheckoutLoader.item.openForProduct(pendingProductCode, pendingTitleText);
             }
         }
         Loader {
             id: proCheckoutLoader
-            active: typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasOfficialAccount
+            active: proCheckoutDialog.openedOnce && (typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasOfficialAccount)
             source: active ? "CheckoutDialog.qml" : ""
+            onLoaded: {
+                if (item && proCheckoutDialog.pendingProductCode.length > 0 && typeof item.openForProduct === "function") {
+                    item.openForProduct(proCheckoutDialog.pendingProductCode, proCheckoutDialog.pendingTitleText);
+                }
+            }
         }
         Connections {
             target: proCheckoutLoader.item

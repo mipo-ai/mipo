@@ -15,36 +15,56 @@
 
 <br />
 
-<img src="docs/assets/mipo-hero-banner.svg" alt="MIPO Open Core 视觉概览" width="100%" />
+<img src="docs/assets/app-platform-home.png" alt="MIPO 平台首页真实软件截图（液态玻璃深色工作台）" width="100%" />
 
 </div>
 
 ---
 
+## 真实软件界面预览（MIPO Desktop）
+
+> 以下所有截图均由 MIPO Qt 6 原生桌面端真实窗口直接抓取。
+
+### 1. 平台首页工作台（液态玻璃·默认工作台 & 灵动岛浅色模式）
+默认进入**液态玻璃·悬浮视界**平台首页：顶部实时显示本机 MCP 网关状态（`127.0.0.1:27645`）与已接入 AI 工具数，居中置顶系统自带 **AI 记忆** 卡片（带实时 3D 星云预览），配合 Git 分支雷达、自动化任务脉搏与精选 **12 款开源子应用**（完整图见上方主图）；也可在设置中随时切换 **10 套实时视觉皮肤 × 7 种工作台布局**（下图为 **浅色模式 + 灵动岛悬浮 Dock 布局**）：
+
+<p align="center">
+  <img src="docs/assets/app-home-dock-light.png" alt="MIPO 平台首页（浅色灵动岛与悬浮 Dock 布局）" width="96%" />
+</p>
+
+### 2. 3D 记忆星云与跨工具长期记忆（AI 记忆核心应用）
+统一沉淀 **Claude Code、Codex CLI、Cursor、Antigravity、WorkBuddy** 等跨 AI 工具的偏好、决策、调试经验、任务与证据，本机 **AES-256-GCM + SQLCipher** 零明文加密落盘，并在 Qt Quick 3D 画布中直观探索知识脉络：
+
+<p align="center">
+  <img src="docs/assets/app-memory-nebula.png" alt="MIPO AI 记忆 3D 星云图谱真实截图" width="96%" />
+</p>
+
+### 3. Agent 管理与本地 MCP 协同中枢
+统一管理本机接管的所有 AI 工具、Memory / Control / Apps MCP 通道分布、关联设备状态，以及 AI 操作区全局运行规则（支持一键暂停 / 恢复 / 急停）：
+
+<p align="center">
+  <img src="docs/assets/app-agent-mcp.png" alt="MIPO Agent 与 MCP 管理界面真实截图" width="96%" />
+</p>
+
+### 4. 应用市场（14 款 Apache-2.0 官方子应用永久免费免登录）
+**已彻底取消 90 天强制限制与全部子应用单独收费**——包含 **浏览器、开发代理启动器、设备模拟器、云端算力工坊、远程桌面、应用守护、Concat 视频剪辑、设计、压测工具、思维导图、MIPO 终端、图片编辑、抓包工具、三维建模** 与 11 个 Rust Sidecar 在内的完整插件生态均随主仓开源且免登录即装即用：
+
+<p align="center">
+  <img src="docs/assets/app-market.png" alt="MIPO 应用市场双列 Bento 界面真实截图" width="96%" />
+</p>
+
+### 5. 设置中心：10 套实时皮肤 × 7 种工作台布局
+外观皮肤与平台首页布局拆分为独立分类：10 套深浅双色视觉风格与 7 种工作台形态实时切换生效，同时作用于窗体配色、圆角边框与 3D 记忆星云图谱：
+
+<p align="center">
+  <img src="docs/assets/app-settings-themes.png" alt="MIPO 设置外观与主题 10 套视觉皮肤真实截图" width="96%" />
+</p>
+
+---
+
 ## 官方网站介绍（[`https://mipo.aivora.win`](https://mipo.aivora.win)）
 
-欢迎访问 MIPO 官方网站 **[https://mipo.aivora.win](https://mipo.aivora.win)**：网站支持 **10 种语言切换**，提供本机系统自动识别安装包下载、MCP 多客户端接入教程、开源版 vs 官方商业生态对比，以及赞赏 / 开源贡献兑换授权指引。
-
-### 1. 官网首页与全平台一键下载（`https://mipo.aivora.win`）
-首页展示 MIPO 跨 AI 工具共享记忆理念、交互式 **3D 记忆星云预览**、支持的 9+ 款主流 AI 编程助手，并自动识别访客系统提供 **macOS（Apple Silicon / Intel）**、**Windows x64** 与 **Linux x64** 安装包（当前最新版 `v4.3.5`）：
-
-<p align="center">
-  <img src="docs/assets/website-home.png" alt="MIPO 官方网站首页截图" width="92%" />
-</p>
-
-### 2. 开源核心版 vs 官方增值生态对比（`https://mipo.aivora.win/#editions`）
-清晰声明全量开放边界：**已彻底取消 90 天强制限制与全部子应用单独收费**，整个桌面客户端（含全新平台首页工作台、10 套实时视觉皮肤与 7 种布局、应用市场界面、同步与账号 UI、**14 款官方子应用 `frontend-qt/apps/mipo.*`**、**11 个 Rust Sidecar `frontend-qt/sidecars/`**、本地记忆、星云图谱、MCP 网关、分支雷达、远程桌面引擎与官方网站源码 `website/site/`）全部按 **Apache-2.0 永久免费免登录开放**；仅托管云端后端（`backend/`）、后台管理模块（`Admin*`）及服务器私有配置与密钥保持闭源：
-
-<p align="center">
-  <img src="docs/assets/website-editions.png" alt="MIPO 开源版与商业版对比截图" width="92%" />
-</p>
-
-### 3. 获取授权与开源贡献兑换页面（`https://mipo.aivora.win/buy.html`）
-采用**单一统一永久授权机制**（无任何子应用拆分收费）：完整列明客户端与 14 款官方子应用开源永久免费政策，以及如何通过**赞赏支持**或**提交合并 PR、原创技术文章、评测视频**兑换统一 MIPO 云端协同与私有部署 Ed25519 永久授权码：
-
-<p align="center">
-  <img src="docs/assets/website-licensing.png" alt="MIPO 官网开源贡献与赞赏授权页面截图" width="92%" />
-</p>
+欢迎访问 MIPO 官方网站 **[https://mipo.aivora.win](https://mipo.aivora.win)**：网站支持 **10 种语言切换**，提供本机系统自动识别安装包下载（**macOS Apple Silicon / Intel**、**Windows x64**、**Linux x64**）、MCP 多客户端接入教程、开源版边界说明（仅托管云端后端 `backend/`、后台管理 `Admin*` 与服务器私有配置保持闭源），以及赞赏 / **PR、原创文章与视频贡献兑换**统一 Ed25519 商业生态授权指引（无任何子应用单独收费）。
 
 ### 官网主要栏目导航
 

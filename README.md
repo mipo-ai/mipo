@@ -15,36 +15,56 @@
 
 <br />
 
-<img src="docs/assets/mipo-hero-banner.svg" alt="MIPO Open Core Visual Showcase Banner" width="100%" />
+<img src="docs/assets/app-platform-home.png" alt="MIPO Platform Home Desktop Screenshot (Liquid Glass Dark)" width="100%" />
 
 </div>
 
 ---
 
+## Real Desktop App Screenshots
+
+> All screenshots below are captured directly from the live Qt 6 MIPO Desktop application.
+
+### 1. Customizable Platform Home (`Liquid Glass` Default & `Light Dynamic Island + Dock`)
+Opens onto a focused **Platform Home** showing localhost MCP Gateway status (`127.0.0.1:27645`), connected AI tools, built-in **AI Memory** with live 3D nebula preview, Git Branch Radar, Task Pulse, and 12 curated sub-apps (see hero screenshot above). Switch between **10 live dark/light themes × 7 workspace layouts** anytime in Settings (below: **Light Mode + Dynamic Island & Floating Dock**):
+
+<p align="center">
+  <img src="docs/assets/app-home-dock-light.png" alt="MIPO Platform Home Light Mode with Floating Dock" width="96%" />
+</p>
+
+### 2. 3D Memory Nebula & Encrypted Cross-Agent Memory (`AI Memory`)
+Unifies preferences, architectural decisions, debugging lessons, tasks, and evidence across **Claude Code, Codex CLI, Cursor, Antigravity, WorkBuddy**, and more — persisted locally with **AES-256-GCM + SQLCipher** zero-plaintext encryption and visualized in an interactive Qt Quick 3D graph:
+
+<p align="center">
+  <img src="docs/assets/app-memory-nebula.png" alt="MIPO 3D Memory Nebula Screenshot" width="96%" />
+</p>
+
+### 3. Agent Management & Local MCP Control Hub
+Inspect all connected AI tools, Memory / Control / Apps MCP channel counts, device statuses, and global execution guardrails (`Pause` / `Resume` / `Stop`) from one clean control hub:
+
+<p align="center">
+  <img src="docs/assets/app-agent-mcp.png" alt="MIPO Agent and MCP Control Hub Screenshot" width="96%" />
+</p>
+
+### 4. App Market (`14 Official Sub-Apps`, 100% Free & Apache-2.0)
+**Zero 90-day trial lockouts and zero per-sub-app fees.** All 14 official sub-apps (**Browser, DevProxy Launcher, Device Emulator, Cloud GPU Workshop, Remote Desktop, AppGuard, Concat Video Editor, Design Studio, Load Test, MindMap, MIPO Terminal, Photo Editor, Sniffer, SolidCraft 3D CAD**) and 11 Rust sidecars ship under Apache-2.0:
+
+<p align="center">
+  <img src="docs/assets/app-market.png" alt="MIPO App Market 2-Column Bento Screenshot" width="96%" />
+</p>
+
+### 5. Settings — `10 Visual Themes` × `7 Home Layouts`
+Appearance themes and Platform Home layouts live in dedicated Settings panels, updating window chrome, card geometry, borders, and 3D Nebula tokens in real time:
+
+<p align="center">
+  <img src="docs/assets/app-settings-themes.png" alt="MIPO Settings 10 Visual Themes Screenshot" width="96%" />
+</p>
+
+---
+
 ## Official Website (`https://mipo.aivora.win`)
 
-Visit the **MIPO Official Website** at **[https://mipo.aivora.win](https://mipo.aivora.win)** for multi-language product documentation (10 languages), instant platform-detected desktop installers, MCP onboarding guides, and Open Core / community contribution licensing channels.
-
-### Homepage Hero & Platform Downloads (`https://mipo.aivora.win`)
-The homepage introduces MIPO's cross-agent shared memory workflow, interactive **3D Memory Nebula** preview, supported AI coding clients (Claude Code, Codex, Cursor, Antigravity, WorkBuddy, Windsurf, Trae, Cline, OpenCode), and one-click installers for **macOS (Apple Silicon & Intel)**, **Windows x64**, and **Linux x64** (`v4.3.5+`):
-
-<p align="center">
-  <img src="docs/assets/website-home.png" alt="MIPO Official Website Homepage" width="92%" />
-</p>
-
-### Open Core vs. Official Ecosystem Comparison (`https://mipo.aivora.win/#editions`)
-Clearly outlines MIPO's Open Core boundary: the entire desktop workbench (including the customizable Platform Home with 10 live themes & 7 workspace layouts, App Market UI, Sync UI, **all 14 official sub-apps (`frontend-qt/apps/mipo.*`)**, **all 11 Rust sidecars (`frontend-qt/sidecars/`)**, local encrypted memory, Nebula Graph, task orchestration, MCP gateway, Git Branch Radar, `.mipoapp` plugin runtime, and official website `website/site/`) is **100% free and Apache-2.0 open source forever (zero 90-day locks and zero per-sub-app fees)**—only the hosted backend service (`backend/`), Admin Management console, and internal server credentials remain closed source:
-
-<p align="center">
-  <img src="docs/assets/website-editions.png" alt="MIPO Open Core and Ecosystem Comparison" width="92%" />
-</p>
-
-### Community Licensing & Contribution Guide (`https://mipo.aivora.win/buy.html`)
-Learn how **sponsorship** and **open-source contributions** (merged Pull Requests, original technical articles, and tutorial videos) unlock the **single unified MIPO Pro License** for official multi-device cloud sync and self-hosted server packages via Ed25519 keys (zero per-sub-app fees):
-
-<p align="center">
-  <img src="docs/assets/website-licensing.png" alt="MIPO Open Core Sponsorship and Contribution Licensing Page" width="92%" />
-</p>
+Visit **[https://mipo.aivora.win](https://mipo.aivora.win)** (10 languages supported) for platform-detected desktop installers (**macOS Apple Silicon & Intel**, **Windows x64**, **Linux x64**), MCP onboarding guides, Open Core scope guarantees (only hosted `backend/`, Admin Management console, and internal server credentials remain closed source), and sponsorship / **PR, article, or video contribution** pathways to unlock the single unified MIPO Pro License (zero per-sub-app fees).
 
 ### Official Site Map
 

@@ -489,6 +489,8 @@ function selectRoute(window, route) {
         }
     } else if (route === "memory.transfer") {
         route = "agents.transfer";
+    } else if (route === "agents.connections") {
+        route = "agents.mcp";
     }
     if (route !== window.activePage) window.errorText = "";
     if ((route === "memory.tasks" || route.indexOf("tasks.") === 0) && route !== window.activePage) window.tasksPage = 0;
@@ -559,10 +561,14 @@ function loadPageData(window, ctx, page, force) {
         return;
     }
     if (page === "settings") {
-        window.call("memory.info", {});
-        window.call("license.status", {});
-        window.call("server.config.get", {});
-        if (window.signedIn) window.loadAgents();
+        if (skipCache || !(window.hostResults && window.hostResults["memory.info"])) {
+            window.call("memory.info", {});
+        }
+        var targetSec = String(window.settingsInitialSection || "");
+        if (skipCache || targetSec === "license" || targetSec === "security") {
+            window.call("license.status", {});
+            window.call("server.config.get", {});
+        }
         return;
     }
     if (page === "agents.transfer") {

@@ -29,7 +29,21 @@ Item {
     property bool updateRestartPending: false
     property string notice: ""
     property string activeSection: "appearance"
+    property var visitedSections: ({ "appearance": true })
+    property double lastStatusRefreshMs: 0
     property var catalog: localeManager.catalog
+
+    function markSectionVisited(sec) {
+        var key = String(sec || "").trim();
+        if (!key || (visitedSections && visitedSections[key] === true)) return;
+        var next = ({});
+        var cur = visitedSections || ({});
+        for (var k in cur) next[k] = cur[k];
+        next[key] = true;
+        visitedSections = next;
+    }
+
+    onActiveSectionChanged: markSectionVisited(activeSection)
 
     readonly property bool compactLayout: width < 820
     readonly property bool hasCloudSync: typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasCloudSync
@@ -46,9 +60,18 @@ Item {
 
     function handleHostFailure(method, message) {
         var m = String(method || "");
-        if (m.indexOf("feedback.") === 0 && typeof settingsFeedbackCard !== "undefined" && settingsFeedbackCard) {
-            settingsFeedbackCard.handleHostFailure(m, message);
+        var fb = (typeof feedbackCardLoader !== "undefined" && feedbackCardLoader) ? feedbackCardLoader.item : null;
+        if (m.indexOf("feedback.") === 0 && fb && typeof fb.handleHostFailure === "function") {
+            fb.handleHostFailure(m, message);
         }
+    }
+    function syncCardLoader(loader, file, extra) {
+        if (!loader || !loader.active || loader.status !== Loader.Null) return;
+        var props = ({ page: page });
+        if (extra) {
+            for (var k in extra) props[k] = extra[k];
+        }
+        loader.setSource(file, props);
     }
 
     onRequestedSectionChanged: {
@@ -230,22 +253,23 @@ Item {
     }
 
     Component.onCompleted: {
-        page.hostRequested("app.update.status", {});
-        page.hostRequested("license.status", {});
-        page.hostRequested("server.config.get", {});
         var initial = page.resolveSectionId(page.requestedSection);
         if (initial.length > 0) {
             page.activeSection = initial;
         }
+        page.markSectionVisited(page.activeSection);
     }
     onVisibleChanged: {
         if (visible) {
-            page.hostRequested("app.update.status", {});
-            page.hostRequested("license.status", {});
-            page.hostRequested("server.config.get", {});
             var initial = page.resolveSectionId(page.requestedSection);
             if (initial.length > 0) {
                 page.activeSection = initial;
+            }
+            page.markSectionVisited(page.activeSection);
+            var nowMs = Date.now();
+            if ((nowMs - page.lastStatusRefreshMs) > 15000 || !(page.hostResults && page.hostResults["app.update.status"])) {
+                page.lastStatusRefreshMs = nowMs;
+                page.hostRequested("app.update.status", {});
             }
         }
     }
@@ -1291,42 +1315,56 @@ Item {
                     Loader {
                         id: vaultSyncCardLoader
                         visible: page.activeSection === "security" && active
-                        active: typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasCloudSync
-                        source: active ? "SettingsVaultSyncCard.qml" : ""
+                        active: Boolean(page.visitedSections && page.visitedSections["security"]) && (typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasCloudSync)
                         Layout.fillWidth: true
-                        onLoaded: {
-                            if (item) item.page = page;
-                        }
+                        onActiveChanged: page.syncCardLoader(vaultSyncCardLoader, "SettingsVaultSyncCard.qml", null)
+                        Component.onCompleted: page.syncCardLoader(vaultSyncCardLoader, "SettingsVaultSyncCard.qml", null)
                     }
 
-                    SettingsServerOfflineCard {
-                        visible: page.activeSection === "security"
-                        page: page
-                        showCustomServerSection: typeof mipoOfflineEdition === "boolean" && mipoOfflineEdition === true
-                        showLocalAuthSection: true
+                    Loader {
+                        id: securityOfflineLoader
+                        visible: page.activeSection === "security" && active
+                        active: Boolean(page.visitedSections && page.visitedSections["security"])
                         Layout.fillWidth: true
+                        readonly property var initProps: ({
+                            showCustomServerSection: typeof mipoOfflineEdition === "boolean" && mipoOfflineEdition === true,
+                            showLocalAuthSection: true
+                        })
+                        onActiveChanged: page.syncCardLoader(securityOfflineLoader, "SettingsServerOfflineCard.qml", initProps)
+                        Component.onCompleted: page.syncCardLoader(securityOfflineLoader, "SettingsServerOfflineCard.qml", initProps)
                     }
 
                     // SECTION 3: Local Startup & Launcher Preferences
-                    SettingsLocalAppsCard {
-                        visible: page.activeSection === "apps"
-                        page: page
+                    Loader {
+                        id: localAppsLoader
+                        visible: page.activeSection === "apps" && active
+                        active: Boolean(page.visitedSections && page.visitedSections["apps"])
                         Layout.fillWidth: true
+                        onActiveChanged: page.syncCardLoader(localAppsLoader, "SettingsLocalAppsCard.qml", null)
+                        Component.onCompleted: page.syncCardLoader(localAppsLoader, "SettingsLocalAppsCard.qml", null)
                     }
 
                     // SECTION 4: Perpetual License & Custom Server
-                    SettingsLicenseCard {
-                        visible: page.activeSection === "license"
-                        page: page
+                    Loader {
+                        id: licenseCardLoader
+                        visible: page.activeSection === "license" && active
+                        active: Boolean(page.visitedSections && page.visitedSections["license"])
                         Layout.fillWidth: true
+                        onActiveChanged: page.syncCardLoader(licenseCardLoader, "SettingsLicenseCard.qml", null)
+                        Component.onCompleted: page.syncCardLoader(licenseCardLoader, "SettingsLicenseCard.qml", null)
                     }
 
-                    SettingsServerOfflineCard {
-                        visible: page.activeSection === "license"
-                        page: page
-                        showCustomServerSection: true
-                        showLocalAuthSection: false
+                    Loader {
+                        id: licenseServerLoader
+                        visible: page.activeSection === "license" && active
+                        active: Boolean(page.visitedSections && page.visitedSections["license"])
                         Layout.fillWidth: true
+                        readonly property var initProps: ({
+                            showCustomServerSection: true,
+                            showLocalAuthSection: false
+                        })
+                        onActiveChanged: page.syncCardLoader(licenseServerLoader, "SettingsServerOfflineCard.qml", initProps)
+                        Component.onCompleted: page.syncCardLoader(licenseServerLoader, "SettingsServerOfflineCard.qml", initProps)
                     }
 
                     // SECTION 5: Software Version & In-App Self-Update
@@ -1486,19 +1524,24 @@ Item {
                     }
 
                     // SECTION 6: Issue Feedback & Suggestions Center
-                    SettingsFeedbackCard {
-                        id: settingsFeedbackCard
-                        visible: page.activeSection === "feedback"
-                        page: page
-                        hasCloudSync: page.hasCloudSync
+                    Loader {
+                        id: feedbackCardLoader
+                        visible: page.activeSection === "feedback" && active
+                        active: Boolean(page.visitedSections && page.visitedSections["feedback"])
                         Layout.fillWidth: true
+                        readonly property var initProps: ({ hasCloudSync: page.hasCloudSync })
+                        onActiveChanged: page.syncCardLoader(feedbackCardLoader, "SettingsFeedbackCard.qml", initProps)
+                        Component.onCompleted: page.syncCardLoader(feedbackCardLoader, "SettingsFeedbackCard.qml", initProps)
                     }
 
                     // SECTION 7: About Us, Privacy Policy, Terms & Software Compliance
-                    SettingsAboutCard {
-                        visible: page.activeSection === "about"
-                        page: page
+                    Loader {
+                        id: aboutCardLoader
+                        visible: page.activeSection === "about" && active
+                        active: Boolean(page.visitedSections && page.visitedSections["about"])
                         Layout.fillWidth: true
+                        onActiveChanged: page.syncCardLoader(aboutCardLoader, "SettingsAboutCard.qml", null)
+                        Component.onCompleted: page.syncCardLoader(aboutCardLoader, "SettingsAboutCard.qml", null)
                     }
 
                     Item { Layout.preferredHeight: 16 }

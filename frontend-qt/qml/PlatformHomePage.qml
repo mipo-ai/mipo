@@ -1078,7 +1078,7 @@ Item {
                             implicitHeight: 28
                             cornerRadius: 14
                             text: qsTr("接入 AI 工具")
-                            onClicked: homePage.routeRequested("agents.connections")
+                            onClicked: homePage.routeRequested("agents.mcp")
                         }
                         MipoButton {
                             variant: "primary"
@@ -1307,7 +1307,7 @@ Item {
                             implicitHeight: 34
                             cornerRadius: 10
                             text: qsTr("一键接入 AI 工具")
-                            onClicked: homePage.routeRequested("agents.connections")
+                            onClicked: homePage.routeRequested("agents.mcp")
                         }
                         MipoButton {
                             variant: "primary"
@@ -1487,7 +1487,7 @@ Item {
                         Layout.alignment: Qt.AlignHCenter
                         spacing: 8
                         MipoButton { variant: "primary"; implicitHeight: 30; cornerRadius: 15; iconName: "database"; text: qsTr("进入 AI 记忆"); onClicked: homePage.openMemoryRequested() }
-                        MipoButton { implicitHeight: 30; cornerRadius: 15; iconName: "agent"; text: qsTr("接入 AI 工具"); onClicked: homePage.routeRequested("agents.connections") }
+                        MipoButton { implicitHeight: 30; cornerRadius: 15; iconName: "agent"; text: qsTr("接入 AI 工具"); onClicked: homePage.routeRequested("agents.mcp") }
                         MipoButton { implicitHeight: 30; cornerRadius: 15; iconName: "bolt"; text: qsTr("任务与分支雷达"); onClicked: homePage.routeRequested("tasks.branches") }
                         MipoButton { visible: !homePage.isOfflineEdition && homePage.allowAppMarket; implicitHeight: 30; cornerRadius: 15; iconName: "layers"; text: qsTr("应用市场"); onClicked: homePage.routeRequested("apps.market") }
                     }
@@ -1581,7 +1581,7 @@ Item {
                         cornerRadius: 10
                         iconName: "agent"
                         text: qsTr("一键接入全部 AI 工具")
-                        onClicked: homePage.routeRequested("agents.connections")
+                        onClicked: homePage.routeRequested("agents.mcp")
                     }
                 }
 

@@ -32,6 +32,24 @@ fn req_str<'a>(params: &'a Value, key: &str) -> Result<&'a str, HostError> {
         .ok_or_else(|| HostError::new("INVALID_INPUT", format!("{key} is required")))
 }
 
+/// Return current & default encrypted vault directories (lock-free local check).
+pub fn vault_location_get(vault: &SharedVault) -> Result<Value, HostError> {
+    let current_file = vault.db_path();
+    let current_dir = current_file
+        .parent()
+        .map(std::path::Path::to_path_buf)
+        .unwrap_or_else(crate::store::configured_vault_dir);
+    let default_dir = crate::store::default_vault_dir();
+    let is_custom = current_dir != default_dir;
+    Ok(json!({
+        "supported": crate::store::supports_custom_storage_paths(),
+        "currentDir": current_dir.display().to_string(),
+        "defaultDir": default_dir.display().to_string(),
+        "vaultFile": current_file.display().to_string(),
+        "isCustom": is_custom,
+    }))
+}
+
 /// Dispatch extended `vault.*` and `sync.*` host RPC methods. Returns `None`
 /// if `method` is not handled here.
 pub fn handle_vault_or_sync_rpc(
@@ -91,22 +109,7 @@ pub fn handle_vault_or_sync_rpc(
             Ok(json!({"restored": true, "vault": vault.status()}))
         })(),
         "vault.disk_encryption" => Ok(crate::vault::disk::detect().to_json()),
-        "vault.location.get" => (|| {
-            let current_file = vault.db_path();
-            let current_dir = current_file
-                .parent()
-                .map(std::path::Path::to_path_buf)
-                .unwrap_or_else(crate::store::configured_vault_dir);
-            let default_dir = crate::store::default_vault_dir();
-            let is_custom = current_dir != default_dir;
-            Ok(json!({
-                "supported": crate::store::supports_custom_storage_paths(),
-                "currentDir": current_dir.display().to_string(),
-                "defaultDir": default_dir.display().to_string(),
-                "vaultFile": current_file.display().to_string(),
-                "isCustom": is_custom,
-            }))
-        })(),
+        "vault.location.get" => vault_location_get(vault),
         "vault.location.set" => (|| {
             if !crate::store::supports_custom_storage_paths() {
                 return Err(HostError::new(

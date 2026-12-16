@@ -114,6 +114,14 @@ pub(crate) fn should_dispatch_to_worker(request: &Request) -> bool {
         }
         "account.restore"
         | "memory.tokens"
+        | "memory.info"
+        | "mcp.local.info"
+        | "server.config.get"
+        | "license.status"
+        | "license.request_template"
+        | "vault.location.get"
+        | "vault.status"
+        | "sync.status"
         | "app.update.check"
         | "app.update.status"
         | "app.update.pause"
@@ -805,6 +813,50 @@ fn run_concurrent_host(
     } else {
         json!({})
     };
+    if request.method == "memory.info" {
+        let info = client
+            .lock()
+            .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?
+            .info();
+        return Ok(info);
+    }
+    if request.method == "mcp.local.info" {
+        return Ok(serde_json::to_value(local_mcp_server::fixed_info())?);
+    }
+    if request.method == "server.config.get" {
+        let cfg = client
+            .lock()
+            .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?
+            .server_config_get();
+        return Ok(cfg);
+    }
+    if request.method == "license.status" {
+        let st = client
+            .lock()
+            .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?
+            .license_status();
+        return Ok(st);
+    }
+    if request.method == "vault.location.get" {
+        return sync::host_handlers::vault_location_get(vault);
+    }
+    if request.method == "vault.status" {
+        return Ok(vault.status());
+    }
+    if request.method == "sync.status" {
+        let snap = {
+            let mut guard = client
+                .lock()
+                .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?;
+            SyncStatusClientSnapshot {
+                account: guard.sync_context().ok().map(|ctx| ctx.account_id).unwrap_or_default(),
+                offline_mode: guard.is_offline_mode(),
+                network_state: guard.current_network_state(),
+                needs_online_reauth: guard.needs_online_reauth,
+            }
+        };
+        return sync_status_with_snapshot(vault, snap);
+    }
     if let Some(outcome) = sync::host_handlers::handle_concurrent_sync_rpc(
         client,
         vault,
@@ -850,10 +902,13 @@ fn run_concurrent_host(
             updater::resume_with_context(is_super, allow_major, &device_id)
         }
         "mcp.activity.read" => activity::read(),
-        "memory.detect_agents" | "memory.detectAgents" => client
-            .lock()
-            .map_err(|_| crate::error::HostError::new("INTERNAL_ERROR", "Client lock poisoned"))?
-            .detect_agents(),
+        "memory.detect_agents" | "memory.detectAgents" => {
+            let local_mcp = crate::local_mcp_server::fixed_info();
+            Ok(crate::agent::detect_agents_for_local_mcp(
+                &local_mcp.base_url,
+                &local_mcp.token,
+            ))
+        }
         "skills.market.list" => {
             #[cfg(feature = "commercial-sync")]
             {
@@ -1238,10 +1293,11 @@ fn run_concurrent_host(
             #[cfg(feature = "commercial-sync")]
             match request.method.as_str() {
                 "billing.catalog" => {
-                    let guard = client
+                    let ctx = client
                         .lock()
-                        .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?;
-                    guard.billing_catalog(&params)
+                        .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?
+                        .billing_request_context()?;
+                    api::execute_billing_catalog(&ctx, &params)
                 }
                 "billing.order.create" => {
                     let mut guard = client
@@ -1268,10 +1324,11 @@ fn run_concurrent_host(
                     guard.billing_manual_request_create(&params)
                 }
                 "billing.manual_request.mine" => {
-                    let mut guard = client
+                    let ctx = client
                         .lock()
-                        .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?;
-                    guard.billing_manual_request_mine()
+                        .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?
+                        .billing_request_context()?;
+                    api::execute_billing_manual_request_mine(&ctx)
                 }
                 _ => Err(capabilities::capability_unavailable("commercialBilling")),
             }
@@ -2127,13 +2184,31 @@ pub(crate) fn mcp_relay_disabled() -> bool {
         .is_ok_and(|value| value == "1" || value.eq_ignore_ascii_case("true"))
 }
 
+struct SyncStatusClientSnapshot {
+    account: String,
+    offline_mode: bool,
+    network_state: String,
+    needs_online_reauth: bool,
+}
+
 /// `sync.status` — vault + engine counters; contains no secrets.
 /// Returns a clean locked snapshot when the vault has not been unlocked yet.
 fn sync_status(vault: &vault::SharedVault, client: &mut MemoryClient) -> Result<Value, HostError> {
-    let account = client
-        .sync_context()
-        .map(|ctx| ctx.account_id)
-        .unwrap_or_default();
+    let snap = SyncStatusClientSnapshot {
+        account: client
+            .sync_context()
+            .ok()
+            .map(|ctx| ctx.account_id)
+            .unwrap_or_default(),
+        offline_mode: client.is_offline_mode(),
+        network_state: client.current_network_state(),
+        needs_online_reauth: client.needs_online_reauth,
+    };
+    sync_status_with_snapshot(vault, snap)
+}
+
+fn sync_status_with_snapshot(vault: &vault::SharedVault, snap: SyncStatusClientSnapshot) -> Result<Value, HostError> {
+    let account = snap.account;
     let vault_status = vault.status();
     let Ok((pending, failed, committed)) = vault.with_store(|store| store.outbox_stats()) else {
         return Ok(json!({
@@ -2176,9 +2251,9 @@ fn sync_status(vault: &vault::SharedVault, client: &mut MemoryClient) -> Result<
         "viaAutoSync": via_auto_sync,
         "viaAutoDetect": via_auto_detect,
         "viaActiveChannel": via_active_channel,
-        "offlineMode": client.is_offline_mode(),
-        "networkState": client.current_network_state(),
-        "needsOnlineReauth": client.needs_online_reauth,
+        "offlineMode": snap.offline_mode,
+        "networkState": snap.network_state,
+        "needsOnlineReauth": snap.needs_online_reauth,
         "serverMode": srv_cfg.mode,
         "serverScope": server_config::current_scope_id(),
         "vault": vault_status,

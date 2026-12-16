@@ -908,6 +908,9 @@ AppRegistry::AppRegistry(QObject *parent) : QObject(parent)
 {
     openIdeWindowManager_ = new OpenIdeWindowManager(this);
     sidecarManager_ = new SidecarManager(this, this);
+    connect(this, &AppRegistry::appsChanged, this, [this]() {
+        m_installedAppsCacheValid = false;
+    }, Qt::DirectConnection);
     QDir().mkpath(appsRoot());
     QDir().mkpath(platformDir());
     QDir().mkpath(stagingRoot());

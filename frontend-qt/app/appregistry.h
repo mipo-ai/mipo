@@ -247,4 +247,7 @@ private:
     QTcpServer *nativeBridgeServer_ = nullptr;
     QString nativeBridgeToken_;
     mutable bool nativeDialogOpen_ = false;
+    mutable QVariantList m_installedAppsCache;
+    mutable qint64 m_installedAppsCacheAtMs = 0;
+    mutable bool m_installedAppsCacheValid = false;
 };
