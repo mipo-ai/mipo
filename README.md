@@ -45,4 +45,6 @@ ctest --test-dir build --output-on-failure
 
 ## License
 
+Copyright (c) 2026 chao Tian.
+
 Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for attributions.
