@@ -94,6 +94,10 @@ fn load_persisted_modes() -> (String, String, String) {
         "isolated".to_owned(),
         "smart".to_owned(),
     );
+    #[cfg(test)]
+    {
+        return default_modes;
+    }
     let Some(path) = state_path() else {
         return default_modes;
     };
@@ -125,6 +129,11 @@ fn load_persisted_modes() -> (String, String, String) {
 }
 
 fn save_persisted_modes(permission_mode: &str, task_mode: &str, anti_skip_mode: &str) {
+    #[cfg(test)]
+    {
+        let _ = (permission_mode, task_mode, anti_skip_mode);
+        return;
+    }
     let Some(path) = state_path() else {
         return;
     };
