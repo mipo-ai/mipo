@@ -1,0 +1,62 @@
+[package]
+name = "mipo-ai-host"
+version = "4.3.3"
+edition = "2024"
+rust-version = "1.95"
+
+[features]
+default = ["opensource-core"]
+official-full = ["commercial-market", "commercial-sync", "commercial-admin", "commercial-remote"]
+opensource-core = []
+commercial-market = []
+commercial-sync = []
+commercial-admin = []
+commercial-remote = ["dep:portable-pty", "dep:image", "dep:tungstenite", "dep:x11rb"]
+offline-edition = []
+
+[dependencies]
+aead = { version = "0.5", features = ["stream"] }
+aes-gcm = "0.10"
+anyhow = "1"
+argon2 = "0.5"
+base64 = "0.22"
+chacha20poly1305 = "0.10"
+dirs = "6"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+hkdf = "0.12"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"], optional = true }
+keyring = "4.2"
+portable-pty = { version = "0.9", optional = true }
+rand = "0.10"
+rand_core = { version = "0.6", features = ["getrandom"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "gzip", "rustls-tls"] }
+ring = "0.17"
+rusqlite = { version = "0.32", features = ["bundled-sqlcipher-vendored-openssl"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tungstenite = { version = "0.27", default-features = false, features = ["handshake", "rustls-tls-webpki-roots"], optional = true }
+uuid = { version = "1", features = ["v4"] }
+zeroize = "1"
+zip = { version = "2.4", default-features = false, features = ["deflate"] }
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+x11rb = { version = "0.13", features = ["xtest", "composite", "randr"], optional = true }
+
+[target.'cfg(target_os = "macos")'.build-dependencies]
+cc = "1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+debug = false
+
