@@ -13,4 +13,4 @@ Thank you for contributing to MIPO Open Core (`mipo-ai/mipo`)!
 
 ## Sponsorship & Community Entitlements (FlyEnv Style)
 
-Maintainers periodically grant official commercial bundle entitlements for substantial merged PRs, technical walkthrough articles, or instructional videos via the official project channels. Open a discussion or follow the configurable community grant guidelines when requesting an author entitlement.
+Maintainers periodically grant official commercial bundle entitlements for substantial merged PRs, technical walkthrough articles, or instructional videos via the official project channels ([https://mipo.aivora.win/buy.html](https://mipo.aivora.win/buy.html)). Open a discussion or follow the configurable community grant guidelines when requesting an author entitlement.
