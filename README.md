@@ -1,89 +1,123 @@
+<div align="center">
+
+<img src="docs/assets/mipo-logo.png" width="96" alt="MIPO Logo" />
+
 # MIPO — Open Core
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+**Local-First Encrypted AI Memory, Task Orchestration, Local MCP Gateway & `.mipoapp` Desktop Runtime**
 
-**Local-first encrypted AI memory, task orchestration, MCP gateway, developer workbench, and sandboxed `.mipoapp` plugin desktop runtime** built with **Qt 6 (C++/QML)** and **Rust** (`mipo-ai-host`).
+[English](README.md) · [简体中文](README.zh-CN.md)
+
+[![Official Website](https://img.shields.io/badge/Website-Official_Home-2563eb?style=for-the-badge)](https://mipo.aivora.win)
+[![License](https://img.shields.io/badge/License-Apache--2.0-10b981?style=for-the-badge)](LICENSE)
+[![Stack](https://img.shields.io/badge/Qt_6_%2B_Rust-Native_Desktop-6366f1?style=for-the-badge)](#building-from-source)
+[![Platforms](https://img.shields.io/badge/macOS_%7C_Windows_%7C_Linux-Download-0f172a?style=for-the-badge)](https://github.com/mipo-ai/mipo/releases)
+
+<br />
+
+<img src="docs/assets/mipo-hero-banner.svg" alt="MIPO Open Core Visual Showcase Banner" width="100%" />
+
+</div>
 
 ---
 
-## Official Website & Resources
+## Official Website (`https://mipo.aivora.win`)
 
-- **Official Website**: [https://mipo.aivora.win](https://mipo.aivora.win)
-- **Prebuilt Installers (macOS / Windows / Linux)**: [Official Downloads](https://mipo.aivora.win/#downloads) · [GitHub Releases](https://github.com/mipo-ai/mipo/releases)
-- **User Guide & MCP Setup**: [https://mipo.aivora.win/docs.html](https://mipo.aivora.win/docs.html)
-- **Sponsorship & Community Contribution Licensing**: [https://mipo.aivora.win/buy.html](https://mipo.aivora.win/buy.html)
-- **Self-Hosting Overview**: [https://mipo.aivora.win/selfhost.html](https://mipo.aivora.win/selfhost.html)
-- **Privacy & Security Policy**: [https://mipo.aivora.win/privacy.html](https://mipo.aivora.win/privacy.html)
+Visit the **MIPO Official Website** at **[https://mipo.aivora.win](https://mipo.aivora.win)** for multi-language product documentation (10 languages), instant platform-detected desktop installers, MCP onboarding guides, and Open Core / community contribution licensing channels.
+
+### Homepage Hero & Platform Downloads (`https://mipo.aivora.win`)
+The homepage introduces MIPO's cross-agent shared memory workflow, interactive **3D Memory Nebula** preview, supported AI coding clients (Claude Code, Codex, Cursor, Antigravity, WorkBuddy, Windsurf, Trae, Cline, OpenCode), and one-click installers for **macOS (Apple Silicon & Intel)**, **Windows x64**, and **Linux x64** (`v4.3.4+`):
+
+<p align="center">
+  <img src="docs/assets/website-home.png" alt="MIPO Official Website Homepage" width="92%" />
+</p>
+
+### Open Core vs. Official Ecosystem Comparison (`https://mipo.aivora.win/#editions`)
+Clearly outlines how local encrypted memory, Nebula Graph, task orchestration, MCP gateway, Git Branch Radar, and `.mipoapp` plugin runtime remain **100% free and Apache-2.0 open source forever (zero 90-day trial lock)**, while official closed-source sub-apps and cloud sync can be unlocked cleanly:
+
+<p align="center">
+  <img src="docs/assets/website-editions.png" alt="MIPO Open Core and Ecosystem Comparison" width="92%" />
+</p>
+
+### Community Licensing & Contribution Guide (`https://mipo.aivora.win/buy.html`)
+Learn how FlyEnv-style **sponsorship** and **open-source contributions** (merged Pull Requests, original technical articles, and tutorial videos) unlock optional official commercial add-ons and multi-device cloud sync via Ed25519 keys:
+
+<p align="center">
+  <img src="docs/assets/website-licensing.png" alt="MIPO Open Core Sponsorship and Contribution Licensing Page" width="92%" />
+</p>
+
+### Official Site Map
+
+| Page | URL | What You Can Find |
+| --- | --- | --- |
+| **Home & Downloads** | [https://mipo.aivora.win](https://mipo.aivora.win) | Product overview, live platform installers, SHA-256 checksums, and Open Core details |
+| **User Guide & MCP Setup** | [https://mipo.aivora.win/docs.html](https://mipo.aivora.win/docs.html) | Quickstart guides, MCP connection setup for 9+ AI tools, and macOS/Windows trust tips |
+| **Sponsor & Contributions** | [https://mipo.aivora.win/buy.html](https://mipo.aivora.win/buy.html) | Open Core free guarantees plus PR, article/video, and sponsorship entitlement paths |
+| **Self-Hosting Overview** | [https://mipo.aivora.win/selfhost.html](https://mipo.aivora.win/selfhost.html) | Private deployment architecture and self-hosted server overview |
+| **Privacy & Security** | [https://mipo.aivora.win/privacy.html](https://mipo.aivora.win/privacy.html) | Zero-plaintext storage model, AES-256-GCM / SQLCipher cryptography & privacy policy |
 
 ---
 
 ## What is MIPO?
 
-When you work across multiple AI coding and productivity assistants — such as **Claude Code, Codex CLI, Cursor, Antigravity, WorkBuddy, Windsurf, Trae, Cline, or OpenCode** — context, preferences, project decisions, and task progress are scattered across separate tools and sessions.
+When you switch between **Claude Code, Codex CLI, Cursor, Antigravity, WorkBuddy, Windsurf, Trae, Cline, or OpenCode**, project context, conventions, debugging lessons, and task states get trapped in isolated chat histories.
 
-**MIPO** solves this by running a **local-first encrypted memory vault and MCP hub** right on your machine:
+**MIPO** unifies them with a **local-first encrypted memory vault and MCP hub** running directly on your machine:
 
-- **One shared memory across all AI tools** with source-agent attribution and instant deduplication.
-- **No mandatory account, no cloud requirement, and no 90-day trial lockout** — core local capabilities are permanently free under **Apache-2.0**.
-- **Built-in developer workflows & sandboxed app runtime** combining MCP orchestration, Git Branch Radar, Work Summaries, and isolated `.mipoapp` desktop sub-apps.
+- **One shared memory across all AI agents** with automatic deduplication and `source_agent` attribution.
+- **Forever free Open Core (Apache-2.0)** — no mandatory account, no cloud requirement, and no 90-day trial lockout.
+- **Complete local developer workbench** combining encrypted knowledge, structured task anti-skip guardrails, Git/WSL Branch Radar, and a sandboxed `.mipoapp` desktop plugin runtime.
+
+---
+
+## System Architecture
+
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="MIPO Open Core Architecture Diagram" width="100%" />
+</p>
 
 ---
 
 ## Core Capabilities (100% Free & Open Source, Apache-2.0)
 
-### 1. Encrypted Local AI Memory & 3D Nebula Graph
-- **Zero-Plaintext Local Vault**: Uses **AES-256-GCM** authenticated encryption and **SQLCipher** (Argon2id passphrase & OS Keychain key wrapping) to encrypt memories, tasks, attachments, and backup archives on disk.
-- **Structured Knowledge Categories**: Capture preferences, project facts, architectural decisions, debugging experiences, skills, evidence links, and review items — accessible offline at any time.
-- **Interactive Nebula Graph**: Visualizes relationships between memories, projects, and recurring topics inside the Qt Quick canvas.
-- **Local Export / Import & Sanitized Diagnostics**: One-click vault folder relocation, encrypted local snapshots, and sanitized problem log export (`mipo-desktop.log` with paths, tokens, JWTs, and emails stripped).
+### 1. Encrypted Local AI Memory & Nebula Graph
+- **Zero-Plaintext Local Vault**: Uses **AES-256-GCM** authenticated encryption and **SQLCipher** (Argon2id recovery passphrase & OS Keychain wrapping) to protect memories, tasks, attachments, and local backups on disk.
+- **Structured Knowledge Categories**: Capture preferences, project facts, architectural decisions, debugging experiences, skills, evidence links, and review queues — always accessible offline.
+- **Interactive Nebula Graph**: Visualizes connections across memories, projects, and topics right inside Qt Quick.
+- **Vault Portability & Sanitized Log Export**: One-click vault relocation, encrypted backup/restore, and automatic credential/path redaction when previewing or sending problem logs (`mipo-desktop.log`).
 
 ### 2. Task Center & Anti-Skip Lifecycle Guard
-- **Structured Step Progress (`task_begin` / `task_record` / `task_finish`)**: Tracks ownership per AI tool, step checklists, completion ratios, and learned experience takeaways.
-- **Needs-Review Protection**: Prevents unverified auto-completion when an agent switches tasks or closes a session without finishing; moves incomplete work into a "Needs Review" queue instead of falsely marking it passed.
-- **Automated Task Watchers (`task_watch`)**: Supports declarative `http_json`, `file_condition`, `git_condition`, `process_exit`, and `deadline_checkin` background monitors (with built-in SSRF checks).
-- **Native Hook Guards (`UserPromptSubmit` / `PreToolUse` / `Stop`)**: Configurable `smart`, `strict`, and `remind_only` anti-skip policies ensure connected coding agents initialize and close tasks reliably, with explicit human confirmation whenever MIPO is disconnected.
+- **Structured Step Progress (`task_begin` / `task_record` / `task_finish`)**: Tracks agent ownership, step checklists, completion ratios, and learned experience takeaways.
+- **"Needs Review" Safety State**: Prevents unverified auto-completion when an agent switches tasks or closes an MCP session mid-flight; incomplete tasks move safely into Needs Review without falsifying step states.
+- **Background Condition Watchers (`task_watch`)**: Supports `http_json`, `file_condition`, `git_condition`, `process_exit`, and `deadline_checkin` background probes with SSRF protection.
+- **Native Hook Guardrails (`UserPromptSubmit` / `PreToolUse` / `Stop`)**: Configurable `smart`, `strict`, and `remind_only` modes prevent agents from silently skipping task tracking, with explicit user confirmation whenever MIPO is disconnected.
 
 ### 3. Local MCP Gateway & Agent Management
-- **Embedded Streamable HTTP MCP Server (`127.0.0.1:27645/mcp`)**: Exposes local memory, task, skill, dev-radar, and app-control tools over loopback without external network access.
-- **One-Click Agent Config Sync**: Automatically installs and updates MIPO MCP endpoints, rules (`MEMORY.md`, `.cursor/rules/mipo-memory.mdc`), and safety hooks across supported AI clients.
-- **Per-Agent Permissions Workbench & Global Execution Rules**: Granular Master-Detail controls for per-agent memory scoping, sub-app execution mode (`isolated` vs. `direct`), and AI Operation Zone isolation (`pause` / `resume` / `stop`).
+- **Loopback Streamable HTTP MCP Server (`127.0.0.1:27645/mcp`)**: Serves memory, task, skill, dev-radar, and local control tools over localhost with zero external network calls.
+- **One-Click Multi-Agent Sync**: Configures MCP connections, rule files (`MEMORY.md`, `.cursor/rules/mipo-memory.mdc`), and execution hooks across supported AI clients.
+- **Per-Agent Permissions & Global Execution Rules**: Master-Detail workbench controlling per-agent memory access, `isolated` vs. `direct` task ownership, sub-app permissions, and AI Operation Zone isolation (`pause` / `resume` / `stop`).
 
 ### 4. Developer Tools — Git Branch Radar & Work Summary
-- **Unlimited Local Git & Windows WSL Branch Radar**: Scans local Git and WSL repositories (with zero repo-count caps), tracks unmerged branches against configurable baseline branches, runs conflict pre-checks, and performs one-click safe merges.
-- **Dev Work Summary**: Aggregates daily/weekly multi-repo commits, active tasks, and engineering progress across projects.
+- **Unlimited Local Git & Windows WSL Branch Radar**: Scans local Git and WSL repositories with zero repo caps, tracks unmerged branches against baselines, runs conflict pre-checks, and executes one-click safe merges.
+- **Work Summary**: Summarizes multi-repo Git commits, tasks, and engineering milestones automatically.
 
 ### 5. Local Skills & Generic `.mipoapp` Plugin Runtime / SDK
-- **Sandboxed Plugin Runtime**: Installs, launches, and manages standalone or embedded `.mipoapp` desktop plugins with system tray minimize and independent window lifecycle controls.
-- **5-Tier Trust & Sidecar Security**:
-  - Strict environment variable allowlisting (never leaks `AWS_*`, `GITHUB_TOKEN`, SSH keys, AI API keys, or session tokens to sidecars).
+- **Standalone & Embedded App Windows**: Installs, manages, and minimizes plugins cleanly into the system tray.
+- **5-Tier Trust & Sidecar Sandbox Security**:
+  - Strict subprocess environment allowlisting (strips `AWS_*`, `GITHUB_TOKEN`, SSH keys, AI keys, and session tokens).
   - Canonical sandbox containment blocking `../` traversal and symlink escapes.
-  - SHA-256 binary approval for third-party native sidecars.
-- **Plugin SDK (`frontend-qt/apps/_devkit/sdk`)**: Build custom plugins using **C++**, **Rust**, or **TypeScript/QML** with `window.mipo` / `MipoAppContext` bridges.
+  - SHA-256 bound user approval for third-party native executables.
+- **Multi-Language Plugin SDK (`frontend-qt/apps/_devkit/sdk`)**: Author `.mipoapp` plugins using **C++**, **Rust**, or **TypeScript/QML**.
 
 ### 6. Offline Ed25519 Entitlement Engine
-- Multi-key Ed25519 signature verification supporting extensible Schema v1/v2 entitlements (per-app, bundle, perpetual, timed, and device-bound licenses) with graceful offline operation and zero mandatory locks.
-
----
-
-## Open Core vs. Official Full Build
-
-| Capability Area | MIPO Open Core (`mipo-ai/mipo`) | Official Full Build (`mipo-desktop`) |
-| --- | --- | --- |
-| Local Encrypted Vault, Nebula Graph, Tasks, Hook Guards | Included (Apache-2.0) | Included |
-| Local MCP Server, Agent Management, Branch Radar, Skills | Included (Apache-2.0) | Included |
-| Generic `.mipoapp` Plugin Runtime, Isolation & SDKs | Included (Apache-2.0) | Included |
-| Ed25519 Offline License Verifier | Included (Apache-2.0) | Included |
-| 14 Official Sub-Apps & Dedicated Native Sidecars | Excluded (Proprietary) | Included / Installable |
-| Official App Store, Cloud Sync (`msync`), Remote Desktop, Admin Console | Excluded (Proprietary) | Included |
-
-Commercial add-on modules remain closed-source in the official distribution. Users can unlock official commercial add-ons via **FlyEnv-style sponsorship** or **community contributions** (merged Pull Requests, original technical articles, or tutorial videos) — see [https://mipo.aivora.win/buy.html](https://mipo.aivora.win/buy.html) or the Authorization tab inside the desktop app.
+- Multi-key Ed25519 signature verification supporting Schema v1/v2 entitlements (per-app, bundle, perpetual, timed, and device-bound) with zero effect on free local features when offline.
 
 ---
 
 ## Download or Build from Source
 
-If you just want to run MIPO without compiling, grab prebuilt installers for **macOS (Apple Silicon / Intel), Windows x64, and Linux x64** from:
-- Website: [https://mipo.aivora.win/#downloads](https://mipo.aivora.win/#downloads)
+Grab prebuilt installers for **macOS (Apple Silicon / Intel), Windows x64, and Linux x64** from:
+- Official Website: [https://mipo.aivora.win/#downloads](https://mipo.aivora.win/#downloads)
 - GitHub Releases: [https://github.com/mipo-ai/mipo/releases](https://github.com/mipo-ai/mipo/releases)
 
 ### Prerequisites (Building Open Core from Source)
@@ -91,11 +125,9 @@ If you just want to run MIPO without compiling, grab prebuilt installers for **m
 - C++17 compiler (Clang / MSVC / GCC)
 - Qt 6.8+ (`Core`, `Gui`, `Qml`, `Quick`, `QuickControls2`, `Network`, `Concurrent`, `Widgets`, `Svg`, `QuickTest`)
 - Rust 1.90+ (`cargo`, `rustc`)
-- Node.js 20+ (for QML/i18n/security test suites)
+- Node.js 20+ (for QML/i18n/security JS test suites)
 
 ### Configure & Build (`opensource-core` default)
-
-The Open Core repository defaults cleanly to `opensource-core` (no commercial credentials, backend, or proprietary sub-apps required):
 
 ```bash
 cmake -S frontend-qt -B build -G Ninja -DMIPO_BUILD_TARGET=opensource-core
@@ -111,7 +143,7 @@ cargo test --locked --manifest-path frontend-qt/service/Cargo.toml --bin mipo-ai
 # QML / i18n / security JS test suite
 node --test "frontend-qt/tests/"*.test.mjs
 
-# Qt CTest targets (offscreen UI/unit tests)
+# Qt CTest targets
 ctest --test-dir build --output-on-failure
 ```
 
@@ -119,9 +151,9 @@ ctest --test-dir build --output-on-failure
 
 ## Contributing, Security & License
 
-- **Contributing**: See [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Architecture & Plugin SDK Docs**: See [docs/architecture.md](docs/architecture.md) and [docs/plugin-sdk.md](docs/plugin-sdk.md)
-- **Security Policy**: See [SECURITY.md](SECURITY.md)
+- **Contributing**: [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Architecture & Plugin SDK**: [docs/architecture.md](docs/architecture.md) · [docs/plugin-sdk.md](docs/plugin-sdk.md)
+- **Security Policy**: [SECURITY.md](SECURITY.md)
 
 Copyright (c) 2026 chao Tian.
 
