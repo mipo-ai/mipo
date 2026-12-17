@@ -1700,7 +1700,7 @@ const ExactEntry kExactMessages[] = {
     }},
     {"已取消启动默认，下次打开将进入 AI 记忆", {
         "已取消启动默认，下次打开将进入 AI 记忆", "已取消啟動預設，下次開啟將進入 AI 記憶",
-        "Default launch app cleared. MIPO AI will open to Memory next time.",
+        "Default launch app cleared. MIPO HUB will open to Memory next time.",
         "デフォルト起動アプリを解除しました。", "기본 시작 앱이 해제되었습니다.",
         "Application par défaut réinitialisée.", "Standard-Start-App zurückgesetzt.",
         "Aplicación de inicio predeterminada restablecida.", "Aplicativo padrão de inicialização limpo.",
@@ -1894,16 +1894,16 @@ QString translateDynamicPattern(Lang lang, const QString &raw)
         return tpl.pick(lang).arg(m.captured(1), m.captured(2));
     }
 
-    // 2. 发现 MIPO AI 主应用新版本 vX.Y.Z...
-    static const QRegularExpression mainUpdRe(QStringLiteral("^发现 MIPO AI 主应用新版本\\s*v([^，]+).*$"));
+    // 2. 发现 MIPO HUB / MIPO AI 主应用新版本 vX.Y.Z...
+    static const QRegularExpression mainUpdRe(QStringLiteral("^发现 MIPO (?:HUB|AI) 主应用新版本\\s*v([^，]+).*$"));
     if (const auto m = mainUpdRe.match(raw); m.hasMatch()) {
         const MultiText tpl{
-            "发现 MIPO AI 主应用新版本 v%1，点击顶部通知可一键更新", "發現 MIPO AI 主應用新版本 v%1，點擊頂部通知可一鍵更新",
-            "New MIPO AI update v%1 available. Click notifications to update.",
-            "MIPO AI 新バージョン v%1 が利用可能です。", "MIPO AI 새 버전 v%1 업데이트가 있습니다.",
-            "Nouvelle version MIPO AI v%1 disponible.", "Neue MIPO AI Version v%1 verfügbar.",
-            "Nueva versión MIPO AI v%1 disponible.", "Nova versão MIPO AI v%1 disponível.",
-            "Доступна новая версия MIPO AI v%1."
+            "发现 MIPO HUB 主应用新版本 v%1，点击顶部通知可一键更新", "發現 MIPO HUB 主應用新版本 v%1，點擊頂部通知可一鍵更新",
+            "New MIPO HUB update v%1 available. Click notifications to update.",
+            "MIPO HUB 新バージョン v%1 が利用可能です。", "MIPO HUB 새 버전 v%1 업데이트가 있습니다.",
+            "Nouvelle version MIPO HUB v%1 disponible.", "Neue MIPO HUB Version v%1 verfügbar.",
+            "Nueva versión MIPO HUB v%1 disponible.", "Nova versão MIPO HUB v%1 disponível.",
+            "Доступна новая версия MIPO HUB v%1."
         };
         return tpl.pick(lang).arg(m.captured(1));
     }
@@ -2181,7 +2181,7 @@ QVariantMap settingsCatalogPatch(const QString &language)
         })},
         {"settings.nav.about", pick({
             "关于我们", "關於我們", "About", "このアプリについて", "정보",
-            "À propos", "Über MIPO AI", "Acerca de", "Sobre", "О программе"
+            "À propos", "Über MIPO HUB", "Acerca de", "Sobre", "О программе"
         })},
         {"settings.nav.aboutDesc", pick({
             "版本信息、隐私政策、协议与开源致谢", "版本資訊、隱私權政策、條款與開源致謝", "Version, Privacy Policy, Terms & Licenses",
@@ -2566,8 +2566,8 @@ QVariantMap settingsCatalogPatch(const QString &language)
             "Changer de serveur personnalisé isole automatiquement le coffre local et la file d'attente sans migrer ni écraser vos données.", "Beim Wechseln eigener Server werden lokaler Tresor und Warteschlange automatisch isoliert, ohne bestehende Daten zu überschreiben.", "Cambiar de servidor propio aísla automáticamente la bóveda local y la cola de sincronización sin migrar ni sobrescribir datos.", "Trocar de servidor próprio isola automaticamente o cofre local e a fila de sincronização sem migrar nem sobrescrever dados.", "При смене собственного сервера локальное хранилище и очередь синхронизации изолируются без перезаписи данных."
         })},
         {"settings.offlineEditionTitle", pick({
-            "MIPO AI 离线买断版", "MIPO AI 離線買斷版", "MIPO AI Offline Buyout Edition", "MIPO AI オフライン買い切り版", "MIPO AI 오프라인 영구 소장판",
-            "MIPO AI Édition Hors Ligne", "MIPO AI Offline-Kaufversion", "MIPO AI Edición Sin Conexión", "MIPO AI Edição Offline", "MIPO AI Офлайн-версия"
+            "MIPO HUB 离线买断版", "MIPO HUB 離線買斷版", "MIPO HUB Offline Buyout Edition", "MIPO HUB オフライン買い切り版", "MIPO HUB 오프라인 영구 소장판",
+            "MIPO HUB Édition Hors Ligne", "MIPO HUB Offline-Kaufversion", "MIPO HUB Edición Sin Conexión", "MIPO HUB Edição Offline", "MIPO HUB Офлайн-версия"
         })},
         {"settings.offlineEditionBadge", pick({
             "离线买断 · 本地 + 自建", "離線買斷 · 本地 + 自建", "Offline Buyout · Local + Custom", "買い切り・ローカル＋自建", "영구 소장 · 로컬 + 자체 서버",

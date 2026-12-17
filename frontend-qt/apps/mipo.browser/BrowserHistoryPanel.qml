@@ -19,16 +19,18 @@ Rectangle {
             Layout.fillWidth: true; spacing: 8
             Label { text: qsTr("浏览历史 (") + histPanel.browser.historyItems.length + ")"; color: histPanel.browser.cText; font.pixelSize: 14; font.bold: true; Layout.fillWidth: true }
             Button {
+                id: clearHistBtn
                 implicitHeight: 24; leftPadding: 8; rightPadding: 8
                 enabled: histPanel.browser.historyItems.length > 0
                 onClicked: histPanel.browser.clearHistory()
-                background: Rectangle { radius: 6; color: hovered ? Qt.alpha(histPanel.browser.cDanger, 0.12) : histPanel.browser.cSurfaceAlt; border.color: histPanel.browser.cBorder }
-                contentItem: Label { text: qsTr("清空"); color: enabled ? histPanel.browser.cDanger : histPanel.browser.cMuted; font.pixelSize: 11; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                background: Rectangle { radius: 6; color: clearHistBtn.hovered ? Qt.alpha(histPanel.browser.cDanger, 0.12) : histPanel.browser.cSurfaceAlt; border.color: histPanel.browser.cBorder }
+                contentItem: Label { text: qsTr("清空"); color: clearHistBtn.enabled ? histPanel.browser.cDanger : histPanel.browser.cMuted; font.pixelSize: 11; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
             }
             Button {
+                id: closeHistBtn
                 implicitWidth: 24; implicitHeight: 24
                 onClicked: histPanel.browser.historyPanelOpen = false
-                background: Rectangle { radius: 6; color: hovered ? histPanel.browser.cSurfaceAlt : "transparent" }
+                background: Rectangle { radius: 6; color: closeHistBtn.hovered ? histPanel.browser.cSurfaceAlt : "transparent" }
                 contentItem: Label { text: "×"; color: histPanel.browser.cMuted; font.pixelSize: 14; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
             }
         }

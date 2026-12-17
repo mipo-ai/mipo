@@ -32,18 +32,20 @@ Item {
                 Label { text: qsTr("分屏对照:"); color: splitRoot.browser.cAccent; font.pixelSize: 10; font.bold: true }
                 Label { text: secondaryPaneHost.secTab ? (secondaryPaneHost.secTab.title || qsTr("新标签页")) : ""; color: splitRoot.browser.cText; font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true }
                 Button {
+                    id: swapSplitBtn
                     implicitHeight: 20; leftPadding: 6; rightPadding: 6
                     onClicked: splitRoot.browser.swapSplitPanes()
-                    background: Rectangle { radius: 4; color: hovered ? splitRoot.browser.cSurface : "transparent"; border.color: splitRoot.browser.cBorder }
+                    background: Rectangle { radius: 4; color: swapSplitBtn.hovered ? splitRoot.browser.cSurface : "transparent"; border.color: splitRoot.browser.cBorder }
                     contentItem: Label { text: "⇄"; color: splitRoot.browser.cText; font.pixelSize: 11; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                    ToolTip.visible: hovered; ToolTip.text: qsTr("交换左右分屏")
+                    ToolTip.visible: swapSplitBtn.hovered; ToolTip.text: qsTr("交换左右分屏")
                 }
                 Button {
+                    id: closeSplitBtn
                     implicitHeight: 20; leftPadding: 6; rightPadding: 6
                     onClicked: { splitRoot.browser.splitViewEnabled = false; splitRoot.browser.secondaryTabId = ""; }
-                    background: Rectangle { radius: 4; color: hovered ? splitRoot.browser.cSurface : "transparent"; border.color: splitRoot.browser.cBorder }
+                    background: Rectangle { radius: 4; color: closeSplitBtn.hovered ? splitRoot.browser.cSurface : "transparent"; border.color: splitRoot.browser.cBorder }
                     contentItem: Label { text: "×"; color: splitRoot.browser.cMuted; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                    ToolTip.visible: hovered; ToolTip.text: qsTr("关闭分屏")
+                    ToolTip.visible: closeSplitBtn.hovered; ToolTip.text: qsTr("关闭分屏")
                 }
             }
         }

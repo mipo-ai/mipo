@@ -1163,7 +1163,7 @@ fn build_webdav_http_client(url: &str) -> Result<reqwest::blocking::Client, Engi
     let mut builder = reqwest::blocking::Client::builder()
         .timeout(Duration::from_secs(180))
         .connect_timeout(Duration::from_secs(15))
-        .user_agent(format!("MIPO-AI/{}", env!("CARGO_PKG_VERSION")));
+        .user_agent(format!("MIPO-HUB/{}", env!("CARGO_PKG_VERSION")));
     let lower = url.trim().to_ascii_lowercase();
     if lower.starts_with("http://127.0.0.1")
         || lower.starts_with("http://localhost")

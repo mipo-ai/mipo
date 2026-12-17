@@ -48,6 +48,11 @@ Rectangle {
     property alias searchText: searchField.text
     property var catalog: localeManager.catalog
     readonly property bool focusedAppMode: !entryGate && standaloneMode
+    readonly property bool embeddedInAppMode: !entryGate && !standaloneMode && activeApp === "embedded" && activeEmbeddedApp !== null
+    readonly property bool isEmbeddedOpenIde: embeddedInAppMode && (
+        Boolean(activeEmbeddedApp.multiWindow === true || (activeEmbeddedApp.runtimeConfig && activeEmbeddedApp.runtimeConfig.multiWindow === true))
+        || String(activeEmbeddedApp.id || "") === "mipo.openide"
+    )
     readonly property bool focusedSectionMode: false
     readonly property bool platformNavVisible: !entryGate && !focusedAppMode
     readonly property var platformSections: {
@@ -70,7 +75,7 @@ Rectangle {
         }
         return list;
     }
-    readonly property bool popupOpen: appLauncher.visible || focusedShortcutPopup.visible || standaloneCloseActionPopup.visible
+    readonly property bool popupOpen: appLauncher.visible || focusedShortcutPopup.visible || standaloneCloseActionPopup.visible || openIdeWindowsPopup.visible
     readonly property real avatarCenterX: {
         if (rightUtilityRow.visible && accountButton.width > 0) {
             return chromeLayout.x + rightUtilityRow.x + accountButton.x + accountButton.width * 0.5;
@@ -112,7 +117,7 @@ Rectangle {
                 refreshLabel: qsTr("刷新当前子应用")
             };
         default:
-            return {title: "MIPO AI", icon: "mark", badge: "", refreshLabel: chrome.tr("nav.refreshCurrentPage", "刷新当前页面")};
+            return {title: "MIPO HUB", icon: "mark", badge: "", refreshLabel: chrome.tr("nav.refreshCurrentPage", "刷新当前页面")};
         }
     }
 
@@ -173,6 +178,9 @@ Rectangle {
     signal platformHomeRequested()
     signal searchSubmitted(string value)
     signal searchEdited(string value)
+    signal openIdeNewWindowRequested()
+    signal openIdePickProjectWindowRequested()
+    signal openIdeIdeaImportRequested()
     signal operationCompleted(string message)
     signal notificationRequested()
     signal aiZoneToggleRequested()
@@ -208,6 +216,7 @@ Rectangle {
         appLauncher.close();
         focusedShortcutPopup.close();
         standaloneCloseActionPopup.close();
+        openIdeWindowsPopup.close();
     }
 
     Component.onCompleted: refreshInstalledSubAppCount()
@@ -323,21 +332,21 @@ Rectangle {
             Layout.preferredHeight: 28
         }
 
-        // Clean Brand Identity Button (shown when floating left sidebar is active)
+        // Clean Brand Identity Button (shown when floating left sidebar is active on platform pages)
         MipoButton {
-            visible: !chrome.focusedAppMode && !chrome.entryGate && themeManager.usesLeftRail
+            visible: !chrome.focusedAppMode && !chrome.embeddedInAppMode && !chrome.entryGate && themeManager.usesLeftRail
             Layout.preferredHeight: 30
             leftPadding: 6; rightPadding: 8; topPadding: 0; bottomPadding: 0
             flat: true
             cornerRadius: 8
-            text: "MIPO AI"
+            text: "MIPO HUB"
             Accessible.name: text
             onClicked: chrome.platformHomeRequested()
             contentItem: RowLayout {
                 spacing: 7
                 MipoLogoTile { size: 22; officialLogo: true }
                 Label {
-                    text: "MIPO AI"
+                    text: "MIPO HUB"
                     color: themeManager.colors.text
                     font.pixelSize: 13
                     font.bold: true
@@ -356,7 +365,7 @@ Rectangle {
             objectName: "topBarAppSwitcherButton"
             readonly property bool canSwitchApps: !chrome.entryGate && !chrome.isOfflineEdition && chrome.hasInstalledSubApps
             readonly property bool showLabel: appLauncherButton.canSwitchApps || chrome.entryGate
-            visible: !chrome.focusedAppMode && (!themeManager.usesLeftRail || chrome.entryGate)
+            visible: !chrome.focusedAppMode && !chrome.embeddedInAppMode && (!themeManager.usesLeftRail || chrome.entryGate)
             enabled: true
             hoverEnabled: appLauncherButton.canSwitchApps
             Layout.preferredHeight: 30
@@ -367,7 +376,7 @@ Rectangle {
             flat: !appLauncher.visible
             highlighted: appLauncher.visible
             cornerRadius: 8
-            text: appLauncherButton.canSwitchApps ? qsTr("切换应用") : "MIPO AI"
+            text: appLauncherButton.canSwitchApps ? qsTr("切换应用") : "MIPO HUB"
             Accessible.name: text
             onClicked: {
                 if (!appLauncherButton.canSwitchApps) return;
@@ -401,6 +410,76 @@ Rectangle {
             ToolTip.visible: hovered && appLauncherButton.canSwitchApps
             ToolTip.text: qsTr("切换已安装应用或前往应用市场")
             ToolTip.delay: 350
+        }
+
+        // Active In-App Sub-App Switcher in Top-Left Brand Slot
+        RowLayout {
+            id: embeddedTopLeftBrand
+            visible: chrome.embeddedInAppMode
+            spacing: 6
+            Layout.alignment: Qt.AlignVCenter
+
+            MipoButton {
+                id: embeddedAppSwitcherButton
+                objectName: "topBarEmbeddedAppButton"
+                Layout.preferredHeight: 30
+                leftPadding: 7; rightPadding: 8; topPadding: 0; bottomPadding: 0
+                flat: !appLauncher.visible
+                highlighted: appLauncher.visible
+                cornerRadius: 8
+                text: (chrome.activeEmbeddedApp && chrome.activeEmbeddedApp.name)
+                    ? String(chrome.activeEmbeddedApp.name)
+                    : qsTr("应用")
+                Accessible.name: text
+                onClicked: {
+                    if (appLauncher.visible) {
+                        appLauncher.close();
+                    } else if (Date.now() - appLauncher.lastClosedAt > 300) {
+                        chrome.popupOpening();
+                        appLauncher.open();
+                    }
+                }
+                contentItem: RowLayout {
+                    spacing: 7
+                    MipoLogoTile {
+                        size: 22
+                        officialLogo: chrome.activeEmbeddedApp && String(chrome.activeEmbeddedApp.id || "") === "mipo.memory"
+                        accentColor: chrome.appLogoColor(chrome.activeEmbeddedApp)
+                    }
+                    Label {
+                        text: embeddedAppSwitcherButton.text
+                        color: themeManager.colors.text
+                        font.pixelSize: 13
+                        font.bold: true
+                        elide: Text.ElideRight
+                        Layout.maximumWidth: 156
+                    }
+                    Icon {
+                        name: "chevron-right"; size: 10
+                        rotation: appLauncher.visible ? 270 : 90
+                        color: appLauncher.visible ? themeManager.colors.accent : themeManager.colors.muted
+                        Behavior on rotation { enabled: !themeManager.reducedMotion; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                    }
+                }
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("切换已安装应用或前往应用市场")
+                ToolTip.delay: 350
+            }
+
+            MipoBadge {
+                visible: chrome.width >= 1060 && chrome.activeEmbeddedApp !== null && Boolean(chrome.activeEmbeddedApp.version)
+                text: "v" + ((chrome.activeEmbeddedApp && chrome.activeEmbeddedApp.version) || "")
+                tone: "neutral"
+                compact: true
+            }
+
+            MipoBadge {
+                visible: chrome.width >= 960
+                text: qsTr("运行中")
+                tone: "success"
+                dot: true
+                compact: true
+            }
         }
 
         Rectangle {
@@ -450,9 +529,9 @@ Rectangle {
             }
         }
 
-        // Compact Active Section Breadcrumb (shown when left navigation rail is visible)
+        // Compact Active Section Breadcrumb (shown when left navigation rail is visible on platform pages)
         RowLayout {
-            visible: chrome.platformNavVisible && themeManager.usesLeftRail
+            visible: chrome.platformNavVisible && themeManager.usesLeftRail && !chrome.embeddedInAppMode
             spacing: 7
             Layout.alignment: Qt.AlignVCenter
             Icon {
@@ -652,6 +731,157 @@ Rectangle {
             }
         }
 
+        // In-App Embedded Sub-App Action Controls (merged cleanly into Top Title Bar)
+        RowLayout {
+            id: embeddedInAppActions
+            visible: chrome.embeddedInAppMode
+            spacing: 5
+            Layout.alignment: Qt.AlignVCenter
+
+            MipoButton {
+                id: openIdeNewWindowButton
+                objectName: "openIdeNewWindowButton"
+                visible: chrome.isEmbeddedOpenIde && typeof openIdeWindowManager !== "undefined" && openIdeWindowManager !== null
+                implicitHeight: 28; leftPadding: text.length > 0 ? 9 : 7; rightPadding: text.length > 0 ? 9 : 7
+                topPadding: 0; bottomPadding: 0; cornerRadius: 8; font.pixelSize: 12; iconName: "window"
+                text: chrome.width >= 1220 ? qsTr("新窗口") : ""
+                Accessible.name: qsTr("新窗口")
+                onClicked: chrome.openIdeNewWindowRequested()
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("打开一个新的独立 OpenIDE 窗口（统一归属 OpenIDE 应用图标）")
+                ToolTip.delay: 350
+            }
+
+            MipoButton {
+                id: openIdeWindowSwitcherButton
+                objectName: "openIdeWindowSwitcherButton"
+                visible: chrome.isEmbeddedOpenIde && typeof openIdeWindowManager !== "undefined" && openIdeWindowManager !== null
+                readonly property int totalWindowCount: (typeof openIdeWindowManager !== "undefined" && openIdeWindowManager)
+                    ? openIdeWindowManager.windows.length : 0
+                implicitHeight: 28; leftPadding: 9; rightPadding: 9; topPadding: 0; bottomPadding: 0
+                cornerRadius: 8; font.pixelSize: 12; iconName: "layers"
+                highlighted: (typeof openIdeWindowManager !== "undefined" && openIdeWindowManager)
+                    ? openIdeWindowManager.independentWindowCount > 0 : false
+                text: (chrome.width >= 1180 ? qsTr("窗口") : "") + (totalWindowCount > 0 ? (" (" + totalWindowCount + ")") : "")
+                Accessible.name: qsTr("窗口")
+                onClicked: {
+                    if (openIdeWindowsPopup.visible) {
+                        openIdeWindowsPopup.close();
+                    } else {
+                        chrome.popupOpening();
+                        var pos = openIdeWindowSwitcherButton.mapToItem(chrome, 0, openIdeWindowSwitcherButton.height + 6);
+                        openIdeWindowsPopup.x = Math.max(12, Math.min(chrome.width - openIdeWindowsPopup.width - 12, pos.x - openIdeWindowsPopup.width + openIdeWindowSwitcherButton.width));
+                        openIdeWindowsPopup.y = Math.max(chrome.height + 4, pos.y);
+                        openIdeWindowsPopup.open();
+                    }
+                }
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("查看、切换或关闭所有 OpenIDE 窗口，或在新窗口打开项目")
+                ToolTip.delay: 350
+            }
+
+            MipoButton {
+                id: openIdeIdeaImportButton
+                objectName: "openIdeIdeaImportButton"
+                visible: chrome.isEmbeddedOpenIde
+                implicitHeight: 28; leftPadding: text.length > 0 ? 9 : 7; rightPadding: text.length > 0 ? 9 : 7
+                topPadding: 0; bottomPadding: 0; cornerRadius: 8; font.pixelSize: 12; iconName: "bolt"
+                text: chrome.width >= 1260 ? qsTr("解析 .idea") : ""
+                Accessible.name: qsTr("解析 .idea")
+                onClicked: chrome.openIdeIdeaImportRequested()
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("扫描项目目录中的 .idea 配置（部署、SSH、数据源、运行配置、排除目录等）并无损导入至 OpenIDE")
+                ToolTip.delay: 350
+            }
+
+            MipoButton {
+                id: embeddedShortcutButton
+                visible: chrome.activeEmbeddedApp !== null && chrome.activeEmbeddedApp.supportsStandalone !== false
+                readonly property bool hasShortcut: Boolean(chrome.activeEmbeddedApp && chrome.activeEmbeddedApp.standaloneShortcutCreated)
+                readonly property string fullLabel: hasShortcut ? qsTr("独立子应用 ✓") : qsTr("独立图标")
+                implicitHeight: 28
+                leftPadding: text.length > 0 ? 9 : 7
+                rightPadding: text.length > 0 ? 9 : 7
+                topPadding: 0; bottomPadding: 0; cornerRadius: 8; font.pixelSize: 12
+                flat: !hasShortcut
+                iconName: hasShortcut ? "checkbox" : "plus"
+                highlighted: hasShortcut
+                text: chrome.width >= 1140 ? fullLabel : ""
+                Accessible.name: fullLabel
+                onClicked: {
+                    if (!chrome.activeEmbeddedApp) return;
+                    if (!hasShortcut) {
+                        chrome.standaloneShortcutCreateRequested(chrome.activeEmbeddedApp);
+                        return;
+                    }
+                    if (focusedShortcutPopup.visible) {
+                        focusedShortcutPopup.close();
+                    } else {
+                        chrome.popupOpening();
+                        focusedShortcutPopup.targetApp = chrome.activeEmbeddedApp;
+                        focusedShortcutPopup.showOpenStandalone = !chrome.standaloneMode;
+                        focusedShortcutPopup.x = Math.max(12, Math.min(chrome.width - focusedShortcutPopup.width - 16, embeddedShortcutButton.mapToItem(chrome, 0, embeddedShortcutButton.height).x));
+                        focusedShortcutPopup.open();
+                    }
+                }
+                ToolTip.visible: hovered
+                ToolTip.text: embeddedShortcutButton.hasShortcut
+                    ? qsTr("已生成独立子应用图标（桌面与应用程序目录），点击管理或启动独立子应用")
+                    : qsTr("生成独立桌面/应用图标，使其成为单独的子应用")
+                ToolTip.delay: 350
+            }
+
+            MipoButton {
+                flat: true
+                implicitHeight: 28
+                leftPadding: text.length > 0 ? 9 : 7
+                rightPadding: text.length > 0 ? 9 : 7
+                topPadding: 0; bottomPadding: 0; cornerRadius: 8; font.pixelSize: 12
+                iconName: "fullscreen"
+                text: chrome.width >= 1080 ? qsTr("外部展示") : ""
+                Accessible.name: qsTr("外部展示")
+                onClicked: if (chrome.activeEmbeddedApp) chrome.standaloneAppLaunchRequested(chrome.activeEmbeddedApp)
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("主动在外部窗口展示此应用，当前主窗口返回平台首页")
+                ToolTip.delay: 350
+            }
+
+            MipoButton {
+                objectName: "inAppStopButton"
+                implicitHeight: 28
+                leftPadding: text.length > 0 ? 9 : 7
+                rightPadding: text.length > 0 ? 9 : 7
+                topPadding: 0; bottomPadding: 0; cornerRadius: 8; font.pixelSize: 12
+                iconName: "stop"; variant: "danger"
+                text: chrome.width >= 960 ? qsTr("停止") : ""
+                Accessible.name: qsTr("停止")
+                onClicked: if (chrome.activeEmbeddedApp) chrome.appStopRequested(chrome.activeEmbeddedApp)
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("停止此应用在 MIPO 内部运行的实例并返回平台首页（不影响外部独立窗口）")
+                ToolTip.delay: 350
+            }
+
+            MipoButton {
+                objectName: "inAppBackHomeButton"
+                implicitHeight: 28; leftPadding: 10; rightPadding: 10; topPadding: 0; bottomPadding: 0
+                cornerRadius: 8; font.pixelSize: 12; variant: "primary"; iconName: "back"
+                text: qsTr("返回首页")
+                onClicked: chrome.embeddedAppCloseRequested()
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("返回平台首页")
+                ToolTip.delay: 350
+            }
+        }
+
+        Rectangle {
+            visible: chrome.embeddedInAppMode
+            Layout.preferredWidth: 1
+            Layout.preferredHeight: 16
+            Layout.alignment: Qt.AlignVCenter
+            color: themeManager.colors.border
+            opacity: 0.75
+        }
+
         // Unified Utility Action Buttons
         RowLayout {
             visible: chrome.platformNavVisible
@@ -659,6 +889,8 @@ Rectangle {
 
             MipoButton {
                 id: topAppearanceButton
+                visible: !chrome.embeddedInAppMode
+                implicitWidth: text.length > 0 ? Math.max(64, contentItem.implicitWidth + leftPadding + rightPadding) : 30
                 implicitHeight: 28
                 leftPadding: chrome.width >= 1080 ? 9 : 7
                 rightPadding: chrome.width >= 1080 ? 9 : 7
@@ -678,10 +910,17 @@ Rectangle {
 
             MipoButton {
                 id: mcpActivityButton
-                implicitHeight: 28; leftPadding: 9; rightPadding: 9; topPadding: 0; bottomPadding: 0; cornerRadius: 8; font.pixelSize: 12; iconName: "agent"
+                implicitWidth: text.length > 0 ? Math.max(64, contentItem.implicitWidth + leftPadding + rightPadding) : 30
+                implicitHeight: 28
+                leftPadding: text.length > 0 ? 9 : 7
+                rightPadding: text.length > 0 ? 9 : 7
+                topPadding: 0; bottomPadding: 0; cornerRadius: 8; font.pixelSize: 12; iconName: "agent"
                 highlighted: chrome.aiZoneOpen || chrome.aiZoneActive
                 variant: chrome.aiZoneOpen ? "primary" : ""
-                text: chrome.aiZoneOpen ? qsTr("收起 AI 操作区") : qsTr("AI 操作区")
+                text: (!chrome.embeddedInAppMode || chrome.width >= 1340)
+                    ? (chrome.aiZoneOpen ? qsTr("收起 AI 操作区") : qsTr("AI 操作区"))
+                    : ""
+                Accessible.name: qsTr("AI 操作区")
                 onClicked: chrome.aiZoneToggleRequested()
                 ToolTip.visible: hovered
                 ToolTip.text: qsTr("全屏展开/收起独立 AI 操作区（AI 仅在该区域内操控本软件，不干扰您的主工作区）")
@@ -1110,6 +1349,182 @@ Rectangle {
                             standaloneCloseActionPopup.close();
                             chrome.operationCompleted(qsTr("已更新外部子应用关闭行为：") + closeModeOpt.modelData.label);
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    Popup {
+        id: openIdeWindowsPopup
+        x: Math.max(12, chrome.width - width - 16)
+        y: chrome.height + 6
+        width: 340
+        padding: 12
+        modal: false
+        focus: true
+        popupType: Qt.platform.os === "osx" ? Popup.Window : Popup.Item
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        background: Rectangle {
+            radius: 12
+            color: themeManager.colors.surfaceElevated
+            border.color: themeManager.colors.borderStrong
+            border.width: 1
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: themeManager.colors.shadow
+                shadowBlur: 0.45
+                shadowVerticalOffset: 8
+            }
+        }
+        contentItem: ColumnLayout {
+            spacing: 8
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                Label {
+                    text: qsTr("OpenIDE 窗口管理")
+                    color: themeManager.colors.text
+                    font.pixelSize: 13
+                    font.bold: true
+                    Layout.fillWidth: true
+                }
+                MipoBadge {
+                    text: ((typeof openIdeWindowManager !== "undefined" && openIdeWindowManager) ? openIdeWindowManager.windows.length : 0) + qsTr(" 个窗口")
+                    tone: "neutral"
+                    compact: true
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                MipoButton {
+                    Layout.fillWidth: true
+                    implicitHeight: 30
+                    variant: "primary"
+                    iconName: "folder"
+                    text: qsTr("在新窗口打开项目…")
+                    onClicked: {
+                        openIdeWindowsPopup.close();
+                        chrome.openIdePickProjectWindowRequested();
+                    }
+                }
+                MipoButton {
+                    implicitHeight: 30
+                    leftPadding: 10
+                    rightPadding: 10
+                    iconName: "plus"
+                    text: qsTr("空窗口")
+                    onClicked: {
+                        openIdeWindowsPopup.close();
+                        chrome.openIdeNewWindowRequested();
+                    }
+                }
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: themeManager.colors.border
+            }
+            Flickable {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.min(260, Math.max(44, winListCol.implicitHeight))
+                contentHeight: winListCol.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                ColumnLayout {
+                    id: winListCol
+                    width: parent.width
+                    spacing: 4
+                    Repeater {
+                        model: (typeof openIdeWindowManager !== "undefined" && openIdeWindowManager) ? openIdeWindowManager.windows : []
+                        delegate: Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: 46
+                            radius: 8
+                            color: ideWinRowHover.containsMouse ? themeManager.colors.surfaceHover : themeManager.colors.surface
+                            border.color: modelData.active ? themeManager.colors.accent : themeManager.colors.border
+                            border.width: 1
+
+                            MouseArea {
+                                id: ideWinRowHover
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    openIdeWindowsPopup.close();
+                                    if (typeof openIdeWindowManager !== "undefined" && openIdeWindowManager) {
+                                        openIdeWindowManager.focusWindow({ windowId: String(modelData.windowId || "") });
+                                    }
+                                }
+                            }
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 10
+                                anchors.rightMargin: 8
+                                spacing: 8
+                                Rectangle {
+                                    width: 8
+                                    height: 8
+                                    radius: 4
+                                    color: modelData.minimized
+                                        ? themeManager.colors.warning
+                                        : (modelData.active ? themeManager.colors.success : themeManager.colors.accent)
+                                }
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 1
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 6
+                                        Label {
+                                            text: String(modelData.projectName || modelData.title || "MIPO openIDE")
+                                            color: themeManager.colors.text
+                                            font.pixelSize: 12
+                                            font.bold: true
+                                            elide: Text.ElideRight
+                                            Layout.fillWidth: true
+                                        }
+                                        MipoBadge {
+                                            text: modelData.isEmbedded ? qsTr("主窗口") : qsTr("独立窗口")
+                                            tone: modelData.isEmbedded ? "neutral" : "info"
+                                            compact: true
+                                        }
+                                    }
+                                    Label {
+                                        text: modelData.project ? String(modelData.project) : qsTr("欢迎页 / 未打开项目")
+                                        color: themeManager.colors.muted
+                                        font.pixelSize: 10
+                                        elide: Text.ElideMiddle
+                                        Layout.fillWidth: true
+                                    }
+                                }
+                                MipoIconButton {
+                                    visible: !modelData.isEmbedded
+                                    iconName: "minus"
+                                    iconSize: 12
+                                    implicitWidth: 24
+                                    implicitHeight: 24
+                                    accessibleLabel: qsTr("关闭此窗口")
+                                    onClicked: {
+                                        if (typeof openIdeWindowManager !== "undefined" && openIdeWindowManager) {
+                                            openIdeWindowManager.requestWindowAction(String(modelData.windowId || ""), "close");
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Label {
+                        visible: (typeof openIdeWindowManager === "undefined" || !openIdeWindowManager || openIdeWindowManager.windows.length === 0)
+                        text: qsTr("当前暂无已注册的 OpenIDE 窗口")
+                        color: themeManager.colors.muted
+                        font.pixelSize: 12
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.topMargin: 8
+                        Layout.bottomMargin: 8
                     }
                 }
             }

@@ -59,8 +59,8 @@ Dialog {
                 Label {
                     Layout.fillWidth: true
                     text: closeDialogBody.isStandalone
-                        ? (qsTr("关闭 ") + String(closeDialog.mainWindow.standaloneDisplayName || "MIPO AI") + qsTr("？"))
-                        : (localeManager.catalog["app.closeTitle"] || qsTr("关闭 MIPO AI？"))
+                        ? (qsTr("关闭 ") + String(closeDialog.mainWindow.standaloneDisplayName || "MIPO HUB") + qsTr("？"))
+                        : (localeManager.catalog["app.closeTitle"] || qsTr("关闭 MIPO HUB？"))
                     color: themeManager.colors.text
                     font.pixelSize: 18
                     font.bold: true
@@ -125,7 +125,7 @@ Dialog {
                 Layout.fillWidth: true
                 variant: closeDialogBody.canMinimize ? "danger" : "primary"
                 text: closeDialogBody.isStandalone
-                    ? (qsTr("退出 ") + String(closeDialog.mainWindow.standaloneDisplayName || "MIPO AI"))
+                    ? (qsTr("退出 ") + String(closeDialog.mainWindow.standaloneDisplayName || "MIPO HUB"))
                     : (localeManager.catalog["app.quit"] || qsTr("退出 MIPO"))
                 onClicked: {
                     if (closeDialogBody.isStandalone) {

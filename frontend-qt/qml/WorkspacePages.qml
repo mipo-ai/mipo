@@ -1016,4 +1016,14 @@ Item {
         previousPage = activePage;
         workspace.opacity = 1;
     }
+
+    function openNewOpenIdeWindow(projectPath) {
+        embeddedAppWorkspace.openNewOpenIdeWindow(projectPath || "");
+    }
+    function pickProjectForNewOpenIdeWindow() {
+        embeddedAppWorkspace.pickProjectForNewOpenIdeWindow();
+    }
+    function pickAndImportIdeaProject() {
+        embeddedAppWorkspace.pickAndImportIdeaProject();
+    }
 }

@@ -23,37 +23,37 @@ Dialog {
 
     function docTitle() {
         switch (activeDoc) {
-        case "terms": return qsTr("MIPO AI 用户服务协议");
-        case "security": return qsTr("MIPO AI 安全架构与系统权限声明");
+        case "terms": return qsTr("MIPO HUB 用户服务协议");
+        case "security": return qsTr("MIPO HUB 安全架构与系统权限声明");
         case "licenses": return qsTr("开源软件与第三方许可致谢");
-        default: return qsTr("MIPO AI 隐私政策");
+        default: return qsTr("MIPO HUB 隐私政策");
         }
     }
 
     function docBody() {
         if (activeDoc === "terms") {
-            return qsTr("更新日期：2026 年 12 月 3 日 · 适用版本：MIPO AI 桌面端（") + appVersion + qsTr("）及官方扩展服务\n\n")
+            return qsTr("更新日期：2026 年 12 月 3 日 · 适用版本：MIPO HUB 桌面端（") + appVersion + qsTr("）及官方扩展服务\n\n")
                 + qsTr("一、服务说明与接受\n")
-                + qsTr("欢迎使用 MIPO AI。MIPO AI 是一款跨平台 AI 记忆管理、多 Agent MCP 协同与模块化本地应用工作台软件。当您下载、安装、注册、登录或使用本软件时，即表示您已充分阅读、理解并同意遵守本协议。\n\n")
+                + qsTr("欢迎使用 MIPO HUB。MIPO HUB 是一款跨平台 AI 记忆管理、多 Agent MCP 协同与模块化本地应用工作台软件。当您下载、安装、注册、登录或使用本软件时，即表示您已充分阅读、理解并同意遵守本协议。\n\n")
                 + qsTr("二、账号安全与设备管理\n")
-                + qsTr("1. 您使用邮箱注册并登录 MIPO AI 账号后，可将本机设备绑定至账号以启用跨设备记忆同步与 MCP 令牌管理。\n")
+                + qsTr("1. 您使用邮箱注册并登录 MIPO HUB 账号后，可将本机设备绑定至账号以启用跨设备记忆同步与 MCP 令牌管理。\n")
                 + qsTr("2. 您应妥善保管账号密码及签发的 API/MCP 令牌，不在不可信设备上留存会话。您可随时在「设置 → 存储与同步」或「Agent 管理」中撤销任意设备的登录状态或吊销令牌。\n\n")
                 + qsTr("三、用户内容与知识产权归属\n")
-                + qsTr("1. 您在 MIPO AI 中记录的全部记忆、任务、经验、知识、技能（SKILL.md）及通过本地子应用创建的项目文件，其所有权与知识产权均完全归您本人所有。\n")
-                + qsTr("2. MIPO AI 不会将您的私人记忆或本地代码用于公开模型训练，也不会向任何第三方出售您的个人数据。\n\n")
+                + qsTr("1. 您在 MIPO HUB 中记录的全部记忆、任务、经验、知识、技能（SKILL.md）及通过本地子应用创建的项目文件，其所有权与知识产权均完全归您本人所有。\n")
+                + qsTr("2. MIPO HUB 不会将您的私人记忆或本地代码用于公开模型训练，也不会向任何第三方出售您的个人数据。\n\n")
                 + qsTr("四、合规使用规范\n")
                 + qsTr("1. 使用内置浏览器、终端、远控、压测、抓包、openIDE 或云端算力工坊（含算力 API 共享网关）等功能时，您应确保仅对本人拥有合法授权的目标系统、账号与网络环境进行操作，不得用于未授权渗透、拒绝服务攻击或违反适用法律法规的用途。\n")
                 + qsTr("2. 第三方子应用（.mipoapp）由其对应发布者独立负责，请在安装前核对清单权限声明。\n\n")
                 + qsTr("五、软件更新与服务变更\n")
-                + qsTr("为持续提升安全性与稳定性，MIPO AI 提供经 SHA-256 完整性校验的官方热更新与子应用增量更新。您可以在「设置 → 软件更新」中自主控制更新时机。\n\n")
+                + qsTr("为持续提升安全性与稳定性，MIPO HUB 提供经 SHA-256 完整性校验的官方热更新与子应用增量更新。您可以在「设置 → 软件更新」中自主控制更新时机。\n\n")
                 + qsTr("六、免责声明与责任限制\n")
-                + qsTr("本软件按「现状」提供。对于因第三方云服务（如外部 AI 模型接口、Google Colab 算力配额波动）、不可抗力或用户本地硬件故障导致的间接损失，MIPO AI 在法律允许的最大范围内不承担连带责任。建议定期使用内置数据导出功能保留本地备份。\n\n")
+                + qsTr("本软件按「现状」提供。对于因第三方云服务（如外部 AI 模型接口、Google Colab 算力配额波动）、不可抗力或用户本地硬件故障导致的间接损失，MIPO HUB 在法律允许的最大范围内不承担连带责任。建议定期使用内置数据导出功能保留本地备份。\n\n")
                 + qsTr("七、协议更新与联系我们\n")
                 + qsTr("当服务或法律要求发生变更时，我们会在软件内与官方渠道同步更新本协议。如有疑问，请通过「设置 → 问题反馈」联系我们。");
         }
         if (activeDoc === "security") {
             return qsTr("更新日期：2026 年 12 月 3 日 · 安全透明披露\n\n")
-                + qsTr("MIPO AI 遵循「最小权限、本地优先、显式授权、可审计可中止」四项安全原则：\n\n")
+                + qsTr("MIPO HUB 遵循「最小权限、本地优先、显式授权、可审计可中止」四项安全原则：\n\n")
                 + qsTr("1. 本地加密与凭据保护\n")
                 + qsTr("   • 本地记忆库采用 SQLCipher 全库加密结合 XChaCha20-Poly1305 应用层认证加密保存。\n")
                 + qsTr("   • 会话凭据优先存储于操作系统原生钥匙串（macOS Keychain / Windows Credential Manager / Linux Secret Service），本机设备私钥永不上传服务器。\n\n")
@@ -69,7 +69,7 @@ Dialog {
                 + qsTr("   • 所有官方桌面安装包、热更新补丁及 MAPS v3 子应用（.mipoapp）均包含 checksums.json 与 SHA-256 完整性校验，校验失败自动中止安装。");
         }
         if (activeDoc === "licenses") {
-            return qsTr("MIPO AI 桌面端（") + appVersion + qsTr("）由以下优秀开源项目与标准组件协同构建，谨向所有开源社区贡献者致谢：\n\n")
+            return qsTr("MIPO HUB 桌面端（") + appVersion + qsTr("）由以下优秀开源项目与标准组件协同构建，谨向所有开源社区贡献者致谢：\n\n")
                 + "• Qt 6 Framework (QtCore, QtGui, QtQuick, QtQuickControls2, QtNetwork, QtWidgets, QtWebView)\n"
                 + qsTr("  许可协议：LGPL-3.0 / GPL-3.0 · https://www.qt.io/\n\n")
                 + qsTr("• Rust & 核心生态库（mipo-ai-host 安全主机）\n")
@@ -83,8 +83,8 @@ Dialog {
                 + qsTr("完整许可证文本与第三方版权声明随安装包及开源文档提供；如对许可合规有任何反馈，请通过「设置 → 问题反馈」联系我们。");
         }
         // Default: Privacy Policy
-        return qsTr("更新日期：2026 年 12 月 3 日 · MIPO AI 隐私与数据安全承诺\n\n")
-            + qsTr("我们高度重视您的隐私与数据主权。本隐私政策清晰说明 MIPO AI 收集哪些信息、如何使用和保护这些信息，以及您对自身数据拥有的完整控制权。\n\n")
+        return qsTr("更新日期：2026 年 12 月 3 日 · MIPO HUB 隐私与数据安全承诺\n\n")
+            + qsTr("我们高度重视您的隐私与数据主权。本隐私政策清晰说明 MIPO HUB 收集哪些信息、如何使用和保护这些信息，以及您对自身数据拥有的完整控制权。\n\n")
             + qsTr("一、我们如何处理记忆与同步数据\n")
             + qsTr("1. 本地优先与强加密存储：您的记忆、任务、经验与技能默认保存在本机，采用 SQLCipher 全库加密与 XChaCha20-Poly1305 应用层认证加密保护，本机主密钥与设备私钥绝不上传。\n")
             + qsTr("2. 云端同步透明说明：当您登录并开启云端同步时，同步数据通过 TLS 加密传输至可信 MIPO 服务器，用于跨设备同步、全文检索及本机离线/锁定时为授权 Agent 提供记忆回退。请知悉：云端同步属于可信服务器托管同步，而非零知识端到端加密存储。\n")
@@ -133,7 +133,7 @@ Dialog {
                 Layout.fillWidth: true
                 spacing: 1
                 Label { text: dlg.docTitle(); color: themeManager.colors.text; font.pixelSize: 16; font.bold: true }
-                Label { text: qsTr("MIPO AI 正规软件合规与透明度文档"); color: themeManager.colors.muted; font.pixelSize: 11 }
+                Label { text: qsTr("MIPO HUB 正规软件合规与透明度文档"); color: themeManager.colors.muted; font.pixelSize: 11 }
             }
             MipoButton { text: "×"; flat: true; implicitWidth: 32; implicitHeight: 32; leftPadding: 0; rightPadding: 0; onClicked: dlg.close() }
         }
@@ -191,7 +191,7 @@ Dialog {
             Layout.fillWidth: true
             spacing: 8
             Label {
-                text: qsTr("以上条款同样适用于 MIPO AI 官方桌面端与内置子应用")
+                text: qsTr("以上条款同样适用于 MIPO HUB 官方桌面端与内置子应用")
                 color: themeManager.colors.faint
                 font.pixelSize: 11
             }

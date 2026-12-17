@@ -26,7 +26,7 @@
     "pt-BR": "Estúdio emulador móvel multiplataforma para Android, HarmonyOS e iOS com controles avançados de mouse e teclado (rolagem, pinça, mapeamento visual, gravador, sincronização multi-instância, arrastar e instalar) e automação MCP AI",
     "ru": "Кроссплатформенная студия мобильных эмуляторов Android, HarmonyOS и iOS с удобным управлением мышью и клавиатурой (прокрутка, щипок, визуальный маппинг, запись макросов, мультисинхронизация, перетаскивание) и автоматизацией MCP AI"
   },
-  "version": "1.0.4",
+  "version": "1.0.5",
   "author": {
     "name": "MIPO Official"
   },

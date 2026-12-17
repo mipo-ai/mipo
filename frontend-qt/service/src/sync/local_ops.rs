@@ -454,35 +454,27 @@ pub fn local_memory_get(
         .cloned())
 }
 
-/// Offline full-text filter over decrypted local vault memory records.
+/// Offline full-text FTS5 BM25 search over decrypted local vault memory records.
+/// Decryption stays purely in RAM (never writes plaintext SQLite files to disk) and
+/// delegates ranking to `BasicMemoryProvider`'s shared in-memory FTS5 BM25 scorer.
 pub fn local_memory_search(
     vault: &SharedVault,
     account_id: &str,
     query: &str,
     limit: usize,
 ) -> Result<Vec<Value>, VaultError> {
-    let needle = query.trim().to_ascii_lowercase();
+    let cap = limit.clamp(1, 200);
     let all = local_memory_list_arc(vault, account_id, false)?;
-    let matches: Vec<Value> = all
-        .iter()
-        .filter(|rec| {
-            if needle.is_empty() {
-                return true;
-            }
-            let hay = format!(
-                "{} {} {} {}",
-                rec.get("title").and_then(Value::as_str).unwrap_or(""),
-                rec.get("summary").and_then(Value::as_str).unwrap_or(""),
-                rec.get("body").and_then(Value::as_str).unwrap_or(""),
-                rec.get("project").and_then(Value::as_str).unwrap_or(""),
-            )
-            .to_ascii_lowercase();
-            hay.contains(&needle)
-        })
-        .take(limit.clamp(1, 200))
-        .cloned()
-        .collect();
-    Ok(matches)
+    if query.trim().is_empty() {
+        return Ok(all.iter().take(cap).cloned().collect());
+    }
+    Ok(crate::memory_intelligence::basic::search_and_rank_values(
+        &all,
+        query,
+        "",
+        &[],
+        cap,
+    ))
 }
 
 /// Write any non-memory synced entity (`skills`, `agent_config`,

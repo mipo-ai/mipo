@@ -1,7 +1,7 @@
 import QtQuick 6.8
 
 /// Single-process multi-window host for standalone MIPO openIDE.
-/// Runs under OpenIDE's own OS app identity & icon (separate from MIPO AI main app)
+/// Runs under OpenIDE's own OS app identity & icon (separate from MIPO HUB main app)
 /// and owns all peer native OpenIdeWindow top-level windows inside one process.
 QtObject {
     id: host

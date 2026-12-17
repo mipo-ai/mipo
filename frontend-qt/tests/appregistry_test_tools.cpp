@@ -521,6 +521,30 @@ void AppRegistryTest::officialCatalogIncludesGComputeAndBinaryHelpers()
     const QVariantMap loaded = reg.readFileAsBase64(binPath);
     QVERIFY(loaded.value(QStringLiteral("ok")).toBool());
     QCOMPARE(QByteArray::fromBase64(loaded.value(QStringLiteral("base64")).toByteArray()), payload);
+
+    const QVariantList catalog = reg.listOfficialCatalogApps();
+    bool hasDevStack = false;
+    bool hasOpenStore = false;
+    bool hasStreamTv = false;
+    for (const QVariant &entry : catalog) {
+        const QString cid = entry.toMap().value(QStringLiteral("id")).toString();
+        if (cid == QStringLiteral("mipo.devstack")) hasDevStack = true;
+        else if (cid == QStringLiteral("mipo.openstore")) hasOpenStore = true;
+        else if (cid == QStringLiteral("mipo.streamtv")) hasStreamTv = true;
+    }
+    QVERIFY2(hasDevStack, "Official catalog missing mipo.devstack");
+    QVERIFY2(hasOpenStore, "Official catalog missing mipo.openstore");
+    QVERIFY2(hasStreamTv, "Official catalog missing mipo.streamtv");
+
+    for (const QString &appId : {QStringLiteral("mipo.devstack"),
+                                  QStringLiteral("mipo.openstore"),
+                                  QStringLiteral("mipo.streamtv")}) {
+        const QVariantMap inst = reg.installOfficialApp(appId);
+        QVERIFY2(inst.value(QStringLiteral("ok")).toBool(), qPrintable(appId + QLatin1Char(' ') + inst.value(QStringLiteral("message")).toString()));
+        const QString url = inst.value(QStringLiteral("app")).toMap().value(QStringLiteral("entryUrl")).toString();
+        QVERIFY2(url.startsWith(QStringLiteral("file://")) && url.endsWith(QStringLiteral("/main.qml")), qPrintable(url));
+        QVERIFY(reg.uninstallApp(appId, true).value(QStringLiteral("ok")).toBool());
+    }
 }
 
 void AppRegistryTest::appGuardControllerDetectsReadersHardensAclAndAudits()
@@ -1195,7 +1219,7 @@ void AppRegistryTest::openIdeWindowManagerAndLoopbackBridge()
 
 void AppRegistryTest::openIdeIndependentIdentityAndSingleInstanceMultiWindowIpc()
 {
-    // 1. OpenIDE must have completely independent OS app identities from MIPO AI main app across Win/macOS/Linux
+    // 1. OpenIDE must have completely independent OS app identities from MIPO HUB main app across Win/macOS/Linux
 #ifndef MIPO_APP_IDENTIFIER
 #  define MIPO_APP_IDENTIFIER "dev.mipo.core"
 #endif

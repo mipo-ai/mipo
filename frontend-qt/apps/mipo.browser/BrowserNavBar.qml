@@ -122,7 +122,7 @@ Rectangle {
                         id: engMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: navBar.browser.cycleSearchEngine()
                     }
-                    ToolTip.visible: engMa.hovered; ToolTip.text: qsTr("切换搜索引擎（当前: ") + navBar.curEngine.name + "）"
+                    ToolTip.visible: engMa.containsMouse; ToolTip.text: qsTr("切换搜索引擎（当前: ") + navBar.curEngine.name + "）"
                 }
 
                 TextField {
@@ -195,7 +195,7 @@ Rectangle {
                         id: bmStarMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: navBar.browser.toggleBookmarkCurrent()
                     }
-                    ToolTip.visible: bmStarMa.hovered; ToolTip.text: bmStarBtn.starred ? qsTr("取消收藏 (⌘D)") : qsTr("收藏此页 (⌘D)")
+                    ToolTip.visible: bmStarMa.containsMouse; ToolTip.text: bmStarBtn.starred ? qsTr("取消收藏 (⌘D)") : qsTr("收藏此页 (⌘D)")
                 }
             }
 

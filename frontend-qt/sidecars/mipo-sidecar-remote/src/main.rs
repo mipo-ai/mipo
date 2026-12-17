@@ -183,20 +183,20 @@ fn mac_permission_message_for_major(
     };
     let path = mac_settings_path_for_major(major, &key);
     if key == "automation" {
-        return format!("当前目标电脑为 {ver_tag}：请在「{path}」中允许 MIPO AI 控制 System Events 及目标应用");
+        return format!("当前目标电脑为 {ver_tag}：请在「{path}」中允许 MIPO HUB 控制 System Events 及目标应用");
     }
     if key == "screen" {
-        return format!("当前目标电脑为 {ver_tag}：请在「{path}」中允许 MIPO AI 获取桌面画面");
+        return format!("当前目标电脑为 {ver_tag}：请在「{path}」中允许 MIPO HUB 获取桌面画面");
     }
     let adhoc_hint = if adhoc_signed {
-        "（检测到本机 MIPO AI 为更新后的临时签名版本：若系统列表里开关看似已打开但内核仍返回未授权，请先选中 MIPO AI 点击「-」移除旧条目后再重新「+」添加，或关闭开关后重新开启）"
+        "（检测到本机 MIPO HUB 为更新后的临时签名版本：若系统列表里开关看似已打开但内核仍返回未授权，请先选中 MIPO HUB 点击「-」移除旧条目后再重新「+」添加，或关闭开关后重新开启）"
     } else {
         ""
     };
     if major >= 27 {
-        format!("当前目标电脑为 {ver_tag}（新系统已将原“辅助功能”合并更名）：请在「{path}」中允许 MIPO AI 控制窗口{adhoc_hint}")
+        format!("当前目标电脑为 {ver_tag}（新系统已将原“辅助功能”合并更名）：请在「{path}」中允许 MIPO HUB 控制窗口{adhoc_hint}")
     } else {
-        format!("当前目标电脑为 {ver_tag}：请在「{path}」中允许 MIPO AI 控制窗口{adhoc_hint}")
+        format!("当前目标电脑为 {ver_tag}：请在「{path}」中允许 MIPO HUB 控制窗口{adhoc_hint}")
     }
 }
 
@@ -479,11 +479,11 @@ impl RemoteSidecar {
                 let ax_now = platform::mac_os_info().ax_granted;
                 let msg = if opened {
                     format!(
-                        "已为当前系统 ({}) 打开「{}」，请在列表中勾选允许 MIPO AI",
+                        "已为当前系统 ({}) 打开「{}」，请在列表中勾选允许 MIPO HUB",
                         os_info.version, path
                     )
                 } else {
-                    format!("无法直接拉起系统设置，请手动前往「{path}」授权 MIPO AI")
+                    format!("无法直接拉起系统设置，请手动前往「{path}」授权 MIPO HUB")
                 };
                 return json!({
                     "ok": opened,

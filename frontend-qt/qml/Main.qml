@@ -32,7 +32,7 @@ ApplicationWindow {
         if (window.activeApp === "embedded" && embeddedName.length > 0) {
             return embeddedName + " · MIPO";
         }
-        return localeManager.catalog["app.title"] || qsTr("MIPO AI · 自动化平台");
+        return localeManager.catalog["app.title"] || qsTr("MIPO HUB · 自动化平台");
     }
     flags: Qt.FramelessWindowHint | Qt.Window
     color: themeManager.colors.canvas
@@ -44,7 +44,7 @@ ApplicationWindow {
     property bool standaloneMinimizedInTray: false
     readonly property string standaloneDisplayName: (activeEmbeddedApp && activeEmbeddedApp.name)
         ? String(activeEmbeddedApp.name)
-        : (standaloneAppId || "MIPO AI")
+        : (standaloneAppId || "MIPO HUB")
     readonly property string standaloneRawIconPath: typeof mipoStandaloneIconPath === "string" ? mipoStandaloneIconPath : ""
     readonly property string standaloneTrayIconUrl: {
         var raw = String(standaloneRawIconPath || "").trim();
@@ -527,10 +527,10 @@ ApplicationWindow {
             windowController.setDockIconVisible(false);
         }
         if (showHint === true && !window.isMacPlatform && (trayIcon.available || window.isWindowsPlatform)) {
-            var trayTitle = window.standaloneMode ? window.standaloneDisplayName : "MIPO AI";
+            var trayTitle = window.standaloneMode ? window.standaloneDisplayName : "MIPO HUB";
             var trayBody = window.standaloneMode
                 ? (window.standaloneDisplayName + qsTr(" 已缩小到系统托盘，点击托盘图标可随时打开。"))
-                : (localeManager.catalog["app.minimizedToTrayToast"] || qsTr("MIPO AI 已缩小到系统托盘，点击托盘图标可随时打开。"));
+                : (localeManager.catalog["app.minimizedToTrayToast"] || qsTr("MIPO HUB 已缩小到系统托盘，点击托盘图标可随时打开。"));
             trayIcon.showMessage(trayTitle, trayBody);
         }
     }
@@ -712,7 +712,7 @@ ApplicationWindow {
         if (window.isMacPlatform) {
             windowController.setMacTrayIcon(
                 !window.exitApproved,
-                trFn("app.title", "MIPO AI"),
+                trFn("app.title", "MIPO HUB"),
                 trFn("tray.open", qsTr("打开 MIPO")),
                 trFn("tray.quit", qsTr("退出 MIPO"))
             );
@@ -1215,7 +1215,7 @@ ApplicationWindow {
     function launchStandaloneApp(appData) { MainActions.launchStandaloneApp(window, mainCtx(), appData); }
     function launchMainPlatform() {
         var res = appRegistry.launchMainPlatform(true);
-        if (!res || res.ok !== true) notify((res && res.message) ? res.message : qsTr("无法打开 MIPO AI 主应用"));
+        if (!res || res.ok !== true) notify((res && res.message) ? res.message : qsTr("无法打开 MIPO HUB 主应用"));
     }
     function createStandaloneShortcut(appData) { MainHelpers.createStandaloneShortcut(window, appRegistry, appData); }
     function toggleDefaultAppFromLauncher(appData) {
@@ -1354,7 +1354,15 @@ ApplicationWindow {
     }
     function loadAgents() { callTool("center.agents"); callTool("center.mcp_connections"); if (signedIn) call("memory.tokens", {}); }
     function loadTranslation(page, force) { MainSession.loadTranslation(window, mainCtx(), page, force); }
-    function loadReviews() { callTool("memory.review", {action: "list"}); loadTranslation(0, true); }
+    function loadReviews() {
+        callTool("memory.review", {action: "list"});
+        loadTranslation(0, true);
+        call("memory.intel.capabilities", {});
+        call("memory.intel.dashboard", {});
+        call("memory.intel.proposals", {});
+        call("memory.intel.snapshots", {});
+        call("memory.intel.recall.history", { limit: 20 });
+    }
     function loadDay() {
         callTool("center.day", {from: new Date(new Date().setHours(0, 0, 0, 0)).getTime(), to: new Date(new Date().setHours(24, 0, 0, 0)).getTime()});
         callTool("center.active_days", {from: new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime(), to: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).getTime(), offset_minutes: -new Date().getTimezoneOffset()});
@@ -1442,7 +1450,7 @@ ApplicationWindow {
         if (!deviceId) { call("account.status", {}); }
     }
     function closeBindEmailPage() { identityPageOpen = false; identityEntry.mode = "signIn"; identityEntry.clearSecrets(); identityEntry.noticeText = ""; errorText = ""; }
-    function signIn(emailValue, passwordValue) { busy = true; errorText = ""; call("account.sign_in", {email: emailValue, password: passwordValue, auth_method: "password", device_name: deviceName || "MIPO AI"}); }
+    function signIn(emailValue, passwordValue) { busy = true; errorText = ""; call("account.sign_in", {email: emailValue, password: passwordValue, auth_method: "password", device_name: deviceName || "MIPO HUB"}); }
     function createLocalAccount(displayNameValue, emailValue, passwordValue) {
         busy = true;
         errorText = "";
@@ -1517,12 +1525,17 @@ ApplicationWindow {
             if (window.standaloneMode && window.standaloneAppId.length > 0) {
                 window.syncActiveEmbeddedAppMetadata(window.standaloneAppId);
                 window.syncStandaloneMinimizePolicy();
+            } else {
+                window.reconcileEmbeddedAppState();
             }
         }
     }
     Connections {
         target: localeManager
-        function onLanguageChanged() { window.syncTrayMenu(); }
+        function onLanguageChanged() {
+            window.reconcileEmbeddedAppState();
+            window.syncTrayMenu();
+        }
     }
     Connections {
         target: themeManager
@@ -1669,6 +1682,9 @@ ApplicationWindow {
                 else if (Date.now() - accountMenu.lastClosedAt > 300) window.accountMenuOpen = true;
             }
             onPopupOpening: { window.notificationsOpen = false; window.accountMenuOpen = false; updateAvatarToast.dismiss(); }
+            onOpenIdeNewWindowRequested: workspacePages.openNewOpenIdeWindow("")
+            onOpenIdePickProjectWindowRequested: workspacePages.pickProjectForNewOpenIdeWindow()
+            onOpenIdeIdeaImportRequested: workspacePages.pickAndImportIdeaProject()
             onOperationCompleted: function(message) { window.notify(message); }
         }
 
@@ -1849,7 +1865,14 @@ ApplicationWindow {
             onSaveRequested: function(payload) { window.saveMemoryPayload(payload); }
             onClosed: { window.memoryTranslationMode = false; window.memoryDuplicateCandidates = []; window.errorText = ""; }
         }
-        MemoryHistoryDialog { id: historyDialog; entries: window.selectedHistory; onClosed: historyDialog.loading = false }
+        MemoryHistoryDialog {
+            id: historyDialog
+            entries: window.selectedHistory
+            onRevertSnapshotRequested: function(snapshotId) {
+                if (snapshotId) window.call("memory.intel.snapshot.revert", { snapshotId: snapshotId });
+            }
+            onClosed: historyDialog.loading = false
+        }
         TaskEditor {
             id: taskEditor; errorText: window.errorText
             onBeginRequested: function(payload) { window.beginTaskPayload(payload); }
@@ -2439,12 +2462,12 @@ ApplicationWindow {
                 : "qrc:/qt/qml/MipoAi/assets/mipo-logo.png")
         tooltip: window.standaloneMode
             ? window.standaloneDisplayName
-            : (localeManager.catalog["app.title"] || "MIPO AI")
+            : (localeManager.catalog["app.title"] || "MIPO HUB")
         menu: Platform.Menu {
             id: trayMenu
             onAboutToShow: window.refreshTodayTraySummary(false)
-            Platform.MenuItem { text: window.standaloneMode ? (qsTr("打开 ") + window.standaloneDisplayName) : (localeManager.catalog["tray.open"] || qsTr("打开 MIPO AI")); onTriggered: window.restoreFromTray() }
-            Platform.MenuItem { text: window.standaloneMode ? (qsTr("退出 ") + window.standaloneDisplayName) : (localeManager.catalog["tray.quit"] || qsTr("退出 MIPO AI")); onTriggered: window.exitApplication() }
+            Platform.MenuItem { text: window.standaloneMode ? (qsTr("打开 ") + window.standaloneDisplayName) : (localeManager.catalog["tray.open"] || qsTr("打开 MIPO HUB")); onTriggered: window.restoreFromTray() }
+            Platform.MenuItem { text: window.standaloneMode ? (qsTr("退出 ") + window.standaloneDisplayName) : (localeManager.catalog["tray.quit"] || qsTr("退出 MIPO HUB")); onTriggered: window.exitApplication() }
         }
         onActivated: function(reason) { if (reason === Platform.SystemTrayIcon.Trigger || reason === Platform.SystemTrayIcon.DoubleClick) window.restoreFromTray(); }
     }

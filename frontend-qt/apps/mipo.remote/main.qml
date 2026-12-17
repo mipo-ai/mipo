@@ -1152,7 +1152,7 @@ Rectangle {
             remoteDesktopConnected = false;
             disconnectRemoteStream();
             statusError = true;
-            statusBanner = qsTr("目标设备当前离线，请在该电脑打开并登录 MIPO AI 后点击「刷新设备」");
+            statusBanner = qsTr("目标设备当前离线，请在该电脑打开并登录 MIPO HUB 后点击「刷新设备」");
             remoteOutputFeed = qsTr("// 目标设备离线，无法建立远程连接");
             return;
         }

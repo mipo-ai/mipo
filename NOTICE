@@ -1,9 +1,11 @@
-MIPO Open Core
+MIPO HUB (Open Core)
 Copyright 2026 chao Tian
 
 This product includes software individually developed by chao Tian.
 
-This Open Core distribution is licensed under the Apache License, Version 2.0.
-Commercial add-ons (official closed-source sub-apps, official cloud sync backend,
-official marketplace, remote access service, and admin console) remain proprietary
-software owned by chao Tian and are distributed separately.
+This Open Core distribution (including the desktop platform, local encrypted
+memory vault, local MCP gateway, 17 official sub-apps, and 14 Rust sidecars)
+is licensed under the Apache License, Version 2.0.
+Commercial add-ons (MIPO Memory Intelligence Pro engine, official cloud sync
+backend, official marketplace services, remote relay service, and admin console)
+remain proprietary software owned by chao Tian and are distributed separately.

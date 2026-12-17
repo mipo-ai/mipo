@@ -103,7 +103,7 @@ pub(crate) fn save_universal_entity(
     save_local_entity(vault, target_acct, entity_type, entity_id, deleted, payload)
 }
 
-fn load_universal_entity(
+pub(crate) fn load_universal_entity(
     vault: &SharedVault,
     account_id: &str,
     entity_type: &str,
@@ -126,7 +126,7 @@ fn load_universal_entity(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn persist_universal_memory_write(
+pub(crate) fn persist_universal_memory_write(
     vault: &SharedVault,
     server: &str,
     account_id: &str,
@@ -2067,11 +2067,16 @@ pub fn execute_local_memory_tool(
                 .filter(|s| !s.is_empty())
                 .ok_or_else(|| EngineError::new("INVALID_INPUT", "id is required"))?;
             match local_memory_get(vault, account_id, id).map_err(to_engine_error)? {
-                Some(rec) => Ok(Some(json!({
-                    "record": rec,
-                    "history": [],
-                    "source": "local",
-                }))),
+                Some(rec) => {
+                    let history = crate::memory_intelligence::governance::history_entries_for_record(
+                        vault, account_id, id,
+                    );
+                    Ok(Some(json!({
+                        "record": rec,
+                        "history": history,
+                        "source": "local",
+                    })))
+                }
                 None if !allow_unhydrated_read => Ok(None),
                 None => Err(EngineError::new("NOT_FOUND", "Memory record not found in local vault")),
             }
@@ -2154,30 +2159,143 @@ pub fn execute_local_memory_tool(
                 .and_then(Value::as_u64)
                 .unwrap_or(default_top_k)
                 .clamp(1, max_top_k) as usize;
-            let matches = local_memory_search(vault, account_id, query, 200).map_err(to_engine_error)?;
-            let mut filtered = filter_records_refs(&matches, args, None);
-            if let Some(anchors) = args.get("anchors").and_then(Value::as_array) {
-                let needles: Vec<String> = anchors
+            let anchors_vec: Vec<String> = args
+                .get("anchors")
+                .and_then(Value::as_array)
+                .map(|arr| {
+                    arr.iter()
+                        .filter_map(Value::as_str)
+                        .map(|s| s.trim().to_owned())
+                        .filter(|s| !s.is_empty())
+                        .collect()
+                })
+                .unwrap_or_default();
+            let req_project = args.get("project").and_then(Value::as_str).unwrap_or("").trim();
+            let req_task_kind = args.get("task_kind").and_then(Value::as_str).unwrap_or("").trim();
+            let mut matches = local_memory_search(vault, account_id, query, 200).map_err(to_engine_error)?;
+            // Mirror backend `recall.rs` fallback: supplement by project/task_kind/anchors
+            // when pure text query alone has fewer than `top_k * 2` candidates.
+            if matches.len() < top_k * 2
+                && (!req_project.is_empty() || !req_task_kind.is_empty() || !anchors_vec.is_empty())
+                && let Ok(all) = local_memory_list_arc(vault, account_id, false)
+            {
+                let mut seen: std::collections::HashSet<String> = matches
                     .iter()
-                    .filter_map(Value::as_str)
-                    .map(|s| s.to_ascii_lowercase())
+                    .filter_map(|r| r.get("id").and_then(Value::as_str).map(ToOwned::to_owned))
                     .collect();
-                if !needles.is_empty() {
-                    filtered.sort_by_key(|rec| {
-                        let hay = rec.to_string().to_ascii_lowercase();
-                        let hits = needles.iter().filter(|n| hay.contains(n.as_str())).count();
-                        std::cmp::Reverse(hits)
-                    });
+                for rec in all.iter() {
+                    if matches.len() >= 200 {
+                        break;
+                    }
+                    let id = rec.get("id").and_then(Value::as_str).unwrap_or("");
+                    if id.is_empty() || seen.contains(id) {
+                        continue;
+                    }
+                    let proj = rec.get("project").and_then(Value::as_str).unwrap_or("");
+                    let tkind = rec.get("task_kind").and_then(Value::as_str).unwrap_or("");
+                    let proj_hit = !req_project.is_empty() && (proj == req_project || proj.is_empty() || proj == "global");
+                    let kind_hit = !req_task_kind.is_empty() && tkind == req_task_kind;
+                    let anc_hit = !anchors_vec.is_empty()
+                        && rec
+                            .get("anchors")
+                            .and_then(Value::as_array)
+                            .is_some_and(|arr| {
+                                arr.iter().filter_map(Value::as_str).any(|a| {
+                                    anchors_vec.iter().any(|want| want.eq_ignore_ascii_case(a))
+                                })
+                            });
+                    if proj_hit || kind_hit || anc_hit {
+                        seen.insert(id.to_owned());
+                        matches.push(rec.clone());
+                    }
                 }
             }
+            let filtered = filter_records_refs(&matches, args, None);
+            let candidates: Vec<crate::memory_intelligence::protocol::MemorySlice> = filtered
+                .iter()
+                .map(|rec| crate::memory_intelligence::protocol::MemorySlice::from_record(rec, 2000))
+                .collect();
+            let token_budget = args
+                .get("token_budget")
+                .or_else(|| args.get("tokenBudget"))
+                .and_then(Value::as_u64)
+                .unwrap_or(0)
+                .clamp(0, 64_000) as usize;
+            let scope = crate::server_config::current_scope_id();
+            let router = crate::memory_intelligence::MemoryIntelligenceRouter::from_env(
+                &scope,
+                device_id,
+                !hydrated,
+            );
+            let t_recall = std::time::Instant::now();
+            let (ordered_refs, telemetry_opt): (Vec<&Value>, Option<Value>) = match router.rank_recall(
+                &crate::memory_intelligence::protocol::RankRecallRequest {
+                    query: query.to_owned(),
+                    project: req_project.to_owned(),
+                    task_kind: req_task_kind.to_owned(),
+                    agent: agent.to_owned(),
+                    anchors: anchors_vec,
+                    top_k,
+                    token_budget,
+                    candidates,
+                },
+            ) {
+                Ok((ranked_res, meta)) => {
+                    let latency_ms = t_recall.elapsed().as_secs_f64() * 1000.0;
+                    let by_id: HashMap<&str, &Value> = filtered
+                        .iter()
+                        .filter_map(|rec| rec.get("id").and_then(Value::as_str).map(|id| (id, *rec)))
+                        .collect();
+                    let mut out = Vec::with_capacity(ranked_res.ranked.len().min(top_k));
+                    let mut top_preview = Vec::new();
+                    for item in &ranked_res.ranked {
+                        if let Some(rec) = by_id.get(item.memory_id.as_str()) {
+                            out.push(*rec);
+                            if top_preview.len() < 5 {
+                                top_preview.push(json!({
+                                    "memory_id": item.memory_id,
+                                    "title": rec.get("title").and_then(Value::as_str).unwrap_or(""),
+                                    "score": item.score,
+                                    "confidence_band": item.confidence_band,
+                                    "explanation": item.explanation,
+                                }));
+                            }
+                        }
+                    }
+                    let entry = json!({
+                        "recall_id": format!("rec_{}", &crate::store::new_uuid()[..12]),
+                        "timestamp": now_ms(),
+                        "query": query,
+                        "project": req_project,
+                        "agent": agent,
+                        "provider_id": meta.provider_id,
+                        "tier": meta.tier,
+                        "result_count": out.len(),
+                        "filtered_count": ranked_res.filtered_out.len(),
+                        "total_tokens": ranked_res.total_tokens,
+                        "budget_truncated": ranked_res.budget_truncated,
+                        "latency_ms": latency_ms,
+                        "top_results": top_preview,
+                    });
+                    if out.is_empty() && !filtered.is_empty() {
+                        (filtered.into_iter().take(top_k).collect(), Some(entry))
+                    } else {
+                        (out, Some(entry))
+                    }
+                }
+                Err(_) => (filtered.into_iter().take(top_k).collect(), None),
+            };
+            if let Some(telem) = telemetry_opt {
+                crate::memory_intelligence::record_recall_telemetry(vault, account_id, telem);
+            }
             let page: Vec<Value> = if external_caller {
-                filtered
+                ordered_refs
                     .into_iter()
                     .take(top_k)
                     .map(|rec| compact_external_memory_record(rec, false))
                     .collect()
             } else {
-                filtered.into_iter().take(top_k).cloned().collect()
+                ordered_refs.into_iter().take(top_k).cloned().collect()
             };
             Ok(Some(json!({
                 "records": page,
@@ -2439,13 +2557,26 @@ pub fn execute_local_memory_tool(
                 Some(source_agent),
                 &sync_payload,
             )?;
-            Ok(Some(json!({
+            let scope = crate::server_config::current_scope_id();
+            let proposals_created = crate::memory_intelligence::run_save_intelligence_hooks(
+                vault,
+                &record,
+                &scope,
+                device_id,
+                !hydrated,
+                account_id,
+            );
+            let mut reply = json!({
                 "result": "created",
                 "record": record,
                 "source": "local",
                 "queued": queued["queued"],
                 "event_id": queued["event_id"],
-            })))
+            });
+            if proposals_created > 0 {
+                reply["intel_proposals_created"] = json!(proposals_created);
+            }
+            Ok(Some(reply))
         }
         "memory.update" | "memory.correct" => {
             let id = args
@@ -2558,6 +2689,33 @@ pub fn execute_local_memory_tool(
                 "queued": queued["queued"],
                 "event_id": queued["event_id"],
             })))
+        }
+        "memory.feedback" => {
+            if !hydrated {
+                return Ok(None);
+            }
+            let id = args
+                .get("memory_id")
+                .or_else(|| args.get("id"))
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .ok_or_else(|| EngineError::new("INVALID_INPUT", "memory_id is required"))?;
+            let helpful = args
+                .get("helpful")
+                .and_then(Value::as_bool)
+                .ok_or_else(|| EngineError::new("INVALID_INPUT", "helpful boolean is required"))?;
+            let note = args.get("note").and_then(Value::as_str).unwrap_or("");
+            let res = crate::memory_intelligence::record_memory_feedback_local(
+                vault,
+                server,
+                account_id,
+                device_id,
+                id,
+                helpful,
+                note,
+            )?;
+            Ok(Some(res))
         }
         "center.restore" => {
             let id = args
@@ -3416,6 +3574,54 @@ pub fn execute_local_memory_tool(
             save_local_task(vault, account_id, task_id, &task)?;
             if has_branch_fields {
                 maybe_bind_task_branch(vault, &task, &caller);
+            }
+            // Closed-loop Step 7: evaluate task outcome & reinforce/demote recalled memories locally.
+            let recalled_ids: Vec<String> = args
+                .get("recalled_memory_ids")
+                .and_then(Value::as_array)
+                .map(|arr| {
+                    arr.iter()
+                        .filter_map(Value::as_str)
+                        .map(|s| s.trim().to_owned())
+                        .filter(|s| !s.is_empty())
+                        .collect()
+                })
+                .unwrap_or_default();
+            if !recalled_ids.is_empty() {
+                let scope = crate::server_config::current_scope_id();
+                let router = crate::memory_intelligence::MemoryIntelligenceRouter::from_env(
+                    &scope,
+                    device_id,
+                    !hydrated,
+                );
+                if let Ok((eval, _)) = router.evaluate_outcome(
+                    &crate::memory_intelligence::protocol::EvaluateOutcomeRequest {
+                        task_id: task_id.to_owned(),
+                        result: if is_blocked {
+                            "blocked"
+                        } else if is_handoff {
+                            "handoff"
+                        } else {
+                            "passed"
+                        }
+                        .to_owned(),
+                        validation_summary: validation_summary.to_owned(),
+                        blocked_reason: task["blocked_reason"].as_str().map(ToOwned::to_owned),
+                        recalled_memory_ids: recalled_ids,
+                    },
+                ) {
+                    for (mid, helpful) in eval.suggested_feedback {
+                        let _ = crate::memory_intelligence::record_memory_feedback_local(
+                            vault,
+                            server,
+                            account_id,
+                            device_id,
+                            &mid,
+                            helpful,
+                            &eval.summary,
+                        );
+                    }
+                }
             }
             Ok(Some(json!({
                 "result": if is_blocked { "blocked" } else if is_handoff { "handoff" } else { "finished" },

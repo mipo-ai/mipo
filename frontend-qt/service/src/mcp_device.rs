@@ -448,7 +448,7 @@ fn run(
                                             "result": {
                                                 "content": [{
                                                     "type": "text",
-                                                    "text": "MIPO_UI_NOT_RUNNING: MIPO desktop UI is currently closed. Local AI memory, tasks, and skills remain available; open MIPO AI to operate browser or visual sub-apps."
+                                                    "text": "MIPO_UI_NOT_RUNNING: MIPO desktop UI is currently closed. Local AI memory, tasks, and skills remain available; open MIPO HUB to operate browser or visual sub-apps."
                                                 }],
                                                 "isError": true
                                             }

@@ -221,12 +221,12 @@ Item {
         var cnt = homePage.totalMemoryCount;
         var proj = homePage.projectCount;
         if (cnt > 0 && proj > 0) {
-            return String(cnt) + qsTr(" 条记忆 · ") + String(proj) + qsTr(" 项目 · SQLCipher 本地加密");
+            return String(cnt) + qsTr(" 条记忆 · ") + String(proj) + qsTr(" 个项目 · 本地加密守护");
         }
         if (cnt > 0) {
-            return String(cnt) + qsTr(" 条记忆 · SQLCipher 本地加密");
+            return String(cnt) + qsTr(" 条记忆 · 本地加密守护");
         }
-        return qsTr("SQLCipher 全库加密 · 跨 AI 共享记忆已就绪");
+        return qsTr("本地加密守护 · 跨 AI 共享记忆已就绪");
     }
 
     function allSubAppCardsModel() {
@@ -256,6 +256,13 @@ Item {
         if (id.indexOf("concat") >= 0) return {start: "#2DD4BF", end: "#0D9488"};
         if (id.indexOf("solidcraft") >= 0) return {start: "#60A5FA", end: "#3B82F6"};
         if (id.indexOf("loadtest") >= 0) return {start: "#FBBF24", end: "#D97706"};
+        if (id.indexOf("devstack") >= 0) return {start: "#2DD4BF", end: "#0D9488"};
+        if (id.indexOf("openstore") >= 0) return {start: "#818CF8", end: "#4F46E5"};
+        if (id.indexOf("streamtv") >= 0) return {start: "#FB7185", end: "#E11D48"};
+        if (id.indexOf("emulator") >= 0) return {start: "#10B981", end: "#059669"};
+        if (id.indexOf("appguard") >= 0) return {start: "#38BDF8", end: "#0284C7"};
+        if (id.indexOf("gcompute") >= 0) return {start: "#6366F1", end: "#4338CA"};
+        if (id.indexOf("sniffer") >= 0) return {start: "#F59E0B", end: "#D97706"};
         var direct = themeManager.dark ? (app && app.brandColorDark) : (app && app.brandColor);
         var base = (direct && String(direct).length > 0) ? String(direct) : themeManager.colors.accent;
         return {start: base, end: Qt.darker(base, 1.28)};
@@ -269,8 +276,11 @@ Item {
         if (id.indexOf("remote") >= 0) return "window";
         if (id.indexOf("mindmap") >= 0) return "graph";
         if (id.indexOf("design") >= 0 || id.indexOf("photo") >= 0 || id.indexOf("solidcraft") >= 0) return "cube";
-        if (id.indexOf("loadtest") >= 0 || id.indexOf("emulator") >= 0) return "bolt";
+        if (id.indexOf("loadtest") >= 0 || id.indexOf("emulator") >= 0 || id.indexOf("gcompute") >= 0) return "bolt";
         if (id.indexOf("appguard") >= 0) return "shield";
+        if (id.indexOf("devstack") >= 0) return "layers";
+        if (id.indexOf("openstore") >= 0) return "toolbox";
+        if (id.indexOf("streamtv") >= 0) return "window";
         return "toolbox";
     }
 
@@ -864,7 +874,8 @@ Item {
                             Layout.fillWidth: true
                             implicitHeight: 118
                             hovered: subCardMouse.containsMouse
-                            opacity: (subCard.modelData.installed || subCardMouse.containsMouse) ? 1.0 : 0.86
+                            accentBordered: subCardMouse.containsMouse
+                            opacity: (subCard.modelData.installed || subCardMouse.containsMouse) ? 1.0 : 0.90
 
                             function openOrInstall() {
                                 if (subCard.modelData.installed && subCard.modelData.rawApp) {
@@ -1037,11 +1048,12 @@ Item {
             ColumnLayout {
                 visible: homePage.isDockIslandLayout
                 Layout.fillWidth: true
-                spacing: 16
+                spacing: 20
 
                 // Top Dynamic Island Pill
                 MipoCard {
                     Layout.alignment: Qt.AlignHCenter
+                    Layout.topMargin: 28
                     Layout.fillWidth: true
                     Layout.maximumWidth: 820
                     implicitHeight: islandRow.implicitHeight + 18
@@ -1103,7 +1115,7 @@ Item {
                     MipoCard {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        implicitHeight: islandMemCol.implicitHeight + 32
+                        implicitHeight: Math.max(islandMemCol.implicitHeight + 36, 196)
                         elevated: true
                         hovered: islandMemMouse.containsMouse
 
@@ -1156,7 +1168,7 @@ Item {
                     MipoCard {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        implicitHeight: islandStatusCol.implicitHeight + 32
+                        implicitHeight: Math.max(islandStatusCol.implicitHeight + 36, 196)
                         elevated: true
 
                         ColumnLayout {
@@ -1191,61 +1203,6 @@ Item {
                                 spacing: 8
                                 MipoButton { implicitHeight: 28; cornerRadius: 8; text: qsTr("查看雷达"); onClicked: homePage.routeRequested("tasks.branches") }
                                 MipoButton { implicitHeight: 28; cornerRadius: 8; highlighted: true; text: qsTr("查看任务"); onClicked: homePage.routeRequested("tasks.overview") }
-                            }
-                        }
-                    }
-                }
-
-                // Compact Sub-App Launcher Grid above Dock
-                Label {
-                    text: qsTr("全部子应用（亦可在底部悬浮 Dock 快速切换）")
-                    color: themeManager.colors.muted
-                    font.pixelSize: 12
-                    font.weight: Font.Medium
-                }
-
-                GridLayout {
-                    Layout.fillWidth: true
-                    columns: homePage.width >= 1040 ? 4 : (homePage.width >= 680 ? 2 : 1)
-                    columnSpacing: 12
-                    rowSpacing: 12
-                    Repeater {
-                        model: homePage.subAppCardsModel()
-                        delegate: MipoCard {
-                            id: islandAppTile
-                            required property var modelData
-                            Layout.fillWidth: true
-                            implicitHeight: 74
-                            hovered: islandTileMouse.containsMouse
-                            MouseArea {
-                                id: islandTileMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: homePage.openSubAppCardItem(islandAppTile.modelData)
-                            }
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.margins: 12
-                                spacing: 10
-                                Rectangle {
-                                    Layout.preferredWidth: 36; Layout.preferredHeight: 36; radius: 10
-                                    gradient: Gradient { GradientStop { position: 0.0; color: islandAppTile.modelData.gradStart } GradientStop { position: 1.0; color: islandAppTile.modelData.gradEnd } }
-                                    Icon { anchors.centerIn: parent; name: homePage.cardIconName(islandAppTile.modelData.id); size: 17; color: "#FFFFFF" }
-                                }
-                                ColumnLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 2
-                                    Label { text: islandAppTile.modelData.name; color: themeManager.colors.text; font.pixelSize: 13; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
-                                    Label { text: islandAppTile.modelData.running ? qsTr("运行中") : islandAppTile.modelData.versionText; color: islandAppTile.modelData.running ? themeManager.colors.success : themeManager.colors.muted; font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true }
-                                }
-                                MipoButton {
-                                    flat: true
-                                    implicitHeight: 26
-                                    cornerRadius: 8
-                                    text: islandAppTile.modelData.installed ? qsTr("打开") : qsTr("安装")
-                                    onClicked: homePage.openSubAppCardItem(islandAppTile.modelData)
-                                }
                             }
                         }
                     }
@@ -1709,7 +1666,7 @@ Item {
             }
 
             Repeater {
-                model: homePage.installedSubApps.slice(0, 10)
+                model: homePage.installedSubApps.slice(0, 14)
                 delegate: Item {
                     id: dockTileItem
                     required property var modelData

@@ -231,7 +231,7 @@ QString systemLanguageCode()
 QVariantMap chineseCatalog()
 {
     return {
-        {"app.title", "MIPO AI"}, {"nav.memory", "AI 记忆"},
+        {"app.title", "MIPO HUB"}, {"nav.memory", "AI 记忆"},
         {"nav.tasks", "自动化任务"}, {"nav.agents", "Agent 管理"},
         {"nav.market", "应用市场"}, {"nav.skillMarket", "技能市场"}, {"nav.settings", "设置"},
         {"nav.openApps", "切换应用"}, {"nav.account", "登录与个人资料"},
@@ -240,8 +240,8 @@ QVariantMap chineseCatalog()
         {"app.closeMessage", "你可以将 MIPO 最小化到系统托盘，稍后继续使用；也可以退出应用。"},
         {"app.minimizeToTray", "最小化到托盘"}, {"app.quit", "退出 MIPO"},
         {"app.rememberCloseChoice", "记住我的选择，下次不再提示"},
-        {"app.minimizedToTrayToast", "MIPO AI 已缩小到系统托盘，点击托盘图标可随时打开。"},
-        {"app.cancel", "取消"}, {"tray.open", "打开 MIPO AI"}, {"tray.quit", "退出 MIPO AI"},
+        {"app.minimizedToTrayToast", "MIPO HUB 已缩小到系统托盘，点击托盘图标可随时打开。"},
+        {"app.cancel", "取消"}, {"tray.open", "打开 MIPO HUB"}, {"tray.quit", "退出 MIPO HUB"},
         {"update.restartNow", "立即重启并完成更新"}, {"update.restarting", "正在重启更新…"},
         {"loading.title", "正在加载…"},
         {"skills.installRequested", "已发起技能安装请求：%1"}, {"skills.search", "搜索技能..."},
@@ -278,7 +278,7 @@ QVariantMap chineseCatalog()
         {"apps.loadFailed", "无法加载应用界面"}, {"apps.createFailed", "应用组件创建失败，请查看应用日志。"},
         {"apps.reload", "重新加载"}, {"apps.backToMarket", "返回应用中心"},
         {"entry.platform", "记忆与应用平台"},
-        {"entry.headline", "开启你的 MIPO AI 工作空间"},
+        {"entry.headline", "开启你的 MIPO HUB 工作空间"},
         {"entry.description", "沉淀任务、经验与知识，让每次工作都转化为可检索、可复用的 AI 记忆。"},
         {"entry.welcome", "欢迎使用 MIPO"},
         {"entry.choiceHint", "选择一种方式进入 MIPO。"},
@@ -339,7 +339,7 @@ QVariantMap chineseCatalog()
         {"settings.language", "界面语言"},
         {"settings.languageHint", "记忆内容默认以英文保存；界面语言不会改写原始记忆。"},
         {"settings.autoStart", "开机自启"},
-        {"settings.autoStartHint", "登录系统时自动启动 MIPO AI（支持 macOS / Windows / Linux）。"},
+        {"settings.autoStartHint", "登录系统时自动启动 MIPO HUB（支持 macOS / Windows / Linux）。"},
         {"settings.appManagement", "应用管理"}, {"settings.defaultApp", "默认打开应用"},
         {"settings.account", "邮箱与共享连接"}, {"settings.connected", "已连接"},
         {"settings.disconnected", "未登录"}, {"settings.refresh", "刷新状态"},
@@ -370,7 +370,7 @@ QVariantMap chineseCatalog()
 QVariantMap englishCatalog()
 {
     return {
-        {"app.title", "MIPO AI"}, {"nav.memory", "AI Memory"},
+        {"app.title", "MIPO HUB"}, {"nav.memory", "AI Memory"},
         {"nav.tasks", "Automation"}, {"nav.agents", "Agents"},
         {"nav.market", "App Market"}, {"nav.skillMarket", "Skill Market"}, {"nav.settings", "Settings"},
         {"nav.openApps", "Switch App"}, {"nav.account", "Sign-in and profile"},
@@ -379,8 +379,8 @@ QVariantMap englishCatalog()
         {"app.closeMessage", "You can minimize MIPO to the system tray and keep it running, or exit the app."},
         {"app.minimizeToTray", "Minimize to tray"}, {"app.quit", "Exit MIPO"},
         {"app.rememberCloseChoice", "Remember my choice and don't ask again"},
-        {"app.minimizedToTrayToast", "MIPO AI has been minimized to the system tray. Click the tray icon to reopen it anytime."},
-        {"app.cancel", "Cancel"}, {"tray.open", "Open MIPO AI"}, {"tray.quit", "Exit MIPO AI"},
+        {"app.minimizedToTrayToast", "MIPO HUB has been minimized to the system tray. Click the tray icon to reopen it anytime."},
+        {"app.cancel", "Cancel"}, {"tray.open", "Open MIPO HUB"}, {"tray.quit", "Exit MIPO HUB"},
         {"update.restartNow", "Restart and install update"}, {"update.restarting", "Restarting to install…"},
         {"loading.title", "Loading…"},
         {"skills.installRequested", "Skill installation requested: %1"}, {"skills.search", "Search skills..."},
@@ -417,7 +417,7 @@ QVariantMap englishCatalog()
         {"apps.loadFailed", "Could not load the app interface"}, {"apps.createFailed", "Could not create the app component. See the app log."},
         {"apps.reload", "Reload"}, {"apps.backToMarket", "Back to apps"},
         {"entry.platform", "Memory and apps platform"},
-        {"entry.headline", "Set up your MIPO AI workspace"},
+        {"entry.headline", "Set up your MIPO HUB workspace"},
         {"entry.description", "Capture tasks, experience, and knowledge as searchable AI memory you can reuse in future work."},
         {"entry.welcome", "Welcome to MIPO"},
         {"entry.choiceHint", "Choose how you would like to enter MIPO."},
@@ -477,7 +477,7 @@ QVariantMap englishCatalog()
         {"settings.language", "Interface language"},
         {"settings.languageHint", "Memories are stored in English by default; the UI language does not change source memories."},
         {"settings.autoStart", "Launch at startup"},
-        {"settings.autoStartHint", "Automatically launch MIPO AI when you sign in to your system."},
+        {"settings.autoStartHint", "Automatically launch MIPO HUB when you sign in to your system."},
         {"settings.appManagement", "App management"}, {"settings.defaultApp", "Default app"},
         {"settings.account", "Account and shared connection"}, {"settings.connected", "Connected"},
         {"settings.disconnected", "Signed out"}, {"settings.refresh", "Refresh status"},
@@ -539,49 +539,49 @@ QVariantMap windowLocalePatch(const QString &language)
         {"app.closeTitle", "要關閉 MIPO 嗎？"},
         {"app.closeMessage", "您可以將 MIPO 最小化至系統匣並保持執行，或結束應用程式。"},
         {"app.minimizeToTray", "最小化至系統匣"}, {"app.quit", "結束 MIPO"},
-        {"app.cancel", "取消"}, {"tray.open", "開啟 MIPO AI"}, {"tray.quit", "結束 MIPO AI"}
+        {"app.cancel", "取消"}, {"tray.open", "開啟 MIPO HUB"}, {"tray.quit", "結束 MIPO HUB"}
     };
     if (language == QStringLiteral("ja")) return {
         {"app.closeTitle", "MIPO を終了しますか？"},
         {"app.closeMessage", "MIPO をシステムトレイに最小化して起動したままにするか、アプリを終了できます。"},
         {"app.minimizeToTray", "トレイに最小化"}, {"app.quit", "MIPO を終了"},
-        {"app.cancel", "キャンセル"}, {"tray.open", "MIPO AI を開く"}, {"tray.quit", "MIPO AI を終了"}
+        {"app.cancel", "キャンセル"}, {"tray.open", "MIPO HUB を開く"}, {"tray.quit", "MIPO HUB を終了"}
     };
     if (language == QStringLiteral("ko")) return {
         {"app.closeTitle", "MIPO를 종료할까요?"},
         {"app.closeMessage", "MIPO를 시스템 트레이로 최소화해 계속 실행하거나 앱을 종료할 수 있습니다."},
         {"app.minimizeToTray", "트레이로 최소화"}, {"app.quit", "MIPO 종료"},
-        {"app.cancel", "취소"}, {"tray.open", "MIPO AI 열기"}, {"tray.quit", "MIPO AI 종료"}
+        {"app.cancel", "취소"}, {"tray.open", "MIPO HUB 열기"}, {"tray.quit", "MIPO HUB 종료"}
     };
     if (language == QStringLiteral("fr")) return {
         {"app.closeTitle", "Fermer MIPO ?"},
         {"app.closeMessage", "Réduisez MIPO dans la zone de notification pour le laisser actif, ou quittez l’application."},
         {"app.minimizeToTray", "Réduire dans la zone de notification"}, {"app.quit", "Quitter MIPO"},
-        {"app.cancel", "Annuler"}, {"tray.open", "Ouvrir MIPO AI"}, {"tray.quit", "Quitter MIPO AI"}
+        {"app.cancel", "Annuler"}, {"tray.open", "Ouvrir MIPO HUB"}, {"tray.quit", "Quitter MIPO HUB"}
     };
     if (language == QStringLiteral("de")) return {
         {"app.closeTitle", "MIPO schließen?"},
         {"app.closeMessage", "MIPO kann im Infobereich weiterlaufen oder vollständig beendet werden."},
         {"app.minimizeToTray", "Im Infobereich minimieren"}, {"app.quit", "MIPO beenden"},
-        {"app.cancel", "Abbrechen"}, {"tray.open", "MIPO AI öffnen"}, {"tray.quit", "MIPO AI beenden"}
+        {"app.cancel", "Abbrechen"}, {"tray.open", "MIPO HUB öffnen"}, {"tray.quit", "MIPO HUB beenden"}
     };
     if (language == QStringLiteral("es")) return {
         {"app.closeTitle", "¿Cerrar MIPO?"},
         {"app.closeMessage", "Puedes minimizar MIPO a la bandeja del sistema para mantenerlo activo o salir de la aplicación."},
         {"app.minimizeToTray", "Minimizar a la bandeja"}, {"app.quit", "Salir de MIPO"},
-        {"app.cancel", "Cancelar"}, {"tray.open", "Abrir MIPO AI"}, {"tray.quit", "Salir de MIPO AI"}
+        {"app.cancel", "Cancelar"}, {"tray.open", "Abrir MIPO HUB"}, {"tray.quit", "Salir de MIPO HUB"}
     };
     if (language == QStringLiteral("pt-BR")) return {
         {"app.closeTitle", "Fechar o MIPO?"},
         {"app.closeMessage", "Minimize o MIPO para a bandeja do sistema para mantê-lo ativo ou encerre o aplicativo."},
         {"app.minimizeToTray", "Minimizar para a bandeja"}, {"app.quit", "Sair do MIPO"},
-        {"app.cancel", "Cancelar"}, {"tray.open", "Abrir o MIPO AI"}, {"tray.quit", "Sair do MIPO AI"}
+        {"app.cancel", "Cancelar"}, {"tray.open", "Abrir o MIPO HUB"}, {"tray.quit", "Sair do MIPO HUB"}
     };
     if (language == QStringLiteral("ru")) return {
         {"app.closeTitle", "Закрыть MIPO?"},
         {"app.closeMessage", "Можно свернуть MIPO в системный трей, чтобы оно продолжало работать, или завершить приложение."},
         {"app.minimizeToTray", "Свернуть в трей"}, {"app.quit", "Выйти из MIPO"},
-        {"app.cancel", "Отмена"}, {"tray.open", "Открыть MIPO AI"}, {"tray.quit", "Выйти из MIPO AI"}
+        {"app.cancel", "Отмена"}, {"tray.open", "Открыть MIPO HUB"}, {"tray.quit", "Выйти из MIPO HUB"}
     };
     return {};
 }
@@ -679,7 +679,7 @@ QVariantMap loginLocalePatch(const QString &language)
 {
     if (language == QStringLiteral("zh-TW")) return {
         {"entry.language", "介面語言"}, {"entry.systemLanguage", "跟隨系統"},
-        {"entry.platform", "記憶與應用程式平台"}, {"entry.headline", "開始使用 MIPO AI 工作空間"},
+        {"entry.platform", "記憶與應用程式平台"}, {"entry.headline", "開始使用 MIPO HUB 工作空間"},
         {"entry.description", "整理任務、經驗與知識，讓工作成果成為可搜尋、可重複使用的 AI 記憶。"},
         {"entry.welcome", "歡迎使用 MIPO"}, {"entry.bindHeadline", "將此裝置連結至電子郵件"},
         {"entry.bindDescription", "登入現有電子郵件或註冊新電子郵件，將此裝置連結至帳戶。"},
@@ -705,7 +705,7 @@ QVariantMap loginLocalePatch(const QString &language)
     };
     if (language == QStringLiteral("ja")) return {
         {"entry.language", "表示言語"}, {"entry.systemLanguage", "システムに合わせる"},
-        {"entry.platform", "メモリとアプリのプラットフォーム"}, {"entry.headline", "MIPO AI ワークスペースを始めましょう"},
+        {"entry.platform", "メモリとアプリのプラットフォーム"}, {"entry.headline", "MIPO HUB ワークスペースを始めましょう"},
         {"entry.description", "タスク、経験、知識を検索・再利用できる AI メモリとして蓄積します。"},
         {"entry.welcome", "MIPO へようこそ"}, {"entry.bindHeadline", "このデバイスをメールにリンク"},
         {"entry.bindDescription", "既存のメールでログインするか、新規登録してこのデバイスをアカウントにリンクします。"},
@@ -731,7 +731,7 @@ QVariantMap loginLocalePatch(const QString &language)
     };
     if (language == QStringLiteral("ko")) return {
         {"entry.language", "인터페이스 언어"}, {"entry.systemLanguage", "시스템 설정 사용"},
-        {"entry.platform", "메모리 및 앱 플랫폼"}, {"entry.headline", "MIPO AI 작업 공간 시작하기"},
+        {"entry.platform", "메모리 및 앱 플랫폼"}, {"entry.headline", "MIPO HUB 작업 공간 시작하기"},
         {"entry.description", "작업, 경험, 지식을 검색하고 재사용할 수 있는 AI 메모리로 저장하세요."},
         {"entry.welcome", "MIPO에 오신 것을 환영합니다"}, {"entry.bindHeadline", "이 기기를 이메일에 연결"},
         {"entry.bindDescription", "기존 이메일로 로그인하거나 새 이메일을 등록해 이 기기를 계정에 연결하세요."},
@@ -757,7 +757,7 @@ QVariantMap loginLocalePatch(const QString &language)
     };
     if (language == QStringLiteral("fr")) return {
         {"entry.language", "Langue"}, {"entry.systemLanguage", "Langue du système"},
-        {"entry.platform", "Plateforme de mémoire et d’applications"}, {"entry.headline", "Configurez votre espace MIPO AI"},
+        {"entry.platform", "Plateforme de mémoire et d’applications"}, {"entry.headline", "Configurez votre espace MIPO HUB"},
         {"entry.description", "Conservez tâches, expériences et connaissances dans une mémoire IA consultable et réutilisable."},
         {"entry.welcome", "Bienvenue sur MIPO"}, {"entry.bindHeadline", "Associer cet appareil à un e-mail"},
         {"entry.bindDescription", "Connectez-vous avec un e-mail existant ou inscrivez-en un pour associer cet appareil."},
@@ -783,7 +783,7 @@ QVariantMap loginLocalePatch(const QString &language)
     };
     if (language == QStringLiteral("de")) return {
         {"entry.language", "Sprache"}, {"entry.systemLanguage", "Systemsprache"},
-        {"entry.platform", "Plattform für Gedächtnis und Apps"}, {"entry.headline", "Richten Sie Ihren MIPO AI Arbeitsbereich ein"},
+        {"entry.platform", "Plattform für Gedächtnis und Apps"}, {"entry.headline", "Richten Sie Ihren MIPO HUB Arbeitsbereich ein"},
         {"entry.description", "Sammeln Sie Aufgaben, Erfahrungen und Wissen als durchsuchbares, wiederverwendbares KI-Gedächtnis."},
         {"entry.welcome", "Willkommen bei MIPO"}, {"entry.bindHeadline", "Dieses Gerät mit einer E-Mail verknüpfen"},
         {"entry.bindDescription", "Melden Sie sich mit einer bestehenden E-Mail an oder registrieren Sie eine, um dieses Gerät zu verknüpfen."},
@@ -809,7 +809,7 @@ QVariantMap loginLocalePatch(const QString &language)
     };
     if (language == QStringLiteral("es")) return {
         {"entry.language", "Idioma"}, {"entry.systemLanguage", "Idioma del sistema"},
-        {"entry.platform", "Plataforma de memoria y aplicaciones"}, {"entry.headline", "Configura tu espacio de trabajo MIPO AI"},
+        {"entry.platform", "Plataforma de memoria y aplicaciones"}, {"entry.headline", "Configura tu espacio de trabajo MIPO HUB"},
         {"entry.description", "Guarda tareas, experiencias y conocimientos como memoria de IA que puedes buscar y reutilizar."},
         {"entry.welcome", "Te damos la bienvenida a MIPO"}, {"entry.bindHeadline", "Vincula este dispositivo a un correo"},
         {"entry.bindDescription", "Inicia sesión con un correo existente o registra uno para vincular este dispositivo."},
@@ -835,7 +835,7 @@ QVariantMap loginLocalePatch(const QString &language)
     };
     if (language == QStringLiteral("pt-BR")) return {
         {"entry.language", "Idioma"}, {"entry.systemLanguage", "Idioma do sistema"},
-        {"entry.platform", "Plataforma de memória e aplicativos"}, {"entry.headline", "Configure seu espaço de trabalho MIPO AI"},
+        {"entry.platform", "Plataforma de memória e aplicativos"}, {"entry.headline", "Configure seu espaço de trabalho MIPO HUB"},
         {"entry.description", "Guarde tarefas, experiências e conhecimentos como memória de IA pesquisável e reutilizável."},
         {"entry.welcome", "Boas-vindas ao MIPO"}, {"entry.bindHeadline", "Vincule este dispositivo a um e-mail"},
         {"entry.bindDescription", "Entre com um e-mail existente ou cadastre um para vincular este dispositivo."},
@@ -861,7 +861,7 @@ QVariantMap loginLocalePatch(const QString &language)
     };
     if (language == QStringLiteral("ru")) return {
         {"entry.language", "Язык"}, {"entry.systemLanguage", "Язык системы"},
-        {"entry.platform", "Платформа памяти и приложений"}, {"entry.headline", "Настройте рабочее пространство MIPO AI"},
+        {"entry.platform", "Платформа памяти и приложений"}, {"entry.headline", "Настройте рабочее пространство MIPO HUB"},
         {"entry.description", "Сохраняйте задачи, опыт и знания как доступную для поиска и повторного использования память ИИ."},
         {"entry.welcome", "Добро пожаловать в MIPO"}, {"entry.bindHeadline", "Привязать это устройство к почте"},
         {"entry.bindDescription", "Войдите с существующей почтой или зарегистрируйте новую, чтобы привязать устройство."},

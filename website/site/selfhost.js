@@ -165,19 +165,19 @@
         dlLink.className = "btn btn-primary btn-sm";
         dlLink.href = downloadUrlFor(meta.id);
         dlLink.setAttribute("rel", "noopener noreferrer");
-        dlLink.textContent = t("下载无源码离线包", "Download Package");
+        dlLink.textContent = t("下载离线部署包", "Download Package");
         actions.appendChild(dlLink);
 
         const copyShaBtn = document.createElement("button");
         copyShaBtn.type = "button";
         copyShaBtn.className = "btn btn-secondary btn-sm";
-        copyShaBtn.textContent = "SHA-256";
+        copyShaBtn.textContent = t("复制校验码", "Checksum");
         copyShaBtn.title = file.sha256 || "";
         copyShaBtn.addEventListener("click", () => {
           if (navigator.clipboard && file.sha256) {
             navigator.clipboard.writeText(file.sha256);
-            copyShaBtn.textContent = t("已复制 SHA-256", "Copied");
-            setTimeout(() => { copyShaBtn.textContent = "SHA-256"; }, 1600);
+            copyShaBtn.textContent = t("已复制校验码", "Copied");
+            setTimeout(() => { copyShaBtn.textContent = t("复制校验码", "Checksum"); }, 1600);
           }
         });
         actions.appendChild(copyShaBtn);

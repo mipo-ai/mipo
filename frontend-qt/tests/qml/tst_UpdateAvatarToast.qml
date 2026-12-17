@@ -77,7 +77,7 @@ TestCase {
         verify(toast.x + toast.width <= testCase.width - 12);
         var titleLbl = findChild(toast, "avatarUpdateToastTitle");
         verify(titleLbl !== null);
-        verify(titleLbl.text.indexOf("MIPO AI") >= 0);
+        verify(titleLbl.text.indexOf("MIPO HUB") >= 0);
 
         tryCompare(toast, "open", false, 800);
         compare(dismissedCount, 1);

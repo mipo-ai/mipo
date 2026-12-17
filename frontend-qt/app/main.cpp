@@ -432,9 +432,9 @@ int main(int argc, char **argv) {
 
     // Set OS-level process app identity BEFORE creating any native windows so Windows Taskbar AUMID,
     // Linux Wayland app_id / desktopFileName, and macOS display identity strictly separate each sub-app
-    // from MIPO AI main app.
+    // from MIPO HUB main app.
     const QString initialDisplayTitle = standaloneAppId.isEmpty()
-        ? QStringLiteral("MIPO AI")
+        ? QStringLiteral("MIPO HUB")
         : StandaloneApp::shortcutDisplayTitle(
             standaloneAppId,
             StandaloneApp::sanitizedBundleSlug(standaloneAppId));
@@ -461,7 +461,7 @@ int main(int argc, char **argv) {
                         nullptr,
                         initialDisplayTitle,
                         msg.isEmpty()
-                            ? QCoreApplication::translate("Main", "当前账号未获得该付费子应用授权，请打开 MIPO AI 登录或购买后再启动。")
+                            ? QCoreApplication::translate("Main", "当前账号未获得该付费子应用授权，请打开 MIPO HUB 登录或购买后再启动。")
                             : msg);
                     return 2;
                 }

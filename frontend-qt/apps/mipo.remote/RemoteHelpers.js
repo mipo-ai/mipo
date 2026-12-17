@@ -126,7 +126,7 @@ function friendlyError(rawCode, rawMsg) {
     var code = String(rawCode || "");
     var msg = String(rawMsg || "");
     if (msg.indexOf(_tr("AI 工具仅允许操控")) >= 0 || msg.indexOf("不支持的远程操作") >= 0 || code === "UNSUPPORTED_ACTION") {
-        return _tr("目标电脑上的 MIPO AI 版本较旧，暂不支持此远程功能，请先在该电脑更新到最新版 MIPO AI");
+        return _tr("目标电脑上的 MIPO HUB 版本较旧，暂不支持此远程功能，请先在该电脑更新到最新版 MIPO HUB");
     }
     if (code === "DEVICE_OFFLINE" || msg.indexOf("offline") >= 0 || msg.indexOf("not connected") >= 0) {
         return _tr("目标电脑当前离线或未连接到中继服务，请确认目标电脑已打开并登录同一 MIPO 账号");

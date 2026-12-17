@@ -52,8 +52,8 @@ private slots:
                  QStringLiteral("This app is already up to date. Updates require a newer version number."));
         QCOMPARE(mgr.translateMessage(QString(), QStringLiteral("双向同步完成：拉取 3 条，上传 2 条")),
                  QStringLiteral("Two-way sync complete: pulled 3, pushed 2"));
-        QCOMPARE(mgr.translateMessage(QString(), QStringLiteral("发现 MIPO AI 主应用新版本 v2.0.1，点击顶部通知可一键更新")),
-                 QStringLiteral("New MIPO AI update v2.0.1 available. Click notifications to update."));
+        QCOMPARE(mgr.translateMessage(QString(), QStringLiteral("发现 MIPO HUB 主应用新版本 v2.0.1，点击顶部通知可一键更新")),
+                 QStringLiteral("New MIPO HUB update v2.0.1 available. Click notifications to update."));
 
         // 3. Japanese (ja) & Traditional Chinese (zh-TW) & other locales return localized catalog & messages
         mgr.setLanguage(QStringLiteral("ja"));

@@ -616,7 +616,10 @@ void AppRegistry::migrateLegacyAppsDirectory()
 
 void AppRegistry::reconcileOfficialApps()
 {
+    m_installedAppsCacheValid = false;
     syncInstalledOfficialApps();
+    m_installedAppsCacheValid = false;
+    emit appsChanged();
 }
 
 QVariantMap AppRegistry::sidecarConfigForApp(const QString &appId) const

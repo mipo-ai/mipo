@@ -1,6 +1,6 @@
-# Contributing to MIPO Open Core
+# Contributing to MIPO HUB Open Core
 
-Thank you for contributing to MIPO Open Core (`mipo-ai/mipo`)!
+Thank you for contributing to MIPO HUB (`mipo-ai/mipo`)!
 
 ## Contribution Guidelines
 
@@ -13,4 +13,4 @@ Thank you for contributing to MIPO Open Core (`mipo-ai/mipo`)!
 
 ## Sponsorship & Community Entitlements
 
-Maintainers periodically grant unified MIPO Pro entitlements for substantial merged PRs, technical walkthrough articles, or instructional videos via the official project channels ([https://mipo.aivora.win/buy.html](https://mipo.aivora.win/buy.html)). Open a discussion or follow the contributor submission flow in MIPO Desktop when requesting an author entitlement.
+Maintainers periodically grant unified MIPO HUB Pro entitlements for substantial merged PRs, technical walkthrough articles, or instructional videos via the official project channels ([https://mipo.aivora.win/buy.html](https://mipo.aivora.win/buy.html)). Open a discussion or follow the contributor submission flow in MIPO HUB Desktop when requesting an author entitlement.

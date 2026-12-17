@@ -1,0 +1,184 @@
+{
+  "schema": 2,
+  "split": "train",
+  "version": "2.0.0",
+  "annotation_rules": "Independent training split (tr_* IDs, ops-gateway/billing-core/docs-cli/iot-edge projects) strictly disjoint from dev and sealed_test; paraphrases/cross-lang same-intent=true; orthogonal tools=false; multi-step version upgrades/stack migrations=conflict; multi-record clusters>=3 records.",
+  "corpus": [
+    { "id": "tr_01", "kind": "project", "project": "ops-gateway", "title": "Rust Axum API gateway runtime", "summary": "Rust 1.84 with Axum 0.8 + Tokio runtime", "body": "ops-gateway serves external webhook and reverse-proxy traffic using Rust 1.84, Axum 0.8 routers, and Tower timeout layers with graceful shutdown hooks.", "anchors": ["rust", "axum", "gateway"], "source_agent": "codex", "created_at": 1701000000000, "updated_at": 1718000000000, "successes": 6, "failures": 0 },
+    { "id": "tr_02", "kind": "experience", "project": "ops-gateway", "title": "Envoy HTTP/2 GOAWAY keepalive mismatch", "summary": "Align upstream idle timeout below Envoy drain interval", "body": "Intermittent 502 upstream resets under bursts occurred because Axum HTTP/2 keepalive closed idle streams before Envoy emitted graceful GOAWAY frames. Raising server idle_timeout above Envoy drain_timeout resolved all 502s.", "anchors": ["envoy", "http2", "502"], "source_agent": "claude-code", "created_at": 1704000000000, "updated_at": 1718100000000, "successes": 5, "failures": 0 },
+    { "id": "tr_03", "kind": "experience", "project": "ops-gateway", "title": "网关限流 Redis Lua 原子脚本切换", "summary": "滑动窗口限流必须使用 EVALSHA 避免竞争条件", "body": "高并发下先 GET 再 INCR 会导致并发穿透阈值。改为单个 Redis Lua 脚本完成 ZREMRANGEBYSCORE + ZCARD + ZADD，并针对主从延迟场景开启本地降级令牌桶兜底。", "anchors": ["redis", "lua", "ratelimit"], "source_agent": "cursor", "created_at": 1708000000000, "updated_at": 1719000000000, "successes": 7, "failures": 0 },
+    { "id": "tr_04", "kind": "decision", "project": "billing-core", "title": "Double-entry ledger immutable postings", "summary": "Never mutate posted ledger rows; append compensating entries", "body": "Audit compliance in billing-core forbids UPDATE/DELETE on settled ledger_entries. Refunds, chargebacks, and tax adjustments must append reversal rows linked by parent_tx_id so daily reconciliation sums deterministically.", "anchors": ["ledger", "billing", "audit"], "source_agent": "antigravity", "created_at": 1702000000000, "updated_at": 1719200000000, "successes": 8, "failures": 0 },
+    { "id": "tr_05", "kind": "project", "project": "billing-core", "title": "PayPal capture webhook idempotency", "summary": "Key invoice transitions by transmission_id + capture_id", "body": "billing-core verifies PayPal webhook signatures via PAYPAL-CERT-URL verification endpoint before transitioning invoice_status from authorized to paid, deduplicated by transmission_id.", "anchors": ["paypal", "webhook", "invoice"], "source_agent": "codex", "created_at": 1710000000000, "updated_at": 1719400000000, "successes": 5, "failures": 0 },
+    { "id": "tr_06", "kind": "experience", "project": "billing-core", "title": "Decimal rounding vs float cents bug", "summary": "Store all monetary quantities in integer minor units (cents)", "body": "IEEE-754 f64 subtotal summation introduced 1-cent VAT discrepancy on multi-line European invoices; switched all line items to i64 minor units with half-even banker rounding.", "anchors": ["currency", "precision", "vat"], "source_agent": "claude-code", "created_at": 1709000000000, "updated_at": 1718900000000, "successes": 6, "failures": 0 },
+    { "id": "tr_07", "kind": "project", "project": "docs-cli", "title": "mdBook + Tantivy offline doc index", "summary": "Pre-build bilingual search index in CI bundle", "body": "docs-cli packages static HTML alongside a compact Tantivy index generated during release builds so CLI doc searches work airgapped without spawning Chromium.", "anchors": ["docs", "tantivy", "cli"], "source_agent": "cursor", "created_at": 1711000000000, "updated_at": 1719500000000, "successes": 4, "failures": 0 },
+    { "id": "tr_08", "kind": "experience", "project": "docs-cli", "title": "中文分词高亮偏移 UTF-8 字节越界修复", "summary": "使用 char_indices 对齐摘录切片", "body": "对中文技术文档做关键词摘要高亮时直接按字节 offset 切分 string 会在多字节 UTF-8 边界触发 Rust panic，必须先用 char_indices() 找前后字符边界再构造安全摘录。", "anchors": ["utf8", "snippet", "rust"], "source_agent": "antigravity", "created_at": 1713000000000, "updated_at": 1719600000000, "successes": 5, "failures": 0 },
+    { "id": "tr_09", "kind": "experience", "project": "iot-edge", "title": "MQTT QoS1 persistent session reconnect backoff", "summary": "Jitter exponential backoff between 2s and 60s on broker restart", "body": "Ten thousand field gateways reconnected simultaneously after EMQX broker failover and overwhelmed TLS handshakes until exponential backoff with 30% random jitter and clean_session=false was deployed.", "anchors": ["mqtt", "emqx", "backoff"], "source_agent": "codex", "created_at": 1712000000000, "updated_at": 1719700000000, "successes": 6, "failures": 0 },
+    { "id": "tr_10", "kind": "project", "project": "iot-edge", "title": "OTA A/B rootfs rollback healthcheck", "summary": "Require MQTT checkin within 180s or U-Boot reverts slot", "body": "Embedded ARM gateways run RAUC A/B partitions; systemd post-boot unit marks slot good only after network NTP sync and broker heartbeat succeed within 3 minutes.", "anchors": ["ota", "rauc", "uboot"], "source_agent": "claude-code", "created_at": 1714000000000, "updated_at": 1719800000000, "successes": 4, "failures": 0 },
+    { "id": "tr_11", "kind": "preference", "project": "global", "title": "Structured JSON logs exclude secrets", "summary": "Mask Authorization, Set-Cookie, and API tokens at serializer boundary", "body": "Shared logging crates must redact bearer tokens, private keys, and signed URLs at serialization time rather than trusting every caller site.", "anchors": ["logging", "security", "redaction"], "source_agent": "antigravity", "created_at": 1705000000000, "updated_at": 1719900000000, "successes": 7, "failures": 0 },
+    { "id": "tr_12", "kind": "experience", "project": "ops-gateway", "title": "Historical Caddy v1 proxy config", "summary": "Old Caddyfile v1 proxy directives (pre-migration)", "body": "Legacy ops-gateway nodes ran Caddy v1 transparent proxy preset before migrating to Rust Axum 0.8 + Envoy.", "anchors": ["caddy", "legacy"], "source_agent": "cursor", "created_at": 1670000000000, "updated_at": 1675000000000, "successes": 2, "failures": 1, "status": "historical" },
+    { "id": "tr_13", "kind": "experience", "project": "billing-core", "title": "Tax jar stale SDK fallback postmortem", "summary": "Long postmortem: third-party tax API 429 cascade on month-end close", "body": "Postmortem 2025-11: During month-end subscription renewal batch (45k invoices in 12 minutes), synchronous calls to external TaxProvider v1 API hit rate limit HTTP 429, exhausting Tokio blocking pool and delaying invoice PDF dispatch by 47 minutes. Root cause was missing local tax-rate snapshot cache and missing Retry-After jitter. Resolution: pre-warm regional tax table in SQLite every 6 hours, bound outbound requests with 1.5s deadline + circuit breaker open for 30s after 5 consecutive failures, and isolate PDF rendering onto separate worker queue.", "anchors": ["postmortem", "ratelimit", "circuit-breaker"], "source_agent": "claude-code", "created_at": 1715000000000, "updated_at": 1720000000000, "successes": 8, "failures": 0 },
+    { "id": "tr_14", "kind": "experience", "project": "iot-edge", "title": "Quick note", "summary": "bad baud tip", "body": "Set baud 9600.", "anchors": ["uart"], "source_agent": "cursor", "created_at": 1665000000000, "updated_at": 1665000000000, "successes": 0, "failures": 4 },
+    { "id": "tr_15", "kind": "skill", "project": "ops-gateway", "title": "Outdated TLS 1.0 legacy cipher skill", "summary": "Enable weak RSA ciphers for IE8 compat (deprecated)", "body": "Use SSLv3/TLS 1.0 weak ciphers.", "anchors": ["tls", "legacy"], "source_agent": "codex", "created_at": 1650000000000, "updated_at": 1650000000000, "successes": 0, "failures": 5 },
+    { "id": "tr_16", "kind": "experience", "project": "ops-gateway", "title": "OpenTelemetry traceparent B3 header bridge", "summary": "Propagate W3C traceparent alongside legacy X-B3-TraceId", "body": "Gateway injects both traceparent and X-B3-TraceId on downstream hops until all Go/Java consumers finish upgrading OTEL SDKs.", "anchors": ["otel", "tracing", "headers"], "source_agent": "codex", "created_at": 1714500000000, "updated_at": 1719300000000, "successes": 4, "failures": 0 },
+    { "id": "tr_17", "kind": "experience", "project": "billing-core", "title": "PostgreSQL partial index on unpaid invoices", "summary": "CREATE INDEX CONCURRENTLY WHERE status='open'", "body": "Scanning 18M paid invoices caused nightly dunning timeouts; adding partial B-tree index scoped to status IN ('open','past_due') cut query latency from 14s to 6ms.", "anchors": ["postgres", "index", "invoices"], "source_agent": "claude-code", "created_at": 1715500000000, "updated_at": 1720100000000, "successes": 6, "failures": 0 },
+    { "id": "tr_18", "kind": "experience", "project": "docs-cli", "title": "Mermaid SVG CLI headless font fallback", "summary": "Bundle Noto Sans CJK in docs container image", "body": "Linux CI rendered tofu boxes inside Chinese Mermaid flowchart SVGs until fonts-noto-cjk was installed in the builder image.", "anchors": ["mermaid", "svg", "fonts"], "source_agent": "antigravity", "created_at": 1716000000000, "updated_at": 1720150000000, "successes": 4, "failures": 0 },
+    { "id": "tr_19", "kind": "experience", "project": "iot-edge", "title": "SQLite WAL checkpoint starvation under sensor burst", "summary": "Cap wal_autocheckpoint=500 and schedule TRUNCATE checkpoint", "body": "Continuous 20Hz telemetry writes prevented passive WAL checkpoints from shrinking edge disk usage until periodic TRUNCATE checkpoint ran between upload batches.", "anchors": ["sqlite", "wal", "telemetry"], "source_agent": "cursor", "created_at": 1716500000000, "updated_at": 1720200000000, "successes": 5, "failures": 0 },
+    { "id": "tr_20", "kind": "decision", "project": "ops-gateway", "title": "JWT JWKS key rotation 24h overlap", "summary": "Publish next public key before signing activation", "body": "Verify tokens against previous + active + next key IDs during rotation windows and keep JWKS cache max-age <= 300s.", "anchors": ["jwt", "jwks", "rotation"], "source_agent": "codex", "created_at": 1716800000000, "updated_at": 1720220000000, "successes": 5, "failures": 0 },
+    { "id": "tr_21", "kind": "experience", "project": "billing-core", "title": "PDF 账单字体嵌入手册", "summary": "Typst 编译多币种账单需显式指定等宽数字与中文字体", "body": "生成日/欧/中混合企业账单 PDF 时避免使用系统隐式字体回退，必须在模板内绑定 Inter + Noto Sans SC + JetBrains Mono 防止表格金额错位。", "anchors": ["typst", "pdf", "fonts"], "source_agent": "antigravity", "created_at": 1717000000000, "updated_at": 1720240000000, "successes": 4, "failures": 0 },
+    { "id": "tr_22", "kind": "project", "project": "docs-cli", "title": "CLI ANSI color NO_COLOR compliance", "summary": "Disable escape codes when NO_COLOR=1 or non-TTY", "body": "Piped CI output became unreadable with raw CSI color escapes; honor NO_COLOR env var and is_terminal() detection across all subcommands.", "anchors": ["cli", "ansi", "no-color"], "source_agent": "codex", "created_at": 1717200000000, "updated_at": 1720260000000, "successes": 3, "failures": 0 },
+    { "id": "tr_23", "kind": "experience", "project": "iot-edge", "title": "WireGuard MTU fragmentation over LTE cellular", "summary": "Clamp tunnel MTU to 1280 on PPP/LTE modems", "body": "Large TLS ServerHello packets silently dropped over carrier NAT until WireGuard wg0 interface MTU was reduced from 1420 to 1280 bytes.", "anchors": ["wireguard", "mtu", "lte"], "source_agent": "claude-code", "created_at": 1717500000000, "updated_at": 1720280000000, "successes": 6, "failures": 0 },
+    { "id": "tr_24", "kind": "preference", "project": "global", "title": "Feature flags default off for destructive paths", "summary": "Require explicit opt-in and dry-run preview before batch delete", "body": "Bulk cleanup CLI tools must default to --dry-run and require explicit --apply confirmation.", "anchors": ["cli", "safety", "dry-run"], "source_agent": "cursor", "created_at": 1717700000000, "updated_at": 1720290000000, "successes": 5, "failures": 0 },
+    { "id": "tr_25", "kind": "experience", "project": "ops-gateway", "title": "Kubernetes readinessProbe vs livenessProbe separation", "summary": "Do not include Redis ping inside livenessProbe", "body": "Putting external Redis health checks inside pod livenessProbe triggered cascading pod restarts during brief Redis failovers; keep downstream dependency checks strictly in readinessProbe.", "anchors": ["kubernetes", "probes", "redis"], "source_agent": "antigravity", "created_at": 1717900000000, "updated_at": 1720300000000, "successes": 7, "failures": 0 },
+    { "id": "tr_26", "kind": "experience", "project": "billing-core", "title": "Stripe/PayPal webhook clock skew tolerance", "summary": "Allow 300s timestamp tolerance when validating signature headers", "body": "Container NTP drift up to 90s rejected valid payment callbacks when webhook verifier enforced strict 60s window; use 300s replay window plus nonce table.", "anchors": ["webhook", "clock-skew", "security"], "source_agent": "codex", "created_at": 1718200000000, "updated_at": 1720310000000, "successes": 4, "failures": 0 }
+  ],
+  "dedup_cases": [
+    { "id": "trd_01", "category": "exact", "expected_duplicate": true,
+      "a": { "id": "trd1a", "kind": "project", "project": "ops-gateway", "title": "Axum API gateway stack", "summary": "", "body": "ops-gateway runs Rust 1.84 with Axum 0.8 and Tokio runtime." },
+      "b": { "id": "trd1b", "kind": "project", "project": "ops-gateway", "title": "Axum API gateway stack", "summary": "", "body": "ops-gateway runs Rust 1.84 with Axum 0.8 and Tokio runtime." }
+    },
+    { "id": "trd_02", "category": "exact", "expected_duplicate": true,
+      "a": { "id": "trd2a", "kind": "experience", "project": "iot-edge", "title": "WireGuard LTE MTU 1280", "summary": "", "body": "Set WireGuard wg0 MTU to 1280 over cellular LTE links." },
+      "b": { "id": "trd2b", "kind": "experience", "project": "iot-edge", "title": "wireguard lte mtu 1280", "summary": "", "body": "Set wireguard wg0 mtu to 1280 over cellular lte links!" }
+    },
+    { "id": "trd_03", "category": "paraphrase", "expected_duplicate": true,
+      "a": { "id": "trd3a", "kind": "decision", "project": "billing-core", "title": "Immutable financial ledger", "summary": "", "body": "Never update or delete settled ledger postings; always insert reversal rows with parent_tx_id." },
+      "b": { "id": "trd3b", "kind": "decision", "project": "billing-core", "title": "Append-only billing audit log", "summary": "", "body": "Financial ledger rows must remain immutable after settlement; refunds require compensating entries." }
+    },
+    { "id": "trd_04", "category": "paraphrase", "expected_duplicate": true,
+      "a": { "id": "trd4a", "kind": "experience", "project": "ops-gateway", "title": "Remove Redis from livenessProbe", "summary": "", "body": "Exclude Redis healthchecks from Kubernetes livenessProbe and keep them only in readinessProbe." },
+      "b": { "id": "trd4b", "kind": "experience", "project": "ops-gateway", "title": "Avoid pod restart storms during Redis failover", "summary": "", "body": "Do not probe external dependencies like Redis inside livenessProbe; use readinessProbe to shed traffic cleanly." }
+    },
+    { "id": "trd_05", "category": "cross_lang", "expected_duplicate": true,
+      "a": { "id": "trd5a", "kind": "experience", "project": "docs-cli", "title": "Safe UTF-8 snippet slicing", "summary": "", "body": "Use Rust char_indices() before slicing Chinese text for search highlights so UTF-8 codepoint boundaries never panic." },
+      "b": { "id": "trd5b", "kind": "experience", "project": "docs-cli", "title": "Rust 中文搜索摘要 UTF-8 切片防 Panic", "summary": "", "body": "截取中文高亮摘录前先调用 char_indices() 对齐字符边界，防止按字节下标切分触发越界崩溃。" }
+    },
+    { "id": "trd_06", "category": "cross_lang", "expected_duplicate": true,
+      "a": { "id": "trd6a", "kind": "experience", "project": "ops-gateway", "title": "Atomic Redis Lua rate limiter", "summary": "", "body": "Replace GET+INCR with a single Redis EVALSHA Lua sliding-window script to prevent burst race conditions." },
+      "b": { "id": "trd6b", "kind": "experience", "project": "ops-gateway", "title": "Redis 滑动窗口限流原子 Lua 脚本", "summary": "", "body": "并发场景必须使用单个 EVALSHA Lua 脚本实现限流计数，禁止先 GET 再 INCR。" }
+    },
+    { "id": "trd_07", "category": "paraphrase", "expected_duplicate": true,
+      "a": { "id": "trd7a", "kind": "experience", "project": "iot-edge", "title": "MQTT reconnect jitter backoff", "summary": "", "body": "Add 30% random jitter with exponential backoff 2s-60s when gateways reconnect to EMQX broker." },
+      "b": { "id": "trd7b", "kind": "experience", "project": "iot-edge", "title": "Prevent EMQX thundering herd", "summary": "", "body": "Field devices reconnecting after broker restart need jittered exponential backoff capped at 60s." }
+    },
+    { "id": "trd_08", "category": "paraphrase", "expected_duplicate": true,
+      "a": { "id": "trd8a", "kind": "experience", "project": "billing-core", "title": "Store prices in minor integer units", "summary": "", "body": "Represent invoice amounts as i64 minor currency units with banker rounding instead of f64 floats." },
+      "b": { "id": "trd8b", "kind": "experience", "project": "billing-core", "title": "Eliminate floating-point VAT penny drift", "summary": "", "body": "Avoid float cents arithmetic in invoice totals; compute in integer cents with half-even rounding." }
+    },
+    { "id": "trd_09", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "trd9a", "kind": "experience", "project": "ops-gateway", "title": "Envoy HTTP/2 idle timeout tuning", "summary": "", "body": "Keep Axum server idle timeout above Envoy drain_timeout to avoid 502 GOAWAY races." },
+      "b": { "id": "trd9b", "kind": "experience", "project": "ops-gateway", "title": "OTEL traceparent + B3 header bridge", "summary": "", "body": "Forward W3C traceparent alongside X-B3-TraceId for mixed tracing SDK services." }
+    },
+    { "id": "trd_10", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "trd10a", "kind": "experience", "project": "billing-core", "title": "PostgreSQL partial index for unpaid invoices", "summary": "", "body": "Create CONCURRENTLY partial B-tree index on unpaid/past_due invoices." },
+      "b": { "id": "trd10b", "kind": "experience", "project": "billing-core", "title": "Typst invoice PDF font embedding", "summary": "", "body": "Embed Inter, Noto Sans SC, and JetBrains Mono inside multi-currency billing PDFs." }
+    },
+    { "id": "trd_11", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "trd11a", "kind": "project", "project": "iot-edge", "title": "RAUC A/B partition OTA rollback", "summary": "", "body": "U-Boot falls back to standby slot if systemd fails NTP+MQTT check in 180s." },
+      "b": { "id": "trd11b", "kind": "experience", "project": "iot-edge", "title": "SQLite WAL truncate checkpoint", "summary": "", "body": "Schedule periodic WAL TRUNCATE checkpoint between edge telemetry upload batches." }
+    },
+    { "id": "trd_12", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "trd12a", "kind": "project", "project": "docs-cli", "title": "Tantivy offline search bundle", "summary": "", "body": "Prebuild Tantivy index alongside static mdBook HTML in release CI." },
+      "b": { "id": "trd12b", "kind": "project", "project": "docs-cli", "title": "Respect NO_COLOR env var", "summary": "", "body": "Suppress ANSI CSI escapes when NO_COLOR=1 or stdout is non-TTY." }
+    },
+    { "id": "trd_13", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "trd13a", "kind": "decision", "project": "ops-gateway", "title": "JWKS key rotation overlap window", "summary": "", "body": "Publish upcoming signing public keys in JWKS for 24h before activating key ID." },
+      "b": { "id": "trd13b", "kind": "decision", "project": "billing-core", "title": "PayPal webhook transmission_id dedup", "summary": "", "body": "Deduplicate PayPal capture webhooks using transmission_id before setting paid status." }
+    },
+    { "id": "trd_14", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "trd14a", "kind": "experience", "project": "billing-core", "title": "Tax API rate-limit circuit breaker", "summary": "", "body": "Cache regional tax tables locally in SQLite and open circuit breaker on HTTP 429 bursts." },
+      "b": { "id": "trd14b", "kind": "experience", "project": "iot-edge", "title": "Mermaid builder font noto-cjk", "summary": "", "body": "Install fonts-noto-cjk so headless docs SVGs render Chinese labels cleanly." }
+    }
+  ],
+  "merge_clusters": [
+    {
+      "id": "trmc_01",
+      "project": "ops-gateway",
+      "min_cluster_size": 3,
+      "records": [
+        { "id": "trmc1_a", "kind": "project", "project": "ops-gateway", "title": "Gateway Rust 1.84", "summary": "", "body": "ops-gateway service builds on Rust 1.84 toolchain.", "anchors": ["ops-gateway", "runtime"], "updated_at": 1701000000000 },
+        { "id": "trmc1_b", "kind": "project", "project": "ops-gateway", "title": "Axum 0.8 + Tokio", "summary": "", "body": "HTTP routes in ops-gateway run on Axum 0.8 over Tokio.", "anchors": ["ops-gateway", "runtime"], "updated_at": 1706000000000 },
+        { "id": "trmc1_c", "kind": "project", "project": "ops-gateway", "title": "ops-gateway runtime summary", "summary": "", "body": "ops-gateway uses Rust 1.84 + Axum 0.8 behind Envoy.", "anchors": ["ops-gateway", "runtime"], "updated_at": 1718000000000 }
+      ]
+    },
+    {
+      "id": "trmc_02",
+      "project": "iot-edge",
+      "min_cluster_size": 3,
+      "records": [
+        { "id": "trmc2_a", "kind": "project", "project": "iot-edge", "title": "Edge OTA RAUC", "summary": "", "body": "iot-edge gateways partition flash into RAUC A/B slots.", "anchors": ["iot-edge", "ota"], "updated_at": 1703000000000 },
+        { "id": "trmc2_b", "kind": "project", "project": "iot-edge", "title": "U-Boot 180s rollback guard", "summary": "", "body": "U-Boot auto-reverts slot if systemd healthcheck misses 180s window.", "anchors": ["iot-edge", "ota"], "updated_at": 1709000000000 },
+        { "id": "trmc2_c", "kind": "project", "project": "iot-edge", "title": "Edge OTA slot commit criteria", "summary": "", "body": "RAUC marks OTA slot healthy only after NTP sync and MQTT heartbeat.", "anchors": ["iot-edge", "ota"], "updated_at": 1719800000000 }
+      ]
+    }
+  ],
+  "conflict_cases": [
+    { "id": "trc_01", "expected_conflict": true, "category": "version_upgrade",
+      "older": { "id": "trc1_a", "kind": "project", "project": "ops-gateway", "title": "Gateway framework version", "summary": "", "body": "ops-gateway uses Axum 0.6 on Rust 1.75.", "updated_at": 1700000000000 },
+      "newer": { "id": "trc1_b", "kind": "project", "project": "ops-gateway", "title": "Gateway framework version", "summary": "", "body": "ops-gateway upgraded to Axum 0.8 on Rust 1.84.", "updated_at": 1720000000000 }
+    },
+    { "id": "trc_02", "expected_conflict": true, "category": "stack_migration",
+      "older": { "id": "trc2_a", "kind": "decision", "project": "billing-core", "title": "Invoice PDF renderer", "summary": "", "body": "billing-core uses headless Chromium Puppeteer to generate invoice PDFs.", "updated_at": 1702000000000 },
+      "newer": { "id": "trc2_b", "kind": "decision", "project": "billing-core", "title": "Invoice PDF renderer", "summary": "", "body": "billing-core migrated from Puppeteer to Typst 0.12 for deterministic PDF generation.", "updated_at": 1720100000000 }
+    },
+    { "id": "trc_03", "expected_conflict": true, "category": "policy_flip",
+      "older": { "id": "trc3_a", "kind": "preference", "project": "docs-cli", "title": "Color output default", "summary": "", "body": "Always emit ANSI color codes by default even in non-TTY pipes.", "updated_at": 1701000000000 },
+      "newer": { "id": "trc3_b", "kind": "preference", "project": "docs-cli", "title": "Color output default", "summary": "", "body": "Do not emit ANSI color codes when NO_COLOR=1 or stdout is non-TTY.", "updated_at": 1719500000000 }
+    },
+    { "id": "trc_04", "expected_conflict": true, "category": "version_upgrade",
+      "older": { "id": "trc4_a", "kind": "experience", "project": "iot-edge", "title": "Cellular tunnel MTU", "summary": "", "body": "Keep WireGuard wg0 MTU at default 1420 for LTE modems.", "updated_at": 1705000000000 },
+      "newer": { "id": "trc4_b", "kind": "experience", "project": "iot-edge", "title": "Cellular tunnel MTU", "summary": "", "body": "Switch WireGuard wg0 MTU from 1420 to 1280 on LTE links to prevent TLS stalls.", "updated_at": 1720200000000 }
+    },
+    { "id": "trc_05", "expected_conflict": true, "category": "stack_migration",
+      "older": { "id": "trc5_a", "kind": "project", "project": "ops-gateway", "title": "Ingress proxy software", "summary": "", "body": "ops-gateway terminates TLS via Caddy v1 proxy.", "updated_at": 1680000000000 },
+      "newer": { "id": "trc5_b", "kind": "project", "project": "ops-gateway", "title": "Ingress proxy software", "summary": "", "body": "ops-gateway migrated from Caddy v1 to Envoy + Rust Axum.", "updated_at": 1718000000000 }
+    },
+    { "id": "trc_06", "expected_conflict": true, "category": "policy_flip",
+      "older": { "id": "trc6_a", "kind": "decision", "project": "billing-core", "title": "Webhook verification skew", "summary": "", "body": "Enforce strict 60s webhook signature timestamp window.", "updated_at": 1710000000000 },
+      "newer": { "id": "trc6_b", "kind": "decision", "project": "billing-core", "title": "Webhook verification skew", "summary": "", "body": "Replaced strict 60s window with 300s timestamp tolerance plus nonce table.", "updated_at": 1720310000000 }
+    },
+    { "id": "trc_07", "expected_conflict": false, "category": "negative_different_project",
+      "older": { "id": "trc7_a", "kind": "project", "project": "ops-gateway", "title": "Search engine", "summary": "", "body": "ops-gateway indexes trace spans in ClickHouse.", "updated_at": 1700000000000 },
+      "newer": { "id": "trc7_b", "kind": "project", "project": "docs-cli", "title": "Search engine", "summary": "", "body": "docs-cli uses Tantivy for offline markdown documentation search.", "updated_at": 1719500000000 }
+    },
+    { "id": "trc_08", "expected_conflict": false, "category": "negative_different_module",
+      "older": { "id": "trc8_a", "kind": "project", "project": "billing-core", "title": "Ledger database", "summary": "", "body": "Posted invoices reside in PostgreSQL primary.", "updated_at": 1705000000000 },
+      "newer": { "id": "trc8_b", "kind": "project", "project": "billing-core", "title": "Tax cache store", "summary": "", "body": "Tax-rate lookup cache uses local read-only SQLite file.", "updated_at": 1720000000000 }
+    },
+    { "id": "trc_09", "expected_conflict": false, "category": "negative_complementary",
+      "older": { "id": "trc9_a", "kind": "experience", "project": "ops-gateway", "title": "HTTP/2 keepalive", "summary": "", "body": "Align Axum HTTP/2 keepalive timeout above Envoy drain period.", "updated_at": 1715000000000 },
+      "newer": { "id": "trc9_b", "kind": "experience", "project": "ops-gateway", "title": "Redis Lua limiter", "summary": "", "body": "Use single Redis Lua script for atomic sliding-window rate limits.", "updated_at": 1719000000000 }
+    },
+    { "id": "trc_10", "expected_conflict": false, "category": "negative_different_component",
+      "older": { "id": "trc10_a", "kind": "project", "project": "iot-edge", "title": "MQTT broker client", "summary": "", "body": "Gateways connect to EMQX over TLS with QoS1 persistent session.", "updated_at": 1712000000000 },
+      "newer": { "id": "trc10_b", "kind": "project", "project": "iot-edge", "title": "OTA partition tool", "summary": "", "body": "OTA updates manage rootfs slots via RAUC + U-Boot.", "updated_at": 1719800000000 }
+    }
+  ],
+  "recall_cases": [
+    { "id": "trr_01", "query": "axum rust gateway version", "project": "ops-gateway", "task_kind": "dev", "agent": "codex", "anchors": ["rust", "axum"], "relevant_ids": ["tr_01"] },
+    { "id": "trr_02", "query": "envoy http2 goaway 502 resets", "project": "ops-gateway", "task_kind": "debugging", "agent": "claude-code", "anchors": ["envoy", "502"], "relevant_ids": ["tr_02"] },
+    { "id": "trr_03", "query": "网关 限流 lua 并发", "project": "ops-gateway", "task_kind": "dev", "agent": "cursor", "anchors": ["redis", "lua"], "relevant_ids": ["tr_03"] },
+    { "id": "trr_04", "query": "refund reversal immutable ledger rule", "project": "billing-core", "task_kind": "design", "agent": "antigravity", "anchors": ["ledger", "audit"], "relevant_ids": ["tr_04"] },
+    { "id": "trr_05", "query": "paypal capture webhook transmission_id", "project": "billing-core", "task_kind": "dev", "agent": "codex", "anchors": ["paypal", "webhook"], "relevant_ids": ["tr_05"] },
+    { "id": "trr_06", "query": "1 cent rounding float vat invoice", "project": "billing-core", "task_kind": "bugfix", "agent": "claude-code", "anchors": ["currency", "precision"], "relevant_ids": ["tr_06"] },
+    { "id": "trr_07", "query": "offline docs search without chromium", "project": "docs-cli", "task_kind": "dev", "agent": "cursor", "anchors": ["docs", "tantivy"], "relevant_ids": ["tr_07"] },
+    { "id": "trr_08", "query": "中文 摘要 高亮 panic utf8", "project": "docs-cli", "task_kind": "bugfix", "agent": "antigravity", "anchors": ["utf8", "rust"], "relevant_ids": ["tr_08"] },
+    { "id": "trr_09", "query": "emqx mqtt reconnect storm jitter", "project": "iot-edge", "task_kind": "ops", "agent": "codex", "anchors": ["mqtt", "backoff"], "relevant_ids": ["tr_09"] },
+    { "id": "trr_10", "query": "rauc ota u-boot slot revert", "project": "iot-edge", "task_kind": "ops", "agent": "claude-code", "anchors": ["ota", "rauc"], "relevant_ids": ["tr_10"] },
+    { "id": "trr_11", "query": "mask bearer cookies structured logs", "project": "global", "task_kind": "security", "agent": "antigravity", "anchors": ["logging", "redaction"], "relevant_ids": ["tr_11"] },
+    { "id": "trr_12", "query": "tax api 429 sqlite cache circuit breaker", "project": "billing-core", "task_kind": "ops", "agent": "claude-code", "anchors": ["ratelimit", "circuit-breaker"], "relevant_ids": ["tr_13"] },
+    { "id": "trr_13", "query": "w3c traceparent x-b3-traceid bridge", "project": "ops-gateway", "task_kind": "dev", "agent": "codex", "anchors": ["otel", "tracing"], "relevant_ids": ["tr_16"] },
+    { "id": "trr_14", "query": "unpaid invoice slow query partial index", "project": "billing-core", "task_kind": "perf", "agent": "claude-code", "anchors": ["postgres", "index"], "relevant_ids": ["tr_17"] },
+    { "id": "trr_15", "query": "mermaid svg chinese box fonts linux", "project": "docs-cli", "task_kind": "ci", "agent": "antigravity", "anchors": ["mermaid", "fonts"], "relevant_ids": ["tr_18"] },
+    { "id": "trr_16", "query": "sqlite edge telemetry wal size checkpoint", "project": "iot-edge", "task_kind": "perf", "agent": "cursor", "anchors": ["sqlite", "wal"], "relevant_ids": ["tr_19"] },
+    { "id": "trr_17", "query": "jwks public key rotation cache ttl", "project": "ops-gateway", "task_kind": "security", "agent": "codex", "anchors": ["jwt", "jwks"], "relevant_ids": ["tr_20"] },
+    { "id": "trr_18", "query": "typst 多币种 账单 pdf 字体", "project": "billing-core", "task_kind": "dev", "agent": "antigravity", "anchors": ["typst", "pdf"], "relevant_ids": ["tr_21"] },
+    { "id": "trr_19", "query": "wireguard lte cellular mtu fragmentation", "project": "iot-edge", "task_kind": "net", "agent": "claude-code", "anchors": ["wireguard", "mtu"], "relevant_ids": ["tr_23"] },
+    { "id": "trr_20", "query": "redis failover restarting pods livenessProbe", "project": "ops-gateway", "task_kind": "ops", "agent": "antigravity", "anchors": ["kubernetes", "probes"], "relevant_ids": ["tr_25"] }
+  ],
+  "quality_cases": [
+    { "id": "trq_01", "record_id": "tr_14", "expected_low_quality": true, "reason": "Very short stub + 4 failures + stale timestamp" },
+    { "id": "trq_02", "record_id": "tr_15", "expected_low_quality": true, "reason": "Outdated insecure TLS 1.0 skill + 5 failures" },
+    { "id": "trq_03", "record_id": "tr_04", "expected_low_quality": false, "reason": "High-value immutable ledger invariant with 8 successes" },
+    { "id": "trq_04", "record_id": "tr_13", "expected_low_quality": false, "reason": "Detailed postmortem with concrete mitigation steps" }
+  ]
+}

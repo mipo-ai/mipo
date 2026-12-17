@@ -217,7 +217,7 @@ private slots:
         }
         WindowController controller;
         controller.setMacTrayIcon(true,
-                                  QStringLiteral("MIPO AI"),
+                                  QStringLiteral("MIPO HUB"),
                                   QStringLiteral("打开 MIPO"),
                                   QStringLiteral("退出 MIPO"));
         QVERIFY(isMacStatusTrayVisible());

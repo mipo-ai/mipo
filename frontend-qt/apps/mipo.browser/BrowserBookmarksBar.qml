@@ -134,7 +134,7 @@ Rectangle {
                             }
                         }
 
-                        ToolTip.visible: bmMa.hovered
+                        ToolTip.visible: bmMa.containsMouse
                         ToolTip.text: String(bmChip.modelData.title || "") + "\n" + String(bmChip.modelData.url || "")
                     }
                 }
@@ -142,10 +142,11 @@ Rectangle {
         }
 
         Button {
+            id: addBookmarkBtn
             visible: barRoot.browser.activeTabObj() !== null && String(barRoot.browser.activeTabObj().url || "").length > 0 && !barRoot.browser.isCurrentTabBookmarked()
             implicitHeight: 24; leftPadding: 9; rightPadding: 9
             onClicked: barRoot.browser.toggleBookmarkCurrent()
-            background: Rectangle { radius: 6; color: hovered ? barRoot.browser.cAccentBg : barRoot.browser.cSurfaceAlt; border.color: barRoot.browser.cBorder }
+            background: Rectangle { radius: 6; color: addBookmarkBtn.hovered ? barRoot.browser.cAccentBg : barRoot.browser.cSurfaceAlt; border.color: barRoot.browser.cBorder }
             contentItem: Label { text: qsTr("+ 收藏当前页"); color: barRoot.browser.cAccent; font.pixelSize: 11; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
         }
     }

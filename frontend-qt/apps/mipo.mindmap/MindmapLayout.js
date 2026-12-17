@@ -11,7 +11,7 @@ function themePalette(themeKey) {
 function sampleTreeData() {
     return {
         id: "root",
-        text: _tr("MIPO AI 架构蓝图"),
+        text: _tr("MIPO HUB 架构蓝图"),
         tag: _tr("核心"),
         note: _tr("基于永久记忆 + 应用市场 + 技能市场的桌面自动化中枢"),
         collapsed: false,

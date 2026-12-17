@@ -28,9 +28,10 @@
       'ui.downloadDesktop': '下载桌面端',
       'ui.detectedBanner': '已自动识别你的设备：{platform} — 推荐直接安装下方高亮版本',
       'ui.detectedMacUnknown': '已识别你的设备为 macOS — 请根据芯片类型选择 Apple Silicon（M1–M4）或 Intel 版本',
-      'ui.detectedMobile': '当前为移动设备访问 — 请在 macOS / Windows / Linux 电脑上下载安装 MIPO 桌面端',
+      'ui.detectedMobile': '当前为移动设备访问 — 请在 macOS / Windows / Linux 电脑上下载安装 MIPO HUB 桌面端',
       'ui.detectedFallback': '选择与你电脑操作系统匹配的官方安装包进行下载',
       'ui.recommendedBadge': '推荐安装 · 当前设备',
+      'ui.qqCopied': '已复制 QQ 群号 1138175054',
       'ui.mirrorCnActive': '国内镜像线路 (Gitee)',
       'ui.mirrorGlobalActive': '海外直连线路 (GitHub)',
       'ui.mirrorSwitchCn': '切换国内线路',
@@ -50,9 +51,10 @@
       'ui.downloadDesktop': 'Download Desktop',
       'ui.detectedBanner': 'Detected your device: {platform} — highlighted installer recommended below',
       'ui.detectedMacUnknown': 'Detected macOS — choose Apple Silicon (M1–M4) or Intel based on your Mac chip',
-      'ui.detectedMobile': 'Viewing on a mobile device — download MIPO Desktop on your macOS, Windows, or Linux computer',
+      'ui.detectedMobile': 'Viewing on a mobile device — download MIPO HUB Desktop on your macOS, Windows, or Linux computer',
       'ui.detectedFallback': 'Choose the official installer matching your operating system',
       'ui.recommendedBadge': 'Recommended · Your Device',
+      'ui.qqCopied': 'Copied QQ Group 1138175054',
       'ui.mirrorCnActive': 'China Mirror (Gitee)',
       'ui.mirrorGlobalActive': 'Global Route (GitHub)',
       'ui.mirrorSwitchCn': 'Switch to China Mirror',
@@ -559,7 +561,7 @@
     var dateNodes = document.querySelectorAll('[data-release-date]');
     var dlCards = document.querySelectorAll('[data-dl-card]');
 
-    var ver = data.version ? 'v' + String(data.version).replace(/^v/, '') : 'v2.0.0';
+    var ver = data.version ? 'v' + String(data.version).replace(/^v/, '') : 'v4.4.2';
     verNodes.forEach(function (el) { el.textContent = ver; });
 
     if (data.publishedAt) {
@@ -635,13 +637,52 @@
       })
       .catch(function () {
         verNodes.forEach(function (el) {
-          if (!el.textContent.trim()) el.textContent = 'v2.0.0';
+          if (!el.textContent.trim()) el.textContent = 'v4.4.2';
         });
         dlCards.forEach(function (card) {
           var link = card.querySelector('a[data-dl-link]');
           if (link && !link.getAttribute('href')) link.href = RELEASE_FALLBACK_URL;
         });
       });
+  }
+
+  function bindCopyQq() {
+    var btns = document.querySelectorAll('[data-copy-qq]');
+    if (!btns.length) return;
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        if (btn.tagName === 'A' && btn.getAttribute('href') === '#copy-qq') {
+          e.preventDefault();
+        }
+        var qq = btn.getAttribute('data-copy-qq') || '1138175054';
+        var copyDone = function () {
+          var badge = btn.querySelector('.copy-qq-status') || btn;
+          var prev = badge.getAttribute('data-prev-text') || badge.textContent;
+          badge.setAttribute('data-prev-text', prev);
+          badge.textContent = t('ui.qqCopied');
+          btn.classList.add('is-copied');
+          setTimeout(function () {
+            badge.textContent = badge.getAttribute('data-prev-text') || prev;
+            btn.classList.remove('is-copied');
+          }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(qq).then(copyDone).catch(copyDone);
+        } else {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = qq;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (_) {}
+          copyDone();
+        }
+      });
+    });
   }
 
   function trackPageVisit() {
@@ -673,6 +714,7 @@
     }
 
     bindStageTabs();
+    bindCopyQq();
     hydrateDownloads();
     trackPageVisit();
   });

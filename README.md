@@ -2,7 +2,7 @@
 
 <img src="docs/assets/mipo-logo.png" width="96" alt="MIPO Logo" />
 
-# MIPO AI — Open Core
+# MIPO HUB — Open Core
 
 **Local-First Encrypted AI Memory, Task Orchestration, Local MCP Gateway & `.mipoapp` Desktop Runtime**
 
@@ -10,8 +10,9 @@
 
 [![Official Website](https://img.shields.io/badge/Website-Official_Home-2563eb?style=for-the-badge)](https://mipo.aivora.win)
 [![License](https://img.shields.io/badge/License-Apache--2.0-10b981?style=for-the-badge)](LICENSE)
-[![Stack](https://img.shields.io/badge/Qt_6_%2B_Rust-Native_Desktop-6366f1?style=for-the-badge)](#building-from-source)
+[![Stack](https://img.shields.io/badge/Qt_6_%2B_Rust-Native_Desktop-6366f1?style=for-the-badge)](#download-or-build-from-source)
 [![Platforms](https://img.shields.io/badge/macOS_%7C_Windows_%7C_Linux-Download-0f172a?style=for-the-badge)](https://github.com/mipo-ai/mipo/releases)
+[![QQ Group](https://img.shields.io/badge/QQ_Group-1138175054-0ea5e9?style=for-the-badge)](#official-website--community)
 
 <br />
 
@@ -23,7 +24,7 @@
 
 ## Real Desktop App Screenshots
 
-> All screenshots below are captured directly from the live Qt 6 MIPO Desktop application.
+> All screenshots below are captured directly from the live Qt 6 MIPO HUB Desktop application.
 
 ### 1. Customizable Platform Home (`Liquid Glass` Default & `Light Dynamic Island + Dock`)
 Opens onto a focused **Platform Home** showing localhost MCP Gateway status (`127.0.0.1:27645`), connected AI tools, built-in **AI Memory** with live 3D nebula preview, Git Branch Radar, Task Pulse, and 12 curated sub-apps (see hero screenshot above). Switch between **10 live dark/light themes × 7 workspace layouts** anytime in Settings (below: **Light Mode + Dynamic Island & Floating Dock**):
@@ -46,12 +47,35 @@ Inspect all connected AI tools, Memory / Control / Apps MCP channel counts, devi
   <img src="docs/assets/app-agent-mcp.png" alt="MIPO Agent and MCP Control Hub Screenshot" width="96%" />
 </p>
 
-### 4. App Market (`14 Official Sub-Apps`, 100% Free & Apache-2.0)
-**Zero 90-day trial lockouts and zero per-sub-app fees.** All 14 official sub-apps (**Browser, DevProxy Launcher, Device Emulator, Cloud GPU Workshop, Remote Desktop, AppGuard, Concat Video Editor, Design Studio, Load Test, MindMap, MIPO Terminal, Photo Editor, Sniffer, SolidCraft 3D CAD**) and 11 Rust sidecars ship under Apache-2.0:
+### 4. App Market (`17 Official Sub-Apps`, 100% Free & Apache-2.0)
+**Zero 90-day trial lockouts and zero per-sub-app fees.** All 17 official sub-apps (**Browser, DevProxy Launcher, Device Emulator, Cloud GPU Workshop, Remote Desktop, AppGuard, Concat Video Editor, Design Studio, Load Test, MindMap, MIPO Terminal, Photo Editor, Sniffer, SolidCraft 3D CAD, Full-Stack DevStack, Open Source App Store, StreamTV** plus **openIDE**) and **14 Rust sidecars** ship under Apache-2.0:
 
 <p align="center">
-  <img src="docs/assets/app-market.png" alt="MIPO App Market 2-Column Bento Screenshot" width="96%" />
+  <img src="docs/assets/app-market.png" alt="MIPO HUB App Market 2-Column Bento Screenshot" width="96%" />
 </p>
+
+#### Official Sub-Apps Open-Source Attribution & Technical References
+
+| Sub-App (`ID`) | Sidecar Binary | Open-Source References & Core Dependencies | License |
+| --- | --- | --- | --- |
+| **MIPO DevStack (`mipo.devstack`)** | `mipo-sidecar-devstack` | Inspired by **[FlyEnv](https://github.com/xpf0000/FlyEnv)**; Pure-Rust `rcgen`, `reqwest`, `flate2`/`tar`/`zip` | Apache-2.0 / MIT |
+| **MIPO OpenStore (`mipo.openstore`)** | `mipo-sidecar-openstore` | Inspired by **[Komi Store](https://github.com/komi-store/komi-store)** (renamed successor of `Github-Store`) + **[Obtainium](https://github.com/ImranR98/Obtainium)** JSON schema | Apache-2.0 |
+| **MIPO StreamTV (`mipo.streamtv`)** | `mipo-sidecar-streamtv` | Inspired by **[PandaTv](https://github.com/7788dev/PandaTv)**; `hls.js` + HTML5 Canvas danmu for user-configured M3U/TXT/TVBox sources | Apache-2.0 / MIT |
+| **openIDE (`mipo.openide`)** | `mipo-sidecar-openide` | Adapted from **[OpenIDEA](https://github.com/l0ng-ai/openidea)** (JetBrains IntelliJ Platform & `microsoft/vscode-loc`) | Apache-2.0 |
+| **Remote Desktop (`mipo.remote`)** | `mipo-sidecar-remote` | References multi-mode remote desktop & relay patterns from **[RustDesk](https://github.com/rustdesk/rustdesk)**, written cleanly with Rust `tungstenite` / `x11rb` | Apache-2.0 |
+| **Concat Video Editor (`mipo.concat`)** | `mipo-sidecar-concat` | Qt Quick timeline + sandboxed user-installed **FFmpeg** CLI | Apache-2.0 |
+| **Browser (`mipo.browser`)** | In-process | Qt WebEngine (macOS/Linux) & Microsoft Edge WebView2 SDK (Windows, BSD-3-Clause) | Apache-2.0 |
+| **Device Studio (`mipo.emulator`)** | `mipo-sidecar-emulator` | Orchestrates local Android SDK (`adb`/`emulator`), HarmonyOS HDC, and Apple `xcrun simctl` | Apache-2.0 |
+| **MIPO Terminal (`mipo.netcatty`)** | `mipo-sidecar-netcatty` | Qt Quick terminal canvas + Rust SSH2/SFTP & serial subprocess driver | Apache-2.0 |
+| **DevProxy (`mipo.devproxy`)** | `mipo-sidecar-devproxy` | System proxy probe + isolated browser/IDE process env injection | Apache-2.0 |
+| **AppGuard (`mipo.appguard`)** | `mipo-sidecar-appguard` | Local filesystem & process access compliance monitor | Apache-2.0 |
+| **Cloud GPU Workshop (`mipo.gcompute`)** | `mipo-sidecar-gcompute` | Async Rust tunnel & GPU compute workspace bridge | Apache-2.0 |
+| **Load Test (`mipo.loadtest`)** | `mipo-sidecar-loadtest` | Rust `tokio` + `reqwest` concurrent HTTP/WS load generator | Apache-2.0 |
+| **Network Sniffer (`mipo.sniffer`)** | `mipo-sidecar-sniffer` | Local HTTP/HTTPS traffic inspection & replay workbench | Apache-2.0 |
+| **SolidCraft 3D (`mipo.solidcraft`)** | `mipo-sidecar-solidcraft` | Qt Quick 3D + Rust parametric CSG solid geometry engine | Apache-2.0 |
+| **Design (`mipo.design`)** | Pure QML (no sidecar) | Native Qt Quick / Canvas vector UI & prototype studio | Apache-2.0 |
+| **MindMap (`mipo.mindmap`)** | Pure QML (no sidecar) | Native Qt Quick / Canvas outline & mind-map studio | Apache-2.0 |
+| **Photo Editor (`mipo.photo`)** | Pure QML (no sidecar) | Native Qt Quick image cropping, color filters & export tool | Apache-2.0 |
 
 ### 5. Settings — `10 Visual Themes` × `7 Home Layouts`
 Appearance themes and Platform Home layouts live in dedicated Settings panels, updating window chrome, card geometry, borders, and 3D Nebula tokens in real time:
@@ -62,19 +86,20 @@ Appearance themes and Platform Home layouts live in dedicated Settings panels, u
 
 ---
 
-## Official Website (`https://mipo.aivora.win`)
+## Official Website & Community (`https://mipo.aivora.win`)
 
-Visit **[https://mipo.aivora.win](https://mipo.aivora.win)** (10 languages supported) for platform-detected desktop installers (**macOS Apple Silicon & Intel**, **Windows x64**, **Linux x64**), MCP onboarding guides, Open Core scope guarantees (only hosted `backend/`, Admin Management console, and internal server credentials remain closed source), and sponsorship / **PR, article, or video contribution** pathways to unlock the single unified MIPO Pro License (zero per-sub-app fees).
+Visit **[https://mipo.aivora.win](https://mipo.aivora.win)** (10 languages supported) and connect via our two official community channels: **GitHub** ([`mipo-ai/mipo`](https://github.com/mipo-ai/mipo)) and **QQ Group `1138175054`**.
 
 ### Official Site Map
 
 | Page | URL | What You Can Find |
 | --- | --- | --- |
-| **Home & Downloads** | [https://mipo.aivora.win](https://mipo.aivora.win) | Product overview, live platform installers, SHA-256 checksums, and Open Core details |
-| **User Guide & MCP Setup** | [https://mipo.aivora.win/docs.html](https://mipo.aivora.win/docs.html) | Quickstart guides, MCP connection setup for 9+ AI tools, and macOS/Windows trust tips |
-| **Sponsor & Contributions** | [https://mipo.aivora.win/buy.html](https://mipo.aivora.win/buy.html) | Open Core free guarantees plus PR, article/video, and sponsorship entitlement paths |
-| **Self-Hosting Overview** | [https://mipo.aivora.win/selfhost.html](https://mipo.aivora.win/selfhost.html) | Private deployment architecture and self-hosted server overview |
-| **Privacy & Security** | [https://mipo.aivora.win/privacy.html](https://mipo.aivora.win/privacy.html) | Zero-plaintext storage model, AES-256-GCM / SQLCipher cryptography & privacy policy |
+| **Home & Downloads** | [https://mipo.aivora.win](https://mipo.aivora.win) | Product overview, platform installers, checksums, and community links |
+| **User Guide** | [https://mipo.aivora.win/guide.html](https://mipo.aivora.win/guide.html) | Step-by-step onboarding, token-saving workflows, and sub-app walkthroughs |
+| **Docs & FAQ** | [https://mipo.aivora.win/docs.html](https://mipo.aivora.win/docs.html) | MCP connection setup for 9+ AI tools and macOS/Windows trust tips |
+| **Sponsor & Entitlements** | [https://mipo.aivora.win/buy.html](https://mipo.aivora.win/buy.html) | Free local core guarantee plus sponsorship & contribution pathways |
+| **Self-Hosting Overview** | [https://mipo.aivora.win/selfhost.html](https://mipo.aivora.win/selfhost.html) | Team self-hosted deployment and offline bundle guide |
+| **Privacy & Security** | [https://mipo.aivora.win/privacy.html](https://mipo.aivora.win/privacy.html) | Local encryption model and data privacy policy |
 
 ---
 
@@ -121,9 +146,9 @@ When you switch between **Claude Code, Codex CLI, Cursor, Antigravity, WorkBuddy
 - **Unlimited Local Git & Windows WSL Branch Radar**: Scans local Git and WSL repositories with zero repo caps, tracks unmerged branches against baselines, runs conflict pre-checks, and executes one-click safe merges.
 - **Work Summary**: Summarizes multi-repo Git commits, tasks, and engineering milestones automatically.
 
-### 5. Customizable Platform Home (10 Skins × 7 Layouts), 14 Official Sub-Apps, 11 Sidecars & `.mipoapp` SDK
-- **Liquid Glass Platform Home (`v4.3.5`)**: Starts on a streamlined Platform Home highlighting **AI Memory** (with a live 3D nebula preview) and 12 top sub-apps. Customize **10 live dark/light visual skins** (Liquid Glass default, Studio Minimalist, Obsidian Precision, Swiss Hardware, Obsidian Gallery, Classic, Swiss Bauhaus, Morandi Pastel, Amber Instrument, Jade Gold) and **7 workspace layouts** (Collapsible Rail, Minimal Rail, Top Bar, Dynamic Island + Floating Dock, Gallery Tiles, Centered Command Hub, Service Console List) directly in Settings, alongside upgraded 2-column Bento Skill & App Markets.
-- **Full Sub-App & Sidecar Source Open**: All 14 built-in/official `.mipoapp` sub-apps (`mipo.*`) and all 11 Rust sidecars (`frontend-qt/sidecars/`) are included under Apache-2.0 with zero per-app fees.
+### 5. Customizable Platform Home (10 Skins × 7 Layouts), 17 Official Sub-Apps, 14 Sidecars & `.mipoapp` SDK
+- **Liquid Glass Platform Home (`v4.4.2`)**: Starts on a streamlined Platform Home highlighting **AI Memory** (with a live 3D nebula preview) and 12 top sub-apps. Customize **10 live dark/light visual skins** (Liquid Glass default, Studio Minimalist, Obsidian Precision, Swiss Hardware, Obsidian Gallery, Classic, Swiss Bauhaus, Morandi Pastel, Amber Instrument, Jade Gold) and **7 workspace layouts** (Collapsible Rail, Minimal Rail, Top Bar, Dynamic Island + Floating Dock, Gallery Tiles, Centered Command Hub, Service Console List) directly in Settings, alongside upgraded 2-column Bento Skill & App Markets.
+- **Full Sub-App & Sidecar Source Open**: All 17 built-in/official `.mipoapp` sub-apps (`mipo.*`, plus `openIDE`) and all 14 Rust sidecars (`frontend-qt/sidecars/`) are included under Apache-2.0 with zero per-app fees.
 - **Standalone & Embedded App Windows**: Installs, manages, and minimizes plugins cleanly into the system tray.
 - **5-Tier Trust & Sidecar Sandbox Security**:
   - Strict subprocess environment allowlisting (strips `AWS_*`, `GITHUB_TOKEN`, SSH keys, AI keys, and session tokens).

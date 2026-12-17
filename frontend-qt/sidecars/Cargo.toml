@@ -13,6 +13,9 @@ members = [
     "mipo-sidecar-remote",
     "mipo-sidecar-solidcraft",
     "mipo-sidecar-emulator",
+    "mipo-sidecar-devstack",
+    "mipo-sidecar-openstore",
+    "mipo-sidecar-streamtv",
 ]
 
 [workspace.package]

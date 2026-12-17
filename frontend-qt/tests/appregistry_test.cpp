@@ -460,7 +460,7 @@ void AppRegistryTest::listsAndInstallsCompiledOfficialAppsWithoutDiskQml()
     registry.setAccessContext(QStringLiteral("reader"), false);
 
     const QVariantList catalog = registry.listOfficialCatalogApps();
-    QCOMPARE(catalog.size(), 13);
+    QCOMPARE(catalog.size(), 16);
     bool hasDesign = false;
     bool hasMindmap = false;
     bool hasPhoto = false;
@@ -474,6 +474,9 @@ void AppRegistryTest::listsAndInstallsCompiledOfficialAppsWithoutDiskQml()
     bool hasGCompute = false;
     bool hasNetcatty = false;
     bool hasEmulator = false;
+    bool hasDevStack = false;
+    bool hasOpenStore = false;
+    bool hasStreamTv = false;
     QString designSha256;
     for (const QVariant &item : catalog) {
         const QVariantMap map = item.toMap();
@@ -494,10 +497,13 @@ void AppRegistryTest::listsAndInstallsCompiledOfficialAppsWithoutDiskQml()
         if (id == QStringLiteral("mipo.gcompute")) hasGCompute = true;
         if (id == QStringLiteral("mipo.netcatty")) hasNetcatty = true;
         if (id == QStringLiteral("mipo.emulator")) hasEmulator = true;
+        if (id == QStringLiteral("mipo.devstack")) hasDevStack = true;
+        if (id == QStringLiteral("mipo.openstore")) hasOpenStore = true;
+        if (id == QStringLiteral("mipo.streamtv")) hasStreamTv = true;
         QCOMPARE(map.value(QStringLiteral("official")).toBool(), true);
         QCOMPARE(map.value(QStringLiteral("runtime")).toString(), QStringLiteral("qml"));
     }
-    QVERIFY(hasDesign && hasMindmap && hasPhoto && hasSolidcraft && hasAppGuard && hasDevProxy && hasRemote && hasLoadtest && hasSniffer && hasConcat && hasGCompute && hasNetcatty && hasEmulator);
+    QVERIFY(hasDesign && hasMindmap && hasPhoto && hasSolidcraft && hasAppGuard && hasDevProxy && hasRemote && hasLoadtest && hasSniffer && hasConcat && hasGCompute && hasNetcatty && hasEmulator && hasDevStack && hasOpenStore && hasStreamTv);
     QVERIFY(!designSha256.isEmpty());
 
     QVERIFY(registry.installOfficialApp(QStringLiteral("mipo.devproxy")).value(QStringLiteral("ok")).toBool());

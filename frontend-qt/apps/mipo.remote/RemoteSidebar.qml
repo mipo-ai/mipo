@@ -82,7 +82,7 @@ Rectangle {
                         Layout.fillWidth: true
                         spacing: 1
                         Label {
-                            text: qsTr("MIPO AI 远程桌面")
+                            text: qsTr("MIPO HUB 远程桌面")
                             color: sbRoot.remote.cText
                             font.pixelSize: 13
                             font.bold: true

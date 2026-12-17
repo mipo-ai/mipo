@@ -76,8 +76,8 @@ function handleAppsMcpCall(window, ctx, relayRequestId, message) {
         if (window.aiControlStopped === true || window.aiControlPaused === true) {
             var pauseCode = window.aiControlStopped === true ? "AI_CONTROL_STOPPED" : "AI_CONTROL_PAUSED";
             var pauseMsg = pauseCode + ": " + (window.aiControlStopped === true
-                ? _tr("用户已在 MIPO AI 操作区停止 AI 操控。")
-                : _tr("用户已在 MIPO AI 操作区暂停 AI 操控。"));
+                ? _tr("用户已在 MIPO HUB 操作区停止 AI 操控。")
+                : _tr("用户已在 MIPO HUB 操作区暂停 AI 操控。"));
             _recordSubAppMcpActivity(ctx, browserToolName, "mipo.chromium", browserToolName, callerAgent, browserStartedAt, false, pauseCode, parameters.arguments, pauseMsg);
             ctx.memoryBridge.call("mcp.device.reply", {
                 id: String(relayRequestId),
@@ -161,8 +161,8 @@ function handleAppsMcpCall(window, ctx, relayRequestId, message) {
         if (window.aiControlStopped === true || window.aiControlPaused === true) {
             errCode = window.aiControlStopped === true ? "AI_CONTROL_STOPPED" : "AI_CONTROL_PAUSED";
             summaryResultText = errCode + ": " + (window.aiControlStopped === true
-                ? _tr("用户已在 MIPO AI 操作区停止 AI 操控。")
-                : _tr("用户已在 MIPO AI 操作区暂停 AI 操控。"));
+                ? _tr("用户已在 MIPO HUB 操作区停止 AI 操控。")
+                : _tr("用户已在 MIPO HUB 操作区暂停 AI 操控。"));
             reply = {jsonrpc: "2.0", id: rpcId, result: {content: [{type: "text", text: summaryResultText}], isError: true}};
         } else if (!isLocalMcpCall && !window.signedIn) {
             errCode = "MIPO_SIGNED_OUT";

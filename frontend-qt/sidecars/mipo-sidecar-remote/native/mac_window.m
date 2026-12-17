@@ -374,7 +374,7 @@ char *mipo_mac_capture_window(const char *names_json, const char *bundles_json, 
                 @"code": @"CAPTURE_UNAVAILABLE",
                 @"permissionNeeded": @YES,
                 @"permissionPane": @"screen",
-                @"detail": @"当前环境无法抓取目标画面，请在「录屏与系统录音」中允许 MIPO AI"
+                @"detail": @"当前环境无法抓取目标画面，请在「录屏与系统录音」中允许 MIPO HUB"
             });
         }
 

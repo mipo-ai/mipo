@@ -70,7 +70,7 @@ ScrollView {
                             }
 
                             Label {
-                                text: nativeScroll.page.app && nativeScroll.page.app.description ? nativeScroll.page.app.description : qsTr("已注册到 MIPO AI 的本机原生应用。")
+                                text: nativeScroll.page.app && nativeScroll.page.app.description ? nativeScroll.page.app.description : qsTr("已注册到 MIPO HUB 的本机原生应用。")
                                 color: themeManager.colors.muted; font.pixelSize: 13
                                 wrapMode: Text.WordWrap; Layout.fillWidth: true
                             }
@@ -95,7 +95,7 @@ ScrollView {
                         }
                         Item { Layout.fillWidth: true }
                         MipoButton {
-                            text: qsTr("返回 MIPO AI")
+                            text: qsTr("返回 MIPO HUB")
                             onClicked: nativeScroll.page.backRequested()
                         }
                     }

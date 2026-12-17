@@ -91,6 +91,7 @@ function reconcileEmbeddedAppState(window, appRegistry) {
         if (!retLatest || !retLatest.id || retLatest.enabled === false) {
             window.returnEmbeddedApp = null;
         } else if (retLatest.name !== window.returnEmbeddedApp.name
+            || retLatest.description !== window.returnEmbeddedApp.description
             || retLatest.version !== window.returnEmbeddedApp.version
             || retLatest.standaloneShortcutCreated !== window.returnEmbeddedApp.standaloneShortcutCreated
             || retLatest.entryUrl !== window.returnEmbeddedApp.entryUrl) {
@@ -104,6 +105,7 @@ function reconcileEmbeddedAppState(window, appRegistry) {
             if (typeof window.closeEmbeddedApp === "function") window.closeEmbeddedApp();
             else window.activeEmbeddedApp = null;
         } else if (activeLatest.name !== window.activeEmbeddedApp.name
+            || activeLatest.description !== window.activeEmbeddedApp.description
             || activeLatest.version !== window.activeEmbeddedApp.version
             || activeLatest.standaloneShortcutCreated !== window.activeEmbeddedApp.standaloneShortcutCreated
             || activeLatest.entryUrl !== window.activeEmbeddedApp.entryUrl) {

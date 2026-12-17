@@ -140,7 +140,7 @@ Rectangle {
                     color: diffStage.remote.cMuted
                     font.pixelSize: 12
                     text: diffStage.remote.gitUnsupported
-                        ? qsTr("请将目标电脑上的 MIPO AI 更新至最新版本，即可远程查看代码 Diff 并管理隔离 Worktree。")
+                        ? qsTr("请将目标电脑上的 MIPO HUB 更新至最新版本，即可远程查看代码 Diff 并管理隔离 Worktree。")
                         : qsTr("在左侧选择一个 Git 仓库作为项目目录，即可创建隔离 Worktree、审查远程代码 Diff 并一键合并。")
                 }
                 RemoteButton {

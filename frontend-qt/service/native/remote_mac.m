@@ -251,7 +251,7 @@ static NSDictionary *ax_required_error(void) {
         @"permissionNeeded": @YES,
         @"permissionPane": @"accessibility",
         @"adhocSigned": @(is_adhoc_signed_internal()),
-        @"detail": @"目标 Mac 未授予 MIPO AI「辅助功能」权限，无法模拟键鼠操作。请点击右侧「打开授权设置」在系统设置中勾选 MIPO AI（更新版本后需移除旧条目重新添加或重新开关一次）。"
+        @"detail": @"目标 Mac 未授予 MIPO HUB「辅助功能」权限，无法模拟键鼠操作。请点击右侧「打开授权设置」在系统设置中勾选 MIPO HUB（更新版本后需移除旧条目重新添加或重新开关一次）。"
     };
 }
 

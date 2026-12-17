@@ -491,6 +491,21 @@ BrandPalette appBrandPalette(const QString &appId, const QString &category)
                 QStringLiteral("#0E6B51"), QStringLiteral("#169873"), QStringLiteral("#4BE3B4"),
                 QStringLiteral("#9CF2D5")};
     }
+    if (id == QStringLiteral("mipo.devstack")) {
+        return {QStringLiteral("#0D9488"), QStringLiteral("#2DD4BF"),
+                QStringLiteral("#0F766E"), QStringLiteral("#0D9488"), QStringLiteral("#14B8A6"),
+                QStringLiteral("#99F6E4")};
+    }
+    if (id == QStringLiteral("mipo.openstore")) {
+        return {QStringLiteral("#4F46E5"), QStringLiteral("#818CF8"),
+                QStringLiteral("#3730A3"), QStringLiteral("#4F46E5"), QStringLiteral("#6366F1"),
+                QStringLiteral("#C7D2FE")};
+    }
+    if (id == QStringLiteral("mipo.streamtv")) {
+        return {QStringLiteral("#E11D48"), QStringLiteral("#F43F5E"),
+                QStringLiteral("#9F1239"), QStringLiteral("#E11D48"), QStringLiteral("#FB7185"),
+                QStringLiteral("#FECDD3")};
+    }
 
     static const BrandPalette kThirdPartyPalette[] = {
         {QStringLiteral("#3D5AF1"), QStringLiteral("#6382FF"),
@@ -557,7 +572,7 @@ QImage renderAppIcon(const QString &appId,
     //   mipo-ai.icns and other native macOS apps instead of appearing oversized.
     // - Windows: match frontend-qt/assets/mipo-ai.ico pixel geometry (256x256 full-bleed
     //   tile, 32px corner radius, zero outer margin/shadow) so sub-app icons sit at identical
-    //   size and corner curvature next to MIPO AI on Windows taskbar, desktop, and system tray.
+    //   size and corner curvature next to MIPO HUB on Windows taskbar, desktop, and system tray.
 #ifdef Q_OS_MACOS
     const QRectF tileRect(23.0, 23.0, 210.0, 210.0);
     const qreal tileRadius = 47.0;

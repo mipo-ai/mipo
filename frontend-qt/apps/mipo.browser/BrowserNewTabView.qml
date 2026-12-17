@@ -27,7 +27,7 @@ ScrollView {
 
     Item {
         width: newTabPage.availableWidth
-        implicitHeight: Math.max(newTabPage.height, ntpCol.implicitHeight + 64)
+        height: Math.max(newTabPage.height - 2, ntpCol.implicitHeight + 64)
 
         ColumnLayout {
             id: ntpCol
@@ -166,14 +166,15 @@ ScrollView {
                             background: Rectangle { radius: 7; color: newTabPage.browser.cSurfaceAlt; border.color: newTabPage.browser.cBorder }
                         }
                         Button {
+                            id: saveBmBtn
                             implicitHeight: 30; leftPadding: 12; rightPadding: 12
                             enabled: newTabPage.newBmUrl.trim().length > 0
                             onClicked: {
                                 newTabPage.browser.addBookmarkEntry(newTabPage.newBmTitle, newTabPage.newBmUrl);
                                 newTabPage.newBmTitle = ""; newTabPage.newBmUrl = ""; newTabPage.addingShortcut = false;
                             }
-                            background: Rectangle { radius: 7; color: enabled ? newTabPage.browser.cAccent : newTabPage.browser.cSurfaceAlt }
-                            contentItem: Label { text: qsTr("保存"); color: enabled ? "#ffffff" : newTabPage.browser.cMuted; font.pixelSize: 11; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                            background: Rectangle { radius: 7; color: saveBmBtn.enabled ? newTabPage.browser.cAccent : newTabPage.browser.cSurfaceAlt }
+                            contentItem: Label { text: qsTr("保存"); color: saveBmBtn.enabled ? "#ffffff" : newTabPage.browser.cMuted; font.pixelSize: 11; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                         }
                     }
                 }
@@ -223,11 +224,12 @@ ScrollView {
                 Repeater {
                     model: (newTabPage.browser.historyItems || []).slice(0, 4)
                     delegate: Button {
+                        id: histChipBtn
                         required property var modelData
                         implicitHeight: 26; leftPadding: 10; rightPadding: 10
                         Layout.maximumWidth: 150
                         onClicked: newTabPage.browser.navigateTab(newTabPage.effectiveTabId, modelData.url)
-                        background: Rectangle { radius: 7; color: hovered ? newTabPage.browser.cAccentBg : newTabPage.browser.cSurface; border.color: newTabPage.browser.cBorder }
+                        background: Rectangle { radius: 7; color: histChipBtn.hovered ? newTabPage.browser.cAccentBg : newTabPage.browser.cSurface; border.color: newTabPage.browser.cBorder }
                         contentItem: Label { text: String(modelData.title || modelData.url); color: newTabPage.browser.cText; font.pixelSize: 11; elide: Text.ElideRight }
                     }
                 }

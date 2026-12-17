@@ -9,7 +9,7 @@ set(_webview_plugins_dir "${BUNDLE_DIR}/Contents/PlugIns/webview")
 # macOS always uses the native WKWebView backend; drop the Chromium WebEngine bridge.
 file(REMOVE "${_webview_plugins_dir}/libqtwebview_webengine.dylib")
 
-# MIPO AI uses the Rust SQLCipher host for storage, never QtSql drivers
+# MIPO HUB uses the Rust SQLCipher host for storage, never QtSql drivers
 # (which also reference non-portable /usr/local, /opt/homebrew, or Postgres.app dylibs).
 file(REMOVE_RECURSE "${BUNDLE_DIR}/Contents/PlugIns/sqldrivers")
 

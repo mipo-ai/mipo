@@ -17,5 +17,5 @@ See THIRD_PARTY_LICENSES.md for the full list of bundled third-party assets and 
 
 ---
 MIPO Adaptation Notice:
-Adapted and packaged as the "openIDE" (mipo.openide) MAPS v3 native sub-application for MIPO AI Platform under the Apache License 2.0.
+Adapted and packaged as the "openIDE" (mipo.openide) MAPS v3 native sub-application for MIPO HUB Platform under the Apache License 2.0.
 Upstream project: https://github.com/l0ng-ai/openidea (v0.1.56).

@@ -102,7 +102,7 @@ fn sign_in_session(http: &reqwest::blocking::Client, server: &str, password: &st
     let resp: Value = http
         .post(format!("{server}/v1/auth/sign-in"))
         .json(&json!({
-            "email": "2422536461@qq.com",
+            "email": "admin",
             "password": password,
             "device_name": device_name,
         }))

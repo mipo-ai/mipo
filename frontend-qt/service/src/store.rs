@@ -689,7 +689,7 @@ pub fn device_name() -> String {
     let host = std::env::var("HOSTNAME")
         .or_else(|_| std::env::var("COMPUTERNAME"))
         .unwrap_or_else(|_| "computer".to_owned());
-    format!("MIPO AI on {host}").chars().take(100).collect()
+    format!("MIPO HUB on {host}").chars().take(100).collect()
 }
 
 pub fn install_id() -> String {

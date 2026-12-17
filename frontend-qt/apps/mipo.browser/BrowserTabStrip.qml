@@ -125,7 +125,7 @@ Rectangle {
                                 }
                             }
                         }
-                        ToolTip.visible: pillMouse.hovered
+                        ToolTip.visible: pillMouse.containsMouse
                         ToolTip.text: (tabPill.title || qsTr("新标签页")) + (tabPill.url ? ("\n" + tabPill.url) : "")
 
                         RowLayout {
@@ -186,7 +186,7 @@ Rectangle {
                         anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: strip.browser.createTab("", { activate: true })
                     }
-                    ToolTip.visible: addTabMouse.hovered; ToolTip.text: qsTr("新建标签页 (⌘T)")
+                    ToolTip.visible: addTabMouse.containsMouse; ToolTip.text: qsTr("新建标签页 (⌘T)")
                 }
 
                 Rectangle {
@@ -195,7 +195,7 @@ Rectangle {
                     color: reopenMa.containsMouse ? Qt.alpha(strip.browser.cText, 0.08) : "transparent"
                     Label { anchors.centerIn: parent; text: "↺"; color: strip.browser.cAccent; font.pixelSize: 14 }
                     MouseArea { id: reopenMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: strip.browser.reopenClosedTab() }
-                    ToolTip.visible: reopenMa.hovered; ToolTip.text: qsTr("恢复最近关闭的标签页 (⌘⇧T)")
+                    ToolTip.visible: reopenMa.containsMouse; ToolTip.text: qsTr("恢复最近关闭的标签页 (⌘⇧T)")
                 }
 
                 Rectangle {
@@ -203,7 +203,7 @@ Rectangle {
                     color: tabSearchMa.containsMouse ? Qt.alpha(strip.browser.cText, 0.08) : "transparent"
                     Label { anchors.centerIn: parent; text: "⌄"; color: strip.browser.cMuted; font.pixelSize: 14 }
                     MouseArea { id: tabSearchMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: strip.browser.tabSearchOpen = true }
-                    ToolTip.visible: tabSearchMa.hovered; ToolTip.text: qsTr("搜索标签页 (⌘⇧A)")
+                    ToolTip.visible: tabSearchMa.containsMouse; ToolTip.text: qsTr("搜索标签页 (⌘⇧A)")
                 }
 
                 Item {

@@ -12,6 +12,7 @@ Rectangle {
     property var entries: []
 
     signal closed()
+    signal revertSnapshotRequested(string snapshotId)
 
     visible: open
     anchors.fill: parent
@@ -178,6 +179,13 @@ Rectangle {
                                     text: dialog.formatTime(entryCard.modelData.at)
                                     color: themeManager.colors.faint
                                     font.pixelSize: 11
+                                }
+                                MipoButton {
+                                    visible: Boolean(entryCard.modelData.can_revert && entryCard.modelData.snapshot_id)
+                                    flat: true
+                                    implicitHeight: 26
+                                    text: qsTr("撤销此快照")
+                                    onClicked: dialog.revertSnapshotRequested(String(entryCard.modelData.snapshot_id || ""))
                                 }
                             }
 

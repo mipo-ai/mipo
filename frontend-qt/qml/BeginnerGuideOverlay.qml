@@ -21,8 +21,8 @@ Item {
             id: "welcome",
             targetKey: "",
             icon: "star",
-            title: qsTr("欢迎使用 MIPO AI"),
-            description: qsTr("MIPO AI 是你的本地加密 AI 记忆中枢与工具工作台。所有记忆、经验与技能默认加密保存在本机，无需登录即可直接开始使用。"),
+            title: qsTr("欢迎使用 MIPO HUB"),
+            description: qsTr("MIPO HUB 是你的本地加密 AI 记忆中枢与工具工作台。所有记忆、经验与技能默认加密保存在本机，无需登录即可直接开始使用。"),
             chips: [qsTr("本地加密优先"), qsTr("多 AI 共享记忆"), qsTr("无感自动更新")],
             actionKey: "",
             actionLabel: ""

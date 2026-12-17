@@ -256,8 +256,8 @@ impl MemoryClient {
         true
     }
 
-    pub fn current_network_state(&self) -> &'static str {
-        "local_only"
+    pub fn current_network_state(&self) -> String {
+        "local_only".to_owned()
     }
 
     fn is_software_licensed_for_scope(&self, scope: &str) -> bool {

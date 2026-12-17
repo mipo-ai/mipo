@@ -474,7 +474,7 @@ Item {
                         Layout.topMargin: 2
                         spacing: 8
                         Label {
-                            text: "MIPO AI"
+                            text: "MIPO HUB"
                             color: themeManager.colors.muted
                             font.pixelSize: 11
                             font.bold: true
@@ -1139,7 +1139,7 @@ Item {
                                     Layout.fillWidth: true
                                     spacing: 2
                                     Label { text: page.tr("settings.autoStart", "开机自启"); color: themeManager.colors.text; font.pixelSize: 14; font.weight: Font.Medium }
-                                    Label { text: page.tr("settings.autoStartHint", "登录系统时自动启动 MIPO AI（支持 macOS / Windows / Linux）"); color: themeManager.colors.muted; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                                    Label { text: page.tr("settings.autoStartHint", "登录系统时自动启动 MIPO HUB（支持 macOS / Windows / Linux）"); color: themeManager.colors.muted; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                                 }
                                 MipoSwitch {
                                     checked: typeof windowController !== "undefined" && windowController && windowController.autoStartEnabled === true

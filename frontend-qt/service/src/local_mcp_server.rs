@@ -124,7 +124,7 @@ pub fn on_desktop_detached() {
                 "result": {
                     "content": [{
                         "type": "text",
-                        "text": "MIPO_UI_NOT_RUNNING: MIPO desktop UI disconnected. Local AI memory, tasks, and skills remain fully available; reopen MIPO AI to use browser or visual sub-apps."
+                        "text": "MIPO_UI_NOT_RUNNING: MIPO desktop UI disconnected. Local AI memory, tasks, and skills remain fully available; reopen MIPO HUB to use browser or visual sub-apps."
                     }],
                     "isError": true
                 }
@@ -664,7 +664,7 @@ fn ui_not_running_reply(rpc_id: Value) -> Value {
         "result": {
             "content": [{
                 "type": "text",
-                "text": "MIPO_UI_NOT_RUNNING: MIPO desktop UI is currently closed. Local AI memory, tasks, and skills remain fully available; open MIPO AI to operate browser or visual sub-apps."
+                "text": "MIPO_UI_NOT_RUNNING: MIPO desktop UI is currently closed. Local AI memory, tasks, and skills remain fully available; open MIPO HUB to operate browser or visual sub-apps."
             }],
             "isError": true
         }
@@ -970,9 +970,9 @@ fn handle_connection(
             }
             let underscore = uses_underscore_names(&client_name);
             let instructions = if underscore {
-                "MIPO Local AI Memory MCP: Call task_begin(project,title,details,steps) FIRST before edits/reads, and apply its returned context (preferences, experiences, skills). Call skill_get(name) for matching skills before coding. Update multi-step work via task_record, use task_watch for async waits, and close via task_finish. On disconnect, ask '是否继续？'. Sub-apps (apps_invoke/browser_*) are user-requested only."
+                "MIPO HUB Local AI Memory MCP: Call task_begin(project,title,details,steps) ONCE at task start and apply returned context + memory_recall/skill_search before wide scans; call skill_get(name) for matching skills before coding. Update steps via task_record (never loop task_begin), use task_watch for async waits, and close via task_finish. Keep recurring jobs in fresh short sessions. On disconnect, ask '是否继续？'. Sub-apps (apps_invoke/browser_*) are user-requested only; when using browser_*, reuse 1 tab and prefer find_elements/read_page(selector)/execute_script over repeated get_page_snapshot loops."
             } else {
-                "MIPO Local AI Memory MCP: Call task.begin(project,title,details,steps) FIRST before edits/reads, and apply its returned context (preferences, experiences, skills). Call skill.get(name) for matching skills before coding. Update multi-step work via task.record, use task.watch for async waits, and close via task.finish. On disconnect, ask '是否继续？'. Sub-apps (apps.invoke/browser.*) are user-requested only."
+                "MIPO HUB Local AI Memory MCP: Call task.begin(project,title,details,steps) ONCE at task start and apply returned context + memory.recall/skill.search before wide scans; call skill.get(name) for matching skills before coding. Update steps via task.record (never loop task.begin), use task.watch for async waits, and close via task.finish. Keep recurring jobs in fresh short sessions. On disconnect, ask '是否继续？'. Sub-apps (apps.invoke/browser.*) are user-requested only; when using browser.*, reuse 1 tab and prefer find_elements/read_page(selector)/execute_script over repeated get_page_snapshot loops."
             };
             let reply = json!({
                 "jsonrpc": "2.0",
@@ -1054,7 +1054,7 @@ fn handle_connection(
                     "result": {
                         "content": [{
                             "type": "text",
-                            "text": "LOCAL_WORKSPACE_LOCKED: MIPO local workspace is locked. Please open MIPO AI and unlock with your local passcode or account password."
+                            "text": "LOCAL_WORKSPACE_LOCKED: MIPO local workspace is locked. Please open MIPO HUB and unlock with your local passcode or account password."
                         }],
                         "isError": true
                     }
@@ -1171,9 +1171,9 @@ fn handle_connection(
                         }
                     }));
                     let msg = if block_code == "AI_CONTROL_STOPPED" {
-                        "AI_CONTROL_STOPPED: User stopped AI control in MIPO AI Operation Zone."
+                        "AI_CONTROL_STOPPED: User stopped AI control in MIPO HUB Operation Zone."
                     } else {
-                        "AI_CONTROL_PAUSED: User paused AI control in MIPO AI Operation Zone."
+                        "AI_CONTROL_PAUSED: User paused AI control in MIPO HUB Operation Zone."
                     };
                     let reply = json!({
                         "jsonrpc": "2.0",

@@ -34,7 +34,7 @@ Rectangle {
     signal navRecents()
     signal toggleDrawer()
 
-    width: 48
+    width: 44
     color: theme.sidebar || "#090E1C"
 
     // Subtle left hairline separator (cleaner than 4-sided box border)
@@ -79,8 +79,10 @@ Rectangle {
                     : (rMa.containsMouse && rbtn.enabledAction ? (rail.theme.hover || "#1A2544") : "transparent"))
             border.color: rbtn.danger
                 ? (rail.theme.danger || "#E86A7D")
-                : (rbtn.active ? (rail.theme.accent || "#169873") : "transparent")
-            border.width: (rbtn.active || rbtn.danger) ? 1 : 0
+                : (rbtn.active
+                    ? (rail.theme.accent || "#169873")
+                    : (rMa.containsMouse && rbtn.enabledAction ? (rail.theme.borderStrong || "#314372") : "transparent"))
+            border.width: (rbtn.active || rbtn.danger || (rMa.containsMouse && rbtn.enabledAction)) ? 1 : 0
             Behavior on color { ColorAnimation { duration: 120 } }
         }
 
@@ -88,7 +90,7 @@ Rectangle {
         Rectangle {
             visible: rbtn.active || rbtn.danger
             anchors.left: parent.left
-            anchors.leftMargin: -6
+            anchors.leftMargin: -4
             anchors.verticalCenter: parent.verticalCenter
             width: 3
             height: 14
@@ -99,8 +101,8 @@ Rectangle {
         EmulatorIcon {
             anchors.centerIn: parent
             name: rbtn.iconName
-            size: 15
-            opacity: rbtn.enabledAction ? 1.0 : 0.36
+            size: 16
+            opacity: rbtn.enabledAction ? 0.94 : 0.45
             color: rbtn.danger
                 ? (rail.theme.danger || "#FF758F")
                 : (rbtn.active

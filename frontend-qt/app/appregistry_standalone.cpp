@@ -89,7 +89,7 @@ QVariantMap AppRegistry::launchApp(const QString &appId)
         return failure(QStringLiteral("INVALID_APP_ID"), mipoTr(QStringLiteral("应用 ID 无效")));
     if (isReservedBrowserId(appId)) {
         return failure(QStringLiteral("BUILTIN_INTERNAL_ONLY"),
-                       mipoTr(QStringLiteral("内置浏览器已在 MIPO AI 内部直接运行，请在应用内打开")));
+                       mipoTr(QStringLiteral("内置浏览器已在 MIPO HUB 内部直接运行，请在应用内打开")));
     }
     QString directory;
     if (!locateInstalledApp(appId, &directory))

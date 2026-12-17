@@ -85,6 +85,9 @@ Item {
         if (id.indexOf("mindmap") >= 0) return {start: "#FB7185", end: "#E11D48"};
         if (id.indexOf("design") >= 0) return {start: "#F472B6", end: "#DB2777"};
         if (id.indexOf("netcatty") >= 0) return {start: "#22D3EE", end: "#0284C7"};
+        if (id.indexOf("devstack") >= 0) return {start: "#2DD4BF", end: "#0D9488"};
+        if (id.indexOf("openstore") >= 0) return {start: "#818CF8", end: "#4F46E5"};
+        if (id.indexOf("streamtv") >= 0) return {start: "#FB7185", end: "#E11D48"};
         var direct = themeManager.dark ? (app && app.brandColorDark) : (app && app.brandColor);
         var base = (direct && String(direct).length > 0) ? String(direct) : themeManager.colors.accent;
         return {start: base, end: Qt.darker(base, 1.25)};
@@ -100,6 +103,9 @@ Item {
         if (id.indexOf("design") >= 0 || id.indexOf("photo") >= 0 || id.indexOf("solidcraft") >= 0) return "cube";
         if (id.indexOf("loadtest") >= 0 || id.indexOf("emulator") >= 0) return "bolt";
         if (id.indexOf("appguard") >= 0) return "shield";
+        if (id.indexOf("devstack") >= 0) return "layers";
+        if (id.indexOf("openstore") >= 0) return "toolbox";
+        if (id.indexOf("streamtv") >= 0) return "window";
         return "toolbox";
     }
 

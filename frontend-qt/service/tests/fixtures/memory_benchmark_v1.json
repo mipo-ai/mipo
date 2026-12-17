@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "description": "Public annotated bilingual benchmark dataset for MIPO Memory Intelligence Open Core Phase 1 baseline evaluation.",
+  "corpus": [
+    { "id": "c_01", "kind": "project", "project": "hyperf-api", "title": "Primary API Framework Stack", "summary": "PHP 8.3 with Hyperf 3.1 coroutine server", "body": "The backend service runs on PHP 8.3 and Hyperf 3.1 with Swoole 6 coroutine workers.", "anchors": ["php", "hyperf", "swoole"], "source_agent": "codex", "created_at": 1700000100000, "updated_at": 1700000100000, "importance": 0.9, "confidence": 0.95, "successes": 4, "failures": 0 },
+    { "id": "c_02", "kind": "project", "project": "hyperf-api", "title": "Primary Database Engine", "summary": "Migrated primary database to PostgreSQL 17", "body": "As of Q3, hyperf-api completed migration from MySQL 8.4 to PostgreSQL 17 with pgvector.", "anchors": ["database", "postgresql", "migration"], "source_agent": "claude-code", "created_at": 1720000000000, "updated_at": 1720000000000, "importance": 0.95, "confidence": 0.96, "successes": 5, "failures": 0 },
+    { "id": "c_03", "kind": "experience", "project": "hyperf-api", "title": "Fix Swoole MySQL pool exhaustion", "summary": "Set max_connections=64 and max_idle_time=30s", "body": "When coroutine workers hit connection pool timeout under burst load, increase pool max_connections to 64 and lower max_idle_time to 30 seconds.", "anchors": ["swoole", "pool", "timeout"], "source_agent": "codex", "created_at": 1715000000000, "updated_at": 1715000000000, "importance": 0.85, "confidence": 0.9, "successes": 6, "failures": 0 },
+    { "id": "c_04", "kind": "preference", "project": "global", "title": "Package manager for JS workspaces", "summary": "Always use pnpm rather than npm", "body": "Use pnpm for monorepo workspace dependencies because npm fails on workspace:* protocol links.", "anchors": ["pnpm", "monorepo", "package-manager"], "source_agent": "cursor", "created_at": 1710000000000, "updated_at": 1710000000000, "importance": 0.8, "confidence": 0.95, "successes": 7, "failures": 0 },
+    { "id": "c_05", "kind": "project", "project": "mipo", "title": "Local MCP loopback endpoint", "summary": "Fixed port 27645 streamable HTTP", "body": "Local MCP daemon always binds 127.0.0.1:27645/mcp so agent configs never drift on account switch.", "anchors": ["mcp", "27645", "loopback"], "source_agent": "antigravity", "created_at": 1718000000000, "updated_at": 1718000000000, "importance": 0.95, "confidence": 0.98, "successes": 8, "failures": 0 },
+    { "id": "c_06", "kind": "experience", "project": "mipo", "title": "Qt QML strict integer pixelSize", "summary": "Never use floating point font.pixelSize", "body": "Always pass Math.round integers to font.pixelSize in QML and enforce via qml_syntax_gate.test.mjs.", "anchors": ["qml", "qt", "pixelSize"], "source_agent": "codex", "created_at": 1719000000000, "updated_at": 1719000000000, "importance": 0.9, "confidence": 0.95, "successes": 5, "failures": 0 },
+    { "id": "c_07", "kind": "project", "project": "mipo", "title": "SQLCipher vault isolation", "summary": "Universal vault-local.db + per-account cloud DB", "body": "Local AI memories and tasks persist in vault-local.db and never reset when signing out.", "anchors": ["sqlcipher", "vault", "local-first"], "source_agent": "claude-code", "created_at": 1719500000000, "updated_at": 1719500000000, "importance": 0.95, "confidence": 0.97, "successes": 4, "failures": 0 },
+    { "id": "c_08", "kind": "experience", "project": "mipo", "title": "16GB Mac build concurrency limit", "summary": "Use CARGO_BUILD_JOBS=3 and cmake -j 3", "body": "Cap Rust and Ninja parallel jobs to 3 on 16 GB macOS machines to avoid OOM thrashing.", "anchors": ["cargo", "cmake", "macos", "memory"], "source_agent": "antigravity", "created_at": 1720100000000, "updated_at": 1720100000000, "importance": 0.9, "confidence": 0.96, "successes": 9, "failures": 0 },
+    { "id": "c_09", "kind": "experience", "project": "mobile-app", "title": "Android Gradle JDK 17 pinning", "summary": "Use JDK 17 for AGP 8.x builds", "body": "Gradle daemon fails with UnsupportedClassVersionError on JDK 21 unless org.gradle.java.home points to JDK 17.", "anchors": ["android", "gradle", "jdk17"], "source_agent": "cursor", "created_at": 1712000000000, "updated_at": 1712000000000, "importance": 0.8, "confidence": 0.9, "successes": 3, "failures": 0 },
+    { "id": "c_10", "kind": "project", "project": "mobile-app", "title": "iOS minimum deployment target", "summary": "iOS 15.0 minimum target", "body": "The iOS SwiftUI target requires iOS 15.0 or newer for async/await URLSession APIs.", "anchors": ["ios", "swiftui", "deployment-target"], "source_agent": "codex", "created_at": 1713000000000, "updated_at": 1713000000000, "importance": 0.75, "confidence": 0.92, "successes": 2, "failures": 0 },
+    { "id": "c_11", "kind": "experience", "project": "hyperf-api", "title": "Redis TLS connection on Alpine", "summary": "Use tls:// scheme with cafile verification", "body": "Alpine PHP redis extension requires explicit tls:// prefix and verify_peer options when connecting to managed Redis.", "anchors": ["redis", "tls", "alpine"], "source_agent": "codex", "created_at": 1716000000000, "updated_at": 1716000000000, "importance": 0.8, "confidence": 0.88, "successes": 3, "failures": 0 },
+    { "id": "c_12", "kind": "decision", "project": "global", "title": "中文技术回答规范", "summary": "默认使用简体中文回复并附可点击文件路径", "body": "面向用户汇报时使用简洁的简体中文，并将引用源码路径写为标准 file:// Markdown 链接。", "anchors": ["zh-cn", "response-style"], "source_agent": "antigravity", "created_at": 1717000000000, "updated_at": 1717000000000, "importance": 0.85, "confidence": 0.95, "successes": 6, "failures": 0 },
+    { "id": "c_13", "kind": "experience", "project": "mipo", "title": "macOS 远程控制辅助功能权限校验", "summary": "需同时校验 AXIsProcessTrusted 与 CGPreflightPostEventAccess", "body": "macOS 上仅检查 AXIsProcessTrusted 不足以保证鼠标注入成功，必须同时校验 CGPreflightPostEventAccess 并在权限缺失时返回明确引导信息。", "anchors": ["macos", "accessibility", "remote", "cgevent"], "source_agent": "antigravity", "created_at": 1720500000000, "updated_at": 1720500000000, "importance": 0.92, "confidence": 0.98, "successes": 4, "failures": 0 },
+    { "id": "c_14", "kind": "experience", "project": "mipo", "title": "QML Badge 文本省略防止横向重叠", "summary": "在 MipoBadge 内部 Label 启用 ElideRight 并限制最大宽度", "body": "展示 IPv6 或长 URL 徽章时若未设置 Layout.maximumWidth 与 Text.ElideRight，文本会溢出胶囊边框导致邻近列文字重叠。", "anchors": ["qml", "badge", "elide", "ipv6"], "source_agent": "claude-code", "created_at": 1720600000000, "updated_at": 1720600000000, "importance": 0.85, "confidence": 0.94, "successes": 2, "failures": 0 },
+    { "id": "c_15", "kind": "experience", "project": "hyperf-api", "title": "JWT clock skew tolerance", "summary": "Allow 60 seconds leeway on exp/nbf claims", "body": "Configure JWT verifier with a 60s clock leeway to prevent spurious 401 errors between edge nodes.", "anchors": ["jwt", "auth", "clock-skew"], "source_agent": "cursor", "created_at": 1711000000000, "updated_at": 1711000000000, "importance": 0.78, "confidence": 0.89, "successes": 4, "failures": 0 },
+    { "id": "c_16", "kind": "experience", "project": "mipo", "title": "零拷贝 Arc 内存缓存失效控制", "summary": "使用数据库表指纹 Tuple 失效 decoupled memory cache", "body": "local_memory_list_arc 通过检查 memory_records 计数与最大 updated_at 指纹实现 O(1) 缓存命中并自动随写入失效。", "anchors": ["rust", "cache", "arc", "performance"], "source_agent": "codex", "created_at": 1720400000000, "updated_at": 1720400000000, "importance": 0.88, "confidence": 0.94, "successes": 5, "failures": 0 },
+    { "id": "c_17", "kind": "decision", "project": "mipo", "title": "Ed25519 离线授权边界", "summary": "离线永签支持永久买断，在线吊销使用在线权益令牌", "body": "纯离线 Ed25519 许可证无需联网即可验证永久买断；需要实时吊销与设备强管控时配合在线签名权益令牌。", "anchors": ["ed25519", "license", "offline"], "source_agent": "claude-code", "created_at": 1720200000000, "updated_at": 1720200000000, "importance": 0.9, "confidence": 0.95, "successes": 3, "failures": 0 },
+    { "id": "c_18", "kind": "experience", "project": "mobile-app", "title": "Flutter WebView hybrid composition crash fix", "summary": "Disable hardware buffer on Android API 29", "body": "On Android 10 emulator images, WebView surface texture stalls unless SurfaceView fallback is enabled.", "anchors": ["flutter", "webview", "android"], "source_agent": "cursor", "created_at": 1714000000000, "updated_at": 1714000000000, "importance": 0.72, "confidence": 0.85, "successes": 2, "failures": 1 },
+    { "id": "c_19", "kind": "experience", "project": "global", "title": "Docker multi-arch cross build memory limit", "summary": "Set QEMU emulation jobs to 2 threads", "body": "Running x86_64/amd64 Docker builds under Apple Silicon QEMU freezes if cargo jobs exceed 2-3.", "anchors": ["docker", "qemu", "amd64"], "source_agent": "codex", "created_at": 1719800000000, "updated_at": 1719800000000, "importance": 0.86, "confidence": 0.93, "successes": 7, "failures": 0 },
+    { "id": "c_20", "kind": "experience", "project": "global", "title": "Old broken curl retry tip", "summary": "Blindly retry 500 without backoff", "body": "Immediate retry without delay on upstream 500 responses.", "anchors": ["http", "retry"], "source_agent": "cursor", "created_at": 1690000000000, "updated_at": 1690000000000, "importance": 0.3, "confidence": 0.4, "successes": 0, "failures": 5 },
+    { "id": "c_21", "kind": "project", "project": "mipo", "title": "Open Core 开源白名单防泄露审计", "summary": "6 层安全审计保证商业与管理后台绝不导出", "body": "每次向公开仓库同步前必须运行 export-opensource.sh 与 audit-opensource-export.mjs 校验 6 层隔离规则。", "anchors": ["open-core", "audit", "apache-2.0"], "source_agent": "antigravity", "created_at": 1720700000000, "updated_at": 1720700000000, "importance": 0.95, "confidence": 0.99, "successes": 8, "failures": 0 },
+    { "id": "c_22", "kind": "experience", "project": "hyperf-api", "title": "Nginx SSE streaming buffering off", "summary": "Disable proxy_buffering for chunked event streams", "body": "Set proxy_buffering off and X-Accel-Buffering: no on Nginx upstream blocks serving SSE or HTTP MCP streams.", "anchors": ["nginx", "sse", "mcp", "streaming"], "source_agent": "claude-code", "created_at": 1717500000000, "updated_at": 1717500000000, "importance": 0.87, "confidence": 0.92, "successes": 4, "failures": 0 },
+    { "id": "c_23", "kind": "experience", "project": "mipo", "title": "外部 Agent MCP 工具定义精简", "summary": "移除冗余规则示例可将 Codex 初始上下文压缩约 70%", "body": "在 local_mcp_server 中精简工具 Schema 与 AGENTS.md 模板，并修复 skill.get 与 task.begin 仅加载最小必要经验字段，避免上下文 Token 暴涨。", "anchors": ["mcp", "tokens", "codex", "context"], "source_agent": "codex", "created_at": 1720650000000, "updated_at": 1720650000000, "importance": 0.93, "confidence": 0.96, "successes": 6, "failures": 0 },
+    { "id": "c_24", "kind": "project", "project": "mipo", "title": "Remote Desktop 三模式传输协议", "summary": "支持实时流(<=20FPS)、定时快照与手动刷新三模式切换", "body": "mipo.remote 支持 realtime / interval / manual 三种屏幕模式，以及 list_displays、mouse_move/down/up 与双向剪贴板同步。", "anchors": ["remote", "fps", "clipboard", "multi-monitor"], "source_agent": "antigravity", "created_at": 1720680000000, "updated_at": 1720680000000, "importance": 0.9, "confidence": 0.95, "successes": 3, "failures": 0 },
+    { "id": "c_25", "kind": "experience", "project": "global", "title": "Git worktree clean merge verification", "summary": "Run cargo test after rebasing worktree branches", "body": "Always inspect git diff --stat and re-run target test suite before merging isolated worktree branches back to main.", "anchors": ["git", "worktree", "merge"], "source_agent": "claude-code", "created_at": 1716500000000, "updated_at": 1716500000000, "importance": 0.82, "confidence": 0.91, "successes": 5, "failures": 0 }
+  ],
+  "dedup_cases": [
+    {
+      "id": "d_01", "category": "exact", "expected_duplicate": true,
+      "a": { "id": "d1a", "kind": "preference", "project": "global", "title": "Use pnpm for workspaces", "summary": "Prefer pnpm over npm", "body": "Use pnpm for monorepo workspace dependencies because npm breaks workspace links." },
+      "b": { "id": "d1b", "kind": "preference", "project": "global", "title": "Use pnpm for workspaces", "summary": "Prefer pnpm over npm", "body": "Use pnpm for monorepo workspace dependencies because npm breaks workspace links." }
+    },
+    {
+      "id": "d_02", "category": "exact", "expected_duplicate": true,
+      "a": { "id": "d2a", "kind": "project", "project": "mipo", "title": "MCP Port 27645", "summary": "Fixed local MCP port", "body": "Local MCP binds 127.0.0.1:27645/mcp permanently." },
+      "b": { "id": "d2b", "kind": "project", "project": "mipo", "title": "mcp port 27645", "summary": "fixed local mcp port", "body": "local mcp binds 127.0.0.1:27645/mcp permanently!" }
+    },
+    {
+      "id": "d_03", "category": "paraphrase", "expected_duplicate": true,
+      "a": { "id": "d3a", "kind": "project", "project": "hyperf-api", "title": "Backend stack uses Hyperf 3.1", "summary": "", "body": "The main backend API uses PHP 8.3 and Hyperf 3.1 framework." },
+      "b": { "id": "d3b", "kind": "project", "project": "hyperf-api", "title": "Tech stack of API service", "summary": "", "body": "Our HTTP service is built on top of Hyperf 3.1 running on PHP 8.3 runtime." }
+    },
+    {
+      "id": "d_04", "category": "paraphrase", "expected_duplicate": true,
+      "a": { "id": "d4a", "kind": "experience", "project": "mipo", "title": "Limit parallel compile jobs on 16GB Mac", "summary": "", "body": "Pass CARGO_BUILD_JOBS=3 and cmake -j 3 so the 16 GB MacBook does not run out of RAM." },
+      "b": { "id": "d4b", "kind": "experience", "project": "mipo", "title": "Prevent OOM during local Rust/CMake builds", "summary": "", "body": "To avoid memory thrashing on 16GB Macs, cap ninja and cargo concurrency at 3 workers." }
+    },
+    {
+      "id": "d_05", "category": "cross_lang", "expected_duplicate": true,
+      "a": { "id": "d5a", "kind": "experience", "project": "mipo", "title": "Limit parallel cargo jobs on Mac", "summary": "", "body": "Keep CARGO_BUILD_JOBS=3 and -j 3 on 16GB Mac to prevent OOM freezes." },
+      "b": { "id": "d5b", "kind": "experience", "project": "mipo", "title": "16GB Mac 本地编译并发限制", "summary": "", "body": "在 16GB 内存 Mac 上将 Rust Cargo 和 CMake 并发任务限制为 3，防止内存耗尽卡死。" }
+    },
+    {
+      "id": "d_06", "category": "cross_lang", "expected_duplicate": true,
+      "a": { "id": "d6a", "kind": "experience", "project": "hyperf-api", "title": "Disable Nginx proxy buffering for SSE", "summary": "", "body": "Turn off proxy_buffering in Nginx upstream config so streaming responses flush immediately." },
+      "b": { "id": "d6b", "kind": "experience", "project": "hyperf-api", "title": "Nginx 流式响应关闭代理缓冲", "summary": "", "body": "在 Nginx 配置中设置 proxy_buffering off，避免 SSE 与 MCP 流式响应被缓存延迟。" }
+    },
+    {
+      "id": "d_07", "category": "paraphrase", "expected_duplicate": true,
+      "a": { "id": "d7a", "kind": "experience", "project": "mipo", "title": "检查 macOS 鼠标注入权限", "summary": "", "body": "macOS 上远程点击除了检查 AXIsProcessTrusted 还需要检查 CGPreflightPostEventAccess。" },
+      "b": { "id": "d7b", "kind": "experience", "project": "mipo", "title": "远程控制鼠标点击权限校验", "summary": "", "body": "只校验 AXIsProcessTrusted 会漏掉事件发送权限，需同时调用 CGPreflightPostEventAccess。" }
+    },
+    {
+      "id": "d_08", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "d8a", "kind": "project", "project": "hyperf-api", "title": "Redis TLS configuration", "summary": "", "body": "Production Redis requires tls:// connection strings with CA certificate peer verification." },
+      "b": { "id": "d8b", "kind": "project", "project": "hyperf-api", "title": "PostgreSQL connection pool", "summary": "", "body": "PostgreSQL primary pool allows 64 active connections with 30 second idle eviction." }
+    },
+    {
+      "id": "d_09", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "d9a", "kind": "experience", "project": "mipo", "title": "MipoBadge horizontal clip", "summary": "", "body": "Enable clip and Text.ElideRight on MipoBadge to stop long IPv6 text overlap." },
+      "b": { "id": "d9b", "kind": "experience", "project": "mipo", "title": "QML pixelSize integer rule", "summary": "", "body": "Use strict integer values for QML font.pixelSize across all desktop screens." }
+    },
+    {
+      "id": "d_10", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "d10a", "kind": "project", "project": "mobile-app", "title": "Android JDK version", "summary": "", "body": "Pin Gradle Java home to JDK 17 for AGP 8 compatibility." },
+      "b": { "id": "d10b", "kind": "project", "project": "mobile-app", "title": "iOS deployment version", "summary": "", "body": "Target iOS 15.0 or higher for async URLSession concurrency." }
+    },
+    {
+      "id": "d_11", "category": "exact", "expected_duplicate": true,
+      "a": { "id": "d11a", "kind": "decision", "project": "global", "title": "禁用代理缓存 SSE", "summary": "", "body": "流式接口需要关闭 proxy_buffering 并返回 text/event-stream。" },
+      "b": { "id": "d11b", "kind": "decision", "project": "global", "title": "禁用代理缓存 SSE", "summary": "", "body": "流式接口需要关闭 proxy_buffering 并返回 text/event-stream。" }
+    },
+    {
+      "id": "d_12", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "d12a", "kind": "project", "project": "mipo", "title": "Local MCP fixed port", "summary": "", "body": "Local MCP listens on loopback port 27645 for IDE clients." },
+      "b": { "id": "d12b", "kind": "project", "project": "mipo", "title": "Sniffer default proxy port", "summary": "", "body": "DevProxy pairs with local Sniffer proxy port 8888 by default." }
+    }
+  ],
+  "conflict_cases": [
+    {
+      "id": "cf_01", "expected_conflict": true, "category": "temporal_db",
+      "older": { "id": "cf1_old", "kind": "project", "project": "hyperf-api", "title": "Primary database engine", "summary": "", "body": "Service uses MySQL 8.0 as primary database.", "anchors": ["database", "hyperf-api"], "updated_at": 1700000000000 },
+      "newer": { "id": "cf1_new", "kind": "project", "project": "hyperf-api", "title": "Primary database engine", "summary": "", "body": "Service migrated primary storage to PostgreSQL 17.", "anchors": ["database", "hyperf-api"], "updated_at": 1720000000000 }
+    },
+    {
+      "id": "cf_02", "expected_conflict": true, "category": "temporal_version",
+      "older": { "id": "cf2_old", "kind": "project", "project": "hyperf-api", "title": "PHP runtime version", "summary": "", "body": "Target runtime is PHP 8.1 on Debian bullseye.", "anchors": ["php", "runtime"], "updated_at": 1690000000000 },
+      "newer": { "id": "cf2_new", "kind": "project", "project": "hyperf-api", "title": "PHP runtime version", "summary": "", "body": "Upgraded production runtime to PHP 8.3 with Swoole 6.", "anchors": ["php", "runtime"], "updated_at": 1718000000000 }
+    },
+    {
+      "id": "cf_03", "expected_conflict": true, "category": "port_change",
+      "older": { "id": "cf3_old", "kind": "project", "project": "mipo", "title": "Gateway bind config", "summary": "", "body": "Local gateway binds dynamic ephemeral port on startup.", "anchors": ["mcp", "gateway", "port"], "updated_at": 1705000000000 },
+      "newer": { "id": "cf3_new", "kind": "project", "project": "mipo", "title": "Local MCP port", "summary": "", "body": "Always bind fixed loopback 127.0.0.1:27645/mcp permanently.", "anchors": ["mcp", "gateway", "port"], "updated_at": 1720000000000 }
+    },
+    {
+      "id": "cf_04", "expected_conflict": true, "category": "preference_reversal",
+      "older": { "id": "cf4_old", "kind": "preference", "project": "global", "title": "Node package manager", "summary": "", "body": "Use npm install for all frontend packages.", "anchors": ["node", "package-manager"], "updated_at": 1700000000000 },
+      "newer": { "id": "cf4_new", "kind": "preference", "project": "global", "title": "Workspace JS tooling", "summary": "", "body": "Switch completely from npm to pnpm workspaces.", "anchors": ["node", "package-manager"], "updated_at": 1719000000000 }
+    },
+    {
+      "id": "cf_05", "expected_conflict": true, "category": "policy_change",
+      "older": { "id": "cf5_old", "kind": "decision", "project": "mipo", "title": "付费模式与子应用策略", "summary": "", "body": "部分高级官方子应用独立收费并开启 90 天试用锁屏。", "anchors": ["license", "subapps", "pricing"], "updated_at": 1710000000000 },
+      "newer": { "id": "cf5_new", "kind": "decision", "project": "mipo", "title": "Open Core 开源与授权模式", "summary": "", "body": "现有 14 款子应用永久免费开源且永久移除 90 天锁屏，仅保留 Memory Pro 与云端商业授权。", "anchors": ["license", "subapps", "open-core"], "updated_at": 1720700000000 }
+    },
+    {
+      "id": "cf_06", "expected_conflict": false, "category": "orthogonal_same_project",
+      "older": { "id": "cf6_old", "kind": "project", "project": "hyperf-api", "title": "Cache Redis TLS", "summary": "", "body": "Use tls:// connection scheme for Redis cache.", "anchors": ["redis", "cache"], "updated_at": 1710000000000 },
+      "newer": { "id": "cf6_new", "kind": "project", "project": "hyperf-api", "title": "PostgreSQL storage", "summary": "", "body": "Store transactional orders in PostgreSQL 17.", "anchors": ["postgresql", "storage"], "updated_at": 1720000000000 }
+    },
+    {
+      "id": "cf_07", "expected_conflict": false, "category": "reinforcement_not_conflict",
+      "older": { "id": "cf7_old", "kind": "experience", "project": "mipo", "title": "16GB Mac build jobs", "summary": "", "body": "Cap cargo build jobs to 3 on 16GB macOS machines to prevent OOM.", "anchors": ["cargo", "macos"], "updated_at": 1710000000000 },
+      "newer": { "id": "cf7_new", "kind": "experience", "project": "mipo", "title": "16GB Mac build jobs", "summary": "", "body": "Cap cmake and cargo build jobs to 3 on 16GB macOS machines to prevent OOM.", "anchors": ["cargo", "macos"], "updated_at": 1720000000000 }
+    },
+    {
+      "id": "cf_08", "expected_conflict": false, "category": "cross_project",
+      "older": { "id": "cf8_old", "kind": "project", "project": "hyperf-api", "title": "Primary database engine", "summary": "", "body": "Uses PostgreSQL 17 for API storage.", "anchors": ["database"], "updated_at": 1710000000000 },
+      "newer": { "id": "cf8_new", "kind": "project", "project": "mobile-app", "title": "Primary database engine", "summary": "", "body": "Uses local SQLite offline cache inside mobile app.", "anchors": ["database"], "updated_at": 1720000000000 }
+    }
+  ],
+  "recall_cases": [
+    { "id": "r_01", "query": "postgresql database", "project": "hyperf-api", "task_kind": "debugging", "agent": "claude-code", "anchors": ["database", "postgresql"], "relevant_ids": ["c_02"] },
+    { "id": "r_02", "query": "coroutine connection pool timeout", "project": "hyperf-api", "task_kind": "debugging", "agent": "codex", "anchors": ["swoole", "pool"], "relevant_ids": ["c_03"] },
+    { "id": "r_03", "query": "npm workspace link error", "project": "global", "task_kind": "setup", "agent": "cursor", "anchors": ["pnpm", "monorepo"], "relevant_ids": ["c_04"] },
+    { "id": "r_04", "query": "mcp", "project": "mipo", "task_kind": "implementation", "agent": "codex", "anchors": ["mcp", "27645"], "relevant_ids": ["c_05", "c_23"] },
+    { "id": "r_05", "query": "pixelSize", "project": "mipo", "task_kind": "ui", "agent": "codex", "anchors": ["qml", "pixelSize"], "relevant_ids": ["c_06"] },
+    { "id": "r_06", "query": "vault-local.db", "project": "mipo", "task_kind": "security", "agent": "claude-code", "anchors": ["sqlcipher", "vault"], "relevant_ids": ["c_07"] },
+    { "id": "r_07", "query": "OOM parallel cargo cmake", "project": "mipo", "task_kind": "build", "agent": "antigravity", "anchors": ["cargo", "cmake", "macos"], "relevant_ids": ["c_08", "c_19"] },
+    { "id": "r_08", "query": "Gradle Java 17 AGP", "project": "mobile-app", "task_kind": "build", "agent": "cursor", "anchors": ["gradle", "jdk17"], "relevant_ids": ["c_09"] },
+    { "id": "r_09", "query": "remote desktop accessibility", "project": "mipo", "task_kind": "debugging", "agent": "antigravity", "anchors": ["accessibility", "remote", "cgevent"], "relevant_ids": ["c_13", "c_24"] },
+    { "id": "r_10", "query": "IPv6 overlap badge", "project": "mipo", "task_kind": "ui", "agent": "claude-code", "anchors": ["badge", "elide"], "relevant_ids": ["c_14"] },
+    { "id": "r_11", "query": "nginx", "project": "hyperf-api", "task_kind": "deployment", "agent": "claude-code", "anchors": ["nginx", "sse"], "relevant_ids": ["c_22"] },
+    { "id": "r_12", "query": "token context bloat codex", "project": "mipo", "task_kind": "optimization", "agent": "codex", "anchors": ["tokens", "codex"], "relevant_ids": ["c_23"] },
+    { "id": "r_13", "query": "rust cache", "project": "mipo", "task_kind": "optimization", "agent": "codex", "anchors": ["rust", "cache", "arc"], "relevant_ids": ["c_16"] },
+    { "id": "r_14", "query": "离线许可证验签", "project": "mipo", "task_kind": "architecture", "agent": "claude-code", "anchors": ["ed25519", "license"], "relevant_ids": ["c_17"] },
+    { "id": "r_15", "query": "apache audit open source", "project": "mipo", "task_kind": "release", "agent": "antigravity", "anchors": ["open-core", "audit"], "relevant_ids": ["c_21"] },
+    { "id": "r_16", "query": "远程桌面刷新模式", "project": "mipo", "task_kind": "feature", "agent": "antigravity", "anchors": ["remote", "fps"], "relevant_ids": ["c_24"] },
+    { "id": "r_17", "query": "jwt", "project": "hyperf-api", "task_kind": "auth", "agent": "cursor", "anchors": ["jwt", "clock-skew"], "relevant_ids": ["c_15"] },
+    { "id": "r_18", "query": "git", "project": "global", "task_kind": "workflow", "agent": "claude-code", "anchors": ["git", "worktree"], "relevant_ids": ["c_25"] },
+    { "id": "r_19", "query": "docker", "project": "global", "task_kind": "build", "agent": "codex", "anchors": ["docker", "qemu"], "relevant_ids": ["c_19", "c_08"] },
+    { "id": "r_20", "query": "redis", "project": "hyperf-api", "task_kind": "deployment", "agent": "codex", "anchors": ["redis", "tls"], "relevant_ids": ["c_11"] }
+  ]
+}

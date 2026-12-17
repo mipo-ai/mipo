@@ -1,282 +1,152 @@
 import QtQuick 6.8
 
-/// Crisp monochrome vector icon renderer for mipo.emulator (replaces OS color emojis
-/// with clean 1.6px outline geometry harmonized with MIPO AI's desktop visual system).
+/// Crisp monochrome vector SVG icon renderer for mipo.emulator.
+/// Uses native SVG image decoding instead of QML Canvas so all buttons and
+/// tool rails render sharply at any DPI across macOS, Windows, and Linux.
 Item {
     id: iconRoot
     property string name: "device"
     property color color: "#F3F6FE"
     property real size: 16
-    property real strokeWidth: 1.6
+    property real strokeWidth: 1.75
 
     width: size
     height: size
     implicitWidth: size
     implicitHeight: size
 
-    onNameChanged: canvas.requestPaint()
-    onColorChanged: canvas.requestPaint()
-    onSizeChanged: canvas.requestPaint()
-    onStrokeWidthChanged: canvas.requestPaint()
+    function hex2(v) {
+        var n = Math.max(0, Math.min(255, Math.round(v * 255)));
+        return (n < 16 ? "0" : "") + n.toString(16);
+    }
 
-    Canvas {
-        id: canvas
-        anchors.fill: parent
-        antialiasing: true
-        renderTarget: Canvas.Image
+    readonly property string hexColor: "#" + hex2(iconRoot.color.r) + hex2(iconRoot.color.g) + hex2(iconRoot.color.b)
 
-        onPaint: {
-            var ctx = getContext("2d");
-            var w = width;
-            var h = height;
-            if (w <= 0 || h <= 0) return;
-            ctx.reset();
-            ctx.clearRect(0, 0, w, h);
-
-            var s = Math.min(w, h) / 24.0;
-            ctx.save();
-            ctx.translate((w - 24 * s) / 2, (h - 24 * s) / 2);
-            ctx.scale(s, s);
-            ctx.strokeStyle = iconRoot.color;
-            ctx.fillStyle = iconRoot.color;
-            ctx.lineWidth = Math.max(1.2, iconRoot.strokeWidth / Math.max(0.65, s * 1.15));
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-
-            function roundRectPath(x, y, rw, rh, r) {
-                var rr = Math.min(r, rw / 2, rh / 2);
-                ctx.beginPath();
-                ctx.moveTo(x + rr, y);
-                ctx.lineTo(x + rw - rr, y);
-                ctx.quadraticCurveTo(x + rw, y, x + rw, y + rr);
-                ctx.lineTo(x + rw, y + rh - rr);
-                ctx.quadraticCurveTo(x + rw, y + rh, x + rw - rr, y + rh);
-                ctx.lineTo(x + rr, y + rh);
-                ctx.quadraticCurveTo(x, y + rh, x, y + rh - rr);
-                ctx.lineTo(x, y + rr);
-                ctx.quadraticCurveTo(x, y, x + rr, y);
-                ctx.closePath();
-            }
-
-            var n = String(iconRoot.name || "");
-            if (n === "device") {
-                roundRectPath(6, 2.5, 12, 19, 2.6);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(10, 5.5); ctx.lineTo(14, 5.5);
-                ctx.moveTo(10.8, 18.5); ctx.lineTo(13.2, 18.5);
-                ctx.stroke();
-            } else if (n === "refresh") {
-                ctx.beginPath();
-                ctx.arc(12, 12, 7.2, -0.35 * Math.PI, 1.35 * Math.PI, false);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(16.8, 4.2); ctx.lineTo(18.6, 8.2); ctx.lineTo(14.3, 8.2);
-                ctx.stroke();
-            } else if (n === "keyboard") {
-                roundRectPath(2.5, 5.5, 19, 13, 2.2);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(6, 9.5); ctx.lineTo(7.2, 9.5);
-                ctx.moveTo(10, 9.5); ctx.lineTo(11.2, 9.5);
-                ctx.moveTo(14, 9.5); ctx.lineTo(15.2, 9.5);
-                ctx.moveTo(17.5, 9.5); ctx.lineTo(18.5, 9.5);
-                ctx.moveTo(6, 12.5); ctx.lineTo(7.2, 12.5);
-                ctx.moveTo(10, 12.5); ctx.lineTo(14, 12.5);
-                ctx.moveTo(17, 12.5); ctx.lineTo(18.5, 12.5);
-                ctx.moveTo(8, 15.5); ctx.lineTo(16, 15.5);
-                ctx.stroke();
-            } else if (n === "vol_up") {
-                ctx.beginPath();
-                ctx.moveTo(3.5, 9.5); ctx.lineTo(7.5, 9.5); ctx.lineTo(12, 5.5);
-                ctx.lineTo(12, 18.5); ctx.lineTo(7.5, 14.5); ctx.lineTo(3.5, 14.5);
-                ctx.closePath();
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(13.5, 12, 3.6, -0.32 * Math.PI, 0.32 * Math.PI);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(13.5, 12, 6.8, -0.34 * Math.PI, 0.34 * Math.PI);
-                ctx.stroke();
-            } else if (n === "vol_down") {
-                ctx.beginPath();
-                ctx.moveTo(4.5, 9.5); ctx.lineTo(8.5, 9.5); ctx.lineTo(13, 5.5);
-                ctx.lineTo(13, 18.5); ctx.lineTo(8.5, 14.5); ctx.lineTo(4.5, 14.5);
-                ctx.closePath();
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(14.5, 12, 3.8, -0.30 * Math.PI, 0.30 * Math.PI);
-                ctx.stroke();
-            } else if (n === "fullscreen") {
-                ctx.beginPath();
-                ctx.moveTo(4, 9); ctx.lineTo(4, 4); ctx.lineTo(9, 4);
-                ctx.moveTo(15, 4); ctx.lineTo(20, 4); ctx.lineTo(20, 9);
-                ctx.moveTo(20, 15); ctx.lineTo(20, 20); ctx.lineTo(15, 20);
-                ctx.moveTo(9, 20); ctx.lineTo(4, 20); ctx.lineTo(4, 15);
-                ctx.stroke();
-            } else if (n === "record") {
-                ctx.beginPath();
-                ctx.arc(12, 12, 7.8, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(12, 12, 3.4, 0, Math.PI * 2);
-                ctx.fill();
-            } else if (n === "stop_rec") {
-                ctx.beginPath();
-                ctx.arc(12, 12, 8.0, 0, Math.PI * 2);
-                ctx.stroke();
-                roundRectPath(8.8, 8.8, 6.4, 6.4, 1.3);
-                ctx.fill();
-            } else if (n === "sync") {
-                ctx.beginPath();
-                ctx.moveTo(4, 9); ctx.lineTo(19, 9);
-                ctx.moveTo(15.5, 5.5); ctx.lineTo(19, 9); ctx.lineTo(15.5, 12.5);
-                ctx.moveTo(20, 15); ctx.lineTo(5, 15);
-                ctx.moveTo(8.5, 11.5); ctx.lineTo(5, 15); ctx.lineTo(8.5, 18.5);
-                ctx.stroke();
-            } else if (n === "package") {
-                ctx.beginPath();
-                ctx.moveTo(12, 3); ctx.lineTo(20, 7.3); ctx.lineTo(20, 16.7);
-                ctx.lineTo(12, 21); ctx.lineTo(4, 16.7); ctx.lineTo(4, 7.3);
-                ctx.closePath();
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(4, 7.3); ctx.lineTo(12, 11.8); ctx.lineTo(20, 7.3);
-                ctx.moveTo(12, 11.8); ctx.lineTo(12, 21);
-                ctx.stroke();
-            } else if (n === "folder") {
-                ctx.beginPath();
-                ctx.moveTo(3.5, 6.5);
-                ctx.lineTo(9.2, 6.5);
-                ctx.lineTo(11.4, 8.8);
-                ctx.lineTo(20.5, 8.8);
-                ctx.lineTo(20.5, 18.5);
-                ctx.lineTo(3.5, 18.5);
-                ctx.closePath();
-                ctx.stroke();
-            } else if (n === "camera") {
-                roundRectPath(3, 6.5, 18, 12.5, 2.4);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(8, 6.5); ctx.lineTo(9.6, 4.2); ctx.lineTo(14.4, 4.2); ctx.lineTo(16, 6.5);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(12, 12.8, 3.2, 0, Math.PI * 2);
-                ctx.stroke();
-            } else if (n === "pin") {
-                ctx.beginPath();
-                ctx.arc(12, 10, 5.5, Math.PI * 0.85, Math.PI * 2.15, false);
-                ctx.lineTo(12, 20.5);
-                ctx.closePath();
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(12, 10, 2.0, 0, Math.PI * 2);
-                ctx.stroke();
-            } else if (n === "shake") {
-                roundRectPath(8, 4.5, 8, 15, 1.8);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(4.5, 8.5); ctx.lineTo(3.2, 12); ctx.lineTo(4.5, 15.5);
-                ctx.moveTo(19.5, 8.5); ctx.lineTo(20.8, 12); ctx.lineTo(19.5, 15.5);
-                ctx.stroke();
-            } else if (n === "rotate") {
-                roundRectPath(5, 8, 9, 12, 1.8);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(14, 10, 5.5, -0.55 * Math.PI, 0.1 * Math.PI, false);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(17.6, 7.6); ctx.lineTo(19.8, 10.6); ctx.lineTo(16.6, 11.4);
-                ctx.stroke();
-            } else if (n === "external") {
-                ctx.beginPath();
-                ctx.moveTo(13, 4.5); ctx.lineTo(19.5, 4.5); ctx.lineTo(19.5, 11);
-                ctx.moveTo(19.5, 4.5); ctx.lineTo(10.5, 13.5);
-                ctx.moveTo(17, 13.5); ctx.lineTo(17, 19); ctx.lineTo(5, 19); ctx.lineTo(5, 7); ctx.lineTo(10.5, 7);
-                ctx.stroke();
-            } else if (n === "reboot") {
-                ctx.beginPath();
-                ctx.arc(12, 12.5, 6.8, -0.3 * Math.PI, 1.3 * Math.PI, false);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(12, 3.8); ctx.lineTo(12, 11);
-                ctx.stroke();
-            } else if (n === "back") {
-                ctx.beginPath();
-                ctx.moveTo(15.5, 6.2); ctx.lineTo(8.5, 12); ctx.lineTo(15.5, 17.8);
-                ctx.stroke();
-            } else if (n === "home") {
-                ctx.beginPath();
-                ctx.arc(12, 12, 6.2, 0, Math.PI * 2);
-                ctx.stroke();
-            } else if (n === "recents") {
-                roundRectPath(6.2, 6.2, 11.6, 11.6, 2.2);
-                ctx.stroke();
-            } else if (n === "tools") {
-                ctx.beginPath();
-                ctx.moveTo(4, 7); ctx.lineTo(20, 7);
-                ctx.moveTo(4, 12); ctx.lineTo(20, 12);
-                ctx.moveTo(4, 17); ctx.lineTo(20, 17);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(9, 7, 2.1, 0, Math.PI * 2); ctx.fill();
-                ctx.beginPath();
-                ctx.arc(15, 12, 2.1, 0, Math.PI * 2); ctx.fill();
-                ctx.beginPath();
-                ctx.arc(10.5, 17, 2.1, 0, Math.PI * 2); ctx.fill();
-            } else if (n === "plus") {
-                ctx.beginPath();
-                ctx.moveTo(12, 5.5); ctx.lineTo(12, 18.5);
-                ctx.moveTo(5.5, 12); ctx.lineTo(18.5, 12);
-                ctx.stroke();
-            } else if (n === "plug") {
-                ctx.beginPath();
-                ctx.moveTo(9, 4); ctx.lineTo(9, 8.5);
-                ctx.moveTo(15, 4); ctx.lineTo(15, 8.5);
-                ctx.moveTo(6.5, 8.5); ctx.lineTo(17.5, 8.5);
-                ctx.lineTo(16.2, 13.5);
-                ctx.quadraticCurveTo(15.5, 16, 12, 16);
-                ctx.quadraticCurveTo(8.5, 16, 7.8, 13.5);
-                ctx.closePath();
-                ctx.moveTo(12, 16); ctx.lineTo(12, 20.5);
-                ctx.stroke();
-            } else if (n === "download") {
-                ctx.beginPath();
-                ctx.moveTo(12, 4.5); ctx.lineTo(12, 15);
-                ctx.moveTo(8, 11.2); ctx.lineTo(12, 15.4); ctx.lineTo(16, 11.2);
-                ctx.moveTo(5, 18.8); ctx.lineTo(19, 18.8);
-                ctx.stroke();
-            } else if (n === "play") {
-                ctx.beginPath();
-                ctx.moveTo(7.5, 5.5); ctx.lineTo(18.5, 12); ctx.lineTo(7.5, 18.5);
-                ctx.closePath();
-                ctx.fill();
-            } else if (n === "stop") {
-                roundRectPath(6.5, 6.5, 11, 11, 2.0);
-                ctx.fill();
-            } else if (n === "copy") {
-                roundRectPath(8.5, 8.5, 10.5, 10.5, 2.0);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(15.5, 8.5); ctx.lineTo(15.5, 5.5);
-                ctx.lineTo(5.5, 5.5); ctx.lineTo(5.5, 15.5); ctx.lineTo(8.5, 15.5);
-                ctx.stroke();
-            } else if (n === "close") {
-                ctx.beginPath();
-                ctx.moveTo(6.5, 6.5); ctx.lineTo(17.5, 17.5);
-                ctx.moveTo(17.5, 6.5); ctx.lineTo(6.5, 17.5);
-                ctx.stroke();
-            } else if (n === "check") {
-                ctx.beginPath();
-                ctx.moveTo(5.2, 12.6); ctx.lineTo(9.8, 17.2); ctx.lineTo(18.8, 7.2);
-                ctx.stroke();
-            } else if (n === "send") {
-                ctx.beginPath();
-                ctx.moveTo(4, 12); ctx.lineTo(19.5, 5); ctx.lineTo(14.8, 19.5); ctx.lineTo(11.4, 13.4);
-                ctx.closePath();
-                ctx.stroke();
-            }
-            ctx.restore();
+    function svgBodyFor(n, c) {
+        switch (String(n || "")) {
+        case "device":
+            return '<rect x="6" y="2.5" width="12" height="19" rx="2.6"/>'
+                + '<line x1="10" y1="5.5" x2="14" y2="5.5"/>'
+                + '<line x1="10.8" y1="18.5" x2="13.2" y2="18.5"/>';
+        case "refresh":
+            return '<path d="M20 11a8 8 0 1 1-2.34-5.66L20 7.5"/>'
+                + '<polyline points="20 3.5 20 7.5 16 7.5"/>';
+        case "keyboard":
+            return '<rect x="2.5" y="5.5" width="19" height="13" rx="2.2"/>'
+                + '<line x1="6" y1="9.5" x2="7.2" y2="9.5"/>'
+                + '<line x1="10" y1="9.5" x2="11.2" y2="9.5"/>'
+                + '<line x1="14" y1="9.5" x2="15.2" y2="9.5"/>'
+                + '<line x1="17.5" y1="9.5" x2="18.5" y2="9.5"/>'
+                + '<line x1="6" y1="12.5" x2="7.2" y2="12.5"/>'
+                + '<line x1="10" y1="12.5" x2="14" y2="12.5"/>'
+                + '<line x1="17" y1="12.5" x2="18.5" y2="12.5"/>'
+                + '<line x1="8" y1="15.5" x2="16" y2="15.5"/>';
+        case "vol_up":
+            return '<polygon points="3.5 9.5 7.5 9.5 12 5.5 12 18.5 7.5 14.5 3.5 14.5"/>'
+                + '<path d="M15.4 9.1a4 4 0 0 1 0 5.8"/>'
+                + '<path d="M18.2 6.8a7.4 7.4 0 0 1 0 10.4"/>';
+        case "vol_down":
+            return '<polygon points="4.5 9.5 8.5 9.5 13 5.5 13 18.5 8.5 14.5 4.5 14.5"/>'
+                + '<path d="M16.4 9.1a4 4 0 0 1 0 5.8"/>';
+        case "fullscreen":
+            return '<polyline points="4 9 4 4 9 4"/>'
+                + '<polyline points="15 4 20 4 20 9"/>'
+                + '<polyline points="20 15 20 20 15 20"/>'
+                + '<polyline points="9 20 4 20 4 15"/>';
+        case "record":
+            return '<circle cx="12" cy="12" r="8"/>'
+                + '<circle cx="12" cy="12" r="3.4" fill="' + c + '"/>';
+        case "stop_rec":
+            return '<circle cx="12" cy="12" r="8"/>'
+                + '<rect x="8.8" y="8.8" width="6.4" height="6.4" rx="1.3" fill="' + c + '"/>';
+        case "sync":
+            return '<line x1="4" y1="9" x2="19" y2="9"/>'
+                + '<polyline points="15.5 5.5 19 9 15.5 12.5"/>'
+                + '<line x1="20" y1="15" x2="5" y2="15"/>'
+                + '<polyline points="8.5 11.5 5 15 8.5 18.5"/>';
+        case "package":
+            return '<polygon points="12 3 20 7.3 20 16.7 12 21 4 16.7 4 7.3"/>'
+                + '<polyline points="4 7.3 12 11.8 20 7.3"/>'
+                + '<line x1="12" y1="11.8" x2="12" y2="21"/>';
+        case "folder":
+            return '<path d="M3.5 6.5h5.7l2.2 2.3H20.5v9.7h-17z"/>';
+        case "camera":
+            return '<rect x="3" y="6.5" width="18" height="12.5" rx="2.4"/>'
+                + '<path d="M8 6.5l1.6-2.3h4.8L16 6.5"/>'
+                + '<circle cx="12" cy="12.8" r="3.2"/>';
+        case "pin":
+            return '<path d="M12 20.5s-5.5-5.6-5.5-10.5a5.5 5.5 0 1 1 11 0c0 4.9-5.5 10.5-5.5 10.5z"/>'
+                + '<circle cx="12" cy="10" r="2"/>';
+        case "shake":
+            return '<rect x="8" y="4.5" width="8" height="15" rx="1.8"/>'
+                + '<polyline points="4.5 8.5 3.2 12 4.5 15.5"/>'
+                + '<polyline points="19.5 8.5 20.8 12 19.5 15.5"/>';
+        case "rotate":
+            return '<rect x="5" y="8" width="9" height="12" rx="1.8"/>'
+                + '<path d="M14 4.5a6 6 0 0 1 5.5 6"/>'
+                + '<polyline points="16.5 8.4 19.5 10.6 20.6 7.4"/>';
+        case "external":
+            return '<polyline points="13 4.5 19.5 4.5 19.5 11"/>'
+                + '<line x1="19.5" y1="4.5" x2="10.5" y2="13.5"/>'
+                + '<path d="M17 13.5V19H5V7h5.5"/>';
+        case "reboot":
+            return '<path d="M17.5 6.8A6.8 6.8 0 1 1 6.5 6.8"/>'
+                + '<line x1="12" y1="3.8" x2="12" y2="11"/>';
+        case "back":
+            return '<polyline points="15.5 6.2 8.5 12 15.5 17.8"/>';
+        case "home":
+            return '<circle cx="12" cy="12" r="6.2"/>';
+        case "recents":
+            return '<rect x="6.2" y="6.2" width="11.6" height="11.6" rx="2.2"/>';
+        case "tools":
+            return '<line x1="4" y1="7" x2="20" y2="7"/>'
+                + '<line x1="4" y1="12" x2="20" y2="12"/>'
+                + '<line x1="4" y1="17" x2="20" y2="17"/>'
+                + '<circle cx="9" cy="7" r="2.1" fill="' + c + '"/>'
+                + '<circle cx="15" cy="12" r="2.1" fill="' + c + '"/>'
+                + '<circle cx="10.5" cy="17" r="2.1" fill="' + c + '"/>';
+        case "plus":
+            return '<line x1="12" y1="5.5" x2="12" y2="18.5"/>'
+                + '<line x1="5.5" y1="12" x2="18.5" y2="12"/>';
+        case "plug":
+            return '<line x1="9" y1="4" x2="9" y2="8.5"/>'
+                + '<line x1="15" y1="4" x2="15" y2="8.5"/>'
+                + '<path d="M6.5 8.5h11l-1.3 5a4.2 4.2 0 0 1-8.4 0z"/>'
+                + '<line x1="12" y1="16" x2="12" y2="20.5"/>';
+        case "download":
+            return '<line x1="12" y1="4.5" x2="12" y2="15"/>'
+                + '<polyline points="8 11.2 12 15.4 16 11.2"/>'
+                + '<line x1="5" y1="18.8" x2="19" y2="18.8"/>';
+        case "play":
+            return '<polygon points="7.5 5.5 18.5 12 7.5 18.5" fill="' + c + '"/>';
+        case "stop":
+            return '<rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="' + c + '"/>';
+        case "copy":
+            return '<rect x="8.5" y="8.5" width="10.5" height="10.5" rx="2"/>'
+                + '<path d="M15.5 8.5v-3h-10v10h3"/>';
+        case "close":
+            return '<line x1="6.5" y1="6.5" x2="17.5" y2="17.5"/>'
+                + '<line x1="17.5" y1="6.5" x2="6.5" y2="17.5"/>';
+        case "check":
+            return '<polyline points="5.2 12.6 9.8 17.2 18.8 7.2"/>';
+        case "send":
+            return '<polygon points="4 12 19.5 5 14.8 19.5 11.4 13.4"/>';
+        default:
+            return '<rect x="6" y="3" width="12" height="18" rx="2.5"/>';
         }
+    }
+
+    readonly property string svgMarkup: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="'
+        + iconRoot.hexColor + '" stroke-width="' + iconRoot.strokeWidth.toFixed(2)
+        + '" stroke-linecap="round" stroke-linejoin="round">'
+        + iconRoot.svgBodyFor(iconRoot.name, iconRoot.hexColor) + '</svg>'
+
+    Image {
+        anchors.fill: parent
+        source: "data:image/svg+xml;utf8," + encodeURIComponent(iconRoot.svgMarkup)
+        sourceSize: Qt.size(Math.max(Math.round(iconRoot.size * 2), 32), Math.max(Math.round(iconRoot.size * 2), 32))
+        fillMode: Image.PreserveAspectFit
+        smooth: true
+        cache: true
     }
 }

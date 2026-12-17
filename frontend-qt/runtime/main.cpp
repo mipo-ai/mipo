@@ -368,7 +368,7 @@ int main(int argc, char **argv)
                         nullptr,
                         appName.isEmpty() ? appId : appName,
                         msg.isEmpty()
-                            ? mipoTr(QStringLiteral("当前账号未获得该付费子应用授权，请打开 MIPO AI 登录或购买后再启动。"))
+                            ? mipoTr(QStringLiteral("当前账号未获得该付费子应用授权，请打开 MIPO HUB 登录或购买后再启动。"))
                             : msg);
                     return 2;
                 }

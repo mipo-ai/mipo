@@ -152,7 +152,7 @@ ColumnLayout {
         }
     }
 
-    // 0. Offline Buyout Edition Banner (only in MIPO AI Offline build)
+    // 0. Offline Buyout Edition Banner (only in MIPO HUB Offline build)
     MipoCard {
         visible: root.isOfflineEdition
         Layout.fillWidth: true
@@ -167,7 +167,7 @@ ColumnLayout {
                 spacing: 10
                 Icon { name: "shield"; size: 18; color: themeManager.colors.accent }
                 Label {
-                    text: root.tr("settings.offlineEditionTitle", "MIPO AI 离线买断版")
+                    text: root.tr("settings.offlineEditionTitle", "MIPO HUB 离线买断版")
                     color: themeManager.colors.text
                     font.pixelSize: 16
                     font.bold: true

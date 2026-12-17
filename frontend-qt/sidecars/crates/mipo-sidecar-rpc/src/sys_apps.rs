@@ -1687,6 +1687,7 @@ mod tests {
     #[test]
     fn excludes_proxy_and_apple_system_utilities() {
         assert!(is_excluded_utility("Clash Verge", "clash-verge", "io.github.clash"));
+        assert!(is_excluded_utility("MIPO HUB", "mipo-ai-qt", "dev.mipo.hub"));
         assert!(is_excluded_utility("MIPO AI", "mipo-ai-qt", "com.mipo.ai"));
         assert!(is_excluded_utility("Calculator", "Calculator", "com.apple.calculator"));
         assert!(!is_excluded_utility("Safari", "Safari", "com.apple.Safari"));

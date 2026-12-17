@@ -69,6 +69,8 @@ QString resolveHostExecutable(const QString &hostExecutablePath)
 
 #ifdef Q_OS_MACOS
     const QStringList fallbacks{
+        QStringLiteral("/Applications/MIPO HUB.app/Contents/MacOS/mipo-ai"),
+        QDir::homePath() + QStringLiteral("/Applications/MIPO HUB.app/Contents/MacOS/mipo-ai"),
         QStringLiteral("/Applications/MIPO AI.app/Contents/MacOS/mipo-ai"),
         QDir::homePath() + QStringLiteral("/Applications/MIPO AI.app/Contents/MacOS/mipo-ai")
     };
@@ -194,7 +196,7 @@ bool ensureMacAppBundle(const QVariantMap &app,
                               QFileDevice::ReadGroup | QFileDevice::ExeGroup |
                               QFileDevice::ReadOther | QFileDevice::ExeOther);
 
-    // Symlink Frameworks, PlugIns, qml, qt.conf, and host binary from main MIPO AI.app without duplicating them
+    // Symlink Frameworks, PlugIns, qml, qt.conf, and host binary from main MIPO HUB.app without duplicating them
     if (hostMacDir.dirName() == QStringLiteral("MacOS") && hostContentsDir.dirName() == QStringLiteral("Contents")) {
         const QString canonicalContents = hostContentsDir.canonicalPath();
         auto linkEntry = [&](const QString &relSrc, const QString &dst) {
@@ -1080,7 +1082,7 @@ QVariantMap launchMainPlatformProcess(const QString &hostExecutablePath,
     }
 #endif
     if (!QProcess::startDetached(resolvedHost, args)) {
-        return makeError(QStringLiteral("LAUNCH_FAILED"), mipoTr(QStringLiteral("无法启动 MIPO AI 主应用")));
+        return makeError(QStringLiteral("LAUNCH_FAILED"), mipoTr(QStringLiteral("无法启动 MIPO HUB 主应用")));
     }
     return {{QStringLiteral("ok"), true}};
 }

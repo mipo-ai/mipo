@@ -89,16 +89,18 @@ BrowserFloatingPopup {
                 Layout.fillWidth: true; implicitHeight: 34; Layout.leftMargin: 10; Layout.rightMargin: 6; spacing: 6
                 Label { text: qsTr("页面缩放"); color: menuPopup.browser.cText; font.pixelSize: 12; Layout.fillWidth: true }
                 Button {
+                    id: zoomOutBtn
                     implicitWidth: 26; implicitHeight: 24
                     onClicked: menuPopup.browser.applyTabZoom(menuPopup.browser.activeTabId, menuPopup.browser.tabZoomFor(menuPopup.browser.activeTabId) - 10)
-                    background: Rectangle { radius: 5; color: hovered ? menuPopup.browser.cSurfaceAlt : "transparent"; border.color: menuPopup.browser.cBorder; border.width: 1 }
+                    background: Rectangle { radius: 5; color: zoomOutBtn.hovered ? menuPopup.browser.cSurfaceAlt : "transparent"; border.color: menuPopup.browser.cBorder; border.width: 1 }
                     contentItem: Label { text: "−"; color: menuPopup.browser.cText; font.pixelSize: 13; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
                 Label { text: menuPopup.browser.tabZoomFor(menuPopup.browser.activeTabId) + "%"; color: menuPopup.browser.cAccent; font.pixelSize: 11; font.bold: true; Layout.preferredWidth: 38; horizontalAlignment: Text.AlignHCenter }
                 Button {
+                    id: zoomInBtn
                     implicitWidth: 26; implicitHeight: 24
                     onClicked: menuPopup.browser.applyTabZoom(menuPopup.browser.activeTabId, menuPopup.browser.tabZoomFor(menuPopup.browser.activeTabId) + 10)
-                    background: Rectangle { radius: 5; color: hovered ? menuPopup.browser.cSurfaceAlt : "transparent"; border.color: menuPopup.browser.cBorder; border.width: 1 }
+                    background: Rectangle { radius: 5; color: zoomInBtn.hovered ? menuPopup.browser.cSurfaceAlt : "transparent"; border.color: menuPopup.browser.cBorder; border.width: 1 }
                     contentItem: Label { text: "+"; color: menuPopup.browser.cText; font.pixelSize: 13; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 }
             }

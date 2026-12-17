@@ -289,15 +289,22 @@ void ensureCanonicalMacBundleRegistration(const QString &resolvedExecutablePath)
     const QString canonicalExe = exeInfo.canonicalFilePath();
     if (canonicalExe.isEmpty()) return;
 
-    // Only run when launched from a genuinely installed MIPO AI.app inside /Applications or ~/Applications.
+    // Only run when launched from a genuinely installed MIPO HUB.app (or legacy MIPO AI.app) inside /Applications or ~/Applications.
     // Development builds, temporary copies, and .before-* backups MUST NEVER alter LaunchServices.
-    const QString marker = QStringLiteral("/MIPO AI.app/Contents/MacOS/");
-    const int markerIdx = canonicalExe.indexOf(marker);
+    const QString markerHub = QStringLiteral("/MIPO HUB.app/Contents/MacOS/");
+    const QString markerLegacy = QStringLiteral("/MIPO AI.app/Contents/MacOS/");
+    QString appNameSeg = QStringLiteral("/MIPO HUB.app");
+    int markerIdx = canonicalExe.indexOf(markerHub);
+    if (markerIdx < 0) {
+        markerIdx = canonicalExe.indexOf(markerLegacy);
+        appNameSeg = QStringLiteral("/MIPO AI.app");
+    }
     if (markerIdx < 0) return;
-    const QString bundlePath = canonicalExe.left(markerIdx + QStringLiteral("/MIPO AI.app").size());
+    const QString bundlePath = canonicalExe.left(markerIdx + appNameSeg.size());
     const QString homeApps = QDir::homePath() + QStringLiteral("/Applications/");
     const bool inCanonicalInstallDir =
-        bundlePath == QStringLiteral("/Applications/MIPO AI.app")
+        bundlePath == QStringLiteral("/Applications/MIPO HUB.app")
+        || bundlePath == QStringLiteral("/Applications/MIPO AI.app")
         || (bundlePath.startsWith(homeApps) && !bundlePath.contains(QStringLiteral("/.Trash/")));
     if (!inCanonicalInstallDir || !QFileInfo(bundlePath).isDir()) return;
 
@@ -311,7 +318,7 @@ void ensureCanonicalMacBundleRegistration(const QString &resolvedExecutablePath)
         const QString escapedId = QRegularExpression::escape(QStringLiteral(MIPO_APP_IDENTIFIER ".memory"));
         QThread *worker = QThread::create([lsregister, bundlePath, escapedId]() {
         // Unregister stale / Trash / updater-temp / backup copies sharing the main app identifier
-        // so macOS TCC (Screen Recording / Accessibility) always displays "MIPO AI".
+        // so macOS TCC (Screen Recording / Accessibility) always displays "MIPO HUB".
         QProcess dumpProc;
         dumpProc.start(lsregister, {QStringLiteral("-dump")});
         if (dumpProc.waitForFinished(5000) && dumpProc.exitCode() == 0) {

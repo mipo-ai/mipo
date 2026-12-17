@@ -106,7 +106,7 @@
       primaryEl.textContent = `${formatMoney(prod.priceUsdCents, "USD")} USD`;
       subEl.textContent = hasCny
         ? t(`一次性买断 · 国内参考 ${formatMoney(prod.priceCnyCents, "CNY")}`, `One-time purchase · CN ref ${formatMoney(prod.priceCnyCents, "CNY")}`)
-        : t("一次性买断 · PayPal 自动签发 Ed25519 授权码", "One-time purchase · Instant PayPal Ed25519 key");
+        : t("一次性买断 · PayPal 自动签发永久授权码", "One-time purchase · Instant PayPal perpetual key");
       return;
     }
 
@@ -227,8 +227,8 @@
         hint.hidden = false;
         if (hintText) {
           hintText.textContent = t(
-            "当前海外 PayPal 在线通道尚未开启，你可以直接使用微信 / 支付宝扫码赞赏，或通过提交开源 PR / 原创文章免费兑换。",
-            "PayPal checkout is currently disabled on this server. Please use WeChat/Alipay QR or redeem via an open-source contribution."
+            "当前海外 PayPal 在线通道尚未开启，你可以直接使用微信 / 支付宝扫码赞赏，或通过提交 GitHub PR / 原创文章免费兑换。",
+            "PayPal checkout is currently disabled on this server. Please use WeChat/Alipay QR or redeem via a GitHub PR or article contribution."
           );
         }
       } else if (!availableInGlobal) {

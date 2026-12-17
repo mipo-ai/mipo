@@ -1,6 +1,6 @@
 [Desktop Entry]
-Name=MIPO AI
-Comment=MIPO AI desktop platform for AI memory, apps, and MCP connections
+Name=MIPO HUB
+Comment=MIPO HUB desktop platform for AI memory, apps, and MCP connections
 Exec=mipo-ai
 Icon=mipo-ai
 Terminal=false

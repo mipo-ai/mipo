@@ -654,10 +654,10 @@ QVariantMap makeStyleTokens(const QString &preset, bool dark, const QVariantMap 
     else if (preset == QStringLiteral("jade") || preset == QStringLiteral("obsidian_pro")) buttonStyle = QStringLiteral("luxury");
 
     QString mastheadBadge;
-    if (preset == QStringLiteral("swiss")) mastheadBadge = QStringLiteral("MIPO AI // INDEX");
-    else if (preset == QStringLiteral("amber")) mastheadBadge = QStringLiteral("MIPO AI // MK-IV");
-    else if (preset == QStringLiteral("hardware_dot")) mastheadBadge = QStringLiteral("MIPO AI // MODULAR");
-    else if (preset == QStringLiteral("jade")) mastheadBadge = QStringLiteral("MIPO AI · JADE");
+    if (preset == QStringLiteral("swiss")) mastheadBadge = QStringLiteral("MIPO HUB // INDEX");
+    else if (preset == QStringLiteral("amber")) mastheadBadge = QStringLiteral("MIPO HUB // MK-IV");
+    else if (preset == QStringLiteral("hardware_dot")) mastheadBadge = QStringLiteral("MIPO HUB // MODULAR");
+    else if (preset == QStringLiteral("jade")) mastheadBadge = QStringLiteral("MIPO HUB · JADE");
 
     QString heroGradStart = QStringLiteral("transparent");
     QString heroGradEnd = QStringLiteral("transparent");

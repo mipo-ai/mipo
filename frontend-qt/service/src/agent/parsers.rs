@@ -519,11 +519,11 @@ fn with_agent_guide_for_platform(text: &str, platform: &str) -> String {
     if platform == "cursor" {
         let trimmed = kept.trim();
         let body = if trimmed.is_empty() {
-            format!("---\ndescription: MIPO AI memory and task lifecycle rules\nalwaysApply: true\n---\n\n{block}\n")
+            format!("---\ndescription: MIPO HUB memory and task lifecycle rules\nalwaysApply: true\n---\n\n{block}\n")
         } else if kept.starts_with("---\n") {
             format!("{kept}\n\n{block}\n")
         } else {
-            format!("---\ndescription: MIPO AI memory and task lifecycle rules\nalwaysApply: true\n---\n\n{block}\n\n{kept}")
+            format!("---\ndescription: MIPO HUB memory and task lifecycle rules\nalwaysApply: true\n---\n\n{block}\n\n{kept}")
         };
         return body;
     }

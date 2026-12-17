@@ -65,8 +65,8 @@ Item {
     function titleText() {
         if (payloadKind === "main") {
             return mainReady
-                ? qsTr("MIPO AI 新版本已就绪")
-                : qsTr("发现 MIPO AI 主应用新版本");
+                ? qsTr("MIPO HUB 新版本已就绪")
+                : qsTr("发现 MIPO HUB 主应用新版本");
         }
         if (payloadKind === "subapps") {
             if (subApps.length === 1) {
@@ -102,7 +102,7 @@ Item {
         }
         var mainVer = String((payload && payload.mainLatestVersion) || "");
         var firstSub = subApps.length > 0 ? String(subApps[0].name || subApps[0].id || "") : "";
-        var prefix = (mainVer ? ("MIPO AI v" + mainVer) : "MIPO AI")
+        var prefix = (mainVer ? ("MIPO HUB v" + mainVer) : "MIPO HUB")
             + (firstSub ? (" · " + firstSub + (subApps.length > 1 ? qsTr(" 等") : "")) : "");
         return prefix + " · " + qsTr("点击查看全部更新");
     }

@@ -19,6 +19,9 @@ ColumnLayout {
     function licStatus() {
         return (page && page.hostResults && page.hostResults["license.status"]) || ({});
     }
+    function intelCaps() {
+        return (page && page.hostResults && page.hostResults["memory.intel.capabilities"]) || ({});
+    }
     function trialDaysRemaining() {
         var st = licStatus();
         if (st.trialDaysRemaining !== undefined) return Math.max(0, Number(st.trialDaysRemaining || 0));
@@ -51,15 +54,15 @@ ColumnLayout {
     function verificationModeLabel() {
         var m = verificationModeValue();
         if (m === "online_attested") return qsTr("在线签发 / 服务器校验");
-        if (m === "offline_ed25519") return qsTr("离线 Ed25519 签名校验");
-        return qsTr("免费开放核心（无需校验）");
+        if (m === "offline_ed25519") return qsTr("离线安全校验");
+        return qsTr("本地核心免费使用");
     }
     function offlineLimitationsText() {
         var st = licStatus();
         if (st.offlineLimitations && String(st.offlineLimitations).length > 0) {
             return String(st.offlineLimitations);
         }
-        return qsTr("说明：纯离线 Ed25519 证书/授权码在无官方服务器连接时完全在本地完成校验，不依赖联网，但纯离线授权本身无法实现实时远程吊销或跨设备强制失效；需要实时吊销与云端权益同步的能力需联网或在线校验。");
+        return qsTr("离线授权码可在断网环境下直接本地验证；如需多设备云同步与远程协同，联网后自动生效。");
     }
     function grantCatalog() {
         var cat = page && page.hostResults && page.hostResults["billing.catalog"];
@@ -110,7 +113,7 @@ ColumnLayout {
             requestType: "sponsor | pr | article | video | manual",
             referenceUrl: "",
             productCode: "mipo.pro.perpetual",
-            appVersion: "4.3.5"
+            appVersion: "4.4.2"
         }, null, 2);
     }
     function serverCfg() {
@@ -176,6 +179,7 @@ ColumnLayout {
         page.hostRequested("license.status", {});
         page.hostRequested("license.request_template", {});
         page.hostRequested("server.config.get", {});
+        page.hostRequested("memory.intel.capabilities", {});
         if (typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasOfficialAccount) {
             page.hostRequested("billing.catalog", {});
         }
@@ -299,7 +303,7 @@ ColumnLayout {
                     RowLayout {
                         spacing: 8
                         Label {
-                            text: qsTr("Open Core 基础能力与商业权益授权")
+                            text: qsTr("授权与权益")
                             color: themeManager.colors.text
                             font.pixelSize: 16
                             font.bold: true
@@ -323,7 +327,7 @@ ColumnLayout {
                         }
                     }
                     Label {
-                        text: qsTr("本地核心能力与全套 14 款官方子应用及 Sidecar 均已 Apache-2.0 开源且永久免费使用；仅保留一份统一的 MIPO 单机商业/赞助授权（支持打赏赞助，或通过 PR / 原创文章 / 视频贡献免费换取），无任何子应用单独收费。")
+                        text: qsTr("本地记忆、AI 接入与全部官方子应用均可免费使用；统一通行证用于解锁多设备云同步、远程协同与私有部署。")
                         color: themeManager.colors.muted
                         font.pixelSize: 12
                         wrapMode: Text.WordWrap
@@ -398,7 +402,7 @@ ColumnLayout {
                             Label { text: qsTr("官方应用商店与官方子应用"); color: themeManager.colors.text; font.pixelSize: 12; font.bold: true; Layout.fillWidth: true; elide: Text.ElideRight }
                         }
                         Label {
-                            text: root.isAppMarketUnlocked() ? qsTr("已授权 · 已开通全套官方云端服务与分发权益") : qsTr("全套客户端与 14 款官方子应用均开源免费 · 可按需赞助支持")
+                            text: root.isAppMarketUnlocked() ? qsTr("已授权 · 已开通全套官方云端服务与分发权益") : qsTr("全部 17 款官方子应用免费安装使用 · 统一通行证解锁云端协同")
                             color: root.isAppMarketUnlocked() ? themeManager.colors.success : themeManager.colors.muted
                             font.pixelSize: 11
                             wrapMode: Text.WordWrap
@@ -737,6 +741,58 @@ ColumnLayout {
                     color: themeManager.colors.danger
                     font.pixelSize: 12
                     text: root.localStatusMessage
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: intelSummaryCol.implicitHeight + 20
+                    radius: 10
+                    color: themeManager.colors.surface
+                    border.color: themeManager.colors.borderSubtle
+                    ColumnLayout {
+                        id: intelSummaryCol
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        spacing: 6
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Label {
+                                text: qsTr("Memory Intelligence 引擎状态")
+                                color: themeManager.colors.text
+                                font.pixelSize: 12
+                                font.bold: true
+                                Layout.fillWidth: true
+                            }
+                            MipoBadge {
+                                text: (root.intelCaps().activeProvider && root.intelCaps().activeProvider.tier === "pro")
+                                    ? qsTr("Pro 商业引擎运行中")
+                                    : qsTr("Basic 开源引擎")
+                                tone: (root.intelCaps().activeProvider && root.intelCaps().activeProvider.tier === "pro") ? "success" : "info"
+                                compact: true
+                            }
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: themeManager.colors.muted
+                            font.pixelSize: 11
+                            text: qsTr("协议版本：") + String((root.intelCaps().activeProvider && root.intelCaps().activeProvider.protocolVersion) || "1.0")
+                                + " · " + (root.intelCaps().proEntitled ? qsTr("商业权益已解锁") : qsTr("基础开源授权"))
+                                + " · " + (root.intelCaps().proBinaryAvailable ? qsTr("侧边进程已就绪") : qsTr("仅基础内置引擎"))
+                                + (root.intelCaps().manifestVerified ? (" · " + qsTr("签名已验证")) : "")
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Item { Layout.fillWidth: true }
+                            MipoButton {
+                                implicitHeight: 30
+                                text: qsTr("打开记忆智能工作台")
+                                onClicked: if (root.page) root.page.routeRequested("memory.review")
+                            }
+                        }
+                    }
                 }
             }
         }

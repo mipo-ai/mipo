@@ -6,12 +6,24 @@ import "fixtures"
 HostTestCase {
     id: testCase
     name: "EmbeddedRefresh"
+    Component.onCompleted: {
+        appRegistry.appById = function(id) {
+            return {
+                id: String(id || ""),
+                name: "Localized-" + String(id || ""),
+                displayMode: "qml",
+                entryUrl: Qt.resolvedUrl("fixtures/GoodApp.qml")
+            };
+        };
+    }
+
     Component {
         id: workspaceFactory
         Item {
             width: testCase.width; height: testCase.height
             property alias workspace: workspace
             property alias refreshButton: refreshButton
+            property var currentApp: ({id: "good", name: "Good", displayMode: "qml", entryUrl: Qt.resolvedUrl("fixtures/GoodApp.qml")})
             RefreshFeedback {
                 id: feedback
                 busy: workspace.loading
@@ -30,7 +42,7 @@ HostTestCase {
                 anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
                 active: true
                 refreshing: feedback.active
-                app: ({id: "good", name: "Good", displayMode: "qml", entryUrl: Qt.resolvedUrl("fixtures/GoodApp.qml")})
+                app: parent.currentApp
             }
         }
     }
@@ -53,7 +65,7 @@ HostTestCase {
         compare(reloadSpy.count, 1);
         compare(overlay.active, false);
 
-        area.workspace.app = {id: "broken", name: "Broken", displayMode: "qml", entryUrl: Qt.resolvedUrl("fixtures/BrokenApp.qml")};
+        area.currentApp = {id: "broken", name: "Broken", displayMode: "qml", entryUrl: Qt.resolvedUrl("fixtures/BrokenApp.qml")};
         tryCompare(loader, "status", Loader.Error);
         mouseClick(area.refreshButton);
         compare(overlay.active, true);
@@ -62,11 +74,28 @@ HostTestCase {
 
         mouseClick(area.refreshButton);
         compare(overlay.active, true);
-        area.workspace.app = {id: "other", name: "Other", displayMode: "qml", entryUrl: Qt.resolvedUrl("fixtures/OtherApp.qml")};
+        area.currentApp = {id: "other", name: "Other", displayMode: "qml", entryUrl: Qt.resolvedUrl("fixtures/OtherApp.qml")};
         tryCompare(loader, "status", Loader.Ready);
         compare(loader.item.objectName, "other-app");
         compare(overlay.active, false);
         reloadSpy.target = null;
+    }
+
+    function test_language_changed_preserves_app_binding_and_switches_app() {
+        var area = createTemporaryObject(workspaceFactory, testCase);
+        var loader = findChild(area.workspace, "qml-app-loader");
+        tryCompare(loader, "status", Loader.Ready);
+        compare(loader.item.objectName, "good-app");
+
+        // Simulates installing a sub-app with an i18n/ directory causing LocaleManager::languageChanged()
+        localeManager.language = "en-US";
+        wait(20);
+
+        area.currentApp = {id: "other", name: "Other", displayMode: "qml", entryUrl: Qt.resolvedUrl("fixtures/OtherApp.qml")};
+        compare(area.workspace.app.id, "other");
+        tryCompare(loader, "status", Loader.Ready);
+        compare(loader.item.objectName, "other-app");
+        localeManager.language = "zh-CN";
     }
 
 }

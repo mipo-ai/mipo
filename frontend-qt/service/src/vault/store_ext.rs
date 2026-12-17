@@ -1476,4 +1476,314 @@ impl VaultStore {
 
     #[allow(dead_code)]
     pub fn _keep_sealed_type(_: SealedMemoryRecord) {}
+
+    /// Read live SQLCipher row revisions (`record_id -> revision`, 0 if absent)
+    /// for optimistic concurrency verification before governance mutations.
+    pub fn memory_record_revisions(
+        &self,
+        account_id: &str,
+        record_ids: &[String],
+    ) -> Result<std::collections::HashMap<String, i64>, VaultError> {
+        let mut out = std::collections::HashMap::with_capacity(record_ids.len());
+        for rid in record_ids {
+            let rev: Option<i64> = self
+                .conn_ref()
+                .query_row(
+                    "SELECT revision FROM memory_records WHERE account_id=?1 AND record_id=?2",
+                    rusqlite::params![account_id, rid],
+                    |r| r.get(0),
+                )
+                .optional()
+                .map_err(|e| VaultError::Sqlite(e.to_string()))?;
+            out.insert(rid.clone(), rev.unwrap_or(0));
+        }
+        Ok(out)
+    }
+
+    /// Read live `sync_entities` revisions (`(entity_type, entity_id) -> revision`, 0 if absent)
+    /// for optimistic CAS verification on governance proposals & snapshots.
+    pub fn entity_revisions(
+        &self,
+        account_id: &str,
+        keys: &[(String, String)],
+    ) -> Result<std::collections::HashMap<(String, String), i64>, VaultError> {
+        let mut out = std::collections::HashMap::with_capacity(keys.len());
+        for (etype, eid) in keys {
+            let rev: Option<i64> = self
+                .conn_ref()
+                .query_row(
+                    "SELECT revision FROM sync_entities WHERE account_id=?1 AND entity_type=?2 AND entity_id=?3",
+                    rusqlite::params![account_id, etype, eid],
+                    |r| r.get(0),
+                )
+                .optional()
+                .map_err(|e| VaultError::Sqlite(e.to_string()))?;
+            out.insert((etype.clone(), eid.clone()), rev.unwrap_or(0));
+        }
+        Ok(out)
+    }
+
+    /// Atomically validate optimistic revision preconditions (via SQLite `IMMEDIATE` lock +
+    /// SQL Conditional CAS `UPDATE ... WHERE revision = ?`) and apply all memory record
+    /// mutations + governance entity writes (`memory_proposal`, `memory_revision_snapshot`,
+    /// optional `skill`) in ONE transaction. Any precondition failure, CAS mismatch, or
+    /// SQLite error rolls back cleanly with zero partial writes or orphan snapshots.
+    pub fn commit_governance_batch(
+        &mut self,
+        expected_revisions: &[(String, String, i64)],
+        expected_entity_revisions: &[(String, String, String, i64)],
+        memory_writes: &[GovernanceMemoryWrite],
+        entity_writes: &[GovernanceEntityWrite],
+    ) -> Result<std::collections::HashMap<String, i64>, VaultError> {
+        let now = now_ms();
+        let key_version = i64::from(self.key_version());
+        let tx = self
+            .conn()
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+            .map_err(|e| VaultError::Sqlite(e.to_string()))?;
+
+        // 1. Optimistic concurrency check under IMMEDIATE write lock
+        let mut expected_mem_map = std::collections::HashMap::with_capacity(expected_revisions.len());
+        for (acct, rid, expected_rev) in expected_revisions {
+            let live: Option<i64> = tx
+                .query_row(
+                    "SELECT revision FROM memory_records WHERE account_id=?1 AND record_id=?2",
+                    rusqlite::params![acct, rid],
+                    |r| r.get(0),
+                )
+                .optional()
+                .map_err(|e| VaultError::Sqlite(e.to_string()))?;
+            let live_rev = live.unwrap_or(0);
+            if live_rev != *expected_rev {
+                return Err(VaultError::Sqlite(format!(
+                    "CONCURRENT_MODIFICATION: memory '{rid}' expected revision {expected_rev}, found {live_rev}"
+                )));
+            }
+            expected_mem_map.insert((acct.as_str(), rid.as_str()), *expected_rev);
+        }
+
+        let mut expected_ent_map =
+            std::collections::HashMap::with_capacity(expected_entity_revisions.len());
+        for (acct, etype, eid, expected_rev) in expected_entity_revisions {
+            let live: Option<i64> = tx
+                .query_row(
+                    "SELECT revision FROM sync_entities WHERE account_id=?1 AND entity_type=?2 AND entity_id=?3",
+                    rusqlite::params![acct, etype, eid],
+                    |r| r.get(0),
+                )
+                .optional()
+                .map_err(|e| VaultError::Sqlite(e.to_string()))?;
+            let live_rev = live.unwrap_or(0);
+            if live_rev != *expected_rev {
+                return Err(VaultError::Sqlite(format!(
+                    "CONCURRENT_MODIFICATION: entity '{etype}:{eid}' expected revision {expected_rev}, found {live_rev}"
+                )));
+            }
+            expected_ent_map.insert((acct.as_str(), etype.as_str(), eid.as_str()), *expected_rev);
+        }
+
+        // 2. Apply all memory record mutations inside the same transaction (SQL CAS when expected_rev specified)
+        let mut resulting_revisions = std::collections::HashMap::with_capacity(memory_writes.len());
+        for mw in memory_writes {
+            if let Some(&exp_rev) = expected_mem_map.get(&(mw.account_id.as_str(), mw.record_id.as_str())) {
+                if exp_rev > 0 {
+                    let changed = tx
+                        .execute(
+                            "UPDATE memory_records SET
+                               revision = revision + 1,
+                               deleted = ?3,
+                               source_agent = COALESCE(?4, source_agent),
+                               sealed_content = COALESCE(?5, sealed_content),
+                               sealed_meta = COALESCE(?6, sealed_meta),
+                               content_aad = CASE WHEN ?5 IS NOT NULL THEN ?7 ELSE content_aad END,
+                               meta_aad = CASE WHEN ?6 IS NOT NULL THEN ?8 ELSE meta_aad END,
+                               key_version = ?9,
+                               updated_at = ?10
+                             WHERE account_id = ?1 AND record_id = ?2 AND revision = ?11",
+                            rusqlite::params![
+                                mw.account_id,
+                                mw.record_id,
+                                i64::from(mw.deleted),
+                                mw.source_agent.as_deref(),
+                                mw.sealed_content.as_deref(),
+                                mw.sealed_meta.as_deref(),
+                                mw.content_aad.as_deref(),
+                                mw.meta_aad.as_deref(),
+                                key_version,
+                                now,
+                                exp_rev
+                            ],
+                        )
+                        .map_err(|e| VaultError::Sqlite(e.to_string()))?;
+                    if changed != 1 {
+                        return Err(VaultError::Sqlite(format!(
+                            "CONCURRENT_MODIFICATION: CAS update failed for memory '{}'",
+                            mw.record_id
+                        )));
+                    }
+                    resulting_revisions.insert(mw.record_id.clone(), exp_rev + 1);
+                } else {
+                    tx.execute(
+                        "INSERT INTO memory_records(account_id, record_id, revision, deleted, source_agent, sealed_content, sealed_meta, content_aad, meta_aad, key_version, updated_at)
+                         VALUES(?1, ?2, 1, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+                        rusqlite::params![
+                            mw.account_id,
+                            mw.record_id,
+                            i64::from(mw.deleted),
+                            mw.source_agent.as_deref(),
+                            mw.sealed_content.as_deref(),
+                            mw.sealed_meta.as_deref(),
+                            mw.content_aad.as_deref(),
+                            mw.meta_aad.as_deref(),
+                            key_version,
+                            now
+                        ],
+                    )
+                    .map_err(|e| VaultError::Sqlite(e.to_string()))?;
+                    resulting_revisions.insert(mw.record_id.clone(), 1);
+                }
+            } else {
+                let existing_rev: Option<i64> = tx
+                    .query_row(
+                        "SELECT revision FROM memory_records WHERE account_id=?1 AND record_id=?2",
+                        rusqlite::params![mw.account_id, mw.record_id],
+                        |r| r.get(0),
+                    )
+                    .optional()
+                    .map_err(|e| VaultError::Sqlite(e.to_string()))?;
+                let next_rev = existing_rev.unwrap_or(0) + 1;
+                tx.execute(
+                    "INSERT INTO memory_records(account_id, record_id, revision, deleted, source_agent, sealed_content, sealed_meta, content_aad, meta_aad, key_version, updated_at)
+                     VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
+                     ON CONFLICT(account_id, record_id) DO UPDATE SET
+                       revision=excluded.revision,
+                       deleted=excluded.deleted,
+                       source_agent=COALESCE(excluded.source_agent, memory_records.source_agent),
+                       sealed_content=COALESCE(excluded.sealed_content, memory_records.sealed_content),
+                       sealed_meta=COALESCE(excluded.sealed_meta, memory_records.sealed_meta),
+                       content_aad=CASE WHEN excluded.sealed_content IS NOT NULL THEN excluded.content_aad ELSE memory_records.content_aad END,
+                       meta_aad=CASE WHEN excluded.sealed_meta IS NOT NULL THEN excluded.meta_aad ELSE memory_records.meta_aad END,
+                       key_version=excluded.key_version,
+                       updated_at=excluded.updated_at",
+                    rusqlite::params![
+                        mw.account_id,
+                        mw.record_id,
+                        next_rev,
+                        i64::from(mw.deleted),
+                        mw.source_agent.as_deref(),
+                        mw.sealed_content.as_deref(),
+                        mw.sealed_meta.as_deref(),
+                        mw.content_aad.as_deref(),
+                        mw.meta_aad.as_deref(),
+                        key_version,
+                        now
+                    ],
+                )
+                .map_err(|e| VaultError::Sqlite(e.to_string()))?;
+                resulting_revisions.insert(mw.record_id.clone(), next_rev);
+            }
+        }
+
+        // 3. Upsert governance entities with SQL CAS (`memory_revision_snapshot`, `memory_proposal`, `skill`)
+        for ew in entity_writes {
+            if let Some(&exp_rev) = expected_ent_map.get(&(
+                ew.account_id.as_str(),
+                ew.entity_type.as_str(),
+                ew.entity_id.as_str(),
+            )) {
+                if exp_rev > 0 {
+                    let changed = tx
+                        .execute(
+                            "UPDATE sync_entities SET
+                               revision = revision + 1,
+                               deleted = ?4,
+                               sealed_payload = COALESCE(?5, sealed_payload),
+                               aad = CASE WHEN ?5 IS NOT NULL THEN ?6 ELSE aad END,
+                               origin = 'local',
+                               updated_at = ?7
+                             WHERE account_id = ?1 AND entity_type = ?2 AND entity_id = ?3 AND revision = ?8",
+                            rusqlite::params![
+                                ew.account_id,
+                                ew.entity_type,
+                                ew.entity_id,
+                                i64::from(ew.deleted),
+                                ew.sealed_payload.as_deref(),
+                                ew.aad.as_deref(),
+                                now,
+                                exp_rev
+                            ],
+                        )
+                        .map_err(|e| VaultError::Sqlite(e.to_string()))?;
+                    if changed != 1 {
+                        return Err(VaultError::Sqlite(format!(
+                            "CONCURRENT_MODIFICATION: CAS update failed for entity '{}:{}'",
+                            ew.entity_type, ew.entity_id
+                        )));
+                    }
+                } else {
+                    tx.execute(
+                        "INSERT INTO sync_entities(account_id, entity_type, entity_id, revision, deleted, sealed_payload, aad, key_version, origin, updated_at)
+                         VALUES(?1, ?2, ?3, 1, ?4, ?5, ?6, 1, 'local', ?7)",
+                        rusqlite::params![
+                            ew.account_id,
+                            ew.entity_type,
+                            ew.entity_id,
+                            i64::from(ew.deleted),
+                            ew.sealed_payload.as_deref(),
+                            ew.aad.as_deref(),
+                            now
+                        ],
+                    )
+                    .map_err(|e| VaultError::Sqlite(e.to_string()))?;
+                }
+            } else {
+                tx.execute(
+                    "INSERT INTO sync_entities(account_id, entity_type, entity_id, revision, deleted, sealed_payload, aad, key_version, origin, updated_at)
+                     VALUES(?1, ?2, ?3, 1, ?4, ?5, ?6, 1, 'local', ?7)
+                     ON CONFLICT(account_id, entity_type, entity_id) DO UPDATE SET
+                       revision = sync_entities.revision + 1,
+                       deleted = excluded.deleted,
+                       sealed_payload = COALESCE(excluded.sealed_payload, sync_entities.sealed_payload),
+                       aad = CASE WHEN excluded.sealed_payload IS NOT NULL THEN excluded.aad ELSE sync_entities.aad END,
+                       origin = 'local',
+                       updated_at = excluded.updated_at",
+                    rusqlite::params![
+                        ew.account_id,
+                        ew.entity_type,
+                        ew.entity_id,
+                        i64::from(ew.deleted),
+                        ew.sealed_payload.as_deref(),
+                        ew.aad.as_deref(),
+                        now
+                    ],
+                )
+                .map_err(|e| VaultError::Sqlite(e.to_string()))?;
+            }
+        }
+
+        tx.commit().map_err(|e| VaultError::Sqlite(e.to_string()))?;
+        Ok(resulting_revisions)
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct GovernanceMemoryWrite {
+    pub account_id: String,
+    pub record_id: String,
+    pub deleted: bool,
+    pub source_agent: Option<String>,
+    pub sealed_content: Option<Vec<u8>>,
+    pub sealed_meta: Option<Vec<u8>>,
+    pub content_aad: Option<String>,
+    pub meta_aad: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct GovernanceEntityWrite {
+    pub account_id: String,
+    pub entity_type: String,
+    pub entity_id: String,
+    pub deleted: bool,
+    pub sealed_payload: Option<Vec<u8>>,
+    pub aad: Option<String>,
 }

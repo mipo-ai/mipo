@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MIPO 隐私与安全政策</title>
-  <meta name="description" content="MIPO AI 的安全架构说明：记忆数据处理、Agent 管理、MCP 权限与远程会话控制。" />
+  <title>MIPO HUB 隐私与安全政策</title>
+  <meta name="description" content="MIPO HUB 的安全架构说明：本地加密记忆处理、离线工具配置、MCP 权限与远程会话控制。" />
   <meta name="robots" content="index,follow" />
   <meta name="applicable-device" content="pc,mobile" />
   <link rel="canonical" href="https://mipo.aivora.win/privacy.html" />
@@ -12,26 +12,26 @@
   <meta property="og:image" content="https://mipo.aivora.win/assets/og-cover.png" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
   <link rel="alternate icon" type="image/png" href="/assets/mipo-logo.png" />
-  <link rel="stylesheet" href="/styles.css?v=4.3.5" />
+  <link rel="stylesheet" href="/styles.css?v=4.4.2" />
 </head>
 <body
-  data-i18n-title="t372" data-title-zh="MIPO 隐私与安全政策"
-  data-title-en="MIPO Privacy &amp; Security Policy"
-  data-i18n-desc="t373" data-desc-zh="MIPO AI 的安全架构说明：记忆数据处理、Agent 管理、MCP 权限与远程会话控制。"
-  data-desc-en="MIPO AI security architecture: encrypted memory handling, offline local Agent detection, mandatory MCP permissions, and isolated device relays.">
+  data-i18n-title="t372" data-title-zh="MIPO HUB 隐私与安全政策"
+  data-title-en="MIPO HUB Privacy &amp; Security Policy"
+  data-i18n-desc="t373" data-desc-zh="MIPO HUB 的安全架构说明：本地加密记忆处理、离线工具配置、MCP 权限与远程会话控制。"
+  data-desc-en="MIPO HUB security architecture: encrypted memory handling, offline local Agent detection, MCP permissions, and isolated device relays.">
 
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/">
-        <img class="brand-mark" src="/assets/logo.svg" alt="MIPO" width="28" height="28" decoding="async" />
-        <span>MIPO</span>
+        <img class="brand-mark" src="/assets/logo.svg" alt="MIPO HUB" width="28" height="28" decoding="async" />
+        <span>MIPO HUB</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary">
         <a href="/#downloads" data-i18n="feNavDl" data-zh="下载" data-en="Download">下载</a>
         <a href="/#features" data-i18n="t004" data-zh="核心功能" data-en="Features">核心功能</a>
         <a href="/#mcp" data-i18n="feNavAiMcp" data-zh="AI 与 MCP" data-en="AI &amp; MCP">AI 与 MCP</a>
-        <a href="/#opensource" data-i18n="feNavOss" data-zh="开源" data-en="Open Source">开源</a>
+        <a href="/#community" data-i18n="feNavOss" data-zh="社区" data-en="Community">社区</a>
         <a href="/buy.html" data-i18n="navPricing" data-zh="获取授权" data-en="License">获取授权</a>
         <a href="/selfhost.html" data-i18n="navSelfhost" data-zh="私有部署" data-en="Self-Host">私有部署</a>
         <a href="/docs.html" data-i18n="t008" data-zh="使用指南" data-en="Guide">使用指南</a>
@@ -64,22 +64,22 @@
 
       <section class="doc-section">
         <h2 data-i18n="t378" data-zh="1. 记忆数据处理、本地强加密与云端回退" data-en="1. Memory Data Handling, Local Encryption & Cloud Fallback">1. 记忆数据处理、本地强加密与云端回退</h2>
-        <p data-i18n="t379" data-zh="MIPO 采用「本地优先 + 可信服务器 + 双向事件同步」架构：本机数据采用 SQLCipher 全库加密与 XChaCha20-Poly1305 应用层认证加密保存，本机主密钥与设备私钥绝不上传服务器；同步至云端的数据经由 TLS 传输并由可信服务器读取、检索与保存，用于跨设备同步以及在本机客户端未打开或锁定时提供云端记忆回退。请勿将云端同步视为零知识或端到端加密存储。你可按数据类型设置自动同步、暂停同步或仅本地保存，并随时导出、删除数据或撤销已授权设备。（注：法律合规条款待人工审查后发布。）" data-en="MIPO uses a Local-First + Trusted Server + Bidirectional Event Sync model. Local data is protected at rest with SQLCipher and XChaCha20-Poly1305 authenticated encryption, and device master/private keys never leave your device. Synchronized cloud data is transmitted over TLS and stored readably on MIPO's trusted server for multi-device sync, search, and cloud fallback when the local client is closed or locked—this is not zero-knowledge or end-to-end encrypted cloud storage. You control per-category sync policies (auto, paused, local-only), data export/deletion, and device revocation. (Note: formal legal compliance terms pending human review.)">MIPO 采用「本地优先 + 可信服务器 + 双向事件同步」架构：本机数据采用 SQLCipher 全库加密与 XChaCha20-Poly1305 应用层认证加密保存，本机主密钥与设备私钥绝不上传服务器；同步至云端的数据经由 TLS 传输并由可信服务器读取、检索与保存，用于跨设备同步以及在本机客户端未打开或锁定时提供云端记忆回退。请勿将云端同步视为零知识或端到端加密存储。你可按数据类型设置自动同步、暂停同步或仅本地保存，并随时导出、删除数据或撤销已授权设备。（注：法律合规条款待人工审查后发布。）</p>
+        <p data-i18n="t379" data-zh="MIPO HUB 采用「本地优先 + 可信服务器 + 双向事件同步」设计：本机数据全部采用本地加密保护，本机密钥绝不上传服务器；只有主动开启云同步的数据会经由安全加密通道同步至可信服务器，用于多设备同步以及在本机客户端未打开时提供云端回退。你可随时调整每类数据的同步方式，或一键导出、删除数据与撤销已授权设备。" data-en="MIPO HUB uses a Local-First + Trusted Sync design: local data stays protected with local encryption on your device and device keys never leave your computer. Synced cloud data transfers over an encrypted channel to support multi-device sync and cloud fallback when the desktop app is closed. You control per-category sync policies, export/deletion, and device revocation.">MIPO HUB 采用「本地优先 + 可信服务器 + 双向事件同步」设计：本机数据全部采用本地加密保护，本机密钥绝不上传服务器；只有主动开启云同步的数据会经由安全加密通道同步至可信服务器，用于多设备同步以及在本机客户端未打开时提供云端回退。你可随时调整每类数据的同步方式，或一键导出、删除数据与撤销已授权设备。</p>
       </section>
 
       <section class="doc-section">
         <h2 data-i18n="t380" data-zh="2. 本机 Agent 扫描完全离线运行" data-en="2. Offline Local Agent Detection">2. 本机 Agent 扫描完全离线运行</h2>
-        <p data-i18n="t381" data-zh="检测本机 9 款 AI 编程工具与写入配置均在本地完成，仅核验各工具是否安装了 mipo 配置项与账号对齐哈希（不保存也不上传任何明文 Token 或你在其他服务商的密钥）。" data-en="Scanning 9 local AI tools runs completely offline, storing only SHA-256 alignment digests—never reading or uploading third-party API keys or unrelated configs.">检测本机 9 款 AI 编程工具与写入配置均在本地完成，仅核验各工具是否安装了 mipo 配置项与账号对齐哈希（不保存也不上传任何明文 Token 或你在其他服务商的密钥）。</p>
+        <p data-i18n="t381" data-zh="检测本机主流 AI 编程工具与写入配置均在本地完成，仅做本地安全校验（绝不读取或上传任何第三方 API 密钥与无关配置文件）。" data-en="Scanning local AI tools runs completely offline with local verification—never reading or uploading third-party API keys or unrelated configs.">检测本机主流 AI 编程工具与写入配置均在本地完成，仅做本地安全校验（绝不读取或上传任何第三方 API 密钥与无关配置文件）。</p>
       </section>
 
       <section class="doc-section">
-        <h2 data-i18n="t382" data-zh="3. 强制 MCP 策略与细粒度权限审计" data-en="3. Mandatory MCP Policy & Scoped Permissions">3. 强制 MCP 策略与细粒度权限审计</h2>
-        <p data-i18n="t383" data-zh="已安装的子应用及扩展操作均受限于「允许 / 仅只读 / 禁止」三维权限矩阵与 AI 操作区实时暂停/停止控制；所有外部 Agent 必须遵守强制 MIPO MCP 策略——遇到连接断开、未登录或权限被拒时立即中止并向用户直接展示原因，绝不允许静默绕过。" data-en="Installed sub-apps and extensions obey per-Agent Allow / Read-Only / Deny controls plus live AI Zone pause/stop switches. Agents are mandated to stop and report connection or permission denials directly to you without bypassing MIPO.">已安装的子应用及扩展操作均受限于「允许 / 仅只读 / 禁止」三维权限矩阵与 AI 操作区实时暂停/停止控制；所有外部 Agent 必须遵守强制 MIPO MCP 策略——遇到连接断开、未登录或权限被拒时立即中止并向用户直接展示原因，绝不允许静默绕过。</p>
+        <h2 data-i18n="t382" data-zh="3. 统一 MCP 权限与 AI 操作区控制" data-en="3. Unified MCP Permissions &amp; AI Zone Controls">3. 统一 MCP 权限与 AI 操作区控制</h2>
+        <p data-i18n="t383" data-zh="已安装的子应用及扩展操作均受限于「允许 / 仅只读 / 禁止」三维权限矩阵与 AI 操作区实时暂停/停止控制；所有外部 AI 工具遇到连接断开、未登录或权限被拒时立即中止并直报原因，绝不静默绕过。" data-en="Installed sub-apps obey per-Agent Allow / Read-Only / Deny controls plus live AI Zone pause/stop switches. Connected tools halt and report disconnections or permission denials directly without bypassing rules.">已安装的子应用及扩展操作均受限于「允许 / 仅只读 / 禁止」三维权限矩阵与 AI 操作区实时暂停/停止控制；所有外部 AI 工具遇到连接断开、未登录或权限被拒时立即中止并直报原因，绝不静默绕过。</p>
       </section>
 
       <section class="doc-section">
-        <h2 data-i18n="t384" data-zh="4. 应用沙箱、账号会话隔离与可见范围控制" data-en="4. Sandboxed Apps, Device Isolation & Visibility Scope">4. 应用沙箱、账号会话隔离与可见范围控制</h2>
-        <p data-i18n="t385" data-zh="MIPO 应用规范仅开放白名单最小权限集合，所有正式安装包与内置热更新均经过完整性校验。设备中继严格隔离在当前登录账号下的在线设备之间；后台管理员还可对应用与系统技能精确配置全部用户或指定用户展示。" data-en="MIPO's app specification permits only a minimal whitelisted set of capabilities with verified SHA-256 package integrity. Device relays isolate strictly per signed-in account, and Admins can scope apps and system skills to specific users.">MIPO 应用规范仅开放白名单最小权限集合，所有正式安装包与内置热更新均经过完整性校验。设备中继严格隔离在当前登录账号下的在线设备之间；后台管理员还可对应用与系统技能精确配置全部用户或指定用户展示。</p>
+        <h2 data-i18n="t384" data-zh="4. 应用沙箱、账号会话隔离与可见范围控制" data-en="4. Sandboxed Apps, Device Isolation &amp; Visibility Scope">4. 应用沙箱、账号会话隔离与可见范围控制</h2>
+        <p data-i18n="t385" data-zh="MIPO HUB 应用规范仅开放最小权限集合，所有正式安装包与内置更新均经过官方完整性校验。设备协同严格隔离在当前登录账号的在线设备之间。" data-en="MIPO HUB app specs permit only minimal whitelisted permissions, with verified package integrity. Device relays isolate strictly per signed-in account.">MIPO HUB 应用规范仅开放最小权限集合，所有正式安装包与内置更新均经过官方完整性校验。设备协同严格隔离在当前登录账号的在线设备之间。</p>
       </section>
     </div>
   </main>
@@ -88,11 +88,12 @@
     <div class="container footer-grid">
       <div class="footer-top-row">
         <a class="brand" href="/" style="font-size:14.5px;">
-          <img src="/assets/logo.svg" alt="MIPO" width="22" height="22" loading="lazy" decoding="async" style="border-radius:6px;" />
-          <span>MIPO</span>
+          <img src="/assets/logo.svg" alt="MIPO HUB" width="22" height="22" loading="lazy" decoding="async" style="border-radius:6px;" />
+          <span>MIPO HUB</span>
         </a>
         <div class="footer-links">
-          <a href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-i18n="navOpenSource" data-zh="开源仓库" data-en="Open Source">开源仓库</a>
+          <a href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-i18n="navOpenSource" data-zh="GitHub" data-en="GitHub">GitHub</a>
+          <a href="#copy-qq" data-copy-qq="1138175054" data-i18n="navQqGroup" data-zh="QQ群 1138175054" data-en="QQ Group 1138175054">QQ群 1138175054</a>
           <a href="/" data-i18n="t206" data-zh="首页" data-en="Home">首页</a>
           <a href="/buy.html" data-i18n="navPricing" data-zh="购买授权" data-en="Pricing">购买授权</a>
           <a href="/selfhost.html" data-i18n="navSelfhost" data-zh="私有部署" data-en="Self-Host">私有部署</a>
@@ -101,10 +102,10 @@
           <a href="/guide.html" data-i18n="t200" data-zh="快速上手" data-en="Quick Start">快速上手</a>
         </div>
       </div>
-      <div class="footer-copyright" data-i18n="feFooterCopy" data-zh="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)" data-en="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)">Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)</div>
+      <div class="footer-copyright" data-i18n="feFooterCopy" data-zh="Copyright © 2026 MIPO HUB" data-en="Copyright © 2026 MIPO HUB">Copyright © 2026 MIPO HUB</div>
     </div>
   </footer>
 
-  <script src="/app.js?v=4.3.5" defer></script>
+  <script src="/app.js?v=4.4.2" defer></script>
 </body>
 </html>

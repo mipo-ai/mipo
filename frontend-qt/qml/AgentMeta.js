@@ -13,7 +13,7 @@ var AGENT_SPECS = {
     "zed":         { label: "Zed",         light: "#EA580C", dark: "#FB923C" },
     "workbuddy":   { label: "WorkBuddy",   light: "#D97706", dark: "#F59E0B" },
     "deepseek":    { label: "DeepSeek",    light: "#2563EB", dark: "#60A5FA" },
-    "mipo":        { label: "MIPO AI",     light: "#3D5AF1", dark: "#6382FF" }
+    "mipo":        { label: "MIPO HUB",     light: "#3D5AF1", dark: "#6382FF" }
 };
 
 function isSequence(value) {

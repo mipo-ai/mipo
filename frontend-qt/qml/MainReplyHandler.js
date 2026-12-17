@@ -95,6 +95,9 @@ function handleReply(window, ctx, requestId, method, result) {
         || method === "license.refresh"
         || method === "server.config.get"
         || method === "memory.info"
+        || method === "memory.intel.capabilities"
+        || method === "memory.intel.dashboard"
+        || method === "memory.intel.recall.history"
         || method === "feedback.mine"
         || method.indexOf("remote.agent.") === 0;
     if (!isBackgroundPoll) window.busy = false;
@@ -226,20 +229,27 @@ function handleReply(window, ctx, requestId, method, result) {
             ctx.memoryBridge.call("license.status", {});
             ctx.memoryBridge.call("server.config.get", {});
             ctx.memoryBridge.call("account.status", {});
+            ctx.memoryBridge.call("memory.intel.capabilities", {});
+            ctx.memoryBridge.call("memory.intel.dashboard", {});
         } else if (method === "license.deactivate") {
             window.notify(_tr("已释放本机授权，可凭授权码在新设备激活"));
             ctx.memoryBridge.call("license.status", {});
             ctx.memoryBridge.call("server.config.get", {});
             ctx.memoryBridge.call("account.status", {});
+            ctx.memoryBridge.call("memory.intel.capabilities", {});
+            ctx.memoryBridge.call("memory.intel.dashboard", {});
         } else if (method === "license.import") {
             window.notify(_tr("离线授权证书已导入并生效"));
             ctx.memoryBridge.call("license.status", {});
             ctx.memoryBridge.call("server.config.get", {});
             ctx.memoryBridge.call("account.status", {});
+            ctx.memoryBridge.call("memory.intel.capabilities", {});
+            ctx.memoryBridge.call("memory.intel.dashboard", {});
         } else if (method === "license.refresh") {
             window.notify(_tr("授权状态已刷新"));
             ctx.memoryBridge.call("license.status", {});
             ctx.memoryBridge.call("server.config.get", {});
+            ctx.memoryBridge.call("memory.intel.capabilities", {});
         }
         return;
     }
@@ -619,10 +629,13 @@ function handleReply(window, ctx, requestId, method, result) {
         }
         return;
     }
-    if (method === "memory.info" || method === "mcp.local.info" || method === "memory.tokens" || method === "memory.revoke_token" || method === "memory.revokeToken" || method === "memory.export" || method === "memory.import" || method.indexOf("memory.import.") === 0 || method === "memory.source.preview" || method === "memory.skill.read" || method === "memory.skill.write" || method === "memory.offline_rejected") {
+    if (method === "memory.info" || method === "mcp.local.info" || method === "memory.tokens" || method === "memory.revoke_token" || method === "memory.revokeToken" || method === "memory.export" || method === "memory.import" || method.indexOf("memory.import.") === 0 || method.indexOf("memory.intel.") === 0 || method === "memory.source.preview" || method === "memory.skill.read" || method === "memory.skill.write" || method === "memory.offline_rejected") {
         window.lastHostMethod = method;
         var nextHostResults = Object.assign({}, window.hostResults);
         nextHostResults[method] = result;
+        if (method.indexOf("memory.intel.") === 0) {
+            delete nextHostResults["memory.intel.lastError"];
+        }
         window.hostResults = nextHostResults;
         if (method === "memory.tokens") {
             window.tokens = result.tokens || result.items || (result && typeof result === "object" && typeof result.length === "number" ? result : []);
@@ -636,6 +649,46 @@ function handleReply(window, ctx, requestId, method, result) {
         if (method === "memory.import.apply" || (method === "memory.import" && result.report)) {
             window.notify(_tr("记忆导入完成，正在刷新"));
             window.refreshMemory();
+        }
+        if (method === "memory.intel.analyze") {
+            var count = result && result.proposals ? result.proposals.length : 0;
+            window.notify(_tr("记忆智能分析完成，生成 ") + count + _tr(" 条建议"));
+            window.call("memory.intel.proposals", {});
+            window.call("memory.intel.dashboard", {});
+        }
+        if (method === "memory.intel.proposal.apply") {
+            window.notify(_tr("已应用记忆智能提案并保存修订快照"));
+            window.call("memory.intel.proposals", {});
+            window.call("memory.intel.snapshots", {});
+            window.call("memory.intel.dashboard", {});
+            window.refreshMemory();
+        }
+        if (method === "memory.intel.proposal.keep_both") {
+            window.notify(_tr("已确认保留多个版本并记录冲突处理快照"));
+            window.call("memory.intel.proposals", {});
+            window.call("memory.intel.snapshots", {});
+            window.call("memory.intel.dashboard", {});
+            window.refreshMemory();
+        }
+        if (method === "memory.intel.proposal.dismiss") {
+            window.notify(_tr("已拒绝该记忆智能提案"));
+            window.call("memory.intel.proposals", {});
+            window.call("memory.intel.dashboard", {});
+        }
+        if (method === "memory.intel.snapshot.revert") {
+            window.notify(_tr("已撤销变更并从快照恢复原始记忆"));
+            window.call("memory.intel.proposals", {});
+            window.call("memory.intel.snapshots", {});
+            window.call("memory.intel.dashboard", {});
+            window.refreshMemory();
+            if (window.selectedRecord && window.selectedRecord.id && typeof window.openRecord === "function") {
+                window.openRecord(window.selectedRecord, true);
+            }
+        }
+        if (method === "memory.intel.feedback") {
+            window.notify(_tr("已记录召回反馈，将用于优化后续相关性排序"));
+            window.call("memory.intel.recall.history", { limit: 20 });
+            window.call("memory.intel.dashboard", {});
         }
         return;
     }

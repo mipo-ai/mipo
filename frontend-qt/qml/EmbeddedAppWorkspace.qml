@@ -32,6 +32,7 @@ Item {
     readonly property bool isNativeApp: app !== null && displayMode === "native"
     readonly property bool floatingMode: !page.standaloneMode && themeManager.usesLeftRail
     property string localServerUrl: ""
+    property string _preparedAppId: ""
     property bool localServerStarting: false
     property string localServerError: ""
     function decoratedLocalWebUrl(rawUrl) {
@@ -56,7 +57,7 @@ Item {
     }
     function openNewOpenIdeWindow(projectPath) {
         if (!page.isOpenIdeApp) return;
-        // Never spawn OpenIDE native windows under MIPO AI's main process icon;
+        // Never spawn OpenIDE native windows under MIPO HUB's main process icon;
         // always route to OpenIDE's own single-instance standalone app process.
         if (!page.standaloneMode && typeof appRegistry !== "undefined" && appRegistry
             && typeof appRegistry.launchStandaloneAppWithOptions === "function") {
@@ -181,6 +182,7 @@ Item {
         localServerError = "";
         refreshDefaultState();
         if (!targetApp) {
+            _preparedAppId = "";
             localServerUrl = "";
             localServerStarting = false;
             if (typeof openIdeWindowManager !== "undefined" && openIdeWindowManager) {
@@ -188,7 +190,12 @@ Item {
             }
             return;
         }
-        var targetIsMulti = Boolean(targetApp.multiWindow === true || (targetApp.runtimeConfig && targetApp.runtimeConfig.multiWindow === true) || String(targetApp.id || "") === "mipo.openide");
+        var nextAppId = String(targetApp.id || "");
+        if (nextAppId !== _preparedAppId) {
+            _preparedAppId = nextAppId;
+            localServerUrl = "";
+        }
+        var targetIsMulti = Boolean(targetApp.multiWindow === true || (targetApp.runtimeConfig && targetApp.runtimeConfig.multiWindow === true) || nextAppId === "mipo.openide");
         if (!targetIsMulti
             && typeof openIdeWindowManager !== "undefined" && openIdeWindowManager) {
             openIdeWindowManager.unregisterEmbeddedWindow();
@@ -203,7 +210,6 @@ Item {
                     && typeof openIdeWindowManager !== "undefined" && openIdeWindowManager) {
                     openIdeWindowManager.registerEmbeddedWindow(localServerUrl, "", String(targetApp.name || targetApp.id || "MIPO App"));
                 }
-                if (page.activeSubAppView) page.activeSubAppView.url = page.effectiveWebUrl;
             } else if (res && res.ok === true) {
                 localServerUrl = "";
                 localServerStarting = true;
@@ -215,9 +221,7 @@ Item {
         } else {
             localServerStarting = false;
             localServerUrl = "";
-            if (mode === "webview" && targetApp.embedUrl) {
-                if (page.activeSubAppView) page.activeSubAppView.url = targetApp.embedUrl;
-            } else if (targetApp.automation && targetApp.automation.actions && targetApp.automation.actions.length > 0) {
+            if (mode !== "webview" && targetApp.automation && targetApp.automation.actions && targetApp.automation.actions.length > 0) {
                 selectedActionId = targetApp.automation.actions[0].id || "";
             }
         }
@@ -338,7 +342,6 @@ Item {
             if (page.app && page.app.id && typeof appRegistry !== "undefined" && appRegistry) {
                 var refreshed = appRegistry.appById(String(page.app.id));
                 if (refreshed && refreshed.id) {
-                    page.app = refreshed;
                     if (qmlAppLoader.item && qmlAppLoader.item.hasOwnProperty("appManifest")) {
                         qmlAppLoader.item.appManifest = refreshed;
                     }
@@ -359,9 +362,6 @@ Item {
             page.localServerUrl = String(url || "");
             if (page.isOpenIdeApp && typeof openIdeWindowManager !== "undefined" && openIdeWindowManager) {
                 openIdeWindowManager.registerEmbeddedWindow(page.localServerUrl, "", String(page.app.name || "MIPO openIDE"));
-            }
-            if (page.activeSubAppView && page.effectiveWebUrl.length > 0) {
-                page.activeSubAppView.url = page.effectiveWebUrl;
             }
         }
         function onLocalWebAppFailed(appId, message) {
@@ -462,154 +462,7 @@ Item {
             anchors.fill: parent
             spacing: 0
 
-            // In-App Embedded Header Bar
-            Rectangle {
-                id: inAppHeaderBar
-                visible: !page.standaloneMode && page.app !== null
-                Layout.fillWidth: true; Layout.preferredHeight: 40; color: "transparent"
-
-                RowLayout {
-                    anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 12; spacing: 8
-
-                    MipoLogoTile {
-                        size: 24
-                        accentColor: page.appLogoColor(page.app)
-                        officialLogo: Boolean(page.app && page.app.id === "mipo.memory")
-                    }
-
-                    Label {
-                        text: (page.app && page.app.name) ? String(page.app.name) : qsTr("应用")
-                        color: themeManager.colors.text; font.pixelSize: 13; font.bold: true
-                    }
-
-                    MipoBadge {
-                        visible: page.app !== null && Boolean(page.app.version)
-                        text: "v" + ((page.app && page.app.version) || ""); tone: "neutral"; compact: true
-                    }
-
-                    MipoBadge { text: qsTr("运行中"); tone: "success"; dot: true; compact: true }
-
-                    MipoBadge {
-                        visible: Boolean(page.app && page.app.standaloneShortcutCreated)
-                        text: qsTr("已生成独立子应用"); tone: "info"; compact: true
-                    }
-
-                    Item { Layout.fillWidth: true }
-
-                    MipoButton {
-                        id: openIdeNewWindowButton
-                        objectName: "openIdeNewWindowButton"
-                        visible: page.isOpenIdeApp && typeof openIdeWindowManager !== "undefined" && openIdeWindowManager !== null
-                        implicitHeight: 28; leftPadding: 9; rightPadding: 9; cornerRadius: 8
-                        iconName: "window"
-                        text: qsTr("新窗口")
-                        onClicked: page.openNewOpenIdeWindow("")
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("打开一个新的独立 OpenIDE 窗口（统一归属 OpenIDE 应用图标）")
-                        ToolTip.delay: 350
-                    }
-
-                    MipoButton {
-                        id: openIdeWindowSwitcherButton
-                        objectName: "openIdeWindowSwitcherButton"
-                        visible: page.isOpenIdeApp && typeof openIdeWindowManager !== "undefined" && openIdeWindowManager !== null
-                        readonly property int totalWindowCount: (typeof openIdeWindowManager !== "undefined" && openIdeWindowManager)
-                            ? openIdeWindowManager.windows.length : 0
-                        implicitHeight: 28; leftPadding: 9; rightPadding: 9; cornerRadius: 8
-                        iconName: "layers"
-                        highlighted: (typeof openIdeWindowManager !== "undefined" && openIdeWindowManager)
-                            ? openIdeWindowManager.independentWindowCount > 0 : false
-                        text: qsTr("窗口") + (totalWindowCount > 0 ? (" (" + totalWindowCount + ")") : "")
-                        onClicked: {
-                            if (openIdeWindowsPopup.visible) {
-                                openIdeWindowsPopup.close();
-                            } else {
-                                var pos = openIdeWindowSwitcherButton.mapToItem(page, 0, openIdeWindowSwitcherButton.height + 4);
-                                openIdeWindowsPopup.x = Math.max(12, Math.min(page.width - openIdeWindowsPopup.width - 12, pos.x - openIdeWindowsPopup.width + openIdeWindowSwitcherButton.width));
-                                openIdeWindowsPopup.y = Math.max(44, pos.y);
-                                openIdeWindowsPopup.open();
-                            }
-                        }
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("查看、切换或关闭所有 OpenIDE 窗口，或在新窗口打开项目")
-                        ToolTip.delay: 350
-                    }
-
-                    MipoButton {
-                        id: openIdeIdeaImportButton
-                        objectName: "openIdeIdeaImportButton"
-                        visible: page.isOpenIdeApp
-                        implicitHeight: 28; leftPadding: 9; rightPadding: 9; cornerRadius: 8
-                        iconName: "bolt"
-                        text: qsTr("解析 .idea")
-                        onClicked: page.pickAndImportIdeaProject()
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("扫描项目目录中的 .idea 配置（部署、SSH、数据源、运行配置、排除目录等）并无损导入至 OpenIDE")
-                        ToolTip.delay: 350
-                    }
-
-                    MipoButton {
-                        id: inAppShortcutButton
-                        visible: page.app !== null && page.app.supportsStandalone !== false
-                        readonly property bool hasShortcut: Boolean(page.app && page.app.standaloneShortcutCreated)
-                        implicitHeight: 28; leftPadding: 9; rightPadding: 9; cornerRadius: 8
-                        flat: !hasShortcut
-                        iconName: hasShortcut ? "checkbox" : "plus"; highlighted: hasShortcut
-                        text: hasShortcut ? qsTr("独立子应用 ✓") : qsTr("独立图标")
-                        onClicked: {
-                            if (!page.app) return;
-                            if (!hasShortcut) {
-                                page.standaloneShortcutCreateRequested(page.app);
-                                return;
-                            }
-                            if (inAppShortcutPopup.visible) {
-                                inAppShortcutPopup.close();
-                            } else {
-                                var pos = inAppShortcutButton.mapToItem(page, 0, inAppShortcutButton.height + 4);
-                                inAppShortcutPopup.x = Math.max(12, Math.min(page.width - inAppShortcutPopup.width - 12, pos.x));
-                                inAppShortcutPopup.y = Math.max(44, pos.y);
-                                inAppShortcutPopup.open();
-                            }
-                        }
-                        ToolTip.visible: hovered
-                        ToolTip.text: inAppShortcutButton.hasShortcut
-                            ? qsTr("已生成独立子应用图标（桌面与应用程序目录），点击管理或启动独立子应用")
-                            : qsTr("生成独立桌面/应用图标，使其成为单独的子应用")
-                        ToolTip.delay: 350
-                    }
-
-                    MipoButton {
-                        flat: true
-                        implicitHeight: 28; leftPadding: 9; rightPadding: 9; cornerRadius: 8
-                        iconName: "fullscreen"; text: qsTr("外部展示")
-                        onClicked: if (page.app) page.standaloneLaunchRequested(page.app)
-                        ToolTip.visible: hovered; ToolTip.text: qsTr("主动在外部窗口展示此应用，当前主窗口返回平台首页"); ToolTip.delay: 350
-                    }
-
-                    MipoButton {
-                        objectName: "inAppStopButton"
-                        implicitHeight: 28; leftPadding: 9; rightPadding: 9; cornerRadius: 8
-                        iconName: "stop"; variant: "danger"; text: qsTr("停止")
-                        onClicked: if (page.app) page.stopAppRequested(page.app)
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("停止此应用在 MIPO 内部运行的实例并返回平台首页（不影响外部独立窗口）")
-                        ToolTip.delay: 350
-                    }
-
-                    MipoButton {
-                        implicitHeight: 28; leftPadding: 10; rightPadding: 10; cornerRadius: 8
-                        variant: "primary"; iconName: "back"; text: qsTr("返回首页")
-                        onClicked: page.closeAppRequested()
-                    }
-                }
-
-                Rectangle {
-                    anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-                    height: 1; color: themeManager.colors.border; opacity: 0.75
-                }
-            }
-
-        // Slim WebView Navigation Bar
+            // Slim WebView Navigation Bar
         Rectangle {
             visible: page.isWebApp && !(page.app && page.app.hideWebNavBar === true)
             Layout.fillWidth: true; Layout.preferredHeight: 42; color: themeManager.colors.chrome
@@ -709,7 +562,7 @@ Item {
                     }
                     Label {
                         Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-                        text: qsTr("该应用当前未在本机 MIPO AI 应用目录中安装或已被卸载。请打开 MIPO AI 主应用，在「应用市场」安装后再启动。")
+                        text: qsTr("该应用当前未在本机 MIPO HUB 应用目录中安装或已被卸载。请打开 MIPO HUB 主应用，在「应用市场」安装后再启动。")
                         color: themeManager.colors.muted; font.pixelSize: 12
                     }
                     MipoButton {
@@ -761,190 +614,6 @@ Item {
                 page: page
             }
         }
-        }
-    }
-
-    Popup {
-        id: openIdeWindowsPopup
-        width: 340
-        padding: 12
-        modal: false
-        focus: true
-        popupType: Qt.platform.os === "osx" ? Popup.Window : Popup.Item
-        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-        background: Rectangle {
-            radius: 12
-            color: themeManager.colors.surfaceElevated
-            border.color: themeManager.colors.borderStrong
-            border.width: 1
-        }
-        contentItem: ColumnLayout {
-            spacing: 8
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 6
-                Label {
-                    text: qsTr("OpenIDE 窗口管理")
-                    color: themeManager.colors.text
-                    font.pixelSize: 13
-                    font.bold: true
-                    Layout.fillWidth: true
-                }
-                MipoBadge {
-                    text: ((typeof openIdeWindowManager !== "undefined" && openIdeWindowManager) ? openIdeWindowManager.windows.length : 0) + qsTr(" 个窗口")
-                    tone: "neutral"
-                    compact: true
-                }
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 6
-                MipoButton {
-                    Layout.fillWidth: true
-                    implicitHeight: 30
-                    variant: "primary"
-                    iconName: "folder"
-                    text: qsTr("在新窗口打开项目…")
-                    onClicked: {
-                        openIdeWindowsPopup.close();
-                        page.pickProjectForNewOpenIdeWindow();
-                    }
-                }
-                MipoButton {
-                    implicitHeight: 30
-                    leftPadding: 10
-                    rightPadding: 10
-                    iconName: "plus"
-                    text: qsTr("空窗口")
-                    onClicked: {
-                        openIdeWindowsPopup.close();
-                        page.openNewOpenIdeWindow("");
-                    }
-                }
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 1
-                color: themeManager.colors.border
-            }
-            Flickable {
-                Layout.fillWidth: true
-                Layout.preferredHeight: Math.min(260, Math.max(44, winListCol.implicitHeight))
-                contentHeight: winListCol.implicitHeight
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                ColumnLayout {
-                    id: winListCol
-                    width: parent.width
-                    spacing: 4
-                    Repeater {
-                        model: (typeof openIdeWindowManager !== "undefined" && openIdeWindowManager) ? openIdeWindowManager.windows : []
-                        delegate: Rectangle {
-                            Layout.fillWidth: true
-                            implicitHeight: 46
-                            radius: 8
-                            color: rowHover.containsMouse ? themeManager.colors.surfaceHover : themeManager.colors.surface
-                            border.color: modelData.active ? themeManager.colors.accent : themeManager.colors.border
-                            border.width: 1
-
-                            MouseArea {
-                                id: rowHover
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    openIdeWindowsPopup.close();
-                                    if (typeof openIdeWindowManager !== "undefined" && openIdeWindowManager) {
-                                        openIdeWindowManager.focusWindow({ windowId: String(modelData.windowId || "") });
-                                    }
-                                }
-                            }
-
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: 10
-                                anchors.rightMargin: 8
-                                spacing: 8
-                                Rectangle {
-                                    width: 8
-                                    height: 8
-                                    radius: 4
-                                    color: modelData.minimized
-                                        ? themeManager.colors.warning
-                                        : (modelData.active ? themeManager.colors.success : themeManager.colors.accent)
-                                }
-                                ColumnLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 1
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: 6
-                                        Label {
-                                            text: String(modelData.projectName || modelData.title || "MIPO openIDE")
-                                            color: themeManager.colors.text
-                                            font.pixelSize: 12
-                                            font.bold: true
-                                            elide: Text.ElideRight
-                                            Layout.fillWidth: true
-                                        }
-                                        MipoBadge {
-                                            text: modelData.isEmbedded ? qsTr("主窗口") : qsTr("独立窗口")
-                                            tone: modelData.isEmbedded ? "neutral" : "info"
-                                            compact: true
-                                        }
-                                    }
-                                    Label {
-                                        text: modelData.project ? String(modelData.project) : qsTr("欢迎页 / 未打开项目")
-                                        color: themeManager.colors.muted
-                                        font.pixelSize: 10
-                                        elide: Text.ElideMiddle
-                                        Layout.fillWidth: true
-                                    }
-                                }
-                                MipoIconButton {
-                                    visible: !modelData.isEmbedded
-                                    iconName: "minus"
-                                    iconSize: 12
-                                    implicitWidth: 24
-                                    implicitHeight: 24
-                                    accessibleLabel: qsTr("关闭此窗口")
-                                    onClicked: {
-                                        if (typeof openIdeWindowManager !== "undefined" && openIdeWindowManager) {
-                                            openIdeWindowManager.requestWindowAction(String(modelData.windowId || ""), "close");
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    Label {
-                        visible: (typeof openIdeWindowManager === "undefined" || !openIdeWindowManager || openIdeWindowManager.windows.length === 0)
-                        text: qsTr("当前暂无已注册的 OpenIDE 窗口")
-                        color: themeManager.colors.muted
-                        font.pixelSize: 12
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.topMargin: 8
-                        Layout.bottomMargin: 8
-                    }
-                }
-            }
-        }
-    }
-
-    StandaloneShortcutPopup {
-        id: inAppShortcutPopup
-        targetApp: page.app
-        onOpenStandaloneRequested: function(appData) { page.standaloneLaunchRequested(appData); }
-        onRevealRequested: function(appData) { page.standaloneShortcutRevealRequested(appData); }
-        onCreateRequested: function(appData) { page.standaloneShortcutCreateRequested(appData); }
-        onRemoveRequested: function(appData) { page.standaloneShortcutRemoveRequested(appData); }
-    }
-
-    Connections {
-        target: typeof windowController !== "undefined" ? windowController : null
-        function onNativeClickOutsidePopups() {
-            if (inAppShortcutPopup.visible) inAppShortcutPopup.close();
-            if (openIdeWindowsPopup.visible) openIdeWindowsPopup.close();
         }
     }
 }

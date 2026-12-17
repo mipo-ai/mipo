@@ -194,6 +194,42 @@ QVariantMap builtinAutomationForApp(const QString &appId)
             makeAiAction(QStringLiteral("emulator.install_app"), mipoTr(QStringLiteral("安装应用包")), mipoTr(QStringLiteral("安装 .apk / .xapk / .hap / .app 应用包到指定模拟器")), QStringLiteral("write")),
             makeAiAction(QStringLiteral("emulator.logs"), mipoTr(QStringLiteral("读取设备运行日志")), mipoTr(QStringLiteral("按关键字过滤读取 logcat、hilog 或 iOS Simulator 日志")), QStringLiteral("read"))
         };
+    } else if (appId == QStringLiteral("mipo.devstack")) {
+        actions = {
+            makeAiAction(QStringLiteral("devstack.status"), mipoTr(QStringLiteral("读取全栈开发环境总览")), mipoTr(QStringLiteral("返回运行中服务、已安装语言运行时、站点、栈及端口摘要")), QStringLiteral("read")),
+            makeAiAction(QStringLiteral("devstack.list_services"), mipoTr(QStringLiteral("列出本地服务状态")), mipoTr(QStringLiteral("查询所有 Web、数据库、缓存与本地 AI 服务的版本、PID 与端口状态")), QStringLiteral("read")),
+            makeAiAction(QStringLiteral("devstack.service_control"), mipoTr(QStringLiteral("控制本地服务启停或重载")), mipoTr(QStringLiteral("启动、停止、重启或校验配置后热重载指定原生服务")), QStringLiteral("write")),
+            makeAiAction(QStringLiteral("devstack.list_sites"), mipoTr(QStringLiteral("列出本地站点配置")), mipoTr(QStringLiteral("返回全部本地域名、根目录、PHP 版本、反代目标与 HTTPS 状态")), QStringLiteral("read")),
+            makeAiAction(QStringLiteral("devstack.create_site"), mipoTr(QStringLiteral("创建或更新本地站点")), mipoTr(QStringLiteral("生成 Nginx/Caddy/Apache 虚拟主机配置并可选签发本地 HTTPS 证书")), QStringLiteral("write")),
+            makeAiAction(QStringLiteral("devstack.stack_control"), mipoTr(QStringLiteral("一键启停项目启动栈")), mipoTr(QStringLiteral("按依赖拓扑顺序批量启动或停止项目所需的全套服务与域名配置")), QStringLiteral("write")),
+            makeAiAction(QStringLiteral("devstack.list_runtimes"), mipoTr(QStringLiteral("查看多语言运行时与目录版本")), mipoTr(QStringLiteral("扫描已安装语言版本及指定项目目录生效的隔离版本")), QStringLiteral("read")),
+            makeAiAction(QStringLiteral("devstack.set_project_runtime"), mipoTr(QStringLiteral("绑定项目目录语言版本")), mipoTr(QStringLiteral("向项目目录写入 .mipo-env.json 锁定语言版本")), QStringLiteral("write")),
+            makeAiAction(QStringLiteral("devstack.port_check"), mipoTr(QStringLiteral("检查常用开发端口占用")), mipoTr(QStringLiteral("列出当前监听的常用开发端口及对应进程 PID 与名称")), QStringLiteral("read")),
+            makeAiAction(QStringLiteral("devstack.tail_logs"), mipoTr(QStringLiteral("读取服务或站点实时日志")), mipoTr(QStringLiteral("按关键字过滤读取指定服务或站点的近期运行与报错日志")), QStringLiteral("read")),
+            makeAiAction(QStringLiteral("devstack.dns_status"), mipoTr(QStringLiteral("查询本地 UDP DNS 服务状态")), mipoTr(QStringLiteral("查看本地 DNS 解析地址、后缀规则与请求计数")), QStringLiteral("read")),
+            makeAiAction(QStringLiteral("devstack.ollama_models"), mipoTr(QStringLiteral("查询本机 Ollama 模型列表")), mipoTr(QStringLiteral("探测本地 Ollama 服务状态并返回已拉取的模型目录")), QStringLiteral("read"))
+        };
+    } else if (appId == QStringLiteral("mipo.openstore")) {
+        actions = {
+            makeAiAction(QStringLiteral("openstore.status"), mipoTr(QStringLiteral("读取开源商店总览与本机平台")), mipoTr(QStringLiteral("返回当前识别的操作系统架构、已追踪应用与精选开源目录")), QStringLiteral("read")),
+            makeAiAction(QStringLiteral("openstore.search"), mipoTr(QStringLiteral("检索多代码托管平台开源软件")), mipoTr(QStringLiteral("按分类、平台或关键词检索精选及多源在线开源发行版")), QStringLiteral("read")),
+            makeAiAction(QStringLiteral("openstore.get_releases"), mipoTr(QStringLiteral("拉取仓库发行版与推荐安装包")), mipoTr(QStringLiteral("自动过滤纯源码发布并按当前系统架构推荐最佳安装资产")), QStringLiteral("read")),
+            makeAiAction(QStringLiteral("openstore.list_tracked"), mipoTr(QStringLiteral("列出已追踪安装的开源应用")), mipoTr(QStringLiteral("返回本地记录的版本号、安装路径与 SHA-256 指纹")), QStringLiteral("read")),
+            makeAiAction(QStringLiteral("openstore.check_updates"), mipoTr(QStringLiteral("批量检测已追踪软件更新")), mipoTr(QStringLiteral("对比上游最新发布版本并标记可用更新")), QStringLiteral("read")),
+            makeAiAction(QStringLiteral("openstore.track_repo"), mipoTr(QStringLiteral("将开源仓库加入更新追踪")), mipoTr(QStringLiteral("登记 owner/repo 到本地追踪清单以便持续更新提醒")), QStringLiteral("write")),
+            makeAiAction(QStringLiteral("openstore.install_release"), mipoTr(QStringLiteral("校验 SHA-256 并下载安装发行包")), mipoTr(QStringLiteral("按镜像策略下载目标资产，完成完整性校验并交由系统安装或解压")), QStringLiteral("write")),
+            makeAiAction(QStringLiteral("openstore.export_tracked"), mipoTr(QStringLiteral("导出兼容追踪清单")), mipoTr(QStringLiteral("生成标准 JSON 追踪列表便于跨设备迁移")), QStringLiteral("read"))
+        };
+    } else if (appId == QStringLiteral("mipo.streamtv")) {
+        actions = {
+            makeAiAction(QStringLiteral("streamtv.status"), mipoTr(QStringLiteral("读取影院状态与已加载源")), mipoTr(QStringLiteral("返回当前播放地址、来源列表、收藏数量、弹幕参数与投屏状态")), QStringLiteral("read")),
+            makeAiAction(QStringLiteral("streamtv.list_sources"), mipoTr(QStringLiteral("列出用户已添加的视频源")), mipoTr(QStringLiteral("返回已导入的播单链接、多线路配置与本地目录")), QStringLiteral("read")),
+            makeAiAction(QStringLiteral("streamtv.add_source"), mipoTr(QStringLiteral("添加并解析视频源或本地目录")), mipoTr(QStringLiteral("导入用户指定的 M3U/M3U8 播单、JSON 多线路配置或本地媒体目录")), QStringLiteral("write")),
+            makeAiAction(QStringLiteral("streamtv.list_channels"), mipoTr(QStringLiteral("检索频道与本地影视列表")), mipoTr(QStringLiteral("按关键词、分组或来源筛选可播放节目")), QStringLiteral("read")),
+            makeAiAction(QStringLiteral("streamtv.play_item"), mipoTr(QStringLiteral("播放指定频道或流地址")), mipoTr(QStringLiteral("切换当前播放内容并记录最近观看历史")), QStringLiteral("write")),
+            makeAiAction(QStringLiteral("streamtv.danmu_settings"), mipoTr(QStringLiteral("更新实时弹幕显示配置")), mipoTr(QStringLiteral("调整弹幕开关、色彩模式、字号、透明度与展示区域")), QStringLiteral("write")),
+            makeAiAction(QStringLiteral("streamtv.history_favorites"), mipoTr(QStringLiteral("获取观看历史与收藏列表")), mipoTr(QStringLiteral("读取本地保存的观看进度与常用收藏节目")), QStringLiteral("read"))
+        };
     }
     if (actions.isEmpty()) return {};
     return {
@@ -461,6 +497,9 @@ QString bundledOfficialAppVersion(const QString &appId)
     if (appId == QStringLiteral("mipo.netcatty")) return QStringLiteral("2.1.2");
     if (appId == QStringLiteral("mipo.openide")) return QStringLiteral("2.1.2");
     if (appId == QStringLiteral("mipo.emulator")) return QStringLiteral("1.0.1");
+    if (appId == QStringLiteral("mipo.devstack")) return QStringLiteral("1.0.0");
+    if (appId == QStringLiteral("mipo.openstore")) return QStringLiteral("1.0.0");
+    if (appId == QStringLiteral("mipo.streamtv")) return QStringLiteral("1.0.0");
     return {};
 }
 
@@ -582,8 +621,8 @@ QVariantList builtinOfficialCatalogApps()
             "mipo.concat",
             "Concat",
             "Concat",
-            "MIPO AI 自研非线编视频剪辑工作台：支持多轨道时间轴（视频/字幕/音频）、实时帧预览、分割裁剪、变速、滤镜调色、转场特效与高清视频导出",
-            "MIPO AI non-linear video editor with multi-track timeline, real-time preview, trimming/splitting, transitions, filters, and HD video export.",
+            "MIPO HUB 自研非线编视频剪辑工作台：支持多轨道时间轴（视频/字幕/音频）、实时帧预览、分割裁剪、变速、滤镜调色、转场特效与高清视频导出",
+            "MIPO HUB non-linear video editor with multi-track timeline, real-time preview, trimming/splitting, transitions, filters, and HD video export.",
             "media",
             "window",
             "qrc:/qt/qml/MipoAi/OfficialConcatApp.qml",
@@ -621,6 +660,39 @@ QVariantList builtinOfficialCatalogApps()
             "cube",
             "",
             "1.0.1"
+        },
+        {
+            "mipo.devstack",
+            "全栈环境工坊",
+            "MIPO DevStack",
+            "原生轻量全栈本地开发环境：一键管理多版本语言（PHP/Node/Python/Go/Java/Rust/Ruby/Bun/Deno）、14 类原生服务（含本机 Ollama 大模型同步）、项目级版本隔离、本地域名、自签名 HTTPS 证书、Hosts 与 UDP DNS",
+            "Native lightweight local dev stack manager: multi-version runtimes (PHP, Node, Python, Go, Java, Rust, Ruby, Bun, Deno), 14 native services including Ollama provider sync, per-project isolation, local sites & HTTPS, hosts, and UDP DNS.",
+            "developer",
+            "layers",
+            "",
+            "1.0.0"
+        },
+        {
+            "mipo.openstore",
+            "开源软件商店",
+            "MIPO OpenStore",
+            "跨平台多代码托管发行版开源软件商店：聚合主流代码托管平台真实安装包，自动匹配系统与芯片架构、支持加速镜像与校验安装、一键检查更新及列表导入导出",
+            "Cross-platform multi-forge open-source release store: aggregates installable releases from major code forges, matches OS & CPU architecture, verifies downloads, and checks updates in one click.",
+            "developer",
+            "toolbox",
+            "",
+            "1.0.0"
+        },
+        {
+            "mipo.streamtv",
+            "星幕影院",
+            "MIPO StreamTV",
+            "私享跨平台影音与直播剧场：导入自备播单、多线路配置与本地视频目录，支持高帧率实时彩色弹幕、历史进度与收藏管理、系统播放器直连及手机局域网推屏",
+            "Personal cross-platform theater & live stream player: import your own playlists, multi-route configs, and local video folders with live danmu, history, favorites, external player launch, and optional phone push.",
+            "media",
+            "window",
+            "",
+            "1.0.0"
         }
     };
 

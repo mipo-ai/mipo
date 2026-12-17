@@ -202,7 +202,7 @@ Item {
         // Top HUD Bar (Device title, platform badge, FPS, quick Chinese/Unicode text input, keycap cheat-sheet)
         Rectangle {
             Layout.fillWidth: true
-            height: 42
+            height: 38
             radius: 10
             color: theme.card || "#0E1529"
             border.color: theme.border || "#202C4D"
@@ -703,11 +703,27 @@ Item {
                 }
             }
 
+            // Subtle ambient studio backdrop behind the Welcome Hero card
+            Rectangle {
+                visible: !viewport.isRunning
+                anchors.centerIn: parent
+                width: Math.min(700, stage.width - 20)
+                height: Math.min(460, stage.height - 20)
+                radius: height / 2
+                opacity: 0.22
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: "transparent" }
+                    GradientStop { position: 0.5; color: theme.accentSoft || "#102E29" }
+                    GradientStop { position: 1.0; color: "transparent" }
+                }
+            }
+
             // Stopped / Empty Studio Welcome Stage
             Rectangle {
                 visible: !viewport.isRunning
                 anchors.centerIn: parent
-                width: Math.min(600, Math.max(320, stage.width - 36))
+                width: Math.min(620, Math.max(340, stage.width - 40))
                 implicitHeight: heroCol.implicitHeight + 44
                 radius: 16
                 color: theme.card || "#0E1529"

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Patch cached mipo.openide .mipoapp packages for MIPO AI:
+"""Patch cached mipo.openide .mipoapp packages for MIPO HUB:
 1. Expose window.__mipoNativeBridge from #mipo_bridge, #mipo_bridge_token, and #mipo_win_id in boot.js
    for:
    - Native OS file/folder/save dialogs (including Windows WSL \\\\wsl.localhost\\\\... paths)
    - Cross-platform PhpStorm-style native multi-window management (/v1/window/*)
    - Live window title & active project sync with MIPO host OS windows
 2. Patch web-dist/assets/platformInfo-*.js so OpenIDE's window_* IPC commands and plugin:window|* calls
-   route cleanly through window.__mipoNativeBridge when hosted inside MIPO AI (while preserving
+   route cleanly through window.__mipoNativeBridge when hosted inside MIPO HUB (while preserving
    100% isolated per-window WebSocket sessions, editors, terminals, and Agent contexts).
 3. Remove the 60-second startup timeout error watchdog from boot.js and never cover an
    already-rendered #root UI with a boot-error overlay.

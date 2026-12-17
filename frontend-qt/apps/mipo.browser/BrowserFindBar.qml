@@ -41,21 +41,24 @@ Rectangle {
         }
 
         Button {
+            id: findPrevBtn
             implicitWidth: 26; implicitHeight: 24; enabled: findBar.browser.findQuery.length > 0
             onClicked: findBar.browser.findInActiveTab(false)
-            background: Rectangle { radius: 6; color: hovered && enabled ? findBar.browser.cSurface : "transparent"; border.color: findBar.browser.cBorder }
-            contentItem: Label { text: "↑"; color: enabled ? findBar.browser.cText : findBar.browser.cMuted; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+            background: Rectangle { radius: 6; color: findPrevBtn.hovered && findPrevBtn.enabled ? findBar.browser.cSurface : "transparent"; border.color: findBar.browser.cBorder }
+            contentItem: Label { text: "↑"; color: findPrevBtn.enabled ? findBar.browser.cText : findBar.browser.cMuted; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
         }
         Button {
+            id: findNextBtn
             implicitWidth: 26; implicitHeight: 24; enabled: findBar.browser.findQuery.length > 0
             onClicked: findBar.browser.findInActiveTab(true)
-            background: Rectangle { radius: 6; color: hovered && enabled ? findBar.browser.cSurface : "transparent"; border.color: findBar.browser.cBorder }
-            contentItem: Label { text: "↓"; color: enabled ? findBar.browser.cText : findBar.browser.cMuted; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+            background: Rectangle { radius: 6; color: findNextBtn.hovered && findNextBtn.enabled ? findBar.browser.cSurface : "transparent"; border.color: findBar.browser.cBorder }
+            contentItem: Label { text: "↓"; color: findNextBtn.enabled ? findBar.browser.cText : findBar.browser.cMuted; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
         }
         Button {
+            id: findCloseBtn
             implicitHeight: 24; leftPadding: 10; rightPadding: 10
             onClicked: findBar.browser.closeFindBar()
-            background: Rectangle { radius: 6; color: hovered ? findBar.browser.cSurface : "transparent"; border.color: findBar.browser.cBorder }
+            background: Rectangle { radius: 6; color: findCloseBtn.hovered ? findBar.browser.cSurface : "transparent"; border.color: findBar.browser.cBorder }
             contentItem: Label { text: qsTr("关闭"); color: findBar.browser.cText; font.pixelSize: 11; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
         }
 

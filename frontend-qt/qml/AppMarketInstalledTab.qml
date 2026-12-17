@@ -165,7 +165,7 @@ ColumnLayout {
                                 }
                                 MipoBadge {
                                     text: appCard.modelData.id === "mipo.memory"
-                                        ? "MIPO AI"
+                                        ? "MIPO HUB"
                                         : (appCard.modelData.id === "mipo.browser"
                                             ? qsTr("内置浏览器")
                                             : ((appCard.modelData.official === true && appCard.modelData.thirdParty !== true)

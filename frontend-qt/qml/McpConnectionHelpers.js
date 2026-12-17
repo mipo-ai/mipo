@@ -14,15 +14,15 @@ var AGENT_GUIDE_TEXT = [
     "- **Permission / authorization denial**: If `mipo` MCP rejects a call due to missing authentication, revoked token, missing scope, or denied/read-only/paused permission (`AUTH_REQUIRED`, `MCP_SCOPE_DENIED`, `APP_AI_DENIED`, `APP_AI_READ_ONLY`, or paused/stopped control), tell the user the exact error code and which permission is missing so they can enable or approve it in MIPO (`Agent 管理 → MCP 连接 / 权限管理`).",
     "",
     "### AI memory",
-    "- At the start of a real task, call `task.begin` with the repository name as `project`, a concise single-line `title` (<= 100 chars), a detailed `details` description, and a non-empty `steps` checklist. Never read `task.list` / `task.status` or perform writes/sub-app actions before calling `task.begin` for **your own** active task (tasks created by other AI tools are read-only context and cannot replace your own task). Read and apply the returned preferences, experiences and related tasks.",
+    "- At the start of a real task, call `task.begin` ONCE with the repository name as `project`, a concise single-line `title` (<= 100 chars), a detailed `details` description, and a non-empty `steps` checklist. Never loop `task.begin` repeatedly inside the same active task, and never read `task.list` / `task.status` or perform writes/sub-app actions before calling `task.begin` for **your own** active task. Apply returned preferences, experiences and related tasks immediately.",
     "- Call `task.record` on your own `task_id` as you progress through `steps` (`current_step`, `completed_steps`, `summary`), and ALWAYS call `task.finish` (or `task.record` with `result=\"blocked\"` and `blocked_reason` when waiting on the user) BEFORE ending your final reply so tasks never remain stuck in `进行中`.",
-    "- Save lasting preferences, facts and decisions with `memory.save`; use `memory.recall` or `memory.search` as needed. Find reusable skills with `skill.search` and read them before use.",
+    "- Save tokens proactively: check `memory.recall` / `skill.search` + `skill.get` BEFORE broad codebase/web scans, reuse 1 browser tab (`browser.navigate`) instead of repeatedly opening tabs, prefer `browser.find_elements` / `browser.read_page(selector)` / `browser.execute_script` over repeated `browser.get_page_snapshot` loops, and start fresh short sessions for recurring routines (e.g. daily reports).",
     "- Save memory in English. Never save passwords, tokens, keys or cookies.",
     "- For possible_duplicate, choose NEW, REINFORCE or CORRECT with a target instead of saving a duplicate.",
     "- Memories are shared across all your connected AI tools (Antigravity, Claude Code, Codex, Cursor, WorkBuddy, OpenCode, Windsurf, etc.); pass `X-Mipo-Agent` so MIPO accurately attributes which tool wrote each memory and owns each task.",
     "",
     "### Optional MIPO Sub-Apps & Browser (`apps.invoke`, user-decided)",
-    "- Using MIPO browser (`mipo.chromium`) or other MIPO sub-apps (`mipo.design`, `mipo.mindmap`, `mipo.photo`, `mipo.concat`, `mipo.gcompute`, `mipo.solidcraft`, `mipo.appguard`, `mipo.devproxy`, `mipo.remote`, `mipo.loadtest`, `mipo.sniffer`, `mipo.openide`, `mipo.emulator`, and third-party `.mipoapp` packages) is completely optional and decided by the user.",
+    "- Using MIPO browser (`mipo.chromium`) or other MIPO sub-apps (`mipo.design`, `mipo.mindmap`, `mipo.photo`, `mipo.concat`, `mipo.gcompute`, `mipo.solidcraft`, `mipo.appguard`, `mipo.devproxy`, `mipo.remote`, `mipo.loadtest`, `mipo.sniffer`, `mipo.openide`, `mipo.emulator`, `mipo.devstack`, `mipo.openstore`, `mipo.streamtv`, and third-party `.mipoapp` packages) is completely optional and decided by the user.",
     "- Only call `apps.invoke` / `browser.*` when the user explicitly asks to operate that MIPO sub-app and it is installed; for general web browsing, searching, or local tasks, use your own native/original tools freely without forcing MIPO sub-apps or asking the user to install them.",
     "- When the user explicitly asks to use an installed MIPO browser or sub-app, respect per-app permissions in MIPO Agent Management and pause if the user pauses control in MIPO.",
     "<!-- MIPO:END -->"
@@ -30,7 +30,7 @@ var AGENT_GUIDE_TEXT = [
 
 function buildSelfImportPrompt(endpointUrl, tok) {
     return [
-        _tr("请帮我将 **MIPO AI 永久记忆与控制 MCP 服务**（服务名：`mipo`）自动配置并导入到你当前的 AI Agent / IDE 环境中。"),
+        _tr("请帮我将 **MIPO HUB 永久记忆与控制 MCP 服务**（服务名：`mipo`）自动配置并导入到你当前的 AI Agent / IDE 环境中。"),
         "",
         _tr("### 请严格按以下步骤执行："),
         _tr("0. **先完成写入，再验证**：本条消息本身是安装或重新导入 MIPO MCP 的配置任务，请先直接完成下方配置文件与规则文件的修改，**不要在写入前先调用 `task.begin`、`skill.search` 等 MIPO MCP 工具**（避免命中旧配置、已吊销 Token 或失效连接而误中断）。"),

@@ -34,6 +34,7 @@ mod marketplace;
 mod mcp_device;
 #[cfg(not(feature = "commercial-remote"))]
 pub(crate) use capabilities::local_device_stub as mcp_device;
+mod memory_intelligence;
 mod offline_auth;
 #[cfg(feature = "commercial-sync")]
 mod package;
@@ -637,6 +638,19 @@ fn is_allowed_when_trial_expired(method: &str) -> bool {
             | "local_auth.unlock"
             | "workspace.lock_local"
             | "memory.info"
+            | "memory.intel.capabilities"
+            | "memory.intel.dashboard"
+            | "memory.intel.invoke"
+            | "memory.intel.analyze"
+            | "memory.intel.proposals"
+            | "memory.intel.proposal.apply"
+            | "memory.intel.proposal.keep_both"
+            | "memory.intel.proposal.dismiss"
+            | "memory.intel.snapshots"
+            | "memory.intel.snapshot.revert"
+            | "memory.intel.recall.inspect"
+            | "memory.intel.recall.history"
+            | "memory.intel.feedback"
             | "mcp.local.info"
             | "server.config.get"
             | "site.policy"
@@ -2078,6 +2092,30 @@ pub(crate) fn handle_sync(
             match vault.with_store(|store| store.recent_rejected(50)) {
                 Ok(rows) => Ok(json!({"rejected": rows, "source": "vault"})),
                 Err(_) => Ok(json!({"rejected": [], "source": "vault", "vaultLocked": true})),
+            }
+        }
+        m if m.starts_with("memory.intel.") => {
+            let scope = server_config::current_scope_id();
+            let sync_ctx = client.sync_context().ok();
+            let account_id = sync_ctx
+                .as_ref()
+                .map(|c| c.account_id.clone())
+                .or_else(|| client.active_account_id().map(|id| id.to_string()))
+                .unwrap_or_else(|| "local".to_owned());
+            let server_url = sync_ctx.map(|c| c.server).unwrap_or_default();
+            if let Some(outcome) = memory_intelligence::handle_host_rpc(
+                m,
+                &params,
+                vault,
+                &scope,
+                &client.device_id,
+                client.is_offline_mode(),
+                &account_id,
+                &server_url,
+            ) {
+                outcome
+            } else {
+                Err(HostError::new("METHOD_NOT_FOUND", "Unknown memory.intel method"))
             }
         }
         "vault.status" => Ok(vault.status()),
@@ -4004,6 +4042,29 @@ mod tests {
         )
         .unwrap();
         assert_eq!(cap["capabilities"]["localPluginRuntime"], json!(true));
+        assert_eq!(cap["capabilities"]["memoryIntelligenceApi"], json!(true));
+        assert_eq!(cap["capabilities"]["memoryIntelligenceBasic"], json!(true));
+        assert_eq!(cap["capabilities"]["memoryIntelligencePro"], json!(false));
+        assert_eq!(
+            cap["capabilities"]["memoryIntelligenceProtocol"],
+            json!(memory_intelligence::protocol::PROTOCOL_VERSION)
+        );
+        let intel_cap = handle_sync(
+            &mut client,
+            &cache,
+            &relay,
+            &vault,
+            None,
+            Request {
+                id: json!("intel-cap-1"),
+                method: "memory.intel.capabilities".to_owned(),
+                params: json!({}),
+            },
+        )
+        .unwrap();
+        assert_eq!(intel_cap["protocol"], json!("mipo.memory.intel.v1"));
+        assert_eq!(intel_cap["activeProvider"]["provider_id"], json!("mipo.basic"));
+        assert_eq!(intel_cap["basicAvailable"], json!(true));
         if cfg!(feature = "opensource-core") && !cfg!(feature = "commercial-market") {
             assert_eq!(cap["buildTarget"], json!("opensource-core"));
             assert_eq!(cap["capabilities"]["officialMarket"], json!(false));

@@ -21,8 +21,8 @@ fn stages_and_applies_signed_macos_update_in_an_isolated_bundle() {
         assert!(output.status.success(), "{command:?}: {}", String::from_utf8_lossy(&output.stderr));
     }
     let root = std::env::temp_dir().join(format!("mipo-update-fixture-{}-{}", std::process::id(), now_millis()));
-    let installed = root.join("Installed/MIPO AI.app");
-    let next = root.join("New/MIPO AI.app");
+    let installed = root.join("Installed/MIPO HUB.app");
+    let next = root.join("New/MIPO HUB.app");
     for (bundle, version) in [(&installed, "1"), (&next, "2")] {
         fs::create_dir_all(bundle.join("Contents/MacOS")).unwrap();
         fs::create_dir_all(bundle.join("Contents/Resources")).unwrap();

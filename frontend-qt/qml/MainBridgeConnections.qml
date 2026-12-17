@@ -180,6 +180,17 @@ Item {
                 };
                 w.lastHostMethod = method;
                 w.hostResults = failedViaHost;
+            } else if (method.indexOf("memory.intel.") === 0) {
+                var failedIntelHost = Object.assign({}, w.hostResults);
+                failedIntelHost["memory.intel.lastError"] = {
+                    ok: false,
+                    method: method,
+                    code: String(code || ""),
+                    message: w.errorText || localizedMsg || String(code || ""),
+                    at: Date.now()
+                };
+                w.lastHostMethod = method;
+                w.hostResults = failedIntelHost;
             } else if (method.indexOf("app.update.") === 0) {
                 w.handleUpdateFailure(method, code, localizedMsg);
             }

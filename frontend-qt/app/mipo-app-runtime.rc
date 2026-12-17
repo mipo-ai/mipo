@@ -17,11 +17,11 @@ BEGIN
         BLOCK "040904B0"
         BEGIN
             VALUE "CompanyName", "MIPO\0"
-            VALUE "FileDescription", "MIPO AI App Runtime\0"
+            VALUE "FileDescription", "MIPO HUB App Runtime\0"
             VALUE "FileVersion", "@PROJECT_VERSION@\0"
             VALUE "InternalName", "mipo-app-runtime\0"
             VALUE "OriginalFilename", "mipo-app-runtime.exe\0"
-            VALUE "ProductName", "MIPO AI\0"
+            VALUE "ProductName", "MIPO HUB\0"
             VALUE "ProductVersion", "@PROJECT_VERSION@\0"
         END
     END

@@ -6,7 +6,7 @@ import QtQuick.Effects
 
 Dialog {
     id: syncDialog
-    required property var mainWindow
+    property var mainWindow: null
 
     property string backupStrategy: "merge"
     property string restoreStrategy: "merge"
@@ -698,7 +698,7 @@ Dialog {
                         }
                     }
                     Label {
-                        text: qsTr("凭据将保存在本机 SQLCipher 加密库内，绝不上传给第三方服务器。不登录官方账号也可独立使用 WebDAV 同步。")
+                        text: qsTr("凭据将保存在本机加密存储内，绝不上传给第三方服务器。不登录官方账号也可独立使用 WebDAV 同步。")
                         color: themeManager.colors.muted
                         font.pixelSize: 11
                         wrapMode: Text.WordWrap

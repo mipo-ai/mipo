@@ -3,42 +3,42 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MIPO 操作说明 — 安装、Agent 接入、3D 记忆、应用市场与技能市场</title>
-  <meta name="description" content="MIPO AI 操作说明：各系统安装与弹窗放行步骤、账号与后台管理、Agent 与模型提供商配置、强制 MCP 策略、3D 记忆图谱、应用市场与子应用、四栏技能市场与 App Spec。" />
-  <meta name="keywords" content="MIPO 使用文档, MIPO MCP 接入, Claude Code MCP 教程, Cursor MCP 配置, 3D 记忆图谱教程, mipoapp 插件规范" />
+  <title>MIPO HUB 使用指南 — 安装配置、省 Token 记忆协同、全栈工坊与 17 款子应用</title>
+  <meta name="description" content="MIPO HUB 完整使用指南：各系统安装与首次放行、Agent 一键接入与模型提供商、本地加密永久记忆与省 Token 工作流、全栈环境工坊等 17 款官方子应用与官方社区（GitHub / QQ 群 1138175054）。" />
+  <meta name="keywords" content="MIPO HUB 使用指南, AI 记忆教程, Claude Code MCP 教程, Cursor MCP 配置, Codex 省 Token, 全栈环境工坊, 开源软件商店, QQ群 1138175054" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <meta name="applicable-device" content="pc,mobile" />
   <link rel="canonical" href="https://mipo.aivora.win/docs.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:site_name" content="MIPO AI" />
-  <meta property="og:title" content="MIPO AI 操作说明与 MCP 接入指南" />
-  <meta property="og:description" content="macOS/Windows/Linux 安装、多 AI 工具 MCP 接入、加密记忆与插件开发完整指南。" />
+  <meta property="og:site_name" content="MIPO HUB" />
+  <meta property="og:title" content="MIPO HUB 使用指南与效率工作流手册" />
+  <meta property="og:description" content="macOS/Windows/Linux 安装、多 AI 工具接入、省 Token 本地加密记忆与 17 款官方子应用完整指南。" />
   <meta property="og:url" content="https://mipo.aivora.win/docs.html" />
   <meta property="og:image" content="https://mipo.aivora.win/assets/og-cover.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://mipo.aivora.win/assets/og-cover.png" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
   <link rel="alternate icon" type="image/png" href="/assets/mipo-logo.png" />
-  <link rel="stylesheet" href="/styles.css?v=4.3.5" />
+  <link rel="stylesheet" href="/styles.css?v=4.4.2" />
 </head>
 <body
-  data-i18n-title="t203" data-title-zh="MIPO 操作说明 — 安装、Agent 接入、3D 记忆、应用市场与技能市场"
-  data-title-en="MIPO Guide — Install, Agents, 3D Memory, App Market &amp; Skill Market"
-  data-i18n-desc="t204" data-desc-zh="MIPO AI 操作说明：各系统安装与弹窗放行步骤、账号与后台管理、Agent 与模型提供商配置、强制 MCP 策略、3D 记忆图谱、应用市场与子应用、四栏技能市场与 App Spec。"
-  data-desc-en="MIPO AI Guide: installation and macOS/Windows security prompt steps, accounts and Admin Management, Agent Hub and enforced MCP, 3D memory graph, App Market and modular sub-apps, Skill Market, and App Spec.">
+  data-i18n-title="t203" data-title-zh="MIPO HUB 使用指南 — 安装配置、省 Token 记忆协同与 17 款子应用"
+  data-title-en="MIPO HUB Guide — Install, Agents, Token-Saving Memory &amp; 17 Sub-Apps"
+  data-i18n-desc="t204" data-desc-zh="MIPO HUB 使用指南：各系统安装与首次放行、Agent 一键接入与模型提供商配置、本地加密永久记忆与省 Token 工作流、17 款官方子应用与官方社区。"
+  data-desc-en="MIPO HUB User Guide: installation and security prompt steps, Agent onboarding and Model Providers, token-saving local encrypted memory, 17 official sub-apps, and community support.">
 
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/">
-        <img class="brand-mark" src="/assets/logo.svg" alt="MIPO" width="28" height="28" decoding="async" />
-        <span>MIPO</span>
+        <img class="brand-mark" src="/assets/logo.svg" alt="MIPO HUB" width="28" height="28" decoding="async" />
+        <span>MIPO HUB</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary">
         <a href="/#downloads" data-i18n="feNavDl" data-zh="下载" data-en="Download">下载</a>
         <a href="/#features" data-i18n="t004" data-zh="核心功能" data-en="Features">核心功能</a>
         <a href="/#mcp" data-i18n="feNavAiMcp" data-zh="AI 与 MCP" data-en="AI &amp; MCP">AI 与 MCP</a>
-        <a href="/#opensource" data-i18n="feNavOss" data-zh="开源" data-en="Open Source">开源</a>
+        <a href="/#community" data-i18n="feNavOss" data-zh="社区" data-en="Community">社区</a>
         <a href="/buy.html" data-i18n="navPricing" data-zh="获取授权" data-en="License">获取授权</a>
         <a href="/selfhost.html" data-i18n="navSelfhost" data-zh="私有部署" data-en="Self-Host">私有部署</a>
         <a href="/docs.html" class="active" data-i18n="t008" data-zh="使用指南" data-en="Guide">使用指南</a>
@@ -108,31 +108,31 @@
               <tbody>
                 <tr>
                   <td>macOS (Apple Silicon)</td>
-                  <td><code>MIPO-&lt;ver&gt;-macos-arm64.dmg</code></td>
-                  <td data-i18n="t222" data-zh="支持 macOS 14 Sonoma 及以上；双击打开磁盘镜像，将 MIPO 图标拖入「应用程序」文件夹即可。" data-en="Requires macOS 14 Sonoma or later. Open the DMG and drag MIPO into your Applications folder.">支持 macOS 14 Sonoma 及以上；双击打开磁盘镜像，将 MIPO 图标拖入「应用程序」文件夹即可。</td>
+                  <td><code>MIPO-HUB-&lt;ver&gt;-macos-arm64.dmg</code></td>
+                  <td data-i18n="t222" data-zh="支持 macOS 14 Sonoma 及以上；双击打开磁盘镜像，将 MIPO HUB 图标拖入「应用程序」文件夹即可。" data-en="Requires macOS 14 Sonoma or later. Open the DMG and drag MIPO HUB into your Applications folder.">支持 macOS 14 Sonoma 及以上；双击打开磁盘镜像，将 MIPO HUB 图标拖入「应用程序」文件夹即可。</td>
                 </tr>
                 <tr>
                   <td>macOS (Intel x64)</td>
-                  <td><code>MIPO-&lt;ver&gt;-macos-x64.dmg</code></td>
+                  <td><code>MIPO-HUB-&lt;ver&gt;-macos-x64.dmg</code></td>
                   <td data-i18n="t223" data-zh="适用于 Intel 芯片 Mac（macOS 14 Sonoma 及以上），同样拖入「应用程序」后启动。" data-en="For Intel-based Macs (macOS 14 Sonoma+); drag to Applications and launch.">适用于 Intel 芯片 Mac（macOS 14 Sonoma 及以上），同样拖入「应用程序」后启动。</td>
                 </tr>
                 <tr>
                   <td>Windows 10 1809+ / 11 (x64)</td>
-                  <td><code>MIPO-&lt;ver&gt;-windows-x64-Setup.exe</code></td>
-                  <td data-i18n="t224" data-zh="支持 Windows 10 1809 (17763.0) 及以上与 Windows 11；双击运行安装向导按提示完成（亦提供便携 .zip）；支持明暗双主题自动适配，关闭主窗可最小化至系统托盘。" data-en="Requires Windows 10 1809 (17763.0) or later (Windows 11 supported). Run the setup wizard (or extract the portable .zip). Adapts smoothly to light and dark themes and supports minimizing to the system tray.">支持 Windows 10 1809 (17763.0) 及以上与 Windows 11；双击运行安装向导按提示完成（亦提供便携 .zip）；支持明暗双主题自动适配，关闭主窗可最小化至系统托盘。</td>
+                  <td><code>MIPO-HUB-&lt;ver&gt;-windows-x64-Setup.exe</code></td>
+                  <td data-i18n="t224" data-zh="支持 Windows 10 1809 (17763.0) 及以上与 Windows 11；双击运行安装向导按提示完成（亦提供便携 .zip）；支持明暗双主题与 10 套实时皮肤，关闭主窗可最小化至系统托盘。" data-en="Requires Windows 10 1809 (17763.0) or later (Windows 11 supported). Run the setup wizard (or extract the portable .zip). Supports 10 live skins and minimizing to the system tray.">支持 Windows 10 1809 (17763.0) 及以上与 Windows 11；双击运行安装向导按提示完成（亦提供便携 .zip）；支持明暗双主题与 10 套实时皮肤，关闭主窗可最小化至系统托盘。</td>
                 </tr>
                 <tr>
                   <td>Linux (x64)</td>
-                  <td><code>MIPO-&lt;ver&gt;-linux-x64.deb</code></td>
+                  <td><code>MIPO-HUB-&lt;ver&gt;-linux-x64.deb</code></td>
                   <td data-i18n="t225" data-zh="在系统软件包管理器中直接安装 .deb，或通过包管理工具从下载目录本地安装（另提供便携 .zip）。" data-en="Install the .deb package with your system software installer or package manager (portable .zip also available).">在系统软件包管理器中直接安装 .deb，或通过包管理工具从下载目录本地安装（另提供便携 .zip）。</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <div class="callout">
-            <strong data-i18n="t226" data-zh="系统弹窗是否意味着有危险？请放心，完全安全：" data-en="Is the macOS / Windows security warning dangerous? No — MIPO is completely safe:">系统弹窗是否意味着有危险？请放心，完全安全：</strong>
-            <span data-i18n="t227" data-zh="macOS 的「无法验证开发者 / Apple 无法检查其是否包含恶意软件」与 Windows 的「Microsoft Defender SmartScreen 已阻止无法识别的应用启动」仅表示该安装包未购买昂贵的商业 EV 代码签名证书或新版本下载信誉尚在累积，并不表示软件含有病毒或恶意代码。所有官方包均经 SHA-256 完整性校验，本机数据由 SQLCipher 加密保护，不捆绑广告插件、绝不读取或上传第三方 API 密钥。" data-en="macOS Gatekeeper ('unidentified developer') and Windows SmartScreen ('Windows protected your PC') only indicate that a new desktop release does not carry a paid commercial EV signing certificate yet—not that the software is malicious. Every official MIPO build is SHA-256 verified, encrypts local data with SQLCipher, bundles zero adware, and never reads third-party API keys.">macOS 的「无法验证开发者 / Apple 无法检查其是否包含恶意软件」与 Windows 的「Microsoft Defender SmartScreen 已阻止无法识别的应用启动」仅表示该安装包未购买昂贵的商业 EV 代码签名证书或新版本下载信誉尚在累积，并不表示软件含有病毒或恶意代码。所有官方包均经 SHA-256 完整性校验，本机数据由 SQLCipher 加密保护，不捆绑广告插件、绝不读取或上传第三方 API 密钥。</span>
+          <div class="callout" id="install-safety">
+            <strong data-i18n="t226" data-zh="系统弹窗是否意味着有危险？请放心，完全安全：" data-en="Is the macOS / Windows security warning dangerous? No — MIPO HUB is completely safe:">系统弹窗是否意味着有危险？请放心，完全安全：</strong>
+            <span data-i18n="t227" data-zh="macOS 的「无法验证开发者 / Apple 无法检查其是否包含恶意软件」与 Windows 的「Microsoft Defender SmartScreen 已阻止无法识别的应用启动」仅表示该安装包未购买昂贵的商业 EV 代码签名证书或新版本下载信誉尚在累积，并不表示软件含有病毒或恶意代码。所有官方包均经官方完整性校验，本机数据采用本地加密保护，不捆绑广告插件、绝不读取或上传第三方 API 密钥。" data-en="macOS Gatekeeper ('unidentified developer') and Windows SmartScreen ('Windows protected your PC') only indicate that a new release does not carry a commercial EV certificate yet—not that the software is malicious. Every official MIPO HUB build passes official integrity verification, uses local encryption, bundles zero adware, and never reads third-party API keys.">macOS 的「无法验证开发者 / Apple 无法检查其是否包含恶意软件」与 Windows 的「Microsoft Defender SmartScreen 已阻止无法识别的应用启动」仅表示该安装包未购买昂贵的商业 EV 代码签名证书或新版本下载信誉尚在累积，并不表示软件含有病毒或恶意代码。所有官方包均经官方完整性校验，本机数据采用本地加密保护，不捆绑广告插件、绝不读取或上传第三方 API 密钥。</span>
           </div>
 
           <h3 data-i18n="t228" data-zh="macOS 首次启动弹窗处理步骤" data-en="macOS First-Launch Security Prompt Steps">macOS 首次启动弹窗处理步骤</h3>
@@ -191,7 +191,7 @@
               <span class="step-num">2</span>
               <div class="step-body">
                 <strong data-i18n="t243" data-zh="下载校验并重启应用更新" data-en="Download, Verify & Restart">下载校验并重启应用更新</strong>
-                <p data-i18n="t244" data-zh="点击「检查更新」后，MIPO 会自动拉取最新版本并通过 SHA-256 校验包体完整性；下载完成点击「立即重启应用更新」即可原地升级。" data-en="Click Check for Updates. MIPO verifies the package checksum locally, then lets you restart cleanly into the new version.">点击「检查更新」后，MIPO 会自动拉取最新版本并通过 SHA-256 校验包体完整性；下载完成点击「立即重启应用更新」即可原地升级。</p>
+                <p data-i18n="t244" data-zh="点击「检查更新」后，MIPO HUB 会自动拉取最新版本并通过官方完整性校验；下载完成点击「立即重启应用更新」即可原地升级。" data-en="Click Check for Updates. MIPO HUB verifies the package integrity locally, then lets you restart cleanly into the new version.">点击「检查更新」后，MIPO HUB 会自动拉取最新版本并通过官方完整性校验；下载完成点击「立即重启应用更新」即可原地升级。</p>
               </div>
             </li>
           </ol>
@@ -230,7 +230,7 @@
         <!-- Editions, Storage Quota & Offline Buyout Edition -->
         <section id="editions" class="doc-section" data-keywords="editions custom server self-hosted licensing buyout storage 500mb market offline memory rollback">
           <h2 data-i18n="ed26" data-zh="标准版、500 MB 云空间、市场开放开关与离线买断版" data-en="Standard Edition, 500 MB Quota, Market Rollout &amp; Offline Buyout">标准版、500 MB 云空间、市场开放开关与离线买断版</h2>
-          <p data-i18n="ed27" data-zh="MIPO AI 提供「标准版」与「离线买断版」两大发行版本，兼顾云端同步、按需开放市场与纯本地/自建服务器买断场景：" data-en="MIPO AI ships in two editions—Standard Edition and Offline Buyout Edition—covering cloud sync, controlled market rollout, and local/self-hosted buyout deployments:">MIPO AI 提供「标准版」与「离线买断版」两大发行版本，兼顾云端同步、按需开放市场与纯本地/自建服务器买断场景：</p>
+          <p data-i18n="ed27" data-zh="MIPO HUB 支持本地离线优先与官方云端协同两种使用方式，满足单机永久使用、多端漫游与私有部署场景：" data-en="MIPO HUB supports local-first offline usage alongside optional cloud sync and self-hosted server deployment:">MIPO HUB 支持本地离线优先与官方云端协同两种使用方式，满足单机永久使用、多端漫游与私有部署场景：</p>
 
           <ol class="step-list">
             <li class="step-item">
@@ -257,8 +257,8 @@
             <li class="step-item">
               <span class="step-num">4</span>
               <div class="step-body">
-                <strong data-i18n="ed34" data-zh="强加密防篡改与子应用回滚默认关闭" data-en="Strong Anti-Tamper Encryption &amp; Rollback Off by Default">强加密防篡改与子应用回滚默认关闭</strong>
-                <p data-i18n="ed35" data-zh="桌面端采用 Ed25519 签名权益令牌、硬件绑定 AES-256-GCM 本地密文封装、构建期随机 256 位双向 HMAC-SHA256 IPC 握手与发布态环境变量锁定；所有子应用的版本回滚策略默认关闭，仅在管理员显式开启后才允许回滚。" data-en="Desktop enforces Ed25519 signed entitlement tokens, hardware-bound AES-256-GCM sealed storage, per-build 256-bit mutual HMAC-SHA256 IPC pairing, and release env-var lockdown. Sub-app version rollback is disabled by default until explicitly enabled by an administrator.">桌面端采用 Ed25519 签名权益令牌、硬件绑定 AES-256-GCM 本地密文封装、构建期随机 256 位双向 HMAC-SHA256 IPC 握手与发布态环境变量锁定；所有子应用的版本回滚策略默认关闭，仅在管理员显式开启后才允许回滚。</p>
+                <strong data-i18n="ed34" data-zh="离线安全校验与子应用保护机制" data-en="Offline Security Verification &amp; Sub-App Safety">离线安全校验与子应用保护机制</strong>
+                <p data-i18n="ed35" data-zh="桌面端内置离线安全校验与本地密文存储保护，确保断网环境下权益识别与子应用运行同样安全可靠；所有子应用的版本回滚策略默认关闭，仅在管理员显式开启后才允许回滚。" data-en="Desktop enforces offline security verification and local encrypted storage protection, ensuring safe operation even offline. Sub-app version rollback is disabled by default until explicitly enabled.">桌面端内置离线安全校验与本地密文存储保护，确保断网环境下权益识别与子应用运行同样安全可靠；所有子应用的版本回滚策略默认关闭，仅在管理员显式开启后才允许回滚。</p>
               </div>
             </li>
           </ol>
@@ -288,8 +288,8 @@
             <li class="step-item">
               <span class="step-num">3</span>
               <div class="step-body">
-                <strong data-i18n="t260" data-zh="配置大模型提供商与默认模型" data-en="Configure Model Providers & Defaults">配置大模型提供商与默认模型</strong>
-                <p data-i18n="t261" data-zh="进入「Agent 管理 → 模型与提供商」，可添加 OpenAI、Anthropic、Google Gemini、DeepSeek、OpenRouter、Ollama 或自定义预设，点击连通性测试并自动拉取模型列表，设置默认推理模型。" data-en="Open Agent Hub → Models & Providers to configure OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, Ollama, or custom endpoints, test connectivity, and pick defaults.">进入「Agent 管理 → 模型与提供商」，可添加 OpenAI、Anthropic、Google Gemini、DeepSeek、OpenRouter、Ollama 或自定义预设，点击连通性测试并自动拉取模型列表，设置默认推理模型。</p>
+                <strong data-i18n="t260" data-zh="「模型与提供商」有什么用？统一管理大模型凭证与连通测试" data-en="What is Models &amp; Providers? Manage Credentials &amp; Sync Ollama">「模型与提供商」有什么用？统一管理大模型凭证与连通测试</strong>
+                <p data-i18n="t261" data-zh="进入「Agent 管理 → 模型与提供商」，它是你本机的 AI 大模型接口凭证中心——可统一登记 OpenAI、Anthropic、Gemini、DeepSeek、OpenRouter 或本地 Ollama 地址与 API Key，并一键发起连通性检测、拉取模型列表；当你在「全栈环境工坊」安装本地 Ollama 后，也能一键同步到此目录。" data-en="Agent Hub → Models &amp; Providers is your central registry for OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, or Ollama endpoints and keys, complete with connectivity checks and 1-click sync from DevStack Ollama.">进入「Agent 管理 → 模型与提供商」，它是你本机的 AI 大模型接口凭证中心——可统一登记 OpenAI、Anthropic、Gemini、DeepSeek、OpenRouter 或本地 Ollama 地址与 API Key，并一键发起连通性检测、拉取模型列表；当你在「全栈环境工坊」安装本地 Ollama 后，也能一键同步到此目录。</p>
               </div>
             </li>
             <li class="step-item">
@@ -330,8 +330,8 @@
 
         <!-- 4. Memory -->
         <section id="memory" class="doc-section" data-keywords="memory nebula 3d graph rotation pause refresh skills migration">
-          <h2 data-i18n="t278" data-zh="4. AI 永久记忆、3D 星云控制与统一顶栏刷新" data-en="4. Permanent Memory, 3D Nebula & Unified Refresh">4. AI 永久记忆、3D 星云控制与统一顶栏刷新</h2>
-          <p data-i18n="t279" data-zh="记忆在本机使用 SQLCipher 与应用层认证加密保存，并可通过 TLS 双向同步至可信服务器以支持跨设备一致与离线未开客户端时的云端回退（非零知识存储）；多个 AI 工具写下的记忆都会标明 source_agent 并汇聚在同一星云图谱内供彼此召回与强化：" data-en="Memories are encrypted locally with SQLCipher and authenticated encryption, and sync over TLS to MIPO's trusted server for multi-device consistency and cloud fallback when the desktop client is closed (not zero-knowledge storage). Every AI tool attributes source_agent inside one unified 3D knowledge nebula:">记忆在本机使用 SQLCipher 与应用层认证加密保存，并可通过 TLS 双向同步至可信服务器以支持跨设备一致与离线未开客户端时的云端回退（非零知识存储）；多个 AI 工具写下的记忆都会标明 source_agent 并汇聚在同一星云图谱内供彼此召回与强化：</p>
+          <h2 data-i18n="t278" data-zh="4. AI 永久记忆、省 Token 实践与 3D 星云" data-en="4. Permanent Memory, Token-Saving Habits &amp; 3D Nebula">4. AI 永久记忆、省 Token 实践与 3D 星云</h2>
+          <p data-i18n="t279" data-zh="记忆在本机使用本地加密安全保存，并可选同步至可信服务器支持多设备共用；多个 AI 工具写下的记忆都会标明来源并汇聚在同一星云图谱内供彼此召回与强化。合理使用以下省 Token 实践，可显著减少 Codex 与 Claude Code 等工具在长会话中的重复上下文开销：" data-en="Memories stay encrypted locally on your device and optionally sync across your computers. Following the token-saving workflow below significantly cuts repeated context and snapshot overhead in Codex and Claude Code:">记忆在本机使用本地加密安全保存，并可选同步至可信服务器支持多设备共用；多个 AI 工具写下的记忆都会标明来源并汇聚在同一星云图谱内供彼此召回与强化。合理使用以下省 Token 实践，可显著减少 Codex 与 Claude Code 等工具在长会话中的重复上下文开销：</p>
           <ol class="step-list">
             <li class="step-item">
               <span class="step-num">1</span>
@@ -350,17 +350,24 @@
             <li class="step-item">
               <span class="step-num">3</span>
               <div class="step-body">
-                <strong data-i18n="t284" data-zh="在「Agent 管理」中维护个人技能与迁移备份" data-en="Manage Skills & Migration Inside Agent Hub">在「Agent 管理」中维护个人技能与迁移备份</strong>
+                <strong data-i18n="t284" data-zh="在「Agent 管理」中维护个人技能与迁移备份" data-en="Manage Skills &amp; Migration Inside Agent Hub">在「Agent 管理」中维护个人技能与迁移备份</strong>
                 <p data-i18n="t285" data-zh="原有的「技能」管理与档案「迁移（导出/导入）」已统一收纳到「Agent 管理」导航下，方便与连接设置协同维护。" data-en="Personal Skills and Migration (import/export) now live under Agent Management alongside your tool configurations.">原有的「技能」管理与档案「迁移（导出/导入）」已统一收纳到「Agent 管理」导航下，方便与连接设置协同维护。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">4</span>
+              <div class="step-body">
+                <strong data-i18n="docTokenTitle" data-zh="省 Token 实践：优先召回结论、按需网页快照与适时新开会话" data-en="Save Tokens: Recall First, Compact Snapshots &amp; Fresh Threads">省 Token 实践：优先召回结论、按需网页快照与适时新开会话</strong>
+                <p data-i18n="docTokenDesc" data-zh="新版内置浏览器快照默认自动去重与压缩，并按 URL 复用标签页以大幅降低模型上下文消耗；日常让 AI 先用记忆检索定位已有结论、尽量避免单会话积累数千轮历史或高频自动化定时脚本，即可明显节省额度。" data-en="The upgraded built-in browser automatically deduplicates snapshots, collapses whitespace, and reuses matching tabs to shrink context payload. Recalling prior conclusions first and keeping sessions focused saves substantial quota.">新版内置浏览器快照默认自动去重与压缩，并按 URL 复用标签页以大幅降低模型上下文消耗；日常让 AI 先用记忆检索定位已有结论、尽量避免单会话积累数千轮历史或高频自动化定时脚本，即可明显节省额度。</p>
               </div>
             </li>
           </ol>
         </section>
 
-        <!-- 5. App Market & Modular Apps -->
-        <section id="apps" class="doc-section" data-keywords="app market modular apps install update rollback shortcuts permissions standalone">
-          <h2 data-i18n="t286" data-zh="5. 应用市场与模块化子应用使用步骤" data-en="5. App Market &amp; Modular Sub-Apps Guide">5. 应用市场与模块化子应用使用步骤</h2>
-          <p data-i18n="t287" data-zh="在顶部进入「应用市场」或「应用启动器」，即可按需浏览、安装、升级与管理 MIPO 生态中的扩展子应用（若管理员将应用设为禁用或限制可见范围，应用市场会自动隐藏）：" data-en="Open App Market or App Launcher in the top bar to browse, install, update, and manage modular sub-apps on demand (disabled or restricted apps are hidden automatically):">在顶部进入「应用市场」或「应用启动器」，即可按需浏览、安装、升级与管理 MIPO 生态中的扩展子应用（若管理员将应用设为禁用或限制可见范围，应用市场会自动隐藏）：</p>
+        <!-- 5. App Market & 17 Official Sub-Apps -->
+        <section id="apps" class="doc-section" data-keywords="app market devstack openstore streamtv browser remote modular apps install update rollback shortcuts permissions standalone">
+          <h2 data-i18n="t286" data-zh="5. 应用市场与 17 款官方子应用使用指南" data-en="5. App Market &amp; 17 Official Sub-Apps Guide">5. 应用市场与 17 款官方子应用使用指南</h2>
+          <p data-i18n="t287" data-zh="在顶部进入「应用市场」或主页工作台，即可按需浏览、安装、升级与独立窗口启动 17 款官方子应用（含全栈环境工坊 DevStack、开源软件商店 OpenStore、星幕影院 StreamTV、浏览器、远程桌面、开发代理启动器、设备模拟器、云端算力工坊等）：" data-en="Open App Market to install, update, and launch 17 official sub-apps in standalone windows—including DevStack, OpenStore, StreamTV, AI Browser, Remote Desktop, DevProxy, Device Emulator, Cloud GPU Workshop, and more:">在顶部进入「应用市场」或主页工作台，即可按需浏览、安装、升级与独立窗口启动 17 款官方子应用（含全栈环境工坊 DevStack、开源软件商店 OpenStore、星幕影院 StreamTV、浏览器、远程桌面、开发代理启动器、设备模拟器、云端算力工坊等）：</p>
 
           <ol class="step-list">
             <li class="step-item">
@@ -380,8 +387,8 @@
             <li class="step-item">
               <span class="step-num">3</span>
               <div class="step-body">
-                <strong data-i18n="t322" data-zh="创建独立桌面快捷方式" data-en="Create Standalone App Shortcuts">创建独立桌面快捷方式</strong>
-                <p data-i18n="t323" data-zh="在已安装应用中点击菜单即可创建独立快捷方式（或直接在独立窗口中启动某款应用），方便日常如独立软件般一键直达。" data-en="Create a standalone shortcut for any installed app right from its card menu to launch it directly as an independent window.">在已安装应用中点击菜单即可创建独立快捷方式（或直接在独立窗口中启动某款应用），方便日常如独立软件般一键直达。</p>
+                <strong data-i18n="t322" data-zh="重点新子应用：全栈环境工坊 · 开源软件商店 · 星幕影院" data-en="Featured Sub-Apps: DevStack · OpenStore · StreamTV">重点新子应用：全栈环境工坊 · 开源软件商店 · 星幕影院</strong>
+                <p data-i18n="t323" data-zh="「全栈环境工坊」无需虚拟机即可原生管理 9 种语言运行时、Nginx/Caddy/Apache、多种数据库、本地站点 HTTPS 与 Ollama 模型（可一键同步至模型提供商）；「开源软件商店」自动抓取并智能匹配各平台安装包与镜像加速；「星幕影院」支持用户自填直播源、点播接口与本地视频直放。" data-en="DevStack manages 9 language runtimes, web servers, databases, local HTTPS sites, and Ollama (with 1-click sync to Model Providers). OpenStore aggregates cross-platform app releases with smart platform matching. StreamTV plays user-configured live playlists, VOD sources, and local videos cleanly.">「全栈环境工坊」无需虚拟机即可原生管理 9 种语言运行时、Nginx/Caddy/Apache、多种数据库、本地站点 HTTPS 与 Ollama 模型（可一键同步至模型提供商）；「开源软件商店」自动抓取并智能匹配各平台安装包与镜像加速；「星幕影院」支持用户自填直播源、点播接口与本地视频直放。</p>
               </div>
             </li>
           </ol>
@@ -460,7 +467,7 @@
               <span class="step-num">3</span>
               <div class="step-body">
                 <strong data-i18n="t345" data-zh="打包 .mipoapp 并提交商店审核" data-en="Package .mipoapp & Submit">打包 .mipoapp 并提交商店审核</strong>
-                <p data-i18n="t346" data-zh="确认测试无误后由开发者工作台生成完整签名摘要的 .mipoapp 包，在线提交审核；通过后即会签发进入官方应用目录。" data-en="Generate the .mipoapp archive with SHA-256 verification and submit for marketplace review.">确认测试无误后由开发者工作台生成完整签名摘要的 .mipoapp 包，在线提交审核；通过后即会签发进入官方应用目录。</p>
+                <p data-i18n="t346" data-zh="确认测试无误后由开发者工作台生成完整签名摘要的 .mipoapp 包，在线提交审核；通过后即会签发进入官方应用目录。" data-en="Generate the .mipoapp archive with integrity verification and submit for marketplace review.">确认测试无误后由开发者工作台生成完整签名摘要的 .mipoapp 包，在线提交审核；通过后即会签发进入官方应用目录。</p>
               </div>
             </li>
           </ol>
@@ -477,7 +484,14 @@
           <p data-i18n="t350" data-zh="「本机应用管理」（默认启动应用、启用开关、启动器排序）已统一迁至「后台管理 → 模块后台管理」下；任何被设为不启用的应用会实时在「应用市场」中隐藏不展示，重新启用后立即恢复显示。" data-en="Local App Management moved into Admin Management; any app toggled off immediately hides from both Installed and Catalog tabs in App Market until re-enabled.">「本机应用管理」（默认启动应用、启用开关、启动器排序）已统一迁至「后台管理 → 模块后台管理」下；任何被设为不启用的应用会实时在「应用市场」中隐藏不展示，重新启用后立即恢复显示。</p>
 
           <h3 data-i18n="t351" data-zh="Q: 一键写入配置或切换账号自动同步会覆盖我其他 MCP 服务吗？" data-en="Q: Will batch setup or account-switch sync overwrite my other MCP servers?">Q: 一键写入配置或切换账号自动同步会覆盖我其他 MCP 服务吗？</h3>
-          <p data-i18n="t352" data-zh="不会。所有读写操作仅作用于 mipo 键及规则标记区间，你原有的其他 MCP 服务与自定义规范都会完整保留；且切换 MIPO 账号时只会更新此前已经接入过 MIPO 的工具。" data-en="No. Writes touch only the mipo key and delimited rule markers, preserving every existing MCP server and custom instruction. Account-switch sync only updates previously configured tools.">不会。所有读写操作仅作用于 mipo 键及规则标记区间，你原有的其他 MCP 服务与自定义规范都会完整保留；且切换 MIPO 账号时只会更新此前已经接入过 MIPO 的工具。</p>
+          <p data-i18n="t352" data-zh="不会。所有读写操作仅作用于 mipo 键及规则标记区间，你原有的其他 MCP 服务与自定义规范都会完整保留；且切换 MIPO HUB 账号时只会更新此前已经接入过 MIPO HUB 的工具。" data-en="No. Writes touch only the mipo key and delimited rule markers, preserving every existing MCP server and custom instruction. Account-switch sync only updates previously configured tools.">不会。所有读写操作仅作用于 mipo 键及规则标记区间，你原有的其他 MCP 服务与自定义规范都会完整保留；且切换 MIPO HUB 账号时只会更新此前已经接入过 MIPO HUB 的工具。</p>
+
+          <h3 data-i18n="docCommQ" data-zh="Q: 如何反馈问题、查看更新日志或加入用户交流群？" data-en="Q: Where can I ask questions, follow releases, or join the community?">Q: 如何反馈问题、查看更新日志或加入用户交流群？</h3>
+          <p data-i18n="docCommA" data-zh="我们目前官方仅开放两大社区交流通道：① GitHub 仓库（关注最新版本更新、提交 Issue 与 PR）；② 官方 QQ 交流群 1138175054（支持点击一键复制群号，快速沟通使用疑问与配置交流）。" data-en="We currently provide two official community channels: 1) GitHub (follow releases, submit Issues or PRs); 2) Official QQ Group 1138175054 for real-time discussion and support.">我们目前官方仅开放两大社区交流通道：① GitHub 仓库（关注最新版本更新、提交 Issue 与 PR）；② 官方 QQ 交流群 1138175054（支持点击一键复制群号，快速沟通使用疑问与配置交流）。</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+            <a class="btn btn-secondary btn-sm" href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-i18n="feOssBtnGithub" data-zh="访问 GitHub 仓库" data-en="Visit GitHub">访问 GitHub 仓库</a>
+            <button type="button" class="btn btn-primary btn-sm" data-copy-qq="1138175054" data-i18n="feOssBtnQuick" data-zh="复制 QQ 群号：1138175054" data-en="Copy QQ Group: 1138175054">复制 QQ 群号：1138175054</button>
+          </div>
         </section>
       </div>
     </div>
@@ -487,11 +501,12 @@
     <div class="container footer-grid">
       <div class="footer-top-row">
         <a class="brand" href="/" style="font-size:14.5px;">
-          <img src="/assets/logo.svg" alt="MIPO" width="22" height="22" loading="lazy" decoding="async" style="border-radius:6px;" />
-          <span>MIPO</span>
+          <img src="/assets/logo.svg" alt="MIPO HUB" width="22" height="22" loading="lazy" decoding="async" style="border-radius:6px;" />
+          <span>MIPO HUB</span>
         </a>
         <div class="footer-links">
-          <a href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-i18n="navOpenSource" data-zh="开源仓库" data-en="Open Source">开源仓库</a>
+          <a href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-i18n="navOpenSource" data-zh="GitHub" data-en="GitHub">GitHub</a>
+          <a href="#copy-qq" data-copy-qq="1138175054" data-i18n="navQqGroup" data-zh="QQ群 1138175054" data-en="QQ Group 1138175054">QQ群 1138175054</a>
           <a href="/" data-i18n="t354" data-zh="返回首页" data-en="Back Home">返回首页</a>
           <a href="/guide.html" data-i18n="t200" data-zh="快速上手" data-en="Quick Start">快速上手</a>
           <a href="/buy.html" data-i18n="navPricing" data-zh="获取授权" data-en="Licensing">获取授权</a>
@@ -500,11 +515,11 @@
           <a href="/#downloads" data-i18n="t355" data-zh="下载客户端" data-en="Downloads">下载客户端</a>
         </div>
       </div>
-      <div class="footer-copyright" data-i18n="feFooterCopy" data-zh="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)" data-en="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)">Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)</div>
+      <div class="footer-copyright" data-i18n="feFooterCopy" data-zh="Copyright © 2026 MIPO HUB" data-en="Copyright © 2026 MIPO HUB">Copyright © 2026 MIPO HUB</div>
     </div>
   </footer>
 
-  <script src="/app.js?v=4.3.5" defer></script>
-  <script src="/docs.js?v=4.3.5" defer></script>
+  <script src="/app.js?v=4.4.2" defer></script>
+  <script src="/docs.js?v=4.4.2" defer></script>
 </body>
 </html>

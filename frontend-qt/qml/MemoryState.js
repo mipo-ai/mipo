@@ -34,7 +34,7 @@ function putTask(owner, task, select) {
     if (!found) next.unshift(task);
     owner.tasks = next;
     if (select === true || (owner.selectedTask && owner.selectedTask.task_id === task.task_id)) owner.selectedTask = task;
-    if (owner.taskEditor.task && owner.taskEditor.task.task_id === task.task_id) owner.taskEditor.task = task;
+    if (owner.taskEditor && owner.taskEditor.task && owner.taskEditor.task.task_id === task.task_id) owner.taskEditor.task = task;
     rebuildGraph(owner);
 }
 

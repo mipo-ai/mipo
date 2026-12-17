@@ -51,7 +51,7 @@ Config defaultConfig()
 {
     return {
         QStringLiteral(MIPO_APP_IDENTIFIER ".memory"),
-        QStringLiteral("MIPO AI"),
+        QStringLiteral("MIPO HUB"),
         QCoreApplication::applicationFilePath(),
         QDir::home().filePath(QStringLiteral("Library/LaunchAgents")),
         xdgAutostartDir(),
@@ -119,7 +119,7 @@ QByteArray buildLinuxDesktopEntry(const QString &displayName, const QString &exe
         "Type=Application\n"
         "Version=1.0\n"
         "Name=%1\n"
-        "Comment=MIPO AI Workspace\n"
+        "Comment=MIPO HUB Workspace\n"
         "Exec=\"%2\"\n"
         "Terminal=false\n"
         "X-GNOME-Autostart-enabled=true\n")
@@ -135,7 +135,7 @@ QString startupEntryPath(const Config &cfg)
     return QDir(cfg.linuxAutostartDir).filePath(QStringLiteral("mipo-ai.desktop"));
 #else
     Q_UNUSED(cfg);
-    return QStringLiteral("HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MIPO AI");
+    return QStringLiteral("HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MIPO HUB");
 #endif
 }
 
@@ -150,7 +150,8 @@ bool isEnabled(const Config &cfg)
     Q_UNUSED(cfg);
     QSettings reg(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"),
                   QSettings::NativeFormat);
-    return !reg.value(QStringLiteral("MIPO AI")).toString().trimmed().isEmpty();
+    return !reg.value(QStringLiteral("MIPO HUB")).toString().trimmed().isEmpty()
+        || !reg.value(QStringLiteral("MIPO AI")).toString().trimmed().isEmpty();
 #elif defined(Q_OS_LINUX)
     QFile file(startupEntryPath(cfg));
     if (!file.exists() || file.size() > 16384 || !file.open(QIODevice::ReadOnly)) return false;
@@ -185,8 +186,10 @@ QVariantMap setEnabled(bool enabled, const Config &cfg)
         if (nativeExe.isEmpty()) {
             return {{QStringLiteral("ok"), false}, {QStringLiteral("enabled"), false}, {QStringLiteral("message"), mipoTr(QStringLiteral("未找到可执行文件路径"))}};
         }
-        reg.setValue(QStringLiteral("MIPO AI"), QStringLiteral("\"%1\"").arg(nativeExe));
+        reg.setValue(QStringLiteral("MIPO HUB"), QStringLiteral("\"%1\"").arg(nativeExe));
+        reg.remove(QStringLiteral("MIPO AI"));
     } else {
+        reg.remove(QStringLiteral("MIPO HUB"));
         reg.remove(QStringLiteral("MIPO AI"));
     }
     reg.sync();
@@ -220,7 +223,7 @@ QVariantMap setEnabled(bool enabled, const Config &cfg)
         {QStringLiteral("ok"), true},
         {QStringLiteral("enabled"), nowEnabled},
         {QStringLiteral("path"), entryPath},
-        {QStringLiteral("message"), nowEnabled ? mipoTr(QStringLiteral("已开启开机自启，下次登录系统时自动启动 MIPO AI")) : mipoTr(QStringLiteral("已关闭开机自启"))},
+        {QStringLiteral("message"), nowEnabled ? mipoTr(QStringLiteral("已开启开机自启，下次登录系统时自动启动 MIPO HUB")) : mipoTr(QStringLiteral("已关闭开机自启"))},
     };
 }
 
@@ -269,7 +272,7 @@ Config defaultDaemonConfig(const QString &hostExecutablePath)
 {
     return {
         QStringLiteral(MIPO_DAEMON_IDENTIFIER),
-        QStringLiteral("MIPO AI Local MCP Service"),
+        QStringLiteral("MIPO HUB Local MCP Service"),
         resolveHostExecutable(hostExecutablePath),
         QDir::home().filePath(QStringLiteral("Library/LaunchAgents")),
         xdgAutostartDir(),
@@ -322,7 +325,7 @@ QByteArray buildLinuxSystemdUserUnit(const QString &hostExecutablePath)
     const QString escaped = QString(hostExecutablePath).replace(QLatin1Char('"'), QStringLiteral("\\\""));
     const QString unit = QStringLiteral(
         "[Unit]\n"
-        "Description=MIPO AI Local MCP & Memory Background Service\n"
+        "Description=MIPO HUB Local MCP & Memory Background Service\n"
         "After=graphical-session.target\n"
         "\n"
         "[Service]\n"
@@ -345,7 +348,7 @@ QByteArray buildLinuxDaemonDesktopEntry(const QString &hostExecutablePath)
         "[Desktop Entry]\n"
         "Type=Application\n"
         "Version=1.0\n"
-        "Name=MIPO AI Local MCP Service\n"
+        "Name=MIPO HUB Local MCP Service\n"
         "Comment=Background local MCP and encrypted AI memory daemon\n"
         "Exec=\"%1\" --daemon\n"
         "Terminal=false\n"
@@ -366,7 +369,7 @@ QString daemonEntryPath(const Config &cfg)
     return QDir(cfg.linuxAutostartDir).filePath(QStringLiteral("mipo-daemon.desktop"));
 #else
     Q_UNUSED(cfg);
-    return QStringLiteral("HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MIPO AI Daemon");
+    return QStringLiteral("HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MIPO HUB Daemon");
 #endif
 }
 
@@ -381,7 +384,8 @@ bool isDaemonEnabled(const Config &cfg)
     Q_UNUSED(cfg);
     QSettings reg(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"),
                   QSettings::NativeFormat);
-    return !reg.value(QStringLiteral("MIPO AI Daemon")).toString().trimmed().isEmpty();
+    return !reg.value(QStringLiteral("MIPO HUB Daemon")).toString().trimmed().isEmpty()
+        || !reg.value(QStringLiteral("MIPO AI Daemon")).toString().trimmed().isEmpty();
 #elif defined(Q_OS_LINUX)
     const QString unitPath = QDir(linuxSystemdUserDir()).filePath(QStringLiteral("mipo-daemon.service"));
     if (QFileInfo::exists(unitPath)) return true;
@@ -418,8 +422,10 @@ QVariantMap setDaemonEnabled(bool enabled, const Config &cfg)
         if (nativeExe.isEmpty()) {
             return {{QStringLiteral("ok"), false}, {QStringLiteral("enabled"), false}, {QStringLiteral("message"), mipoTr(QStringLiteral("未找到后台核心服务可执行文件"))}};
         }
-        reg.setValue(QStringLiteral("MIPO AI Daemon"), QStringLiteral("\"%1\" --daemon").arg(nativeExe));
+        reg.setValue(QStringLiteral("MIPO HUB Daemon"), QStringLiteral("\"%1\" --daemon").arg(nativeExe));
+        reg.remove(QStringLiteral("MIPO AI Daemon"));
     } else {
+        reg.remove(QStringLiteral("MIPO HUB Daemon"));
         reg.remove(QStringLiteral("MIPO AI Daemon"));
     }
     reg.sync();

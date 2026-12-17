@@ -68,7 +68,21 @@ function executeTool(ctx, relayRequestId, rpcId, toolName, args) {
     }
     if (toolName === "browser.open_tab" || toolName === "browser.open_private_window") {
         var openUrl = args.url ? String(args.url) : "";
-        var winId = toolName === "browser.open_private_window"
+        var isPriv = toolName === "browser.open_private_window";
+        var normTargetUrl = openUrl ? b.normalizeUrl(openUrl) : "";
+        if (!isPriv && normTargetUrl.length > 0 && args.reuse_existing !== false) {
+            for (var ti = 0; ti < tabsModel.count; ti++) {
+                var row = tabsModel.get(ti);
+                if (!row || row.isBlank || row.isPrivate) continue;
+                if (!b.aiSandboxMode && row.aiGroup !== true) continue;
+                if (b.normalizeUrl(String(row.url || "")) === normTargetUrl) {
+                    if (b.aiSandboxMode && args.active !== false) b.activateTab(row.tabId);
+                    b.completeMcpText(relayRequestId, rpcId, toolName, startedAt, b.hostOf(normTargetUrl), { url: openUrl }, Object.assign({ reused: true }, b.tabSnapshotObj(ti)));
+                    return;
+                }
+            }
+        }
+        var winId = isPriv
             ? ("win_priv_" + (b.nextPrivateWinSeq++))
             : String(args.window_id || "win_ai");
         var reuseBlankId = (b.aiSandboxMode && tabsModel.count === 1 && tabsModel.get(0).isBlank && openUrl.length > 0)
@@ -83,16 +97,16 @@ function executeTool(ctx, relayRequestId, rpcId, toolName, args) {
                 windowId: winId,
                 activate: b.aiSandboxMode ? (args.active !== false) : false,
                 aiGroup: true,
-                isPrivate: toolName === "browser.open_private_window"
+                isPrivate: isPriv
             });
         }
-        var h = openUrl ? b.hostOf(b.normalizeUrl(openUrl)) : "";
+        var h = openUrl ? b.hostOf(normTargetUrl) : "";
         if (!openUrl) {
             b.completeMcpText(relayRequestId, rpcId, toolName, startedAt, h, { url: openUrl }, { tab_id: createdId, window_id: winId, url: "", title: _tr("AI 沙箱标签页"), loading: false });
             return;
         }
         b.waitForTabLoad(createdId, 10000, function(res) {
-            b.completeMcpText(relayRequestId, rpcId, toolName, startedAt, h, { url: openUrl }, res.tab || { tab_id: createdId, window_id: winId, url: b.normalizeUrl(openUrl) });
+            b.completeMcpText(relayRequestId, rpcId, toolName, startedAt, h, { url: openUrl }, res.tab || { tab_id: createdId, window_id: winId, url: normTargetUrl });
         });
         return;
     }
@@ -200,20 +214,33 @@ function executeLiteTool(b, tabsModel, targetId, targetIdx, targetUrl, targetHos
     }
     var litePage = b.litePagesByTabId[targetId];
     if (toolName === "browser.read_page") {
-        var lmChars = Number(args.max_chars || 12000);
+        var lmChars = Number(args.max_chars || 4000);
+        var cleanLite = String(litePage.plainText || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
         b.completeMcpText(relayRequestId, rpcId, toolName, startedAt, targetHost, { url: targetUrl }, {
-            url: litePage.url, title: litePage.title, status: litePage.statusCode, text: String(litePage.plainText || "").slice(0, lmChars)
+            url: litePage.url, title: litePage.title, status: litePage.statusCode, text: cleanLite.slice(0, lmChars), truncated: cleanLite.length > lmChars
         });
         return;
     }
     if (toolName === "browser.get_page_snapshot" || toolName === "browser.snapshot_dom") {
-        var lMaxEls = Number(args.max_elements || 80);
+        var lMaxEls = Number(args.max_elements || 60);
+        var lMaxText = args.max_text_chars !== undefined ? Math.max(0, Number(args.max_text_chars)) : 1500;
         var snapEls = (litePage.links || []).slice(0, lMaxEls).map(function(lk) {
             return { ref: lk.ref, tag: "a", role: "link", text: lk.text, href: lk.href };
         });
+        var prevTxt = String(litePage.plainText || "").replace(/\s+/g, " ").trim().slice(0, lMaxText);
+        var liteSig = String(litePage.url || "") + "|" + String(litePage.title || "") + "|" + prevTxt.length + "|" + snapEls.length;
+        b._liteSnapSigByTab = b._liteSnapSigByTab || ({});
+        if (args.force !== true && b._liteSnapSigByTab[targetId] === liteSig) {
+            b.completeMcpText(relayRequestId, rpcId, toolName, startedAt, targetHost, { url: targetUrl }, {
+                url: litePage.url, title: litePage.title, unchanged: true, elements_count: snapEls.length, mode: "http_lite",
+                note: "Page unchanged since last snapshot; pass force:true for full DOM"
+            });
+            return;
+        }
+        b._liteSnapSigByTab[targetId] = liteSig;
         b.completeMcpText(relayRequestId, rpcId, toolName, startedAt, targetHost, { url: targetUrl }, {
             url: litePage.url, title: litePage.title, mode: "http_lite",
-            text_preview: String(litePage.plainText || "").slice(0, 2000), elements: snapEls
+            text_preview: prevTxt, elements: snapEls
         });
         return;
     }
@@ -263,11 +290,19 @@ function executeWebViewTool(b, view, targetHost, targetUrl, relayRequestId, rpcI
     }
 
     if (toolName === "browser.get_page_snapshot" || toolName === "browser.snapshot_dom") {
-        runOrFail("return window.__mipo.snapshot(" + Math.round(Number(args.max_elements || 120)) + ");", { url: targetUrl }, "JS_ERROR");
+        var snapOpts = {
+            max_elements: args.max_elements !== undefined ? Math.round(Number(args.max_elements)) : 60,
+            max_text_chars: args.max_text_chars !== undefined ? Math.round(Number(args.max_text_chars)) : 1500,
+            include_rect: args.include_rect === true,
+            force: args.force === true
+        };
+        runOrFail("return window.__mipo.snapshot(" + JSON.stringify(snapOpts) + ");", { url: targetUrl }, "JS_ERROR");
         return;
     }
     if (toolName === "browser.read_page") {
-        runOrFail("return {url:location.href,title:document.title,text:String((document.body&&document.body.innerText)||'').slice(0," + Math.round(Number(args.max_chars || 12000)) + ")};", { url: targetUrl }, "JS_ERROR");
+        var rpSel = args.selector ? String(args.selector) : "";
+        var rpChars = args.max_chars !== undefined ? Math.round(Number(args.max_chars)) : 4000;
+        runOrFail("return window.__mipo.readPage(" + JSON.stringify(rpSel) + "," + rpChars + ");", { url: targetUrl }, "JS_ERROR");
         return;
     }
     if (toolName === "browser.find_elements") {

@@ -146,9 +146,9 @@ Item {
         if (id === "mipo.memory" || id === "mipo.gcompute") return "ai";
         if (id === "mipo.browser" || id === "com.mipo.browser") return "browser";
         if (id === "mipo.design" || id === "mipo.solidcraft") return "design";
-        if (id === "mipo.openide" || id === "mipo.netcatty" || id === "mipo.appguard" || id === "mipo.devproxy" || id === "mipo.remote" || id === "mipo.loadtest" || id === "mipo.sniffer") return "developer";
+        if (id === "mipo.openide" || id === "mipo.netcatty" || id === "mipo.appguard" || id === "mipo.devproxy" || id === "mipo.remote" || id === "mipo.loadtest" || id === "mipo.sniffer" || id === "mipo.devstack" || id === "mipo.openstore") return "developer";
         if (id === "mipo.mindmap") return "productivity";
-        if (id === "mipo.photo" || id === "mipo.concat") return "media";
+        if (id === "mipo.photo" || id === "mipo.concat" || id === "mipo.streamtv") return "media";
         return "other";
     }
     function categoryMetaById(catId) {

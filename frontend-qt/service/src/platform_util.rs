@@ -580,6 +580,8 @@ fn candidate_log_dirs() -> Vec<std::path::PathBuf> {
     }
     raw_dirs.push(crate::store::browser_data_home().join("logs"));
     if let Some(data_local) = dirs::data_local_dir() {
+        raw_dirs.push(data_local.join("MIPO").join("MIPO HUB").join("logs"));
+        raw_dirs.push(data_local.join("MIPO HUB").join("logs"));
         raw_dirs.push(data_local.join("MIPO").join("MIPO AI").join("logs"));
         raw_dirs.push(data_local.join("MIPO AI").join("logs"));
         raw_dirs.push(data_local.join("MIPO").join("logs"));

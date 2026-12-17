@@ -135,9 +135,9 @@ fn wrap_screen_result(res: Value, fallback_err: &str) -> Value {
             raw_detail.to_owned()
         } else if code == "ACCESSIBILITY_REQUIRED" || pane.as_deref() == Some("accessibility") {
             if adhoc {
-                "目标 Mac 未授予 MIPO AI「辅助功能」权限（更新临时签名版本后需在系统设置 → 隐私与安全性 → 辅助功能中选中 MIPO AI 点「-」移除再重新「+」添加，或关闭再重新开启）。请点击「打开授权设置」。".to_owned()
+                "目标 Mac 未授予 MIPO HUB「辅助功能」权限（更新临时签名版本后需在系统设置 → 隐私与安全性 → 辅助功能中选中 MIPO HUB 点「-」移除再重新「+」添加，或关闭再重新开启）。请点击「打开授权设置」。".to_owned()
             } else {
-                "目标 Mac 未授予 MIPO AI「辅助功能」权限，无法模拟鼠标或键盘操作。请点击右侧「打开授权设置」勾选 MIPO AI 后重试。".to_owned()
+                "目标 Mac 未授予 MIPO HUB「辅助功能」权限，无法模拟鼠标或键盘操作。请点击右侧「打开授权设置」勾选 MIPO HUB 后重试。".to_owned()
             }
         } else {
             fallback_err.to_owned()
@@ -513,9 +513,9 @@ impl RemoteEngine {
                         "accessibilityGranted": info.ax_granted,
                         "screenCaptureGranted": info.screen_granted,
                         "message": if opened {
-                            "已在目标电脑打开系统隐私权限设置，请勾选允许 MIPO AI 后重试"
+                            "已在目标电脑打开系统隐私权限设置，请勾选允许 MIPO HUB 后重试"
                         } else {
-                            "无法直接打开系统设置，请手动在系统设置 → 隐私与安全性中授权 MIPO AI"
+                            "无法直接打开系统设置，请手动在系统设置 → 隐私与安全性中授权 MIPO HUB"
                         }
                     });
                 }

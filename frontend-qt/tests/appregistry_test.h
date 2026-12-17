@@ -60,6 +60,7 @@ private slots:
     void mapsV4SidecarLifecycleEventsThemeAndActionRouting();
     void syncUpgradesStalePreV4MarketplaceOfficialAppsToBundledSidecar();
     void mapsV4McpToolsExposeAppsInvokeAndBrowserFallbackWorks();
+    void reconcileOfficialAppsInvalidatesInstalledAppsCacheImmediately();
 
 private:
     QString testDataRoot;

@@ -456,7 +456,7 @@ MipoCard {
                         Layout.fillWidth: true
                     }
                     Label {
-                        text: qsTr("永久固定为本机地址，登录、退出或切换同步账号永不改变；直接读写本机 SQLCipher 加密记忆库与已安装子应用，开启邮箱云同步后自动双向同步上云。")
+                        text: qsTr("固定为本机地址，随时安全读写本机加密记忆与已安装子应用，开启云同步后自动多设备同步。")
                         color: themeManager.colors.muted
                         font.pixelSize: 11
                         wrapMode: Text.WordWrap

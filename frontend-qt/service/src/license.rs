@@ -942,6 +942,26 @@ pub fn has_valid_scope(scope: &str, scope_id: &str, device_id: &str, is_offline:
         .any(|v| view_grants_scope(&v, scope, now))
 }
 
+/// Whether a verified license grants `memory_intelligence_pro` (either explicitly,
+/// via unified `pro` scope / `mipo.pro.perpetual`, or via legacy contributor `pro` bundles).
+/// Narrow add-on licenses (`custom_server`, `app_market`, `skill_market`, `major_upgrade`,
+/// `private_deployment`, or single `subapp:*` grants) must NEVER auto-escalate to Pro.
+pub fn view_grants_memory_intelligence_pro(v: &VerifiedLicenseView, now: i64) -> bool {
+    if !v.valid {
+        return false;
+    }
+    view_grants_scope(v, "memory_intelligence_pro", now)
+        || view_grants_scope(v, "pro", now)
+        || v.product_code.eq_ignore_ascii_case("mipo.pro.perpetual")
+}
+
+pub fn has_memory_intelligence_pro(scope_id: &str, device_id: &str, is_offline: bool) -> bool {
+    let now = now_ms();
+    list_verified(scope_id, device_id, is_offline)
+        .into_iter()
+        .any(|v| view_grants_memory_intelligence_pro(&v, now))
+}
+
 /// Whether this device holds any valid main software license (perpetual buyout,
 /// pro, custom_server, app_market, private_deployment, bundle, or enterprise).
 pub fn has_software_license(scope_id: &str, device_id: &str, is_offline: bool) -> bool {
@@ -1986,7 +2006,10 @@ pub fn status_json(scope_id: &str, device_id: &str, is_offline: bool) -> Value {
     let app_market_licensed = licenses
         .iter()
         .any(|v| view_grants_scope(v, "app_market", now) || view_grants_scope(v, "pro", now));
-    let pro_licensed = app_market_licensed || custom_server_licensed;
+    let memory_intelligence_pro_licensed = licenses
+        .iter()
+        .any(|v| view_grants_memory_intelligence_pro(v, now));
+    let pro_licensed = app_market_licensed || custom_server_licensed || memory_intelligence_pro_licensed;
     let software_licensed = has_software_license(scope_id, device_id, is_offline);
     let trial = evaluate_trial_status(software_licensed);
     let unlocked_subapps = unlocked_subapps(scope_id, device_id, is_offline);
@@ -2031,6 +2054,7 @@ pub fn status_json(scope_id: &str, device_id: &str, is_offline: bool) -> Value {
         "activatedKeys": activated_keys,
         "unlockedSubApps": unlocked_subapps,
         "proLicensed": pro_licensed,
+        "memoryIntelligenceProLicensed": memory_intelligence_pro_licensed,
         "softwareLicensed": software_licensed,
         "customServerLicensed": custom_server_licensed,
         "appMarketLicensed": app_market_licensed,
@@ -2691,5 +2715,65 @@ mod tests {
             std::env::remove_var("MIPO_LICENSE_TRUSTED_PUBLIC_KEYS");
         }
         server_config::clear_cache_for_tests();
+    }
+
+    #[test]
+    fn memory_intelligence_pro_entitlement_mapping_respects_legacy_pro_and_rejects_narrow_addons() {
+        let now = now_ms();
+        let make_view = |product_code: &str, scopes: &[&str], valid: bool, expires_at: Option<i64>| {
+            VerifiedLicenseView {
+                license_id: format!("lic-{product_code}"),
+                product_code: product_code.to_owned(),
+                scopes: scopes.iter().map(|s| (*s).to_owned()).collect(),
+                license_type: "perpetual".to_owned(),
+                subject_email: "user@example.com".to_owned(),
+                subject_org: None,
+                issued_at: now - 1000,
+                expires_at,
+                offline_allowed: true,
+                entitled_major_version: None,
+                entitlements: Vec::new(),
+                verification_mode: "offline_ed25519".to_owned(),
+                offline_limitations: String::new(),
+                valid,
+                status: if valid { "active" } else { "invalid" }.to_owned(),
+                reason: String::new(),
+            }
+        };
+
+        // Positive mappings: unified mipo.pro.perpetual, contributor `pro`, and explicit scope.
+        assert!(view_grants_memory_intelligence_pro(
+            &make_view("mipo.pro.perpetual", &["pro", "app_market", "custom_server"], true, None),
+            now
+        ));
+        assert!(view_grants_memory_intelligence_pro(
+            &make_view("mipo.bundle.creator", &["pro"], true, None),
+            now
+        ));
+        assert!(view_grants_memory_intelligence_pro(
+            &make_view("mipo.memory.intel.pro", &["memory_intelligence_pro"], true, None),
+            now
+        ));
+
+        // Negative mappings: narrow add-ons MUST NOT silently unlock Memory Intelligence Pro.
+        for (code, scopes) in [
+            ("mipo.feature.custom_server", vec!["custom_server"]),
+            ("mipo.addon.app_market", vec!["app_market"]),
+            ("mipo.addon.skill_market", vec!["skill_market"]),
+            ("mipo.feature.major_upgrade", vec!["major_upgrade"]),
+            ("mipo.deployment.private", vec!["private_deployment", "custom_server"]),
+            ("mipo.subapp.design", vec!["subapp:mipo.design"]),
+        ] {
+            assert!(
+                !view_grants_memory_intelligence_pro(&make_view(code, &scopes, true, None), now),
+                "{code} must not unlock memory_intelligence_pro"
+            );
+        }
+
+        // Invalid/tampered/expired views never unlock Pro even if scopes contain `pro`.
+        assert!(!view_grants_memory_intelligence_pro(
+            &make_view("mipo.pro.perpetual", &["pro"], false, None),
+            now
+        ));
     }
 }

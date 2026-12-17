@@ -23,19 +23,17 @@ const MAX_LEDGER_TOKENS: usize = 64;
 pub const AGENT_GUIDE: &str = "## MIPO (AI memory & optional sub-apps)\n\n\
 Use `mipo` MCP for durable cross-agent memory, tasks, and skills; sub-apps (`apps.invoke`/`browser.*`) are optional.\n\n\
 ### Mandatory MIPO MCP Policy (AI Memory)\n\
-- **Tasks & context first**: Call `task.begin(project, title, details, steps)` BEFORE edits or reads (repo name as `project`, `title` <= 100 chars). Apply returned `context` (preferences, experiences, skills) immediately.\n\
-- **Rules & skills**: For matching skills in `context.skills` or `skill.search`, call `skill.get(name)` BEFORE coding and follow them. Use `memory.recall` before wide scans.\n\
-- **Track & finish**: Update steps with `task.record`, watch async waits with `task.watch`, finish via `task.finish`. Save durable facts with `memory.save` (English, no secrets; resolve duplicates via NEW/REINFORCE/CORRECT).\n\
-- **Sub-apps (`apps.invoke`/`browser.*`)**: Optional, **entirely up to the user**; use native tools unless explicitly asked.\n\
+- **Tasks & context first (save tokens)**: Call `task.begin(project, title, details, steps)` ONCE per task (use `task.record` for updates; never loop `task.begin`). Apply returned `context` & `memory.recall`/`skill.search` BEFORE wide scans. Call `skill.get(name)` for matching skills before coding.\n\
+- **Track & finish**: Update steps with `task.record`, watch waits with `task.watch`, finish via `task.finish`. Save durable English facts via `memory.save` (no secrets; NEW/REINFORCE/CORRECT). Keep recurring jobs (e.g. daily reports) in fresh short sessions.\n\
+- **Sub-apps (`apps.invoke`/`browser.*`)**: Optional, **entirely up to the user**; use native tools unless asked. When using MIPO browser, reuse 1 tab (`navigate`) and prefer `find_elements`/`read_page(selector)`/`execute_script` over repeated `get_page_snapshot` loops.\n\
 - **Disconnect & auth**: Never silently skip MIPO memory/tasks. Retry once on transient HTTP error. If unreachable or `MIPO_SIGNED_OUT`, STOP, advise restarting MIPO/AI tool or re-syncing, and ask **「是否继续？」** (`是/继续` = bypass; `否/等待` = wait). Report exact error codes (`AUTH_REQUIRED`, `MCP_SCOPE_DENIED`, `APP_AI_DENIED`, `APP_AI_READ_ONLY`).";
 
 pub const AGENT_GUIDE_ANTIGRAVITY: &str = "## MIPO (AI memory & optional sub-apps)\n\n\
 Use `mipo` MCP for durable cross-agent memory, tasks, and skills; sub-apps (`apps_invoke`/`browser_*`) are optional.\n\n\
 ### Mandatory MIPO MCP Policy (AI Memory)\n\
-- **Tasks & context first**: Call `task_begin(project, title, details, steps)` BEFORE edits or reads (repo name as `project`, `title` <= 100 chars). Apply returned `context` (preferences, experiences, skills) immediately.\n\
-- **Rules & skills**: For matching skills in `context.skills` or `skill_search`, call `skill_get(name)` BEFORE coding and follow them. Use `memory_recall` before wide scans.\n\
-- **Track & finish**: Update steps with `task_record`, watch async waits with `task_watch`, finish via `task_finish`. Save durable facts with `memory_save` (English, no secrets; resolve duplicates via NEW/REINFORCE/CORRECT).\n\
-- **Sub-apps (`apps_invoke`/`browser_*`)**: Optional, **entirely up to the user**; use native tools unless explicitly asked.\n\\
+- **Tasks & context first (save tokens)**: Call `task_begin(project, title, details, steps)` ONCE per task (use `task_record` for updates; never loop `task_begin`). Apply returned `context` & `memory_recall`/`skill_search` BEFORE wide scans. Call `skill_get(name)` for matching skills before coding.\n\
+- **Track & finish**: Update steps with `task_record`, watch waits with `task_watch`, finish via `task_finish`. Save durable English facts via `memory_save` (no secrets; NEW/REINFORCE/CORRECT). Keep recurring jobs (e.g. daily reports) in fresh short sessions.\n\
+- **Sub-apps (`apps_invoke`/`browser_*`)**: Optional, **entirely up to the user**; use native tools unless asked. When using MIPO browser, reuse 1 tab (`navigate`) and prefer `find_elements`/`read_page(selector)`/`execute_script` over repeated `get_page_snapshot` loops.\n\
 - **Disconnect & auth**: Never silently skip MIPO memory/tasks. Retry once on transient HTTP error. If unreachable or `MIPO_SIGNED_OUT`, STOP, advise restarting MIPO/AI tool or re-syncing, and ask **「是否继续？」** (`是/继续` = bypass; `否/等待` = wait). Report exact error codes (`AUTH_REQUIRED`, `MCP_SCOPE_DENIED`, `APP_AI_DENIED`, `APP_AI_READ_ONLY`).";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -275,9 +273,14 @@ fn resolve_hook_host_exe(override_exe: Option<&Path>) -> Option<PathBuf> {
     }
     #[cfg(target_os = "macos")]
     {
-        let bundle_bin = PathBuf::from("/Applications/MIPO AI.app/Contents/MacOS/mipo-ai-host");
-        if bundle_bin.is_file() {
-            return Some(bundle_bin);
+        for bundle in [
+            "/Applications/MIPO HUB.app/Contents/MacOS/mipo-ai-host",
+            "/Applications/MIPO AI.app/Contents/MacOS/mipo-ai-host",
+        ] {
+            let bundle_bin = PathBuf::from(bundle);
+            if bundle_bin.is_file() {
+                return Some(bundle_bin);
+            }
         }
     }
     if let Ok(cur) = env::current_exe() {

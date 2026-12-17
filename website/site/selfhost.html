@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MIPO 私有部署服务端 — 无源码全平台离线包与部署指南</title>
-  <meta name="description" content="MIPO AI 私有部署服务端无源码单包下载与完整部署操作指南：支持 Docker 离线单包（Linux amd64/arm64）与纯原生单二进制绿色包（Linux/macOS/Windows），内置 SQLite WAL，零源码、不限速、端到端加密。" />
-  <meta name="keywords" content="MIPO 私有部署, AI 记忆自建服务端, SQLite WAL 云同步, Ed25519 离线包" />
+  <title>MIPO HUB 私有部署服务端 — 全平台离线包与部署指南</title>
+  <meta name="description" content="MIPO HUB 私有部署服务端离线包下载与完整部署操作指南：支持 Docker 离线单包与独立原生包，开箱即用、不限速、本地加密优先。" />
+  <meta name="keywords" content="MIPO HUB 私有部署, AI 记忆自建服务端, 离线部署包, 私有云同步" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <meta name="applicable-device" content="pc,mobile" />
   <link rel="canonical" href="https://mipo.aivora.win/selfhost.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:site_name" content="MIPO AI" />
-  <meta property="og:title" content="MIPO AI 私有部署服务端 — 离线包与部署指南" />
+  <meta property="og:site_name" content="MIPO HUB" />
+  <meta property="og:title" content="MIPO HUB 私有部署服务端 — 离线包与部署指南" />
   <meta property="og:url" content="https://mipo.aivora.win/selfhost.html" />
   <meta property="og:image" content="https://mipo.aivora.win/assets/og-cover.png" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
   <link rel="alternate icon" type="image/png" href="/assets/mipo-logo.png" />
-  <link rel="stylesheet" href="/styles.css?v=4.3.5" />
+  <link rel="stylesheet" href="/styles.css?v=4.4.2" />
   <style>
     .sh-shell { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
     .sh-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -57,23 +57,23 @@
   </style>
 </head>
 <body
-  data-title-zh="MIPO 私有部署服务端 — 无源码全平台离线包与部署指南"
-  data-title-en="MIPO Self-Hosted Server — Zero-Source Packages & Deployment Guide"
-  data-desc-zh="MIPO AI 私有部署服务端无源码单包下载与完整部署操作指南：支持 Docker 离线单包与纯原生单二进制绿色包，覆盖 Linux/macOS/Windows 全平台。"
-  data-desc-en="Download prebuilt zero-source MIPO self-hosted server packages (Docker offline bundles and native binaries across Linux, macOS, and Windows) with complete setup instructions.">
+  data-title-zh="MIPO HUB 私有部署服务端 — 全平台离线包与部署指南"
+  data-title-en="MIPO HUB Self-Hosted Server — Offline Packages & Deployment Guide"
+  data-desc-zh="MIPO HUB 私有部署服务端离线包下载与完整部署操作指南：支持 Docker 离线单包与独立原生绿色包，覆盖 Linux/macOS/Windows 全平台。"
+  data-desc-en="Download prebuilt MIPO HUB self-hosted server packages (Docker offline bundles and standalone native builds across Linux, macOS, and Windows) with complete setup instructions.">
 
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/">
-        <img class="brand-mark" src="/assets/logo.svg" alt="MIPO" width="28" height="28" decoding="async" />
-        <span>MIPO</span>
+        <img class="brand-mark" src="/assets/logo.svg" alt="MIPO HUB" width="28" height="28" decoding="async" />
+        <span>MIPO HUB</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary">
         <a href="/#downloads" data-i18n="feNavDl" data-zh="下载" data-en="Download">下载</a>
         <a href="/#features" data-i18n="t004" data-zh="核心功能" data-en="Features">核心功能</a>
         <a href="/#mcp" data-i18n="feNavAiMcp" data-zh="AI 与 MCP" data-en="AI &amp; MCP">AI 与 MCP</a>
-        <a href="/#opensource" data-i18n="feNavOss" data-zh="开源" data-en="Open Source">开源</a>
+        <a href="/#community" data-i18n="feNavOss" data-zh="社区" data-en="Community">社区</a>
         <a href="/buy.html" data-i18n="navPricing" data-zh="获取授权" data-en="License">获取授权</a>
         <a href="/selfhost.html" class="active" data-i18n="navSelfhost" data-zh="私有部署" data-en="Self-Host">私有部署</a>
         <a href="/docs.html" data-i18n="t008" data-zh="使用指南" data-en="Guide">使用指南</a>
@@ -99,11 +99,11 @@
   <main class="section">
     <div class="container sh-shell">
       <div class="section-head" style="margin-bottom:0;">
-        <div class="eyebrow" data-zh="无源码单包 · 零外部数据库 · 全平台" data-en="Zero-Source Single Bundle · Embedded SQLite · All Platforms">无源码单包 · 零外部数据库 · 全平台</div>
-        <h1 class="hero-title" style="font-size:clamp(28px,3.6vw,42px);" data-zh="MIPO 私有部署离线包与指南" data-en="MIPO Self-Hosted Server">MIPO 私有部署离线包与指南</h1>
-        <p class="section-desc" data-zh="一个压缩包即包含完整服务端，无需 MySQL / Redis，同步不限速。支持 Docker 离线包（断网可用）与纯原生单文件包（无需 Docker）。" data-en="One prebuilt package with zero source code and embedded SQLite—no MySQL or Redis, full-speed sync, available as offline Docker bundles or standalone binaries.">一个压缩包即包含完整服务端，无需 MySQL / Redis，同步不限速。支持 Docker 离线包（断网可用）与纯原生单文件包（无需 Docker）。</p>
+        <div class="eyebrow" data-zh="独立离线包 · 零外部数据库 · 全平台" data-en="Standalone Single Bundle · Embedded Storage · All Platforms">独立离线包 · 零外部数据库 · 全平台</div>
+        <h1 class="hero-title" style="font-size:clamp(28px,3.6vw,42px);" data-zh="MIPO HUB 私有部署离线包与指南" data-en="MIPO HUB Self-Hosted Server">MIPO HUB 私有部署离线包与指南</h1>
+        <p class="section-desc" data-zh="一个压缩包即包含完整服务端，无需额外安装 MySQL / Redis，同步不限速。支持 Docker 离线包（断网可用）与独立原生包（无需 Docker）。" data-en="One prebuilt package with embedded local storage—no MySQL or Redis required, full-speed sync, available as offline Docker bundles or standalone builds.">一个压缩包即包含完整服务端，无需额外安装 MySQL / Redis，同步不限速。支持 Docker 离线包（断网可用）与独立原生包（无需 Docker）。</p>
         <div class="sh-badges">
-          <span class="sh-badge" data-zh="无源码单包" data-en="Zero Source">无源码单包</span>
+          <span class="sh-badge" data-zh="开箱即用单包" data-en="All-in-One Bundle">开箱即用单包</span>
           <span class="sh-badge" data-zh="Docker 离线包" data-en="Offline Docker">Docker 离线包</span>
           <span class="sh-badge" data-zh="原生单文件（免 Docker）" data-en="Native Binary">原生单文件（免 Docker）</span>
           <span class="sh-badge" data-zh="全速不限速" data-en="Unthrottled">全速不限速</span>
@@ -205,7 +205,7 @@ curl http://127.0.0.1:8790/healthz</pre>
           </div>
 
           <div data-guide-panel="native-unix" hidden>
-            <p class="sh-muted" style="margin-bottom:8px;" data-zh="无需 Docker、无需安装 SQLite 或 OpenSSL 依赖，解压即可直接运行（Linux 推荐顺手注册 systemd 开机自启）：" data-en="Zero Docker and zero external database dependencies—extract and launch immediately:">无需 Docker、无需安装 SQLite 或 OpenSSL 依赖，解压即可直接运行（Linux 推荐顺手注册 systemd 开机自启）：</p>
+            <p class="sh-muted" style="margin-bottom:8px;" data-zh="无需 Docker、无需安装外部数据库或额外运行依赖，解压即可直接运行（Linux 推荐顺手注册 systemd 开机自启）：" data-en="Zero Docker and zero external database dependencies—extract and launch immediately:">无需 Docker、无需安装外部数据库或额外运行依赖，解压即可直接运行（Linux 推荐顺手注册 systemd 开机自启）：</p>
             <div class="sh-code-wrap">
               <button type="button" class="sh-copy-btn" data-copy-code>复制</button>
               <pre class="sh-code"># 1. 解压绿色包并进入目录（Linux x64 / ARM64 / macOS ARM64 通用）
@@ -299,7 +299,7 @@ cloudflared tunnel --url http://127.0.0.1:8790</pre>
             <li data-zh="在下方 <strong>自建服务器</strong> 卡片打开「<strong>启用自建服务器</strong>」开关。" data-en="Toggle on <strong>Enable Self-Hosted Server</strong> in the Custom Server card.">在下方 <strong>自建服务器</strong> 卡片打开「<strong>启用自建服务器</strong>」开关。</li>
             <li data-zh="填入你的服务器地址（如 <code>https://mipo.yourdomain.com</code> 或局域网 <code>http://192.168.1.10:8790</code>）。" data-en="Enter your server URL (e.g. https://mipo.yourdomain.com or http://192.168.1.10:8790).">填入你的服务器地址（如 <code>https://mipo.yourdomain.com</code> 或局域网 <code>http://192.168.1.10:8790</code>）。</li>
             <li data-zh="点击「<strong>测试连接</strong>」确认返回延迟正常，再点击「<strong>保存并应用</strong>」。" data-en="Click <strong>Test Connection</strong> to confirm /healthz latency, then click <strong>Save &amp; Apply</strong>.">点击「<strong>测试连接</strong>」确认返回延迟正常，再点击「<strong>保存并应用</strong>」。</li>
-            <li data-zh="使用自建服务器上的 <code>admin</code> 或新注册账号登录，并立即修改 <code>admin</code> 默认密码。客户端会按服务器地址自动隔离本地 SQLCipher 加密库，所有业务数据 100% 仅与你的自建服务器同步。" data-en="Sign in with your self-hosted account (and immediately change admin's initial password). Local encrypted vaults are isolated per server scope—zero business data ever touches official servers.">使用自建服务器上的 <code>admin</code> 或新注册账号登录，并立即修改 <code>admin</code> 默认密码。客户端会按服务器地址自动隔离本地 SQLCipher 加密库，所有业务数据 100% 仅与你的自建服务器同步。</li>
+            <li data-zh="使用自建服务器上的 <code>admin</code> 或新注册账号登录，并立即修改 <code>admin</code> 默认密码。客户端会按服务器地址自动隔离本地加密存储，所有业务数据 100% 仅与你的自建服务器同步。" data-en="Sign in with your self-hosted account (and immediately change admin's initial password). Locally encrypted vaults are isolated per server scope—zero business data ever touches official servers.">使用自建服务器上的 <code>admin</code> 或新注册账号登录，并立即修改 <code>admin</code> 默认密码。客户端会按服务器地址自动隔离本地加密存储，所有业务数据 100% 仅与你的自建服务器同步。</li>
           </ol>
         </div>
 
@@ -375,7 +375,7 @@ cloudflared tunnel --url http://127.0.0.1:8790</pre>
             </div>
             <div class="sh-faq-item">
               <strong data-zh="需要额外装 MySQL / Redis 吗？" data-en="Need MySQL or Redis?">需要额外装 MySQL / Redis 吗？</strong>
-              <p class="sh-muted" data-zh="不需要，内置 SQLite WAL，512 MB 内存小主机就能流畅跑。" data-en="No—embedded SQLite WAL runs smoothly even on a 512 MB VM.">不需要，内置 SQLite WAL，512 MB 内存小主机就能流畅跑。</p>
+              <p class="sh-muted" data-zh="不需要，内置轻量级本地存储引擎，512 MB 内存小主机就能流畅跑。" data-en="No—embedded lightweight storage runs smoothly even on a 512 MB VM.">不需要，内置轻量级本地存储引擎，512 MB 内存小主机就能流畅跑。</p>
             </div>
           </div>
         </div>
@@ -387,11 +387,12 @@ cloudflared tunnel --url http://127.0.0.1:8790</pre>
     <div class="container footer-grid">
       <div class="footer-top-row">
         <a class="brand" href="/" style="font-size:14.5px;">
-          <img src="/assets/logo.svg" alt="MIPO" width="22" height="22" loading="lazy" decoding="async" style="border-radius:6px;" />
-          <span>MIPO</span>
+          <img src="/assets/logo.svg" alt="MIPO HUB" width="22" height="22" loading="lazy" decoding="async" style="border-radius:6px;" />
+          <span>MIPO HUB</span>
         </a>
         <div class="footer-links">
-          <a href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-i18n="navOpenSource" data-zh="开源仓库" data-en="Open Source">开源仓库</a>
+          <a href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-i18n="navOpenSource" data-zh="GitHub" data-en="GitHub">GitHub</a>
+          <a href="#copy-qq" data-copy-qq="1138175054" data-i18n="navQqGroup" data-zh="QQ群 1138175054" data-en="QQ Group 1138175054">QQ群 1138175054</a>
           <a href="/" data-i18n="t206" data-zh="首页" data-en="Home">首页</a>
           <a href="/buy.html" data-i18n="navPricing" data-zh="获取授权" data-en="Licensing">获取授权</a>
           <a href="/docs.html" data-i18n="t008" data-zh="使用指南" data-en="Guide">使用指南</a>
@@ -399,11 +400,11 @@ cloudflared tunnel --url http://127.0.0.1:8790</pre>
           <a href="/refund.html" data-i18n="navRefund" data-zh="退款与条款" data-en="Refund Policy">退款与条款</a>
         </div>
       </div>
-      <div class="footer-copyright" data-i18n="feFooterCopy" data-zh="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)" data-en="Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)">Copyright © 2026 chao Tian · MIPO AI (Apache-2.0 Open Core)</div>
+      <div class="footer-copyright" data-i18n="feFooterCopy" data-zh="Copyright © 2026 MIPO HUB" data-en="Copyright © 2026 MIPO HUB">Copyright © 2026 MIPO HUB</div>
     </div>
   </footer>
 
-  <script src="/app.js?v=4.3.5" defer></script>
-  <script src="/selfhost.js?v=4.3.5" defer></script>
+  <script src="/app.js?v=4.4.2" defer></script>
+  <script src="/selfhost.js?v=4.4.2" defer></script>
 </body>
 </html>

@@ -136,12 +136,12 @@ Item {
                             font.pixelSize: 13
                             font.bold: true
                             text: (drawer.mainUpdate && drawer.mainUpdate.readyToRestart)
-                                ? qsTr("MIPO AI 新版本已就绪，退出或无操作 10 分钟后自动重启更新")
+                                ? qsTr("MIPO HUB 新版本已就绪，退出或无操作 10 分钟后自动重启更新")
                                 : ((drawer.mainUpdate && drawer.mainUpdate.paused)
-                                    ? (qsTr("MIPO AI 更新下载已暂停（") + Number((drawer.mainUpdate && drawer.mainUpdate.progressPercent) || 0) + qsTr("%），可前往设置继续"))
+                                    ? (qsTr("MIPO HUB 更新下载已暂停（") + Number((drawer.mainUpdate && drawer.mainUpdate.progressPercent) || 0) + qsTr("%），可前往设置继续"))
                                     : ((drawer.mainUpdate && drawer.mainUpdate.inProgress)
-                                        ? (qsTr("正在更新 MIPO AI 主应用（") + Number((drawer.mainUpdate && drawer.mainUpdate.progressPercent) || 0) + "%）")
-                                        : qsTr("MIPO AI（AI 记忆主应用）发现新版本")))
+                                        ? (qsTr("正在更新 MIPO HUB 主应用（") + Number((drawer.mainUpdate && drawer.mainUpdate.progressPercent) || 0) + "%）")
+                                        : qsTr("MIPO HUB（AI 记忆主应用）发现新版本")))
                         }
                         ProgressBar {
                             visible: Boolean(drawer.mainUpdate && (drawer.mainUpdate.inProgress || drawer.mainUpdate.paused) && !drawer.mainUpdate.readyToRestart)

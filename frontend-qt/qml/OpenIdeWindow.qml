@@ -612,7 +612,7 @@ Window {
                     }
                 }
 
-                // Open MIPO AI Main App (independent app identity)
+                // Open MIPO HUB Main App (independent app identity)
                 Rectangle {
                     id: mainPlatformBtn
                     objectName: "openIdeWinMainPlatformButton"
@@ -626,7 +626,7 @@ Window {
                     Label {
                         id: mainPlatformLbl
                         anchors.centerIn: parent
-                        text: "MIPO AI"
+                        text: "MIPO HUB"
                         color: themeManager.colors.accentOnSolid
                         font.pixelSize: 11
                         font.bold: true
@@ -640,13 +640,13 @@ Window {
                             if (typeof appRegistry !== "undefined" && appRegistry) {
                                 var res = appRegistry.launchMainPlatform(true);
                                 if (!res || res.ok !== true) {
-                                    ideWin.showToast((res && res.message) ? String(res.message) : qsTr("无法打开 MIPO AI 主应用"));
+                                    ideWin.showToast((res && res.message) ? String(res.message) : qsTr("无法打开 MIPO HUB 主应用"));
                                 }
                             }
                         }
                     }
                     ToolTip.visible: mainPlatformMouse.containsMouse
-                    ToolTip.text: qsTr("打开或切换至 MIPO AI 主应用")
+                    ToolTip.text: qsTr("打开或切换至 MIPO HUB 主应用")
                     ToolTip.delay: 350
                 }
             }
@@ -748,7 +748,7 @@ Window {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap
-                        text: qsTr("该应用当前未在本机 MIPO AI 应用目录中安装或已被卸载。请打开 MIPO AI 主应用，在「应用市场」安装后再启动。")
+                        text: qsTr("该应用当前未在本机 MIPO HUB 应用目录中安装或已被卸载。请打开 MIPO HUB 主应用，在「应用市场」安装后再启动。")
                         color: themeManager.colors.muted
                         font.pixelSize: 12
                     }

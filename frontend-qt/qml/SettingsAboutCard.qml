@@ -17,7 +17,7 @@ ColumnLayout {
         var themeName = themeManager.dark ? "Dark" : "Light";
         var storageMode = page.storageText();
         var updateSt = page.updateBadgeText();
-        return "Product: MIPO AI Desktop\n"
+        return "Product: MIPO HUB Desktop\n"
             + "Version: " + ver + "\n"
             + "Platform: " + osName + "\n"
             + "Language: " + lang + "\n"
@@ -74,7 +74,7 @@ ColumnLayout {
                     RowLayout {
                         spacing: 8
                         Label {
-                            text: "MIPO AI"
+                            text: "MIPO HUB"
                             color: themeManager.colors.text
                             font.pixelSize: 20
                             font.bold: true
@@ -304,7 +304,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     color: themeManager.colors.faint
                     font.pixelSize: 11
-                    text: qsTr("© 2026 MIPO AI. All rights reserved. · 尊重隐私 · 本地优先 · 开放协同")
+                    text: qsTr("© 2026 MIPO HUB. All rights reserved. · 尊重隐私 · 本地优先 · 开放协同")
                 }
                 Label {
                     color: themeManager.colors.faint

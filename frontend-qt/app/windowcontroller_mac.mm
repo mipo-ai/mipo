@@ -1038,7 +1038,7 @@ NSImage *buildMacMenuItemIcon(const QVariantMap &spec) {
         if (iconChanged || !_statusItem.button.image) {
             _statusItem.button.image = buildMacMenuBarIconImage(_iconPath);
         }
-        const QString tip = tooltip.trimmed().isEmpty() ? QStringLiteral("MIPO AI") : tooltip.trimmed();
+        const QString tip = tooltip.trimmed().isEmpty() ? QStringLiteral("MIPO HUB") : tooltip.trimmed();
         _statusItem.button.toolTip = tip.toNSString();
     }
     if (!_hasCustomMenu) {

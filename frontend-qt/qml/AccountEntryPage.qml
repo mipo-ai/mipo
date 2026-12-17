@@ -206,7 +206,7 @@ Rectangle {
                 MipoLogoTile { officialLogo: true; size: 56 }
                 ColumnLayout {
                     spacing: 2
-                    Label { text: "MIPO AI"; color: themeManager.colors.text; font.pixelSize: 22; font.bold: true }
+                    Label { text: "MIPO HUB"; color: themeManager.colors.text; font.pixelSize: 22; font.bold: true }
                     Label { text: page.tr("entry.platform", "自动化与记忆工作空间"); color: themeManager.colors.muted; font.pixelSize: 12 }
                 }
             }

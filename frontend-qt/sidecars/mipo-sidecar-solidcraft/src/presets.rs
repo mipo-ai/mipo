@@ -71,7 +71,7 @@ pub fn export_step(bodies: &[Body], model_name: &str) -> String {
         "ISO-10303-21;\n\
 HEADER;\n\
 FILE_DESCRIPTION(('MIPO SolidCraft Parametric CAD Model'),'2;1');\n\
-FILE_NAME('{safe}.step','2026-11-22T00:00:00',('MIPO SolidCraft'),('MIPO AI'),'MIPO CAD Kernel','1.0','');\n\
+FILE_NAME('{safe}.step','2026-11-22T00:00:00',('MIPO SolidCraft'),('MIPO HUB'),'MIPO CAD Kernel','1.0','');\n\
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN {{ 1 0 10303 214 1 1 1 1 }}'));\n\
 ENDSEC;\n\
 DATA;\n\

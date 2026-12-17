@@ -4,7 +4,7 @@ if(APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
     set(CMAKE_OSX_DEPLOYMENT_TARGET "14.0" CACHE STRING "Minimum macOS deployment target (macOS 14 Sonoma)" FORCE)
 endif()
 
-project(MipoAi VERSION 4.3.6 LANGUAGES CXX)
+project(MipoAi VERSION 4.4.2 LANGUAGES CXX)
 
 option(MIPO_HARDENED_BUILD "Strip QML sources, symbols, debug paths, and build Rust host in release mode" ON)
 option(MIPO_STORE_BUILD "Build for Microsoft Store / App Store without restricted proxy apps or external self-update" OFF)
@@ -85,6 +85,10 @@ if(NOT MIPO_RUST_TARGET AND WIN32)
     string(APPEND RUST_HOST_BINARY ".exe")
 endif()
 
+set(MIPO_EXTERNAL_MEMORY_PROVIDER_MANIFEST "" CACHE FILEPATH "Optional Cargo.toml path for external memory intelligence provider")
+set(MIPO_EXTERNAL_MEMORY_PROVIDER_BIN_NAME "" CACHE STRING "Optional binary name (without extension) for external memory intelligence provider")
+set(MIPO_EXTERNAL_MEMORY_PROVIDER_SIGNED_MANIFEST "" CACHE FILEPATH "Optional signed manifest JSON path for external memory intelligence provider")
+
 set(MIPO_RUST_FEATURE_ARGS)
 if(MIPO_OPENSOURCE_CORE_ENABLED)
     list(APPEND MIPO_RUST_FEATURE_ARGS --no-default-features --features opensource-core)
@@ -142,6 +146,9 @@ set(MIPO_SIDECAR_NAMES
     mipo-sidecar-remote
     mipo-sidecar-solidcraft
     mipo-sidecar-emulator
+    mipo-sidecar-devstack
+    mipo-sidecar-openstore
+    mipo-sidecar-streamtv
 )
 set(MIPO_SIDECAR_BINARIES)
 foreach(_sc_name IN LISTS MIPO_SIDECAR_NAMES)
@@ -208,6 +215,46 @@ else()
         COMMENT "Building MAPS v4 Rust sub-app sidecars (${MIPO_RUST_PROFILE_DIR})"
         VERBATIM
     )
+    endif()
+endif()
+
+set(MIPO_EXTERNAL_PROVIDER_ENABLED FALSE)
+set(MIPO_EXTERNAL_PROVIDER_BINARY "")
+if(MIPO_OFFICIAL_FULL
+   AND MIPO_EXTERNAL_MEMORY_PROVIDER_MANIFEST
+   AND MIPO_EXTERNAL_MEMORY_PROVIDER_BIN_NAME
+   AND EXISTS "${MIPO_EXTERNAL_MEMORY_PROVIDER_MANIFEST}")
+    set(MIPO_EXTERNAL_PROVIDER_ENABLED TRUE)
+    set(MIPO_EXTERNAL_PROVIDER_TARGET_DIR "${CMAKE_CURRENT_BINARY_DIR}/external-provider")
+    set(MIPO_EXTERNAL_PROVIDER_BIN_DIR "${MIPO_EXTERNAL_PROVIDER_TARGET_DIR}/${MIPO_RUST_PROFILE_DIR}")
+    if(MIPO_RUST_TARGET)
+        set(MIPO_EXTERNAL_PROVIDER_BIN_DIR "${MIPO_EXTERNAL_PROVIDER_TARGET_DIR}/${MIPO_RUST_TARGET}/${MIPO_RUST_PROFILE_DIR}")
+    endif()
+    set(MIPO_EXTERNAL_PROVIDER_BINARY "${MIPO_EXTERNAL_PROVIDER_BIN_DIR}/${MIPO_EXTERNAL_MEMORY_PROVIDER_BIN_NAME}${MIPO_SIDECAR_EXE_SUFFIX}")
+    get_filename_component(MIPO_EXTERNAL_PROVIDER_WORK_DIR "${MIPO_EXTERNAL_MEMORY_PROVIDER_MANIFEST}" DIRECTORY)
+    if(RUSTUP_EXECUTABLE)
+        add_custom_target(mipo-external-memory-provider ALL
+            COMMAND "${CMAKE_COMMAND}" -E env
+                CARGO_TARGET_DIR=${MIPO_EXTERNAL_PROVIDER_TARGET_DIR}
+                RUSTC=${RUSTC_195_EXECUTABLE}
+                "CARGO_ENCODED_RUSTFLAGS=${MIPO_RUST_ENCODED_FLAGS}"
+                ${MIPO_MACOSX_DEPLOYMENT_ENV}
+                "${RUSTUP_EXECUTABLE}" run 1.95.0 cargo build --manifest-path "${MIPO_EXTERNAL_MEMORY_PROVIDER_MANIFEST}" ${MIPO_RUST_PROFILE_ARGS} ${MIPO_RUST_TARGET_ARGS}
+            WORKING_DIRECTORY "${MIPO_EXTERNAL_PROVIDER_WORK_DIR}"
+            COMMENT "Building external memory intelligence provider (${MIPO_RUST_PROFILE_DIR})"
+            VERBATIM
+        )
+    else()
+        add_custom_target(mipo-external-memory-provider ALL
+            COMMAND "${CMAKE_COMMAND}" -E env
+                CARGO_TARGET_DIR=${MIPO_EXTERNAL_PROVIDER_TARGET_DIR}
+                "CARGO_ENCODED_RUSTFLAGS=${MIPO_RUST_ENCODED_FLAGS}"
+                ${MIPO_MACOSX_DEPLOYMENT_ENV}
+                "${CARGO_EXECUTABLE}" build --manifest-path "${MIPO_EXTERNAL_MEMORY_PROVIDER_MANIFEST}" ${MIPO_RUST_PROFILE_ARGS} ${MIPO_RUST_TARGET_ARGS}
+            WORKING_DIRECTORY "${MIPO_EXTERNAL_PROVIDER_WORK_DIR}"
+            COMMENT "Building external memory intelligence provider (${MIPO_RUST_PROFILE_DIR})"
+            VERBATIM
+        )
     endif()
 endif()
 
@@ -378,13 +425,13 @@ if(WIN32)
     target_sources(mipo-ai PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/mipo-ai.rc")
 endif()
 
-if(MIPO_EDITION STREQUAL "offline")
-    set(MIPO_BUNDLE_DISPLAY_NAME "MIPO AI Offline")
-elseif(MIPO_OPENSOURCE_CORE_ENABLED)
-    set(MIPO_BUNDLE_DISPLAY_NAME "MIPO AI Core")
-else()
-    set(MIPO_BUNDLE_DISPLAY_NAME "MIPO AI")
-endif()
+    if(MIPO_EDITION STREQUAL "offline")
+        set(MIPO_BUNDLE_DISPLAY_NAME "MIPO HUB Offline")
+    elseif(MIPO_OPENSOURCE_CORE_ENABLED)
+        set(MIPO_BUNDLE_DISPLAY_NAME "MIPO HUB Core")
+    else()
+        set(MIPO_BUNDLE_DISPLAY_NAME "MIPO HUB")
+    endif()
 
 set_target_properties(mipo-ai PROPERTIES
     MACOSX_BUNDLE TRUE
@@ -459,6 +506,11 @@ set(MIPO_OPEN_QML_FILES
         qml/MemoryGraphPage.qml
         qml/MemoryRecordsPage.qml
         qml/MemoryReviewPage.qml
+        qml/MemoryIntelWorkbenchTab.qml
+        qml/MemoryConsolidationTab.qml
+        qml/MemoryConflictTab.qml
+        qml/MemoryRecallTab.qml
+        qml/MemoryEngineLicenseTab.qml
         qml/MemoryTranslatePage.qml
         qml/MemoryTransferPage.qml
         qml/MemoryRelationPanel.qml
@@ -574,6 +626,7 @@ qt_add_qml_module(mipo-ai
         qml/assets/icons/evidence.svg
         qml/assets/icons/target.svg
         qml/assets/icons/cube.svg
+        qml/assets/icons/sparkles.svg
         qml/assets/icons/star.svg
         qml/assets/icons/stop.svg
         qml/assets/icons/trash.svg
@@ -665,6 +718,28 @@ if(APPLE AND NOT CMAKE_CROSSCOMPILING)
                 "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/MacOS/mipo-app-runtime"
         )
     endif()
+    set(MIPO_EXTERNAL_PROVIDER_STEP
+        COMMAND "${CMAKE_COMMAND}" -E rm -rf
+            "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/providers"
+    )
+    if(MIPO_EXTERNAL_PROVIDER_ENABLED)
+        set(MIPO_EXTERNAL_PROVIDER_STEP
+            COMMAND "${CMAKE_COMMAND}" -E rm -rf
+                "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/providers"
+            COMMAND "${CMAKE_COMMAND}" -E make_directory
+                "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/providers"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${MIPO_EXTERNAL_PROVIDER_BINARY}"
+                "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/providers/"
+        )
+        if(MIPO_EXTERNAL_MEMORY_PROVIDER_SIGNED_MANIFEST AND EXISTS "${MIPO_EXTERNAL_MEMORY_PROVIDER_SIGNED_MANIFEST}")
+            list(APPEND MIPO_EXTERNAL_PROVIDER_STEP
+                COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                    "${MIPO_EXTERNAL_MEMORY_PROVIDER_SIGNED_MANIFEST}"
+                    "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/providers/provider-manifest.json"
+            )
+        endif()
+    endif()
     set(MIPO_STRIP_STEP)
     if(MIPO_HARDENED_BUILD AND MIPO_STRIP_EXECUTABLE)
         set(MIPO_STRIP_STEP
@@ -700,6 +775,7 @@ if(APPLE AND NOT CMAKE_CROSSCOMPILING)
             "${CMAKE_CURRENT_SOURCE_DIR}/packaging/macos-qt.conf"
             "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/qt.conf"
         ${MIPO_OFFICIAL_APPS_STEP}
+        ${MIPO_EXTERNAL_PROVIDER_STEP}
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
             "${RUST_HOST_BINARY}"
             "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/mipo-ai-host"
@@ -832,6 +908,9 @@ add_dependencies(mipo-ai mipo-ai-host mipo-app-runtime)
 if(TARGET mipo-sidecars)
     add_dependencies(mipo-ai mipo-sidecars)
 endif()
+if(TARGET mipo-external-memory-provider)
+    add_dependencies(mipo-ai mipo-external-memory-provider)
+endif()
 if(APPLE AND NOT MIPO_SKIP_MACDEPLOYQT)
     # Keep bundled Rust host, sidecars, and sub-app runtime in sync on Rust-only incremental
     # rebuilds even when mipo-ai C++ objects do not need re-linking.
@@ -839,11 +918,15 @@ if(APPLE AND NOT MIPO_SKIP_MACDEPLOYQT)
     if(TARGET mipo-sidecars)
         list(APPEND MIPO_BUNDLE_SYNC_DEPS mipo-sidecars)
     endif()
+    if(TARGET mipo-external-memory-provider)
+        list(APPEND MIPO_BUNDLE_SYNC_DEPS mipo-external-memory-provider)
+    endif()
     add_custom_target(mipo-ai-bundle-sync ALL
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
             "${RUST_HOST_BINARY}"
             "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/mipo-ai-host"
         ${MIPO_OFFICIAL_APPS_STEP}
+        ${MIPO_EXTERNAL_PROVIDER_STEP}
         COMMAND "${MIPO_CODESIGN_EXECUTABLE}"
             --force --deep --sign - --timestamp=none
             "$<TARGET_BUNDLE_DIR:mipo-ai>"
@@ -1040,6 +1123,17 @@ if(APPLE)
             DESTINATION "mipo-ai.app/Contents/Resources/sidecars"
         )
     endif()
+    if(MIPO_EXTERNAL_PROVIDER_ENABLED)
+        install(PROGRAMS "${MIPO_EXTERNAL_PROVIDER_BINARY}"
+            DESTINATION "mipo-ai.app/Contents/Resources/providers"
+        )
+        if(MIPO_EXTERNAL_MEMORY_PROVIDER_SIGNED_MANIFEST AND EXISTS "${MIPO_EXTERNAL_MEMORY_PROVIDER_SIGNED_MANIFEST}")
+            install(FILES "${MIPO_EXTERNAL_MEMORY_PROVIDER_SIGNED_MANIFEST}"
+                DESTINATION "mipo-ai.app/Contents/Resources/providers"
+                RENAME "provider-manifest.json"
+            )
+        endif()
+    endif()
 else()
     install(TARGETS mipo-ai mipo-app-runtime
         RUNTIME DESTINATION .
@@ -1055,6 +1149,17 @@ else()
             DESTINATION "sidecars"
         )
     endif()
+    if(MIPO_EXTERNAL_PROVIDER_ENABLED)
+        install(PROGRAMS "${MIPO_EXTERNAL_PROVIDER_BINARY}"
+            DESTINATION "providers"
+        )
+        if(MIPO_EXTERNAL_MEMORY_PROVIDER_SIGNED_MANIFEST AND EXISTS "${MIPO_EXTERNAL_MEMORY_PROVIDER_SIGNED_MANIFEST}")
+            install(FILES "${MIPO_EXTERNAL_MEMORY_PROVIDER_SIGNED_MANIFEST}"
+                DESTINATION "providers"
+                RENAME "provider-manifest.json"
+            )
+        endif()
+    endif()
 endif()
 
 install(FILES packaging/mipo-ai.desktop
@@ -1069,10 +1174,10 @@ install(FILES assets/mipo-ai@2x.png
     RENAME mipo-ai.png
 )
 
-set(CPACK_PACKAGE_NAME "MIPO-AI")
+set(CPACK_PACKAGE_NAME "MIPO-HUB")
 set(CPACK_PACKAGE_VENDOR "MIPO")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "MIPO AI automation platform desktop")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "MIPO HUB automation platform desktop")
 set(CPACK_GENERATOR "TGZ;ZIP")
 include(CPack)
 

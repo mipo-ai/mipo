@@ -179,7 +179,7 @@ void TerminalCanvas::applyPalette()
             "#839496", "#6C71C4", "#93A1A1", "#FDF6E3"
         });
     } else {
-        // MIPO Obsidian Dark (matches MIPO AI dark theme natively)
+        // MIPO Obsidian Dark (matches MIPO HUB dark theme natively)
         bgColor_ = QColor("#0B1020");
         fgColor_ = QColor("#E6EEFF");
         cursorColor_ = QColor("#6382FF");

@@ -85,7 +85,7 @@ pub(super) fn stage_macos_installer(
     desktop_pid: &str,
 ) -> Result<PathBuf, HostError> {
     let mount_dir = update_dir.join("mnt");
-    let staged_app = update_dir.join("MIPO AI.app");
+    let staged_app = update_dir.join("MIPO HUB.app");
     fs::create_dir_all(&mount_dir)
         .map_err(|_| HostError::new("UPDATE_STAGE_FAILED", "无法创建 DMG 挂载目录"))?;
 
@@ -106,7 +106,9 @@ pub(super) fn stage_macos_installer(
             return Err(HostError::new("UPDATE_DMG_MOUNT_FAILED", "挂载 macOS DMG 更新镜像失败"));
         }
 
-        let source_app = if mount_dir.join("MIPO AI.app").exists() {
+        let source_app = if mount_dir.join("MIPO HUB.app").exists() {
+            mount_dir.join("MIPO HUB.app")
+        } else if mount_dir.join("MIPO AI.app").exists() {
             mount_dir.join("MIPO AI.app")
         } else if mount_dir.join("mipo-ai.app").exists() {
             mount_dir.join("mipo-ai.app")
@@ -117,7 +119,7 @@ pub(super) fn stage_macos_installer(
                 .args(["detach", "-quiet"])
                 .arg(&mount_dir)
                 .status();
-            return Err(HostError::new("UPDATE_BUNDLE_MISSING", "更新镜像中未找到 MIPO AI.app"));
+            return Err(HostError::new("UPDATE_BUNDLE_MISSING", "更新镜像中未找到 MIPO HUB.app"));
         };
 
         let copy_res = Command::new("/usr/bin/ditto")
@@ -145,7 +147,9 @@ pub(super) fn stage_macos_installer(
         if !status.success() {
             return Err(HostError::new("UPDATE_UNZIP_FAILED", "解压 macOS 更新包失败"));
         }
-        let source_app = if extract_dir.join("MIPO AI.app").exists() {
+        let source_app = if extract_dir.join("MIPO HUB.app").exists() {
+            extract_dir.join("MIPO HUB.app")
+        } else if extract_dir.join("MIPO AI.app").exists() {
             extract_dir.join("MIPO AI.app")
         } else if extract_dir.join("mipo-ai.app").exists() {
             extract_dir.join("mipo-ai.app")
@@ -180,7 +184,7 @@ pub(super) fn stage_macos_installer(
                 .and_then(|e| e.to_str())
                 .is_some_and(|e| e.eq_ignore_ascii_case("app"))
         })
-        .unwrap_or_else(|| PathBuf::from("/Applications/MIPO AI.app"));
+        .unwrap_or_else(|| PathBuf::from("/Applications/MIPO HUB.app"));
 
     let daemon_pid = if crate::daemon::is_daemon_mode() {
         std::process::id().to_string()

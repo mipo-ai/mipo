@@ -11,7 +11,7 @@
   "Concat 工程 (*.mipoconcat *.json)": "Projeto Concat (*.mipoconcat *.json)",
   "FFmpeg 就绪": "FFmpeg pronto",
   "FFmpeg 正在渲染：": "Renderizando com FFmpeg:",
-  "MIPO AI 自研非线编视频剪辑工作台：支持多轨道时间轴（视频/标题字幕/音频）、实时预览、分割裁剪、变速、滤镜调色、转场特效及高清视频导出": "Editor de vídeo não linear nativo do MIPO AI: linha do tempo multipista (vídeo/títulos/áudio), pré-visualização em tempo real, corte e divisão, controle de velocidade, filtros e correção de cor, transições e exportação em HD",
+  "MIPO HUB 自研非线编视频剪辑工作台：支持多轨道时间轴（视频/标题字幕/音频）、实时预览、分割裁剪、变速、滤镜调色、转场特效及高清视频导出": "Editor de vídeo não linear nativo do MIPO HUB: linha do tempo multipista (vídeo/títulos/áudio), pré-visualização em tempo real, corte e divisão, controle de velocidade, filtros e correção de cor, transições e exportação em HD",
   "T1 标题字幕": "T1 Legenda de título",
   "V1 主视频": "V1 Vídeo principal",
   "← 左移": "← Mover à esq.",

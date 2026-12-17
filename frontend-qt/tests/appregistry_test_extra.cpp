@@ -12,6 +12,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QSet>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QSettings>
 #include <QTcpServer>
@@ -603,26 +604,26 @@ void AppRegistryTest::autoStartTogglePersistsAndCleansUp()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
 
-    const QString bundleExe = QStringLiteral("/Applications/MIPO AI.app/Contents/MacOS/mipo-ai");
-    QCOMPARE(AutoStart::macBundlePathForExecutable(bundleExe), QStringLiteral("/Applications/MIPO AI.app"));
+    const QString bundleExe = QStringLiteral("/Applications/MIPO HUB.app/Contents/MacOS/mipo-ai");
+    QCOMPARE(AutoStart::macBundlePathForExecutable(bundleExe), QStringLiteral("/Applications/MIPO HUB.app"));
 #ifndef MIPO_APP_IDENTIFIER
 #  define MIPO_APP_IDENTIFIER "dev.mipo.core"
 #endif
     const QByteArray plist = AutoStart::buildMacLaunchAgentPlist(QStringLiteral(MIPO_APP_IDENTIFIER ".memory"), bundleExe);
     QVERIFY(plist.contains(MIPO_APP_IDENTIFIER ".memory"));
     QVERIFY(plist.contains("<string>/usr/bin/open</string>"));
-    QVERIFY(plist.contains("<string>/Applications/MIPO AI.app</string>"));
+    QVERIFY(plist.contains("<string>/Applications/MIPO HUB.app</string>"));
     QVERIFY(plist.contains("<key>RunAtLoad</key>"));
 
-    const QByteArray desktop = AutoStart::buildLinuxDesktopEntry(QStringLiteral("MIPO AI"), QStringLiteral("/opt/mipo/mipo-ai"));
+    const QByteArray desktop = AutoStart::buildLinuxDesktopEntry(QStringLiteral("MIPO HUB"), QStringLiteral("/opt/mipo/mipo-ai"));
     QVERIFY(desktop.contains("[Desktop Entry]"));
-    QVERIFY(desktop.contains("Name=MIPO AI"));
+    QVERIFY(desktop.contains("Name=MIPO HUB"));
     QVERIFY(desktop.contains("Exec=\"/opt/mipo/mipo-ai\""));
 
 #if defined(Q_OS_MACOS) || defined(Q_OS_LINUX)
     AutoStart::Config cfg{
         QStringLiteral(MIPO_APP_IDENTIFIER ".memory.test"),
-        QStringLiteral("MIPO AI Test"),
+        QStringLiteral("MIPO HUB Test"),
         bundleExe,
         dir.filePath(QStringLiteral("LaunchAgents")),
         dir.filePath(QStringLiteral("autostart")),
@@ -1171,4 +1172,31 @@ void AppRegistryTest::mapsV4McpToolsExposeAppsInvokeAndBrowserFallbackWorks()
 
     QVERIFY(registry.uninstallApp(QStringLiteral("mipo.chromium"), true, true).value(QStringLiteral("ok")).toBool());
     QVERIFY(registry.uninstallApp(QStringLiteral("com.example.v4mcp"), true, true).value(QStringLiteral("ok")).toBool());
+}
+
+void AppRegistryTest::reconcileOfficialAppsInvalidatesInstalledAppsCacheImmediately()
+{
+    AppRegistry registry;
+    // Prime the 2-second m_installedAppsCache
+    QSignalSpy appsSpy(&registry, &AppRegistry::appsChanged);
+    QVERIFY(appsSpy.isValid());
+    (void)registry.listInstalledApps();
+
+    const QString appId = QStringLiteral("com.example.external-install");
+    const QString containerDir = QDir(registry.appsRootPath()).filePath(appId);
+    const QString verDir = QDir(containerDir).filePath(QStringLiteral("1.0.0"));
+    QVERIFY(QDir().mkpath(verDir));
+    QVERIFY(writeManifest(verDir, QStringLiteral("main.qml"), {}, appId));
+    QVERIFY(writeFile(QDir(verDir).filePath(QStringLiteral("main.qml")), "import QtQuick 6.8\nItem {}\n"));
+    QVERIFY(writeFile(
+        QDir(containerDir).filePath(QStringLiteral("current.json")),
+        R"({"schema":1,"activeVersion":"1.0.0","previousVersion":null,"versions":["1.0.0"]})"));
+
+    appsSpy.clear();
+    registry.reconcileOfficialApps();
+    QVERIFY2(appsSpy.count() >= 1, "reconcileOfficialApps must emit appsChanged to refresh UI models");
+    const QVariantMap fetched = registry.appById(appId);
+    QCOMPARE(fetched.value(QStringLiteral("id")).toString(), appId);
+
+    QVERIFY(registry.uninstallApp(appId, true, true).value(QStringLiteral("ok")).toBool());
 }

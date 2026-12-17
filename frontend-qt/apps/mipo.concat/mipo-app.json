@@ -14,16 +14,16 @@
     "ru": "Concat"
   },
   "description": {
-    "zh-CN": "MIPO AI 自研非线编视频剪辑工作台：支持多轨道时间轴（视频/标题字幕/音频）、实时预览、分割裁剪、变速、滤镜调色、转场特效及高清视频导出",
-    "zh-TW": "MIPO AI 自研非線性影片剪輯工作台：支援多軌時間軸（影片/標題字幕/音訊）、即時預覽、分割裁切、變速、濾鏡調色、轉場特效及高畫質影片匯出",
-    "en-US": "MIPO AI non-linear video editor: multi-track timeline (video/titles/audio), real-time preview, split/trim, speed control, filters, transitions, and HD video export.",
-    "ja": "MIPO AI 自社開発ノンリニア動画編集ワークベンチ：マルチトラックタイムライン（映像/タイトル字幕/音声）、リアルタイムプレビュー、分割・トリミング、速度変更、フィルター・カラー調整、トランジション、高画質動画書き出しに対応",
-    "ko": "MIPO AI 자체 개발 비선형 동영상 편집 워크벤치: 멀티트랙 타임라인(영상/타이틀 자막/오디오), 실시간 미리보기, 분할/자르기, 배속, 필터 색보정, 전환 효과 및 고화질 동영상 내보내기 지원",
-    "fr": "Atelier de montage vidéo non linéaire MIPO AI : timeline multipiste (vidéo/titres et sous-titres/audio), aperçu en temps réel, découpe, vitesse, filtres et étalonnage, transitions et export HD",
-    "de": "MIPO AI NLE-Videoschnitt-Workbench: Mehrspur-Zeitleiste (Video/Titel/Audio), Echtzeit-Vorschau, Schnitt & Trimmen, Geschwindigkeit, Farbfilter, Übergänge & HD-Videoexport",
-    "es": "Editor de video no lineal propio de MIPO AI: línea de tiempo multipista (video/títulos y subtítulos/audio), vista previa en tiempo real, corte, velocidad, filtros de color, transiciones y exportación HD",
-    "pt-BR": "Editor de vídeo não linear nativo do MIPO AI: linha do tempo multipista (vídeo/títulos/áudio), pré-visualização em tempo real, corte e divisão, controle de velocidade, filtros e correção de cor, transições e exportação em HD",
-    "ru": "Собственный нелинейный видеоредактор MIPO AI: многодорожечная шкала (видео/титры/аудио), предпросмотр в реальном времени, обрезка, изменение скорости, фильтры и цветокоррекция, переходы и экспорт в HD"
+    "zh-CN": "MIPO HUB 自研非线编视频剪辑工作台：支持多轨道时间轴（视频/标题字幕/音频）、实时预览、分割裁剪、变速、滤镜调色、转场特效及高清视频导出",
+    "zh-TW": "MIPO HUB 自研非線性影片剪輯工作台：支援多軌時間軸（影片/標題字幕/音訊）、即時預覽、分割裁切、變速、濾鏡調色、轉場特效及高畫質影片匯出",
+    "en-US": "MIPO HUB non-linear video editor: multi-track timeline (video/titles/audio), real-time preview, split/trim, speed control, filters, transitions, and HD video export.",
+    "ja": "MIPO HUB 自社開発ノンリニア動画編集ワークベンチ：マルチトラックタイムライン（映像/タイトル字幕/音声）、リアルタイムプレビュー、分割・トリミング、速度変更、フィルター・カラー調整、トランジション、高画質動画書き出しに対応",
+    "ko": "MIPO HUB 자체 개발 비선형 동영상 편집 워크벤치: 멀티트랙 타임라인(영상/타이틀 자막/오디오), 실시간 미리보기, 분할/자르기, 배속, 필터 색보정, 전환 효과 및 고화질 동영상 내보내기 지원",
+    "fr": "Atelier de montage vidéo non linéaire MIPO HUB : timeline multipiste (vidéo/titres et sous-titres/audio), aperçu en temps réel, découpe, vitesse, filtres et étalonnage, transitions et export HD",
+    "de": "MIPO HUB NLE-Videoschnitt-Workbench: Mehrspur-Zeitleiste (Video/Titel/Audio), Echtzeit-Vorschau, Schnitt & Trimmen, Geschwindigkeit, Farbfilter, Übergänge & HD-Videoexport",
+    "es": "Editor de video no lineal propio de MIPO HUB: línea de tiempo multipista (video/títulos y subtítulos/audio), vista previa en tiempo real, corte, velocidad, filtros de color, transiciones y exportación HD",
+    "pt-BR": "Editor de vídeo não linear nativo do MIPO HUB: linha do tempo multipista (vídeo/títulos/áudio), pré-visualização em tempo real, corte e divisão, controle de velocidade, filtros e correção de cor, transições e exportação em HD",
+    "ru": "Собственный нелинейный видеоредактор MIPO HUB: многодорожечная шкала (видео/титры/аудио), предпросмотр в реальном времени, обрезка, изменение скорости, фильтры и цветокоррекция, переходы и экспорт в HD"
   },
   "version": "2.1.4",
   "author": {
