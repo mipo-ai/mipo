@@ -79,6 +79,36 @@ pub(super) fn stage_platform_installer(update_dir: &Path, artifact_path: &Path) 
     }
 }
 
+pub(super) fn find_macos_app_bundle(dir: &Path) -> Option<PathBuf> {
+    const KNOWN_BUNDLES: &[&str] = &[
+        "MIPO HUB.app",
+        "MIPO AI.app",
+        "mipo-ai.app",
+        "mipo-memory-desktop.app",
+    ];
+    for name in KNOWN_BUNDLES {
+        let candidate = dir.join(name);
+        if candidate.exists() {
+            return Some(candidate);
+        }
+    }
+    let Ok(entries) = fs::read_dir(dir) else {
+        return None;
+    };
+    let mut fallbacks: Vec<PathBuf> = entries
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| {
+            path.extension()
+                .and_then(|ext| ext.to_str())
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("app"))
+                && path.is_dir()
+        })
+        .collect();
+    fallbacks.sort();
+    fallbacks.into_iter().next()
+}
+
 pub(super) fn stage_macos_installer(
     update_dir: &Path,
     artifact_path: &Path,
@@ -106,15 +136,7 @@ pub(super) fn stage_macos_installer(
             return Err(HostError::new("UPDATE_DMG_MOUNT_FAILED", "挂载 macOS DMG 更新镜像失败"));
         }
 
-        let source_app = if mount_dir.join("MIPO HUB.app").exists() {
-            mount_dir.join("MIPO HUB.app")
-        } else if mount_dir.join("MIPO AI.app").exists() {
-            mount_dir.join("MIPO AI.app")
-        } else if mount_dir.join("mipo-ai.app").exists() {
-            mount_dir.join("mipo-ai.app")
-        } else if mount_dir.join("mipo-memory-desktop.app").exists() {
-            mount_dir.join("mipo-memory-desktop.app")
-        } else {
+        let Some(source_app) = find_macos_app_bundle(&mount_dir) else {
             let _ = Command::new("hdiutil")
                 .args(["detach", "-quiet"])
                 .arg(&mount_dir)
@@ -147,15 +169,7 @@ pub(super) fn stage_macos_installer(
         if !status.success() {
             return Err(HostError::new("UPDATE_UNZIP_FAILED", "解压 macOS 更新包失败"));
         }
-        let source_app = if extract_dir.join("MIPO HUB.app").exists() {
-            extract_dir.join("MIPO HUB.app")
-        } else if extract_dir.join("MIPO AI.app").exists() {
-            extract_dir.join("MIPO AI.app")
-        } else if extract_dir.join("mipo-ai.app").exists() {
-            extract_dir.join("mipo-ai.app")
-        } else if extract_dir.join("mipo-memory-desktop.app").exists() {
-            extract_dir.join("mipo-memory-desktop.app")
-        } else {
+        let Some(source_app) = find_macos_app_bundle(&extract_dir) else {
             return Err(HostError::new("UPDATE_BUNDLE_MISSING", "更新压缩包中未找到 .app 应用"));
         };
         let copy_res = Command::new("/usr/bin/ditto")

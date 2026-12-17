@@ -521,3 +521,23 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 *MIPO-1.1.0-win
         assert!(should_auto_download_for_check(true, "9.9.10"));
         clear_auto_download_failure();
     }
+
+    #[test]
+    fn find_macos_app_bundle_resolves_known_and_renamed_bundles() {
+        let dir = std::env::temp_dir().join(format!("mipo-macos-bundle-find-{}", now_millis()));
+        fs::create_dir_all(&dir).unwrap();
+
+        let custom = dir.join("Future Brand.app");
+        fs::create_dir_all(custom.join("Contents")).unwrap();
+        assert_eq!(super::platform::find_macos_app_bundle(&dir), Some(custom.clone()));
+
+        let legacy = dir.join("MIPO AI.app");
+        fs::create_dir_all(legacy.join("Contents")).unwrap();
+        assert_eq!(super::platform::find_macos_app_bundle(&dir), Some(legacy));
+
+        let hub = dir.join("MIPO HUB.app");
+        fs::create_dir_all(hub.join("Contents")).unwrap();
+        assert_eq!(super::platform::find_macos_app_bundle(&dir), Some(hub));
+
+        let _ = fs::remove_dir_all(&dir);
+    }
