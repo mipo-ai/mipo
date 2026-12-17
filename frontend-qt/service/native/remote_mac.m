@@ -240,68 +240,143 @@ static void paste_text_via_clipboard(NSString *text) {
 }
 
 // Fast in-memory ScreenCaptureKit (macOS 14.0+) single-frame GPU capture — zero subprocesses, zero temp disk I/O!
-static CGImageRef capture_via_sck(uint32_t targetWid, int max_width) {
+static BOOL can_post_input_events(void) {
+    return AXIsProcessTrusted() || CGPreflightPostEventAccess();
+}
+
+static NSDictionary *ax_required_error(void) {
+    return @{
+        @"ok": @NO,
+        @"code": @"ACCESSIBILITY_REQUIRED",
+        @"permissionNeeded": @YES,
+        @"permissionPane": @"accessibility",
+        @"adhocSigned": @(is_adhoc_signed_internal()),
+        @"detail": @"目标 Mac 未授予 MIPO AI「辅助功能」权限，无法模拟键鼠操作。请点击右侧「打开授权设置」在系统设置中勾选 MIPO AI（更新版本后需移除旧条目重新添加或重新开关一次）。"
+    };
+}
+
+static CGRect display_bounds_for_index(int display_index) {
+    CGDirectDisplayID ids[16];
+    uint32_t count = 0;
+    if (CGGetActiveDisplayList(16, ids, &count) != kCGErrorSuccess || count == 0) {
+        return CGDisplayBounds(CGMainDisplayID());
+    }
+    if (display_index < 0) {
+        CGRect uni = CGDisplayBounds(ids[0]);
+        for (uint32_t i = 1; i < count; ++i) {
+            uni = CGRectUnion(uni, CGDisplayBounds(ids[i]));
+        }
+        return uni;
+    }
+    if ((uint32_t)display_index < count) {
+        return CGDisplayBounds(ids[display_index]);
+    }
+    return CGDisplayBounds(ids[0]);
+}
+
+static SCShareableContent *sck_cached_content(BOOL force_refresh) API_AVAILABLE(macos(14.0)) {
+    static SCShareableContent *cachedContent = nil;
+    static CFAbsoluteTime cachedAt = 0;
+    id lockObj = [NSProcessInfo processInfo];
+    CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
+    @synchronized(lockObj) {
+        if (!force_refresh && cachedContent && (now - cachedAt) < 2.5) {
+            return cachedContent;
+        }
+        if (force_refresh) {
+            cachedContent = nil;
+            cachedAt = 0;
+            return nil;
+        }
+    }
+    __block SCShareableContent *fresh = nil;
+    dispatch_semaphore_t sem = dispatch_semaphore_create(0);
+    [SCShareableContent getShareableContentExcludingDesktopWindows:NO
+                                               onScreenWindowsOnly:YES
+                                                 completionHandler:^(SCShareableContent *content, NSError *error) {
+        if (!error && content) {
+            fresh = content;
+        }
+        dispatch_semaphore_signal(sem);
+    }];
+    dispatch_time_t deadline = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.5 * NSEC_PER_SEC));
+    dispatch_semaphore_wait(sem, deadline);
+    if (fresh) {
+        @synchronized(lockObj) {
+            cachedContent = fresh;
+            cachedAt = CFAbsoluteTimeGetCurrent();
+        }
+    }
+    return fresh;
+}
+
+static CGImageRef capture_via_sck(uint32_t targetWid, int max_width, int display_index) {
     if (@available(macOS 14.0, *)) {
         if (!CGPreflightScreenCaptureAccess()) {
             return NULL;
         }
+        SCShareableContent *content = sck_cached_content(NO);
+        if (!content) {
+            return NULL;
+        }
+        SCContentFilter *filter = nil;
+        CGFloat srcW = 1280.0;
+        CGFloat srcH = 720.0;
+
+        if (targetWid > 0) {
+            for (SCWindow *w in content.windows) {
+                if (w.windowID == targetWid) {
+                    filter = [[SCContentFilter alloc] initWithDesktopIndependentWindow:w];
+                    srcW = MAX(1.0, w.frame.size.width);
+                    srcH = MAX(1.0, w.frame.size.height);
+                    break;
+                }
+            }
+        }
+        if (!filter && targetWid == 0 && content.displays.count > 0) {
+            NSUInteger idx = (display_index >= 0 && (NSUInteger)display_index < content.displays.count)
+                ? (NSUInteger)display_index
+                : 0;
+            SCDisplay *disp = content.displays[idx];
+            filter = [[SCContentFilter alloc] initWithDisplay:disp excludingWindows:@[]];
+            srcW = MAX(1.0, (CGFloat)disp.width);
+            srcH = MAX(1.0, (CGFloat)disp.height);
+        }
+        if (!filter) {
+            sck_cached_content(YES);
+            return NULL;
+        }
+
+        SCStreamConfiguration *cfg = [[SCStreamConfiguration alloc] init];
+        CGFloat dstW = srcW;
+        CGFloat dstH = srcH;
+        if (max_width > 0 && dstW > (CGFloat)max_width) {
+            dstH = MAX(1.0, dstH * ((CGFloat)max_width / dstW));
+            dstW = (CGFloat)max_width;
+        }
+        cfg.width = (size_t)dstW;
+        cfg.height = (size_t)dstH;
+        cfg.showsCursor = YES;
+        cfg.scalesToFit = YES;
+
         __block CGImageRef result = NULL;
+        __block BOOL hadError = NO;
         dispatch_semaphore_t sem = dispatch_semaphore_create(0);
-        [SCShareableContent getShareableContentExcludingDesktopWindows:NO
-                                                   onScreenWindowsOnly:YES
-                                                     completionHandler:^(SCShareableContent *content, NSError *error) {
-            if (error || !content) {
-                dispatch_semaphore_signal(sem);
-                return;
+        [SCScreenshotManager captureImageWithFilter:filter
+                                      configuration:cfg
+                                  completionHandler:^(CGImageRef sampleImg, NSError *capErr) {
+            if (!capErr && sampleImg) {
+                result = CGImageRetain(sampleImg);
+            } else {
+                hadError = YES;
             }
-            SCContentFilter *filter = nil;
-            CGFloat srcW = 1280.0;
-            CGFloat srcH = 720.0;
-
-            if (targetWid > 0) {
-                for (SCWindow *w in content.windows) {
-                    if (w.windowID == targetWid) {
-                        filter = [[SCContentFilter alloc] initWithDesktopIndependentWindow:w];
-                        srcW = MAX(1.0, w.frame.size.width);
-                        srcH = MAX(1.0, w.frame.size.height);
-                        break;
-                    }
-                }
-            }
-            if (!filter && targetWid == 0 && content.displays.count > 0) {
-                SCDisplay *disp = content.displays.firstObject;
-                filter = [[SCContentFilter alloc] initWithDisplay:disp excludingWindows:@[]];
-                srcW = MAX(1.0, (CGFloat)disp.width);
-                srcH = MAX(1.0, (CGFloat)disp.height);
-            }
-            if (!filter) {
-                dispatch_semaphore_signal(sem);
-                return;
-            }
-
-            SCStreamConfiguration *cfg = [[SCStreamConfiguration alloc] init];
-            CGFloat dstW = srcW;
-            CGFloat dstH = srcH;
-            if (max_width > 0 && dstW > (CGFloat)max_width) {
-                dstH = MAX(1.0, dstH * ((CGFloat)max_width / dstW));
-                dstW = (CGFloat)max_width;
-            }
-            cfg.width = (size_t)dstW;
-            cfg.height = (size_t)dstH;
-            cfg.showsCursor = YES;
-            cfg.scalesToFit = YES;
-
-            [SCScreenshotManager captureImageWithFilter:filter
-                                          configuration:cfg
-                                      completionHandler:^(CGImageRef sampleImg, NSError *capErr) {
-                if (!capErr && sampleImg) {
-                    result = CGImageRetain(sampleImg);
-                }
-                dispatch_semaphore_signal(sem);
-            }];
+            dispatch_semaphore_signal(sem);
         }];
-        dispatch_time_t deadline = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3.5 * NSEC_PER_SEC));
+        dispatch_time_t deadline = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3.0 * NSEC_PER_SEC));
         dispatch_semaphore_wait(sem, deadline);
+        if (hadError || !result) {
+            sck_cached_content(YES);
+        }
         return result;
     }
     return NULL;
@@ -345,7 +420,7 @@ char *mipo_host_mac_os_info(void) {
         return dup_json_obj(@{
             @"major": @((int)v.majorVersion),
             @"version": ver,
-            @"axGranted": @(AXIsProcessTrusted() ? YES : NO),
+            @"axGranted": @(can_post_input_events() ? YES : NO),
             @"screenGranted": @(screenOk ? YES : NO),
             @"adhocSigned": @(is_adhoc_signed_internal() ? YES : NO)
         });
@@ -358,6 +433,7 @@ int mipo_host_mac_open_privacy_settings(const char *pane_c, int prompt_ax) {
         if ([pane isEqualToString:@"accessibility"] && prompt_ax) {
             NSDictionary *opts = @{(__bridge NSString *)kAXTrustedCheckOptionPrompt: @YES};
             AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)opts);
+            CGRequestPostEventAccess();
         } else if ([pane isEqualToString:@"screen"] && prompt_ax) {
             CGRequestScreenCaptureAccess();
         }
@@ -369,6 +445,43 @@ int mipo_host_mac_open_privacy_settings(const char *pane_c, int prompt_ax) {
         }
         NSURL *u = [NSURL URLWithString:urlStr];
         return [[NSWorkspace sharedWorkspace] openURL:u] ? 1 : 0;
+    }
+}
+
+char *mipo_host_mac_list_displays(void) {
+    @autoreleasepool {
+        CGDirectDisplayID ids[16];
+        uint32_t count = 0;
+        if (CGGetActiveDisplayList(16, ids, &count) != kCGErrorSuccess || count == 0) {
+            CGRect b = CGDisplayBounds(CGMainDisplayID());
+            return dup_json_obj(@[@{
+                @"index": @0,
+                @"id": @((unsigned int)CGMainDisplayID()),
+                @"name": @"主显示器",
+                @"x": @((int)b.origin.x),
+                @"y": @((int)b.origin.y),
+                @"width": @((int)b.size.width),
+                @"height": @((int)b.size.height),
+                @"primary": @YES
+            }]);
+        }
+        CGDirectDisplayID mainId = CGMainDisplayID();
+        NSMutableArray<NSDictionary *> *out = [NSMutableArray arrayWithCapacity:count];
+        for (uint32_t i = 0; i < count; ++i) {
+            CGRect b = CGDisplayBounds(ids[i]);
+            BOOL isPrimary = (ids[i] == mainId);
+            [out addObject:@{
+                @"index": @((int)i),
+                @"id": @((unsigned int)ids[i]),
+                @"name": isPrimary ? [NSString stringWithFormat:@"显示器 %u (主屏)", i + 1] : [NSString stringWithFormat:@"显示器 %u", i + 1],
+                @"x": @((int)b.origin.x),
+                @"y": @((int)b.origin.y),
+                @"width": @((int)b.size.width),
+                @"height": @((int)b.size.height),
+                @"primary": @(isPrimary)
+            }];
+        }
+        return dup_json_obj(out);
     }
 }
 
@@ -403,7 +516,7 @@ char *mipo_host_mac_focus_window(const char *names_json, const char *bundles_jso
     }
 }
 
-char *mipo_host_mac_capture_window(const char *names_json, const char *bundles_json, const char *win_id_c, const char *win_title_c, int max_width, int quality, int desktop_fallback) {
+char *mipo_host_mac_capture_window(const char *names_json, const char *bundles_json, const char *win_id_c, const char *win_title_c, int max_width, int quality, int desktop_fallback, int display_index) {
     @autoreleasepool {
         NSArray<NSString *> *names = parse_str_array(names_json);
         NSArray<NSString *> *bundles = parse_str_array(bundles_json);
@@ -422,7 +535,7 @@ char *mipo_host_mac_capture_window(const char *names_json, const char *bundles_j
             if (target) {
                 uint32_t cgWid = (uint32_t)[target[@"id"] unsignedIntValue];
                 if (cgWid > 0) {
-                    cgImg = capture_via_sck(cgWid, max_width);
+                    cgImg = capture_via_sck(cgWid, max_width, display_index);
                     if (!cgImg) {
                         backend = @"screencapture";
                         cgImg = capture_via_screencapture(cgWid);
@@ -438,11 +551,20 @@ char *mipo_host_mac_capture_window(const char *names_json, const char *bundles_j
         }
         if (!cgImg) {
             backend = @"sck";
-            cgImg = capture_via_sck(0, max_width);
+            cgImg = capture_via_sck(0, max_width, display_index);
             if (!cgImg) {
                 backend = @"screencapture";
                 cgImg = capture_via_screencapture(0);
             }
+            CGRect db = display_bounds_for_index(display_index);
+            outWinId = @"desktop";
+            outWinTitle = @"Desktop";
+            bounds = @{
+                @"x": @((int)db.origin.x),
+                @"y": @((int)db.origin.y),
+                @"width": @((int)db.size.width),
+                @"height": @((int)db.size.height)
+            };
         }
         if (!cgImg) {
             return dup_json_obj(@{
@@ -512,10 +634,10 @@ char *mipo_host_mac_capture_window(const char *names_json, const char *bundles_j
     }
 }
 
-char *mipo_host_mac_click_window(const char *names_json, const char *bundles_json, const char *win_id_c, const char *win_title_c, double nx, double ny, const char *button_c, int focus_first) {
+char *mipo_host_mac_click_window(const char *names_json, const char *bundles_json, const char *win_id_c, const char *win_title_c, double nx, double ny, const char *button_c, int focus_first, int display_index) {
     @autoreleasepool {
-        if (!AXIsProcessTrusted()) {
-            return dup_json_obj(@{@"ok": @NO, @"code": @"ACCESSIBILITY_REQUIRED", @"permissionNeeded": @YES, @"permissionPane": @"accessibility", @"adhocSigned": @(is_adhoc_signed_internal())});
+        if (!can_post_input_events()) {
+            return dup_json_obj(ax_required_error());
         }
         NSString *wid = win_id_c ? [NSString stringWithUTF8String:win_id_c] : @"";
         NSString *wt = win_title_c ? [NSString stringWithUTF8String:win_title_c] : @"";
@@ -525,13 +647,13 @@ char *mipo_host_mac_click_window(const char *names_json, const char *bundles_jso
         NSString *outWinTitle = @"Desktop";
 
         if ([wid isEqualToString:@"desktop"]) {
-            CGRect mainBounds = CGDisplayBounds(CGMainDisplayID());
+            CGRect mainBounds = display_bounds_for_index(display_index);
             pt = CGPointMake(mainBounds.origin.x + mainBounds.size.width * nx, mainBounds.origin.y + mainBounds.size.height * ny);
         } else {
             NSArray<NSDictionary *> *wins = list_windows_internal(parse_str_array(names_json), parse_str_array(bundles_json));
             NSDictionary *target = pick_window(wins, wid, wt);
             if (!target) {
-                CGRect mainBounds = CGDisplayBounds(CGMainDisplayID());
+                CGRect mainBounds = display_bounds_for_index(display_index);
                 pt = CGPointMake(mainBounds.origin.x + mainBounds.size.width * nx, mainBounds.origin.y + mainBounds.size.height * ny);
             } else {
                 if (focus_first) {
@@ -547,30 +669,99 @@ char *mipo_host_mac_click_window(const char *names_json, const char *bundles_jso
         }
         NSString *btn = button_c ? [[NSString stringWithUTF8String:button_c] lowercaseString] : @"left";
         BOOL isRight = [btn isEqualToString:@"right"];
+        BOOL isMiddle = [btn isEqualToString:@"middle"];
         BOOL isDouble = [btn isEqualToString:@"double"];
-        CGEventType dn = isRight ? kCGEventRightMouseDown : kCGEventLeftMouseDown;
-        CGEventType up = isRight ? kCGEventRightMouseUp : kCGEventLeftMouseUp;
-        CGMouseButton mb = isRight ? kCGMouseButtonRight : kCGMouseButtonLeft;
+        CGEventType dn = isRight ? kCGEventRightMouseDown : (isMiddle ? kCGEventOtherMouseDown : kCGEventLeftMouseDown);
+        CGEventType up = isRight ? kCGEventRightMouseUp : (isMiddle ? kCGEventOtherMouseUp : kCGEventLeftMouseUp);
+        CGMouseButton mb = isRight ? kCGMouseButtonRight : (isMiddle ? kCGMouseButtonCenter : kCGMouseButtonLeft);
+        CGEventSourceRef src = CGEventSourceCreate(kCGEventSourceStateHIDSystemState);
+        CGEventRef mv = CGEventCreateMouseEvent(src, kCGEventMouseMoved, pt, kCGMouseButtonLeft);
+        if (mv) {
+            CGEventPost(kCGHIDEventTap, mv);
+            CFRelease(mv);
+            usleep(8000);
+        }
         int clicks = isDouble ? 2 : 1;
         for (int c = 1; c <= clicks; ++c) {
-            CGEventRef e1 = CGEventCreateMouseEvent(NULL, dn, pt, mb);
-            CGEventRef e2 = CGEventCreateMouseEvent(NULL, up, pt, mb);
-            CGEventSetIntegerValueField(e1, kCGMouseEventClickState, c);
-            CGEventSetIntegerValueField(e2, kCGMouseEventClickState, c);
-            CGEventPost(kCGHIDEventTap, e1);
+            CGEventRef e1 = CGEventCreateMouseEvent(src, dn, pt, mb);
+            CGEventRef e2 = CGEventCreateMouseEvent(src, up, pt, mb);
+            if (e1) {
+                CGEventSetIntegerValueField(e1, kCGMouseEventClickState, c);
+                CGEventPost(kCGHIDEventTap, e1);
+                CFRelease(e1);
+            }
             usleep(18000);
-            CGEventPost(kCGHIDEventTap, e2);
-            CFRelease(e1); CFRelease(e2);
+            if (e2) {
+                CGEventSetIntegerValueField(e2, kCGMouseEventClickState, c);
+                CGEventPost(kCGHIDEventTap, e2);
+                CFRelease(e2);
+            }
             if (c < clicks) usleep(28000);
         }
+        if (src) CFRelease(src);
         return dup_json_obj(@{@"ok": @YES, @"matchedApp": matchedApp, @"windowId": outWinId, @"windowTitle": outWinTitle});
     }
 }
 
-char *mipo_host_mac_scroll_window(const char *names_json, const char *bundles_json, const char *win_id_c, const char *win_title_c, double nx, double ny, int dx, int dy) {
+char *mipo_host_mac_mouse_event(int display_index, const char *kind_c, double nx, double ny, const char *button_c) {
     @autoreleasepool {
-        if (!AXIsProcessTrusted()) {
-            return dup_json_obj(@{@"ok": @NO, @"code": @"ACCESSIBILITY_REQUIRED", @"permissionNeeded": @YES, @"permissionPane": @"accessibility", @"adhocSigned": @(is_adhoc_signed_internal())});
+        if (!can_post_input_events()) {
+            return dup_json_obj(ax_required_error());
+        }
+        CGRect bounds = display_bounds_for_index(display_index);
+        CGPoint pt = CGPointMake(bounds.origin.x + bounds.size.width * nx, bounds.origin.y + bounds.size.height * ny);
+        NSString *kind = kind_c ? [[NSString stringWithUTF8String:kind_c] lowercaseString] : @"move";
+        NSString *btn = button_c ? [[NSString stringWithUTF8String:button_c] lowercaseString] : @"left";
+        BOOL isRight = [btn isEqualToString:@"right"];
+        BOOL isMiddle = [btn isEqualToString:@"middle"];
+        CGMouseButton mb = isRight ? kCGMouseButtonRight : (isMiddle ? kCGMouseButtonCenter : kCGMouseButtonLeft);
+        CGEventType evType = kCGEventMouseMoved;
+        if ([kind isEqualToString:@"down"]) {
+            evType = isRight ? kCGEventRightMouseDown : (isMiddle ? kCGEventOtherMouseDown : kCGEventLeftMouseDown);
+        } else if ([kind isEqualToString:@"up"]) {
+            evType = isRight ? kCGEventRightMouseUp : (isMiddle ? kCGEventOtherMouseUp : kCGEventLeftMouseUp);
+        } else if ([kind isEqualToString:@"drag"]) {
+            evType = isRight ? kCGEventRightMouseDragged : (isMiddle ? kCGEventOtherMouseDragged : kCGEventLeftMouseDragged);
+        }
+        CGEventSourceRef src = CGEventSourceCreate(kCGEventSourceStateHIDSystemState);
+        CGEventRef ev = CGEventCreateMouseEvent(src, evType, pt, mb);
+        if (ev) {
+            CGEventPost(kCGHIDEventTap, ev);
+            CFRelease(ev);
+        }
+        if (src) CFRelease(src);
+        return dup_json_obj(@{@"ok": @YES, @"matchedApp": @"Desktop", @"windowId": @"desktop", @"windowTitle": @"Desktop"});
+    }
+}
+
+char *mipo_host_mac_clipboard_get(void) {
+    @autoreleasepool {
+        NSPasteboard *pb = [NSPasteboard generalPasteboard];
+        NSString *str = [pb stringForType:NSPasteboardTypeString] ?: @"";
+        if (str.length > 65536) {
+            str = [str substringToIndex:65536];
+        }
+        return dup_json_obj(@{@"ok": @YES, @"text": str});
+    }
+}
+
+char *mipo_host_mac_clipboard_set(const char *text_c) {
+    @autoreleasepool {
+        NSString *text = text_c ? [NSString stringWithUTF8String:text_c] : @"";
+        if (text.length > 65536) {
+            text = [text substringToIndex:65536];
+        }
+        NSPasteboard *pb = [NSPasteboard generalPasteboard];
+        [pb clearContents];
+        BOOL ok = [pb setString:text forType:NSPasteboardTypeString];
+        return dup_json_obj(@{@"ok": @(ok ? YES : NO), @"length": @(text.length)});
+    }
+}
+
+char *mipo_host_mac_scroll_window(const char *names_json, const char *bundles_json, const char *win_id_c, const char *win_title_c, double nx, double ny, int dx, int dy, int display_index) {
+    @autoreleasepool {
+        if (!can_post_input_events()) {
+            return dup_json_obj(ax_required_error());
         }
         NSString *wid = win_id_c ? [NSString stringWithUTF8String:win_id_c] : @"";
         NSString *wt = win_title_c ? [NSString stringWithUTF8String:win_title_c] : @"";
@@ -579,7 +770,7 @@ char *mipo_host_mac_scroll_window(const char *names_json, const char *bundles_js
         NSString *outWinId = @"desktop";
         NSString *outWinTitle = @"Desktop";
         if ([wid isEqualToString:@"desktop"]) {
-            CGRect mainBounds = CGDisplayBounds(CGMainDisplayID());
+            CGRect mainBounds = display_bounds_for_index(display_index);
             pt = CGPointMake(mainBounds.origin.x + mainBounds.size.width * nx, mainBounds.origin.y + mainBounds.size.height * ny);
         } else {
             NSArray<NSDictionary *> *wins = list_windows_internal(parse_str_array(names_json), parse_str_array(bundles_json));
@@ -591,14 +782,16 @@ char *mipo_host_mac_scroll_window(const char *names_json, const char *bundles_js
                 outWinId = target[@"id"] ?: @"";
                 outWinTitle = target[@"title"] ?: @"";
             } else {
-                CGRect mainBounds = CGDisplayBounds(CGMainDisplayID());
+                CGRect mainBounds = display_bounds_for_index(display_index);
                 pt = CGPointMake(mainBounds.origin.x + mainBounds.size.width * nx, mainBounds.origin.y + mainBounds.size.height * ny);
             }
         }
-        CGEventRef mv = CGEventCreateMouseEvent(NULL, kCGEventMouseMoved, pt, kCGMouseButtonLeft);
+        CGEventSourceRef src = CGEventSourceCreate(kCGEventSourceStateHIDSystemState);
+        CGEventRef mv = CGEventCreateMouseEvent(src, kCGEventMouseMoved, pt, kCGMouseButtonLeft);
         if (mv) { CGEventPost(kCGHIDEventTap, mv); CFRelease(mv); }
-        CGEventRef sc = CGEventCreateScrollWheelEvent(NULL, kCGScrollEventUnitPixel, 2, dy, dx);
+        CGEventRef sc = CGEventCreateScrollWheelEvent(src, kCGScrollEventUnitPixel, 2, dy, dx);
         if (sc) { CGEventPost(kCGHIDEventTap, sc); CFRelease(sc); }
+        if (src) CFRelease(src);
         return dup_json_obj(@{@"ok": @YES, @"matchedApp": matchedApp, @"windowId": outWinId, @"windowTitle": outWinTitle});
     }
 }
@@ -643,8 +836,8 @@ static void dispatch_key_mode(NSString *mode, NSString *text, int auto_submit) {
 
 char *mipo_host_mac_send_window(const char *names_json, const char *bundles_json, const char *win_id_c, const char *win_title_c, const char *mode_c, const char *text_c, int auto_submit, int click_anchor, double ax, double ay) {
     @autoreleasepool {
-        if (!AXIsProcessTrusted()) {
-            return dup_json_obj(@{@"ok": @NO, @"code": @"ACCESSIBILITY_REQUIRED", @"permissionNeeded": @YES, @"permissionPane": @"accessibility", @"adhocSigned": @(is_adhoc_signed_internal())});
+        if (!can_post_input_events()) {
+            return dup_json_obj(ax_required_error());
         }
         NSString *wid = win_id_c ? [NSString stringWithUTF8String:win_id_c] : @"";
         NSString *wt = win_title_c ? [NSString stringWithUTF8String:win_title_c] : @"";

@@ -19,6 +19,249 @@ struct DevProxySidecar {
     bridge: ProxyBridgeManager,
 }
 
+fn should_strip_host_env_key(key: &str) -> bool {
+    let upper = key.trim().to_ascii_uppercase();
+    upper.starts_with("MIPO_") || upper.starts_with("QT_") || upper.starts_with("QML")
+}
+
+fn strip_mipo_host_env(cmd: &mut Command) {
+    for (k, _) in std::env::vars_os() {
+        let s = k.to_string_lossy();
+        if should_strip_host_env_key(&s) {
+            cmd.env_remove(&k);
+        }
+    }
+}
+
+fn resolve_macos_app_bundle(bundle_path: &str, exe_path: &str) -> Option<PathBuf> {
+    let trimmed_bundle = bundle_path.trim();
+    if !trimmed_bundle.is_empty() && trimmed_bundle.to_ascii_lowercase().ends_with(".app") {
+        let p = PathBuf::from(trimmed_bundle);
+        if p.is_dir() {
+            return Some(p);
+        }
+    }
+    let trimmed_exe = exe_path.trim();
+    if !trimmed_exe.is_empty() {
+        let mut cursor = Path::new(trimmed_exe).parent();
+        while let Some(dir) = cursor {
+            if dir
+                .extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| e.eq_ignore_ascii_case("app"))
+                && dir.is_dir()
+            {
+                return Some(dir.to_path_buf());
+            }
+            cursor = dir.parent();
+        }
+    }
+    None
+}
+
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+struct MacOpenSpec<'a> {
+    bundle_dir: &'a Path,
+    restart_if_running: bool,
+    mode: &'a str,
+    http_proxy: &'a str,
+    socks_proxy: &'a str,
+    no_proxy: &'a str,
+    inject_chromium: bool,
+}
+
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn build_macos_open_args(spec: &MacOpenSpec<'_>) -> Vec<String> {
+    let mut args = Vec::new();
+    if !spec.restart_if_running {
+        args.push("-n".to_owned());
+    }
+    args.push("-a".to_owned());
+    args.push(spec.bundle_dir.to_string_lossy().into_owned());
+
+    if spec.mode == "direct" {
+        for key in [
+            "HTTP_PROXY",
+            "HTTPS_PROXY",
+            "http_proxy",
+            "https_proxy",
+            "ALL_PROXY",
+            "all_proxy",
+        ] {
+            args.push("--env".to_owned());
+            args.push(key.to_owned());
+        }
+        if spec.inject_chromium {
+            args.push("--args".to_owned());
+            args.push("--no-proxy-server".to_owned());
+        }
+    } else {
+        let mut envs = vec![
+            ("HTTP_PROXY", spec.http_proxy),
+            ("HTTPS_PROXY", spec.http_proxy),
+            ("http_proxy", spec.http_proxy),
+            ("https_proxy", spec.http_proxy),
+            ("ALL_PROXY", spec.socks_proxy),
+            ("all_proxy", spec.socks_proxy),
+            ("NO_PROXY", spec.no_proxy),
+            ("no_proxy", spec.no_proxy),
+        ];
+        if spec.mode == "dev_enhanced" {
+            envs.push(("NODE_USE_ENV_PROXY", "1"));
+            envs.push(("GLOBAL_AGENT_HTTP_PROXY", spec.http_proxy));
+            envs.push(("GLOBAL_AGENT_HTTPS_PROXY", spec.http_proxy));
+        }
+        for (k, v) in envs {
+            args.push("--env".to_owned());
+            args.push(format!("{k}={v}"));
+        }
+        if spec.inject_chromium {
+            args.push("--args".to_owned());
+            args.push(format!("--proxy-server={}", spec.http_proxy));
+            args.push("--proxy-bypass-list=localhost;127.0.0.1;<local>".to_owned());
+        }
+    }
+    args
+}
+
+#[cfg(target_os = "macos")]
+fn find_macos_target_pids(app_bundle: Option<&Path>, exe_path: &str, target_proc: &str) -> Vec<u32> {
+    let Ok(out) = Command::new("/bin/ps").args(["-axo", "pid=,comm="]).output() else {
+        return Vec::new();
+    };
+    if !out.status.success() {
+        return Vec::new();
+    }
+    let bundle_prefix = app_bundle.map(|b| format!("{}/Contents/", b.to_string_lossy().trim_end_matches('/')));
+    let self_pid = std::process::id();
+    let mut pids = Vec::new();
+    for line in String::from_utf8_lossy(&out.stdout).lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let Some((pid_str, comm)) = trimmed.split_once(char::is_whitespace) else {
+            continue;
+        };
+        let Ok(pid) = pid_str.trim().parse::<u32>() else {
+            continue;
+        };
+        if pid == self_pid || pid == 0 {
+            continue;
+        }
+        let comm = comm.trim();
+        let low_comm = comm.to_ascii_lowercase();
+        if low_comm.contains("mipo-ai") || low_comm.contains("mipo-memory") || low_comm.contains("mipo-sidecar") {
+            continue;
+        }
+        let matched = if let Some(ref prefix) = bundle_prefix {
+            comm.starts_with(prefix) || (!exe_path.is_empty() && comm == exe_path)
+        } else if !exe_path.is_empty() {
+            comm == exe_path
+                || Path::new(comm)
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|n| !target_proc.is_empty() && n.eq_ignore_ascii_case(target_proc))
+        } else {
+            !target_proc.is_empty()
+                && Path::new(comm)
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|n| n.eq_ignore_ascii_case(target_proc))
+        };
+        if matched {
+            pids.push(pid);
+        }
+    }
+    pids
+}
+
+#[cfg(windows)]
+fn is_windows_proc_running(target_proc: &str) -> bool {
+    if target_proc.trim().is_empty() {
+        return false;
+    }
+    let mut cmd = Command::new("tasklist.exe");
+    cmd.args(["/FI", &format!("IMAGENAME eq {target_proc}"), "/NH", "/FO", "CSV"]);
+    hide_console_window(&mut cmd);
+    let Ok(out) = cmd.output() else {
+        return false;
+    };
+    let needle = target_proc.to_ascii_lowercase();
+    String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .any(|line| line.to_ascii_lowercase().contains(&needle))
+}
+
+fn stop_target_process_and_wait(app_bundle: Option<&Path>, exe_path: &str, target_proc: &str) {
+    if target_proc.is_empty()
+        || target_proc.to_ascii_lowercase().starts_with("mipo-ai")
+        || target_proc.to_ascii_lowercase().contains("mipo-memory")
+    {
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = target_proc;
+        let pids = find_macos_target_pids(app_bundle, exe_path, target_proc);
+        if pids.is_empty() {
+            return;
+        }
+        let pid_args: Vec<String> = pids.iter().map(|p| p.to_string()).collect();
+        let _ = Command::new("/bin/kill").arg("-TERM").args(&pid_args).status();
+        for _ in 0..30 {
+            thread::sleep(Duration::from_millis(100));
+            if find_macos_target_pids(app_bundle, exe_path, target_proc).is_empty() {
+                return;
+            }
+        }
+        let remaining = find_macos_target_pids(app_bundle, exe_path, target_proc);
+        if !remaining.is_empty() {
+            let rem_args: Vec<String> = remaining.iter().map(|p| p.to_string()).collect();
+            let _ = Command::new("/bin/kill").arg("-KILL").args(&rem_args).status();
+            for _ in 0..10 {
+                thread::sleep(Duration::from_millis(100));
+                if find_macos_target_pids(app_bundle, exe_path, target_proc).is_empty() {
+                    break;
+                }
+            }
+        }
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let _ = (app_bundle, exe_path);
+        let _ = Command::new("/usr/bin/pkill").args(["-x", target_proc]).status();
+        for _ in 0..25 {
+            thread::sleep(Duration::from_millis(100));
+            let still = Command::new("/usr/bin/pgrep")
+                .args(["-x", target_proc])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status()
+                .is_ok_and(|s| s.success());
+            if !still {
+                return;
+            }
+        }
+        let _ = Command::new("/usr/bin/pkill").args(["-9", "-x", target_proc]).status();
+        thread::sleep(Duration::from_millis(200));
+    }
+    #[cfg(windows)]
+    {
+        let _ = (app_bundle, exe_path);
+        let mut k = Command::new("taskkill.exe");
+        k.args(["/IM", target_proc, "/T", "/F"]);
+        hide_console_window(&mut k);
+        let _ = k.status();
+        for _ in 0..35 {
+            thread::sleep(Duration::from_millis(100));
+            if !is_windows_proc_running(target_proc) {
+                return;
+            }
+        }
+    }
+}
+
 impl DevProxySidecar {
     fn new() -> Self {
         Self {
@@ -74,8 +317,14 @@ impl DevProxySidecar {
         #[cfg(not(target_os = "macos"))]
         let _ = bundle_path;
 
+        let app_bundle = if cfg!(target_os = "macos") {
+            resolve_macos_app_bundle(bundle_path, &exe_path)
+        } else {
+            None
+        };
+
         let is_win_msix = cfg!(windows) && bundle_id.contains('!');
-        if (exe_path.is_empty() || !Path::new(&exe_path).exists()) && !is_win_msix {
+        if (exe_path.is_empty() || !Path::new(&exe_path).exists()) && !is_win_msix && app_bundle.is_none() {
             return json!({
                 "ok": false,
                 "errorCode": "EXECUTABLE_NOT_FOUND",
@@ -93,71 +342,113 @@ impl DevProxySidecar {
                 .to_owned()
         };
 
-        if restart_if_running
-            && !target_proc.is_empty()
-            && !target_proc.to_ascii_lowercase().starts_with("mipo-ai")
-            && !target_proc.to_ascii_lowercase().contains("mipo-memory")
-        {
-            #[cfg(any(target_os = "macos", target_os = "linux"))]
-            {
-                let _ = Command::new("/usr/bin/pkill").args(["-x", &target_proc]).status();
-            }
-            #[cfg(windows)]
-            {
-                let mut k = Command::new("taskkill.exe");
-                k.args(["/IM", &target_proc, "/F"]);
-                hide_console_window(&mut k);
-                let _ = k.status();
-            }
-            thread::sleep(Duration::from_millis(350));
-        }
-
-        let mut cmd = Command::new(&exe_path);
-        if let Some(parent) = Path::new(&exe_path).parent() {
-            cmd.current_dir(parent);
-        }
-        cmd.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
-
-        if mode == "direct" {
-            for k in ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"] {
-                cmd.env_remove(k);
-            }
-            if inject_chromium {
-                cmd.arg("--no-proxy-server");
-            }
-        } else {
-            cmd.env("HTTP_PROXY", &http_proxy)
-                .env("HTTPS_PROXY", &http_proxy)
-                .env("http_proxy", &http_proxy)
-                .env("https_proxy", &http_proxy)
-                .env("ALL_PROXY", &socks_proxy)
-                .env("all_proxy", &socks_proxy)
-                .env("NO_PROXY", no_proxy)
-                .env("no_proxy", no_proxy);
-            if mode == "dev_enhanced" {
-                cmd.env("NODE_USE_ENV_PROXY", "1")
-                    .env("GLOBAL_AGENT_HTTP_PROXY", &http_proxy)
-                    .env("GLOBAL_AGENT_HTTPS_PROXY", &http_proxy);
-            }
-            if inject_chromium {
-                cmd.arg(format!("--proxy-server={http_proxy}"));
-                cmd.arg("--proxy-bypass-list=localhost;127.0.0.1;<local>");
-            }
+        if restart_if_running {
+            stop_target_process_and_wait(app_bundle.as_deref(), &exe_path, &target_proc);
         }
 
         let mut pid: u32 = 0;
         let mut started = false;
-        if !exe_path.is_empty() && Path::new(&exe_path).exists() {
-            if let Ok(child) = cmd.spawn() {
+
+        #[cfg(target_os = "macos")]
+        if let Some(ref bundle_dir) = app_bundle {
+            let open_args = build_macos_open_args(&MacOpenSpec {
+                bundle_dir,
+                restart_if_running,
+                mode,
+                http_proxy: &http_proxy,
+                socks_proxy: &socks_proxy,
+                no_proxy,
+                inject_chromium,
+            });
+            let mut open_cmd = Command::new("/usr/bin/open");
+            strip_mipo_host_env(&mut open_cmd);
+            open_cmd
+                .args(&open_args)
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null());
+            if open_cmd.status().is_ok_and(|s| s.success()) {
+                started = true;
+                for _ in 0..3 {
+                    thread::sleep(Duration::from_millis(200));
+                    if let Some(&found_pid) =
+                        find_macos_target_pids(Some(bundle_dir), &exe_path, &target_proc).first()
+                    {
+                        pid = found_pid;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if !started && !exe_path.is_empty() && Path::new(&exe_path).exists() {
+            #[cfg(windows)]
+            let launch_exe = exe_path.replace('/', "\\");
+            #[cfg(not(windows))]
+            let launch_exe = exe_path.clone();
+
+            let mut cmd = Command::new(&launch_exe);
+            strip_mipo_host_env(&mut cmd);
+            if let Some(parent) = Path::new(&launch_exe).parent() {
+                cmd.current_dir(parent);
+            }
+            cmd.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+
+            #[cfg(windows)]
+            {
+                use std::os::windows::process::CommandExt;
+                const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
+                cmd.creation_flags(CREATE_NEW_PROCESS_GROUP);
+            }
+
+            if mode == "direct" {
+                for k in ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"] {
+                    cmd.env_remove(k);
+                }
+                if inject_chromium {
+                    cmd.arg("--no-proxy-server");
+                }
+            } else {
+                cmd.env("HTTP_PROXY", &http_proxy)
+                    .env("HTTPS_PROXY", &http_proxy)
+                    .env("http_proxy", &http_proxy)
+                    .env("https_proxy", &http_proxy)
+                    .env("ALL_PROXY", &socks_proxy)
+                    .env("all_proxy", &socks_proxy)
+                    .env("NO_PROXY", no_proxy)
+                    .env("no_proxy", no_proxy);
+                if mode == "dev_enhanced" {
+                    cmd.env("NODE_USE_ENV_PROXY", "1")
+                        .env("GLOBAL_AGENT_HTTP_PROXY", &http_proxy)
+                        .env("GLOBAL_AGENT_HTTPS_PROXY", &http_proxy);
+                }
+                if inject_chromium {
+                    cmd.arg(format!("--proxy-server={http_proxy}"));
+                    cmd.arg("--proxy-bypass-list=localhost;127.0.0.1;<local>");
+                }
+            }
+
+            #[cfg_attr(not(windows), allow(unused_mut))]
+            if let Ok(mut child) = cmd.spawn() {
                 pid = child.id();
                 started = true;
+                #[cfg(windows)]
+                if is_win_msix {
+                    thread::sleep(Duration::from_millis(150));
+                    if let Ok(Some(status)) = child.try_wait()
+                        && !status.success()
+                    {
+                        started = false;
+                        pid = 0;
+                    }
+                }
             }
         }
         #[cfg(windows)]
         if !started && is_win_msix {
             let mut exp = Command::new("explorer.exe");
+            strip_mipo_host_env(&mut exp);
             exp.arg(format!("shell:AppsFolder\\{bundle_id}"));
-            hide_console_window(&mut exp);
             if let Ok(child) = exp.spawn() {
                 pid = child.id();
                 started = true;
@@ -419,4 +710,71 @@ impl SidecarHandler for DevProxySidecar {
 
 fn main() {
     serve_stdio(DevProxySidecar::new());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolves_macos_app_bundle_from_bundle_or_nested_executable() {
+        let tmp = std::env::temp_dir().join(format!("mipo-devproxy-bundle-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        let bundle = tmp.join("Cursor.app");
+        let macos = bundle.join("Contents/MacOS");
+        fs::create_dir_all(&macos).unwrap();
+        let exe = macos.join("Cursor");
+        fs::write(&exe, b"").unwrap();
+
+        let from_bundle = resolve_macos_app_bundle(bundle.to_str().unwrap(), "").unwrap();
+        assert_eq!(from_bundle, bundle);
+
+        let from_exe = resolve_macos_app_bundle("", exe.to_str().unwrap()).unwrap();
+        assert_eq!(from_exe, bundle);
+
+        assert!(resolve_macos_app_bundle("/nonexistent/Foo.app", "/nonexistent/Foo").is_none());
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn builds_macos_open_args_for_proxy_and_direct_modes() {
+        let bundle = PathBuf::from("/Applications/Visual Studio Code.app");
+        let enhanced = build_macos_open_args(&MacOpenSpec {
+            bundle_dir: &bundle,
+            restart_if_running: true,
+            mode: "dev_enhanced",
+            http_proxy: "http://127.0.0.1:8888",
+            socks_proxy: "socks5://127.0.0.1:8888",
+            no_proxy: "localhost,127.0.0.1",
+            inject_chromium: true,
+        });
+        assert!(!enhanced.contains(&"-n".to_owned()));
+        assert_eq!(&enhanced[0..2], ["-a", "/Applications/Visual Studio Code.app"]);
+        assert!(enhanced.contains(&"HTTP_PROXY=http://127.0.0.1:8888".to_owned()));
+        assert!(enhanced.contains(&"NODE_USE_ENV_PROXY=1".to_owned()));
+        assert!(enhanced.contains(&"--proxy-server=http://127.0.0.1:8888".to_owned()));
+
+        let direct = build_macos_open_args(&MacOpenSpec {
+            bundle_dir: &bundle,
+            restart_if_running: false,
+            mode: "direct",
+            http_proxy: "http://127.0.0.1:8888",
+            socks_proxy: "socks5://127.0.0.1:8888",
+            no_proxy: "localhost,127.0.0.1",
+            inject_chromium: true,
+        });
+        assert_eq!(direct[0], "-n");
+        assert!(direct.contains(&"HTTP_PROXY".to_owned()));
+        assert!(!direct.iter().any(|a| a.contains("HTTP_PROXY=")));
+        assert!(direct.contains(&"--no-proxy-server".to_owned()));
+    }
+
+    #[test]
+    fn strips_mipo_and_qt_host_env_keys_only() {
+        assert!(should_strip_host_env_key("MIPO_APP_ID"));
+        assert!(should_strip_host_env_key("QT_PLUGIN_PATH"));
+        assert!(should_strip_host_env_key("QML2_IMPORT_PATH"));
+        assert!(!should_strip_host_env_key("PATH"));
+        assert!(!should_strip_host_env_key("HTTP_PROXY"));
+    }
 }

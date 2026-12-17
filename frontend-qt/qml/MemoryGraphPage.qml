@@ -41,7 +41,7 @@ Item {
     property var tasks: []
     property var skills: []
     property string hoveredNodeId: ""
-    property var selectedGraphKinds: null
+    property var selectedGraphKinds: ["experience"]
     property string queuedGraphKind: ""
     property string filterMode: "only"
     property bool settingsPopupOpen: false
@@ -106,9 +106,15 @@ Item {
         if (page.graphClusterKind === "all" || page.graphClusterKind === "network") {
             return page.graphClusterProject.length > 0 ? (qsTr("项目关系网络 · ") + page.graphClusterProject) : qsTr("全域记忆关系网络");
         }
+        if (page.graphClusterKind === "experience" && page.graphClusterProject.length > 0) {
+            return qsTr("经验沉淀 · ") + page.graphClusterProject;
+        }
         if (page.graphClusterKind === "project") return page.graphClusterProject;
         if (page.graphClusterKind === "task-service") return qsTr("任务服务");
         if (page.graphClusterKind === "skill-service") return qsTr("技能服务");
+        if (page.graphClusterProject.length > 0 && page.graphClusterKind.length > 0) {
+            return page.clusterKindTitle(page.graphClusterKind) + " · " + page.graphClusterProject;
+        }
         return page.clusterKindTitle(page.graphClusterKind);
     }
     function clusterVisibleKind() {
@@ -240,8 +246,10 @@ Item {
         var targetKind = (page.selectedGraphKinds && page.selectedGraphKinds.length > 0)
             ? page.selectedGraphKinds[0]
             : (page.graphClusterProject.length > 0 ? "project" : "all");
-        var targetProject = (targetKind === "project" || targetKind === "all") ? page.graphClusterProject : "";
-        if (page.graphMode !== "cluster" || page.graphClusterKind !== targetKind) page.clusterRequested(targetKind, 0, targetProject);
+        var targetProject = page.graphClusterProject;
+        if (page.graphMode !== "cluster" || page.graphClusterKind !== targetKind || page.graphClusterProject !== targetProject) {
+            page.clusterRequested(targetKind, 0, targetProject);
+        }
     }
     function selectGraphKind(kind) {
         if (!graph.localMode) {
@@ -265,7 +273,7 @@ Item {
         page.selectedGraphKinds = [kind];
         if (page.graphSummaryLoading) { page.queuedGraphKind = kind; return; }
         if (page.graphMode === "cluster" && kind === page.graphClusterKind && !page.graphLoading) return;
-        page.clusterRequested(kind, 0, "");
+        page.clusterRequested(kind, 0, page.graphClusterProject);
     }
     function hasRealRelations(id) {
         if (!id) return false;

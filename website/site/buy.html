@@ -3,64 +3,515 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>获取 MIPO 授权 — 赞助打赏、贡献兑换与增值权益</title>
-  <meta name="description" content="MIPO AI 客户端与全部 14 款官方子应用按 Apache-2.0 永久开源免费（仅后端服务闭源）；仅保留单一统一永久授权，可通过赞赏打赏（微信/支付宝）或 PR/文章/视频贡献解锁云同步与私有部署离线包。" />
-  <meta name="keywords" content="MIPO 授权, MIPO 打赏赞助, MIPO 贡献兑换, Apache-2.0 开源免费, Ed25519 授权码" />
+  <title>MIPO AI 统一通行证 — 本地永久免费 · 赞赏、贡献与云端协同</title>
+  <meta name="description" content="MIPO 桌面客户端、本地加密记忆与全部 14 款官方子应用按 Apache-2.0 永久开源免费（仅云端后端闭源）。统一通行证可通过扫码赞赏、PayPal 或 PR/文章/视频贡献解锁云同步与私有部署。" />
+  <meta name="keywords" content="MIPO 通行证, MIPO 授权, Apache-2.0 开源免费, Ed25519 授权码, 微信支付宝赞赏, 开源贡献兑换" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <meta name="applicable-device" content="pc,mobile" />
   <link rel="canonical" href="https://mipo.aivora.win/buy.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="MIPO AI" />
-  <meta property="og:title" content="获取 MIPO 授权 — 永久免费 Open Core、赞赏支持与贡献兑换" />
-  <meta property="og:description" content="MIPO 客户端与 14 款官方子应用全量开源免费，取消子应用单独收费；支持赞赏打赏或 PR/文章/视频兑换统一授权。" />
+  <meta property="og:title" content="MIPO AI 统一通行证 — 本地永久免费，一张通行证解锁云端协同" />
+  <meta property="og:description" content="核心能力与 14 款官方子应用永久免费；支持扫码赞赏、PayPal 或开源贡献获取统一 Ed25519 永久通行证。" />
   <meta property="og:url" content="https://mipo.aivora.win/buy.html" />
   <meta property="og:image" content="https://mipo.aivora.win/assets/og-cover.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://mipo.aivora.win/assets/og-cover.png" />
-  <link rel="icon" type="image/png" href="/assets/mipo-logo.png" />
-  <link rel="stylesheet" href="/styles.css?v=4.3.5" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="alternate icon" type="image/png" href="/assets/mipo-logo.png" />
+  <link rel="stylesheet" href="/styles.css?v=4.3.8" />
   <style>
     [hidden] { display: none !important; }
-    .buy-shell { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
-    .fe-license-hero-inner { text-align: center; max-width: 720px; margin: 0 auto; }
-    .fe-license-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
-    .fe-license-pill { padding: 6px 14px; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--border); box-shadow: var(--shadow-sm); font-size: 13px; font-weight: 600; color: var(--heading); }
-    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-    .guide-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px; display: flex; flex-direction: column; gap: 10px; background: var(--bg-elevated); box-shadow: var(--shadow-sm); }
-    .pending-section { display: flex; flex-direction: column; gap: 14px; }
-    .buy-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .region-tabs { display: inline-flex; gap: 6px; padding: 4px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-muted); }
-    .region-tab { border: 0; background: transparent; color: inherit; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600; }
-    .region-tab.active { background: var(--accent); color: #fff; }
-    .buy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .prod-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px; display: flex; flex-direction: column; gap: 12px; background: var(--bg-elevated); box-shadow: var(--shadow-sm); cursor: pointer; transition: border-color .15s, transform .15s, box-shadow .15s; }
-    .prod-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow-md); }
-    .prod-price { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: var(--heading); }
-    .prod-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--accent-soft); color: var(--accent); width: fit-content; }
-    .checkout-panel { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 26px; display: flex; flex-direction: column; gap: 16px; background: var(--bg-elevated); box-shadow: var(--shadow-sm); }
-    .method-row { display: flex; flex-wrap: wrap; gap: 10px; }
-    .method-btn { border: 1px solid var(--border-strong); background: var(--bg-elevated); color: inherit; padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; }
-    .method-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-    .buy-input { width: 100%; max-width: 440px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); color: inherit; font-size: 14px; }
-    .qr-box { width: 224px; height: 224px; padding: 10px; background: #fff; border-radius: 14px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: center; }
-    .qr-box svg { width: 100%; height: 100%; display: block; }
+    .lic-page-wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; padding: 42px 0 72px; }
+
+    /* 1. Split Signature Hero */
+    .mipo-lic-hero {
+      padding: 48px 0 44px;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(ellipse at 78% 15%, rgba(36, 89, 232, 0.09) 0%, transparent 56%),
+        radial-gradient(ellipse at 18% 85%, rgba(245, 158, 11, 0.07) 0%, transparent 50%),
+        var(--bg);
+    }
+    [data-theme="dark"] .mipo-lic-hero {
+      background:
+        radial-gradient(ellipse at 78% 15%, rgba(91, 140, 255, 0.14) 0%, transparent 56%),
+        radial-gradient(ellipse at 18% 85%, rgba(245, 158, 11, 0.08) 0%, transparent 50%),
+        var(--bg);
+    }
+    .mipo-lic-hero-grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 40px;
+      align-items: center;
+    }
+    .mipo-hero-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+    /* Obsidian Cryptographic Pass Card (MIPO Signature Visual) */
+    .mipo-pass-wrap { perspective: 1200px; }
+    .mipo-pass-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 26px 28px;
+      background: linear-gradient(140deg, #0b1224 0%, #101933 52%, #0c1736 100%);
+      color: #f8fafc;
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      box-shadow:
+        0 26px 56px rgba(10, 18, 38, 0.32),
+        inset 0 1px 0 rgba(253, 230, 138, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .mipo-pass-card::before {
+      content: "";
+      position: absolute;
+      inset: -40% -20% auto auto;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.24) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    .mipo-pass-card::after {
+      content: "";
+      position: absolute;
+      inset: auto auto -45% -15%;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    .mipo-pass-orbit {
+      position: absolute;
+      right: -28px;
+      bottom: -24px;
+      width: 210px;
+      height: 110px;
+      opacity: 0.28;
+      pointer-events: none;
+    }
+    .mipo-pass-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .mipo-pass-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #e2e8f0;
+    }
+    .mipo-pass-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .mipo-pass-mid {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mipo-pass-price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; }
+    .mipo-pass-price {
+      font-size: 38px;
+      line-height: 1.05;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+    .mipo-pass-sub {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .mipo-pass-serial {
+      display: inline-block;
+      width: fit-content;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: #fde68a;
+    }
+    .mipo-pass-foot {
+      position: relative;
+      z-index: 1;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+    .mipo-pass-foot span { display: inline-flex; align-items: center; gap: 6px; }
+    .mipo-pass-dot { width: 6px; height: 6px; border-radius: 50%; background: #f59e0b; }
+
+    /* 2. Open Core Clarity Matrix */
+    .matrix-section { display: flex; flex-direction: column; gap: 18px; }
+    .matrix-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .matrix-head h2 { margin: 0; font-size: clamp(22px, 2.4vw, 28px); color: var(--heading); }
+    .matrix-band {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .matrix-band.pass-band {
+      border-color: rgba(36, 89, 232, 0.28);
+      background: linear-gradient(135deg, rgba(36, 89, 232, 0.04) 0%, rgba(124, 58, 237, 0.04) 100%), var(--bg-elevated);
+    }
+    .matrix-band-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .matrix-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .matrix-tag.free { background: var(--emerald-soft); color: var(--emerald); }
+    .matrix-tag.pass { background: var(--accent-soft); color: var(--accent); }
+    .matrix-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .matrix-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .matrix-cell {
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .matrix-cell strong { font-size: 14px; color: var(--heading); }
+    .matrix-cell span { font-size: 12.5px; line-height: 1.5; color: var(--text-muted); }
+
+    /* 3. Unified 3-Channel License Workbench */
+    .workbench-shell {
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .workbench-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .workbench-top h2 { margin: 0 0 4px; font-size: 22px; color: var(--heading); }
+    .workbench-top p { margin: 0; font-size: 13.5px; color: var(--text-muted); }
+    .workbench-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 14px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+    }
+    .wb-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .wb-tab.active {
+      background: var(--bg-elevated);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+    .wb-panel-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .qr-dock {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .qr-slot {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      background: var(--bg-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .qr-slot::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+    }
+    .qr-slot.wechat::before { background: #10b981; }
+    .qr-slot.alipay::before { background: #2563eb; }
+    .qr-slot-head { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .qr-slot-head strong { font-size: 16px; color: var(--heading); }
+    .qr-frame {
+      width: 186px;
+      height: 186px;
+      padding: 10px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-frame img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
+    .qr-placeholder { font-size: 12.5px; color: #64748b; line-height: 1.5; padding: 10px; }
+    .prod-badge {
+      display: inline-flex; align-items: center; padding: 3px 10px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: var(--accent-soft); color: var(--accent);
+    }
+
+    .wb-side-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      background: var(--bg-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .wb-side-card h3 { margin: 0; font-size: 16.5px; color: var(--heading); }
+    .wb-step-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+    .wb-step-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; line-height: 1.55; color: var(--text); }
+    .wb-step-idx {
+      flex: none;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .manual-contact-strip {
+      margin-top: auto;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* PayPal Form inside Workbench */
+    .paypal-box {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      background: var(--bg-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .buy-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: inherit;
+      font-size: 14px;
+    }
+    .btn-mipo-checkout {
+      width: 100%;
+      justify-content: center;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #2459e8 0%, #4f46e5 100%);
+      color: #ffffff;
+      border: 0;
+      box-shadow: 0 10px 24px rgba(36, 89, 232, 0.24);
+      cursor: pointer;
+    }
+    .btn-mipo-checkout:hover:not(:disabled) { opacity: 0.94; transform: translateY(-1px); }
+    .btn-mipo-checkout:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+    .hint-callout {
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pending-section { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-elevated); }
     .key-box { padding: 16px; border-radius: 12px; border: 1px solid rgba(22,164,125,0.45); background: var(--emerald-soft); display: flex; flex-direction: column; gap: 10px; }
-    .key-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 20px; font-weight: 700; letter-spacing: 1px; word-break: break-all; }
+    .key-code { font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: 0.8px; word-break: break-all; }
     .buy-alert { padding: 12px 14px; border-radius: 10px; font-size: 13px; border: 1px solid rgba(239,68,68,0.4); background: rgba(239,68,68,0.1); color: #ef4444; }
-    .buy-muted { opacity: 0.85; font-size: 13.5px; line-height: 1.6; }
+    .buy-muted { opacity: 0.86; font-size: 13.5px; line-height: 1.6; }
+
+    /* Contribute Track Cards */
+    .contrib-tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .contrib-track {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      background: var(--bg-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .contrib-tag {
+      width: fit-content;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--violet-soft);
+      color: var(--violet);
+    }
+    .contrib-track h3 { margin: 0; font-size: 16.5px; color: var(--heading); }
+    .contrib-track p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text-muted); }
+
+    /* 4. Horizontal Ed25519 Pipeline */
+    .mipo-pipeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .pipe-step {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pipe-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+    }
+    .pipe-step strong { font-size: 15px; color: var(--heading); }
+    .pipe-step p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--text-muted); }
+
+    /* 5. Editorial 2-Column FAQ Grid + Midnight Obsidian Banner */
+    .faq-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .faq-card-item {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .faq-card-item h3 { margin: 0; font-size: 15.5px; color: var(--heading); }
+    .faq-card-item p { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--text-muted); }
+
+    .mipo-obsidian-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 34px 32px;
+      background: linear-gradient(135deg, #0d1428 0%, #101b38 60%, #16244a 100%);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      color: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: 0 20px 44px rgba(10, 18, 38, 0.24);
+    }
+    .mipo-obsidian-banner h2 { margin: 0 0 6px; font-size: clamp(21px, 2.5vw, 27px); color: #ffffff; }
+    .mipo-obsidian-banner p { margin: 0; font-size: 14px; color: #cbd5e1; max-width: 580px; }
+    .obsidian-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn-obs-light {
+      padding: 11px 20px; border-radius: 11px; background: #ffffff; color: #0f172a;
+      font-weight: 700; font-size: 14px; text-decoration: none;
+    }
+    .btn-obs-light:hover { background: #e2e8f0; }
+    .btn-obs-ghost {
+      padding: 11px 20px; border-radius: 11px; background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.28); color: #ffffff;
+      font-weight: 600; font-size: 14px; text-decoration: none;
+    }
+    .btn-obs-ghost:hover { background: rgba(255, 255, 255, 0.16); }
+
+    @media (max-width: 980px) {
+      .mipo-lic-hero-grid,
+      .wb-panel-grid,
+      .matrix-grid-4,
+      .matrix-grid-3,
+      .mipo-pipeline,
+      .faq-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .qr-dock,
+      .contrib-tracks {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body
-  data-title-zh="获取 MIPO 授权 — 赞助支持、贡献兑换与增值权益"
-  data-title-en="MIPO Licensing — Sponsorship, Contributions &amp; Add-Ons"
-  data-desc-zh="MIPO 客户端与 14 款官方子应用均已 Apache-2.0 开源且永久免费（无子应用单独收费），支持单一统一赞赏或贡献授权解锁云同步与私有部署。"
-  data-desc-en="MIPO Desktop and all 14 official sub-apps are open source and free under Apache-2.0 with zero per-sub-app fees. Only one unified sponsor/contributor license remains for cloud sync and self-hosting.">
+  data-title-zh="MIPO AI 统一通行证 — 本地永久免费 · 赞赏、贡献与云端协同"
+  data-title-en="MIPO AI Unified Pass — Free Locally Forever · Cloud Sync &amp; Self-Hosting"
+  data-desc-zh="MIPO 桌面客户端、本地加密记忆与全部 14 款官方子应用按 Apache-2.0 永久开源免费（仅云端后端闭源）。统一通行证支持扫码赞赏、PayPal 或开源贡献兑换。"
+  data-desc-en="MIPO Desktop, encrypted local memory, and all 14 official sub-apps are open source and free under Apache-2.0. Unlock cloud sync and self-hosting with one unified Ed25519 pass.">
 
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/">
-        <img class="brand-mark" src="/assets/mipo-logo.png" alt="MIPO" />
-        <span>MIPO</span>
+        <img class="brand-mark" src="/assets/logo.svg" alt="MIPO AI" width="28" height="28" decoding="async" />
+        <span>MIPO AI</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary">
@@ -91,134 +542,372 @@
   </header>
 
   <main>
-    <div class="fe-subpage-hero">
+    <!-- 1. Split Signature Hero + MIPO Obsidian Cryptographic Pass -->
+    <section id="license-top" class="mipo-lic-hero">
       <div class="container">
-        <div class="fe-license-hero-inner">
-          <div class="eyebrow" data-zh="MIPO LICENSE · APACHE-2.0 OPEN CORE" data-en="MIPO LICENSE · APACHE-2.0 OPEN CORE">MIPO LICENSE · APACHE-2.0 OPEN CORE</div>
-          <h1 class="hero-title" style="font-size:clamp(30px,3.8vw,46px);" data-zh="获取 MIPO 增值生态与授权" data-en="Get Your MIPO Add-On License">获取 MIPO 增值生态与授权</h1>
-          <p class="section-desc" data-zh="MIPO 客户端、14 款官方子应用与 11 个 Sidecar 已全部 Apache-2.0 开源免费（无子应用单独收费，仅云端后端保持闭源）。如愿支持项目发展或解锁云端同步与私有部署离线包，仅保留一份统一的赞助 / 贡献永久授权。" data-en="MIPO Desktop, all 14 official sub-apps, and 11 sidecars are open source and free under Apache-2.0 with zero per-sub-app fees (only the hosted backend server stays closed source). One unified sponsor/contributor license unlocks official cloud sync and self-hosted packages.">MIPO 客户端、14 款官方子应用与 11 个 Sidecar 已全部 Apache-2.0 开源免费（无子应用单独收费，仅云端后端保持闭源）。如愿支持项目发展或解锁云端同步与私有部署离线包，仅保留一份统一的赞助 / 贡献永久授权。</p>
-          <div class="fe-license-pills">
-            <span class="fe-license-pill" data-zh="核心永久免费" data-en="Free Core Forever">核心永久免费</span>
-            <span class="fe-license-pill" data-zh="赞赏 / 贡献发码" data-en="Sponsor / Contribute">赞赏 / 贡献发码</span>
-            <span class="fe-license-pill" data-zh="Ed25519 离线签名" data-en="Ed25519 Offline Key">Ed25519 离线签名</span>
-            <span class="fe-license-pill" data-zh="支持换机迁移" data-en="Device Migration">支持换机迁移</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="section" style="padding-top:40px;">
-      <div class="container buy-shell">
-
-      <section class="guide-grid" aria-label="Licensing Channels">
-        <article class="guide-card">
-          <span class="prod-badge" data-zh="Apache-2.0 · 永久免费" data-en="Apache-2.0 · Free Forever">Apache-2.0 · 永久免费</span>
-          <strong style="font-size:17px;" data-zh="客户端与 14 款子应用 · 全量开源免费" data-en="Client &amp; 14 Sub-Apps · Open Source Free">客户端与 14 款子应用 · 全量开源免费</strong>
-          <p class="buy-muted" style="margin:0;" data-zh="本地加密记忆、星云图谱、MCP、分支雷达与全部 14 款官方子应用均按 Apache-2.0 开源永久免费，彻底取消 90 天锁定与任何子应用单独收费。" data-en="Local encrypted memory, Nebula Graph, MCP, Branch Radar, and all 14 official sub-apps are open source and free forever under Apache-2.0 with zero 90-day locks or per-app fees.">本地加密记忆、星云图谱、MCP、分支雷达与全部 14 款官方子应用均按 Apache-2.0 开源永久免费，彻底取消 90 天锁定与任何子应用单独收费。</p>
-        </article>
-        <article class="guide-card">
-          <span class="prod-badge" data-zh="赞赏支持" data-en="Sponsor">赞赏支持</span>
-          <strong style="font-size:17px;" data-zh="赞赏支持 · 单一统一永久授权" data-en="Sponsor · Unified Pro License">赞赏支持 · 单一统一永久授权</strong>
-          <p class="buy-muted" style="margin:0;" data-zh="取消繁杂子应用拆分收费，仅保留单一统一永久授权（支持换机迁移）。打开客户端「设置 → 授权管理」查看赞赏方式即可申请 Ed25519 授权码。" data-en="No per-sub-app fees—only one unified Ed25519 perpetual license (transferable across devices). Open Settings → Authorization in MIPO Desktop to sponsor and apply.">取消繁杂子应用拆分收费，仅保留单一统一永久授权（支持换机迁移）。打开客户端「设置 → 授权管理」查看赞赏方式即可申请 Ed25519 授权码。</p>
-        </article>
-        <article class="guide-card">
-          <span class="prod-badge" data-zh="开源贡献" data-en="Contribute">开源贡献</span>
-          <strong style="font-size:17px;" data-zh="贡献兑换 · PR / 文章 / 视频" data-en="Contribute · PR / Article / Video">贡献兑换 · PR / 文章 / 视频</strong>
-          <p class="buy-muted" style="margin:0;" data-zh="向 MIPO 开源仓库提交被合并的 Pull Request，或公开发表原创技术文章与视频评测，在客户端提交贡献链接即可免费兑换统一 MIPO 云端协同与私有部署授权。" data-en="Submit a merged Pull Request or publish an original tutorial/video, then submit your URL in MIPO Desktop to redeem a unified Pro license for cloud sync &amp; self-hosting.">向 MIPO 开源仓库提交被合并的 Pull Request，或公开发表原创技术文章与视频评测，在客户端提交贡献链接即可免费兑换统一 MIPO 云端协同与私有部署授权。</p>
-        </article>
-      </section>
-
-      <div id="buyBar" class="buy-bar" hidden>
-        <div class="region-tabs" role="tablist" aria-label="Billing region">
-          <button type="button" class="region-tab" id="regionCnBtn" data-region="CN" data-zh="中国大陆 · CNY ¥" data-en="Mainland China · CNY ¥">中国大陆 · CNY ¥</button>
-          <button type="button" class="region-tab" id="regionGlobalBtn" data-region="GLOBAL" data-zh="海外 / 国际 · USD $" data-en="International · USD $">海外 / 国际 · USD $</button>
-        </div>
-        <span id="regionDetectedNote" class="buy-muted"></span>
-      </div>
-
-      <div id="buyError" class="buy-alert" hidden></div>
-
-      <section id="manualSponsorPanel" class="checkout-panel" hidden>
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+        <div class="mipo-lic-hero-grid">
           <div>
-            <h2 style="margin:0 0 6px;" data-zh="赞赏支持 / 人工发码" data-en="Sponsor / Tipping &amp; Manual Licensing">赞赏支持 / 人工发码</h2>
-            <p id="manualSponsorInstructions" class="buy-muted" style="margin:0;" data-zh="如你希望直接赞赏支持作者或通过人工通道获取授权码，可扫描下方收款码并在 MIPO 客户端内提交备注申请。" data-en="Scan a QR code below to sponsor development directly, or submit your request inside MIPO Desktop → Settings → Authorization.">如你希望直接赞赏支持作者或通过人工通道获取授权码，可扫描下方收款码并在 MIPO 客户端内提交备注申请。</p>
-          </div>
-          <span id="manualSponsorContact" class="prod-badge" hidden></span>
-        </div>
-        <div id="manualQrGrid" style="display:flex;flex-wrap:wrap;gap:20px;">
-          <div id="manualWechatWrap" hidden style="display:flex;flex-direction:column;align-items:center;gap:8px;">
-            <div class="qr-box"><img id="manualWechatImg" alt="WeChat Pay QR" style="width:100%;height:100%;object-fit:contain;" /></div>
-            <span class="buy-muted" data-zh="微信赞赏 / 收款码" data-en="WeChat Pay">微信赞赏 / 收款码</span>
-          </div>
-          <div id="manualAlipayWrap" hidden style="display:flex;flex-direction:column;align-items:center;gap:8px;">
-            <div class="qr-box"><img id="manualAlipayImg" alt="Alipay QR" style="width:100%;height:100%;object-fit:contain;" /></div>
-            <span class="buy-muted" data-zh="支付宝赞赏 / 收款码" data-en="Alipay">支付宝赞赏 / 收款码</span>
-          </div>
-        </div>
-      </section>
-
-      <div id="productGrid" class="buy-grid" hidden></div>
-
-      <section id="checkoutPanel" class="checkout-panel" hidden>
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
-          <div>
-            <h2 id="selectedProductName" style="margin:0 0 4px;"></h2>
-            <p id="selectedProductDesc" class="buy-muted" style="margin:0;"></p>
-          </div>
-          <div id="selectedProductPrice" class="prod-price"></div>
-        </div>
-
-        <div id="orderFormSection" style="display:flex;flex-direction:column;gap:14px;">
-          <div>
-            <div style="font-size:13px;font-weight:600;margin-bottom:8px;" data-zh="选择支付方式" data-en="Payment Method">选择支付方式</div>
-            <div id="methodButtons" class="method-row"></div>
-            <p id="methodUnavailableHint" class="buy-muted" hidden></p>
+            <div class="eyebrow" data-zh="APACHE-2.0 OPEN CORE · ED25519 OFFLINE KEY" data-en="APACHE-2.0 OPEN CORE · ED25519 OFFLINE KEY">APACHE-2.0 OPEN CORE · ED25519 OFFLINE KEY</div>
+            <h1 class="hero-title" style="font-size:clamp(30px,3.8vw,46px);" data-zh="本地永久免费，一张通行证解锁云端协同。" data-en="Free locally forever. One pass for cloud &amp; self-host.">本地永久免费，一张通行证解锁云端协同。</h1>
+            <p class="section-desc" style="margin:14px 0 0;" data-zh="MIPO 桌面客户端、SQLCipher 加密记忆、本地 MCP 网关与全部 14 款官方子应用均按 Apache-2.0 永久开源免费（彻底取消 90 天限制与子应用单独收费，仅云端后端闭源）。唯一保留的统一通行证，用于解锁官方云端协同与零源码私有部署。" data-en="MIPO Desktop, local SQLCipher memory, local MCP Hub, and all 14 official sub-apps are open source and free forever under Apache-2.0 (zero 90-day locks or per-app fees; only the backend stays closed source). One optional unified pass unlocks official cloud sync and self-hosting.">MIPO 桌面客户端、SQLCipher 加密记忆、本地 MCP 网关与全部 14 款官方子应用均按 Apache-2.0 永久开源免费（彻底取消 90 天限制与子应用单独收费，仅云端后端闭源）。唯一保留的统一通行证，用于解锁官方云端协同与零源码私有部署。</p>
+            <div class="mipo-hero-cta-row">
+              <a class="btn btn-primary" href="#license-workbench" data-zh="选择获取方式 ↓" data-en="Choose Activation Channel ↓">选择获取方式 ↓</a>
+              <a class="btn btn-secondary" href="#open-core-matrix" data-zh="查看免费与进阶边界" data-en="Compare Open Core vs Pass">查看免费与进阶边界</a>
+            </div>
           </div>
 
-          <div>
-            <label for="buyerEmailInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;" data-zh="接收授权码的邮箱（推荐填写，用于邮件备份）" data-en="Email Address (Recommended for license key backup)">接收授权码的邮箱（推荐填写，用于邮件备份）</label>
-            <input id="buyerEmailInput" class="buy-input" type="email" autocomplete="email" placeholder="you@example.com" />
-          </div>
+          <!-- Signature Obsidian Pass Visual -->
+          <div class="mipo-pass-wrap" aria-label="MIPO Unified Pass Preview">
+            <div class="mipo-pass-card">
+              <svg class="mipo-pass-orbit" viewBox="0 0 220 120" aria-hidden="true">
+                <ellipse cx="120" cy="68" rx="95" ry="30" transform="rotate(-16 120 68)" fill="none" stroke="url(#passOrb)" stroke-width="2" />
+                <circle cx="36" cy="96" r="4" fill="#fde68a" />
+                <defs>
+                  <linearGradient id="passOrb" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#fde68a" />
+                    <stop offset="55%" stop-color="#818cf8" />
+                    <stop offset="100%" stop-color="#38bdf8" />
+                  </linearGradient>
+                </defs>
+              </svg>
 
-          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
-            <button id="createOrderBtn" class="btn btn-primary" type="button" data-zh="立即前往支付" data-en="Proceed to Payment">立即前往支付</button>
-            <span class="buy-muted">
-              <span data-zh="下单即表示同意" data-en="By ordering you agree to our">下单即表示同意</span>
-              <a href="/refund.html" data-zh="退款政策与购买条款" data-en="Refund Policy &amp; Terms">退款政策与购买条款</a>
-              ·
-              <a href="/privacy.html" data-zh="隐私与安全政策" data-en="Privacy Policy">隐私与安全政策</a>
-            </span>
-          </div>
-        </div>
+              <div class="mipo-pass-top">
+                <div class="mipo-pass-brand">
+                  <img src="/assets/logo.svg" alt="MIPO" width="24" height="24" decoding="async" />
+                  <span>MIPO UNIFIED PASS</span>
+                </div>
+                <span class="mipo-pass-chip">ED25519</span>
+              </div>
 
-        <div id="pendingOrderSection" class="pending-section" hidden>
-          <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;">
-            <div id="qrBox" class="qr-box" hidden></div>
-            <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:8px;">
-              <strong id="pendingTitle"></strong>
-              <p id="pendingDesc" class="buy-muted" style="margin:0;"></p>
-              <div class="buy-muted"><span data-zh="订单号：" data-en="Order No: ">订单号：</span><code id="pendingOrderNo"></code></div>
-              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;">
-                <a id="openCheckoutLink" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer" hidden data-zh="前往收银台支付" data-en="Open Payment Page">前往收银台支付</a>
-                <button id="checkNowBtn" class="btn btn-secondary btn-sm" type="button" data-zh="我已支付，立即查询" data-en="I Have Paid — Check Status">我已支付，立即查询</button>
-                <button id="cancelOrderBtn" class="btn btn-ghost btn-sm" type="button" data-zh="更换商品或支付方式" data-en="Change Method">更换商品或支付方式</button>
+              <div class="mipo-pass-mid">
+                <div class="mipo-pass-price-row">
+                  <span id="passPricePrimary" class="mipo-pass-price" data-zh="赞助 / 贡献" data-en="Sponsor / PR">赞助 / 贡献</span>
+                  <span id="passPriceSecondary" class="mipo-pass-sub" data-zh="统一单机永久买断 · 零订阅费" data-en="One-time unified license · No subscription">统一单机永久买断 · 零订阅费</span>
+                </div>
+                <code class="mipo-pass-serial">MIPO-ED25-5190-••••-••••</code>
+              </div>
+
+              <div class="mipo-pass-foot">
+                <span><i class="mipo-pass-dot" aria-hidden="true"></i><em style="font-style:normal;" data-zh="离线公钥校验" data-en="Offline signature verify">离线公钥校验</em></span>
+                <span><i class="mipo-pass-dot" aria-hidden="true"></i><em style="font-style:normal;" data-zh="1 台活跃设备可换机" data-en="1 transferable device">1 台活跃设备可换机</em></span>
+                <span><i class="mipo-pass-dot" aria-hidden="true"></i><em style="font-style:normal;" data-zh="无子应用单独收费" data-en="Zero per-app fees">无子应用单独收费</em></span>
               </div>
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div id="fulfilledSection" class="key-box" hidden>
-          <strong style="font-size:16px;" data-zh="支付成功！你的专属单机永久授权码已签发" data-en="Payment Confirmed! Your Perpetual Activation Key">支付成功！你的专属单机永久授权码已签发</strong>
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
-            <code id="claimedKeyText" class="key-code"></code>
-            <button id="copyKeyBtn" class="btn btn-primary btn-sm" type="button" data-zh="复制授权码" data-en="Copy Key">复制授权码</button>
-            <a id="goSelfhostBtn" class="btn btn-secondary btn-sm" href="/selfhost.html" hidden data-zh="前往下载私有部署离线包 →" data-en="Download Self-Hosted Server →">前往下载私有部署离线包 →</a>
+    <div class="container">
+      <div class="lic-page-wrap">
+
+        <!-- 2. Open Core Clarity Matrix -->
+        <section id="open-core-matrix" class="matrix-section" aria-label="Open Core and Pass Comparison">
+          <div class="matrix-head">
+            <h2 data-zh="Open Core 权益边界一目了然" data-en="Clear Open Core Boundaries">Open Core 权益边界一目了然</h2>
+            <a href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-size:13.5px;font-weight:600;" data-zh="在 GitHub 审查客户端源码 →" data-en="Inspect source on GitHub →">在 GitHub 审查客户端源码 →</a>
           </div>
-          <p id="fulfilledHint" class="buy-muted" style="margin:0;" data-zh="打开 MIPO 客户端 → 进入「设置 → 授权管理」→ 粘贴上方授权码并点击「激活永久授权」。" data-en="Open MIPO Desktop → Settings → Authorization → paste the key above and click Activate.">打开 MIPO 客户端 → 进入「设置 → 授权管理」→ 粘贴上方授权码并点击「激活永久授权」。</p>
-        </div>
-      </section>
-    </div>
+
+          <div class="matrix-band">
+            <div class="matrix-band-head">
+              <strong style="font-size:16px;color:var(--heading);" data-zh="Apache-2.0 开源本地底座 · 免登录永久免费" data-en="Apache-2.0 Open Core · Free Forever Offline">Apache-2.0 开源本地底座 · 免登录永久免费</strong>
+              <span class="matrix-tag free">¥0 / $0</span>
+            </div>
+            <div class="matrix-grid-4">
+              <div class="matrix-cell">
+                <strong data-zh="本地加密记忆 &amp; 3D 星云" data-en="SQLCipher Memory &amp; 3D Nebula">本地加密记忆 &amp; 3D 星云</strong>
+                <span data-zh="SQLCipher + XChaCha20 全库加密，断网不限条数永久可用。" data-en="Encrypted locally with zero record caps or expiry.">SQLCipher + XChaCha20 全库加密，断网不限条数永久可用。</span>
+              </div>
+              <div class="matrix-cell">
+                <strong data-zh="9 款 AI 工具本地 MCP" data-en="Local MCP Hub (9 Tools)">9 款 AI 工具本地 MCP</strong>
+                <span data-zh="127.0.0.1 本地回环通信与防跳过护栏，不碰第三方 API Key。" data-en="Loopback MCP gateway with fail-closed guardrails.">127.0.0.1 本地回环通信与防跳过护栏，不碰第三方 API Key。</span>
+              </div>
+              <div class="matrix-cell">
+                <strong data-zh="全部 14 款开源子应用" data-en="All 14 Official Sub-Apps">全部 14 款开源子应用</strong>
+                <span data-zh="含 11 个 Sidecar 与 .mipoapp 插件运行时，已移除一切单独收费。" data-en="Includes 11 sidecars and .mipoapp runtime—zero per-app charges.">含 11 个 Sidecar 与 .mipoapp 插件运行时，已移除一切单独收费。</span>
+              </div>
+              <div class="matrix-cell">
+                <strong data-zh="Git / WSL 分支雷达" data-en="Git &amp; WSL Branch Radar">Git / WSL 分支雷达</strong>
+                <span data-zh="不限本地代码仓库数量，持续守护未合入分支与每日总结。" data-en="Unlimited repos for branch monitoring &amp; summaries.">不限本地代码仓库数量，持续守护未合入分支与每日总结。</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="matrix-band pass-band">
+            <div class="matrix-band-head">
+              <strong style="font-size:16px;color:var(--heading);" data-zh="统一通行证进阶能力 · 单一授权全解锁" data-en="MIPO Unified Pass · Cloud &amp; Self-Hosting">统一通行证进阶能力 · 单一授权全解锁</strong>
+              <span class="matrix-tag pass">ONE UNIFIED PASS</span>
+            </div>
+            <div class="matrix-grid-3">
+              <div class="matrix-cell">
+                <strong data-zh="多设备加密云端协同" data-en="Multi-Device Encrypted Sync">多设备加密云端协同</strong>
+                <span data-zh="跨 Windows / macOS / Linux 设备端到端同步记忆、技能与配置。" data-en="End-to-end encrypted event sync across all your computers.">跨 Windows / macOS / Linux 设备端到端同步记忆、技能与配置。</span>
+              </div>
+              <div class="matrix-cell">
+                <strong data-zh="跨端云中继与远程接管" data-en="Cloud Relay &amp; Remote Control">跨端云中继与远程接管</strong>
+                <span data-zh="授权外部 AI 或另一台电脑通过加密隧道调用桌面端与子应用。" data-en="Relay remote MCP and sub-app actions across devices securely.">授权外部 AI 或另一台电脑通过加密隧道调用桌面端与子应用。</span>
+              </div>
+              <div class="matrix-cell">
+                <strong data-zh="零源码私有部署离线包" data-en="Self-Hosted Server Bundle">零源码私有部署离线包</strong>
+                <span data-zh="下载单包服务端离线 Docker 镜像，在团队/个人服务器独立运行。" data-en="Download single-bundle Docker image to run your private server.">下载单包服务端离线 Docker 镜像，在团队/个人服务器独立运行。</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Unified 3-Channel License Workbench -->
+        <section id="license-workbench" class="workbench-shell" aria-label="License Acquisition Workbench">
+          <div class="workbench-top">
+            <div>
+              <h2 data-zh="选择你的授权获取通道" data-en="Choose Your Activation Channel">选择你的授权获取通道</h2>
+              <p data-zh="三种方式签发完全相同的 MIPO 统一永久授权码，随时在客户端「设置 → 授权管理」激活。" data-en="All three channels issue the exact same perpetual MIPO Unified Ed25519 key.">三种方式签发完全相同的 MIPO 统一永久授权码，随时在客户端「设置 → 授权管理」激活。</p>
+            </div>
+
+            <div class="workbench-tabs" role="tablist" aria-label="License Channels">
+              <button type="button" class="wb-tab active" role="tab" aria-selected="true" data-lic-tab="cn-qr" data-zh="微信 / 支付宝扫码赞赏" data-en="WeChat / Alipay QR">微信 / 支付宝扫码赞赏</button>
+              <button type="button" class="wb-tab" role="tab" aria-selected="false" data-lic-tab="paypal" data-zh="PayPal 国际自动发码" data-en="PayPal Instant Key">PayPal 国际自动发码</button>
+              <button type="button" class="wb-tab" role="tab" aria-selected="false" data-lic-tab="contribute" data-zh="开源贡献免费兑换" data-en="Open-Source Contribute">开源贡献免费兑换</button>
+            </div>
+          </div>
+
+          <div id="buyError" class="buy-alert" hidden></div>
+
+          <!-- Panel 1: WeChat / Alipay QR Dock -->
+          <div id="panel-cn-qr" class="wb-panel-grid" role="tabpanel">
+            <div class="qr-dock">
+              <div class="qr-slot wechat">
+                <div class="qr-slot-head">
+                  <strong data-zh="微信支付赞赏" data-en="WeChat Pay">微信支付赞赏</strong>
+                  <span id="wechatPriceBadge" class="prod-badge" hidden></span>
+                </div>
+                <div class="qr-frame">
+                  <img id="manualWechatImg" alt="WeChat Pay QR" loading="lazy" decoding="async" hidden />
+                  <span id="manualWechatPlaceholder" class="qr-placeholder" data-zh="微信收款码加载中，或可在客户端「设置 → 授权管理」查看" data-en="Loading WeChat QR or view inside Settings → Authorization">微信收款码加载中，或可在客户端「设置 → 授权管理」查看</span>
+                </div>
+                <span class="buy-muted" style="font-size:12.5px;" data-zh="请使用微信扫一扫赞赏支持" data-en="Scan via WeChat app">请使用微信扫一扫赞赏支持</span>
+              </div>
+
+              <div class="qr-slot alipay">
+                <div class="qr-slot-head">
+                  <strong data-zh="支付宝赞赏" data-en="Alipay">支付宝赞赏</strong>
+                  <span id="alipayPriceBadge" class="prod-badge" hidden></span>
+                </div>
+                <div class="qr-frame">
+                  <img id="manualAlipayImg" alt="Alipay QR" loading="lazy" decoding="async" hidden />
+                  <span id="manualAlipayPlaceholder" class="qr-placeholder" data-zh="支付宝收款码加载中，或可在客户端「设置 → 授权管理」查看" data-en="Loading Alipay QR or view inside Settings → Authorization">支付宝收款码加载中，或可在客户端「设置 → 授权管理」查看</span>
+                </div>
+                <span class="buy-muted" style="font-size:12.5px;" data-zh="请使用支付宝扫一扫赞赏支持" data-en="Scan via Alipay app">请使用支付宝扫一扫赞赏支持</span>
+              </div>
+            </div>
+
+            <div class="wb-side-card">
+              <h3 data-zh="扫码赞赏领码步骤" data-en="How to Claim After Scanning">扫码赞赏领码步骤</h3>
+              <ul class="wb-step-list">
+                <li>
+                  <span class="wb-step-idx">01</span>
+                  <span data-zh="使用微信或支付宝扫描左侧二维码完成赞赏支持，并记住付款时间或账单备注。" data-en="Scan either QR code on the left via WeChat or Alipay and note your payment time or reference.">使用微信或支付宝扫描左侧二维码完成赞赏支持，并记住付款时间或账单备注。</span>
+                </li>
+                <li>
+                  <span class="wb-step-idx">02</span>
+                  <span data-zh="打开 MIPO 客户端 → 进入「设置 → 授权管理」→ 点击「赞助 / 贡献申请授权」，填写联系方式与付款备注提交。" data-en="Open MIPO Desktop → Settings → Authorization → submit your contact info and payment note.">打开 MIPO 客户端 → 进入「设置 → 授权管理」→ 点击「赞助 / 贡献申请授权」，填写联系方式与付款备注提交。</span>
+                </li>
+                <li>
+                  <span class="wb-step-idx">03</span>
+                  <span data-zh="人工核验签发 Ed25519 授权码后，点击客户端内刷新状态即可自动下发并永久激活。" data-en="Once verified and issued, click Refresh inside MIPO Desktop to activate immediately.">人工核验签发 Ed25519 授权码后，点击客户端内刷新状态即可自动下发并永久激活。</span>
+                </li>
+              </ul>
+
+              <div id="manualContactStrip" class="manual-contact-strip" hidden>
+                <p id="manualSponsorInstructions" class="buy-muted" style="margin:0;font-size:13px;"></p>
+                <span id="manualSponsorContact" class="prod-badge" hidden></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: PayPal Automated Global Checkout -->
+          <div id="panel-paypal" class="wb-panel-grid" role="tabpanel" hidden>
+            <div class="paypal-box">
+              <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <strong style="font-size:17px;color:var(--heading);" data-zh="PayPal 在线自动发码" data-en="PayPal Automated Checkout">PayPal 在线自动发码</strong>
+                <span id="paypalCardPrice" class="prod-badge">$19 USD</span>
+              </div>
+
+              <div id="orderFormSection" style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                  <label for="buyerEmailInput" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;" data-zh="接收授权码的邮箱（推荐填写，用于自动邮件备份）" data-en="Receipt Email Address (Recommended for key backup)">接收授权码的邮箱（推荐填写，用于自动邮件备份）</label>
+                  <input id="buyerEmailInput" class="buy-input" type="email" autocomplete="email" placeholder="you@example.com" />
+                </div>
+
+                <button id="createOrderBtn" class="btn-mipo-checkout" type="button" data-zh="使用 PayPal 完成美元支付" data-en="Pay with PayPal (USD)">使用 PayPal 完成美元支付</button>
+
+                <div id="methodUnavailableHint" class="hint-callout" hidden>
+                  <span id="methodUnavailableText"></span>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button type="button" class="btn btn-secondary btn-sm" data-switch-tab="cn-qr" data-zh="切换微信 / 支付宝扫码" data-en="Use WeChat / Alipay QR">切换微信 / 支付宝扫码</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-switch-tab="contribute" data-zh="查看开源贡献兑换" data-en="View Contribution Options">查看开源贡献兑换</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="pendingOrderSection" class="pending-section" hidden>
+                <strong id="pendingTitle"></strong>
+                <p id="pendingDesc" class="buy-muted" style="margin:0;"></p>
+                <div class="buy-muted"><span data-zh="订单号：" data-en="Order No: ">订单号：</span><code id="pendingOrderNo"></code></div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;">
+                  <a id="openCheckoutLink" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer" hidden data-zh="打开 PayPal 支付页" data-en="Open PayPal Checkout">打开 PayPal 支付页</a>
+                  <button id="checkNowBtn" class="btn btn-secondary btn-sm" type="button" data-zh="已完成 PayPal 付款，立即核验发码" data-en="Verify PayPal Payment &amp; Claim Key">已完成 PayPal 付款，立即核验发码</button>
+                  <button id="cancelOrderBtn" class="btn btn-ghost btn-sm" type="button" data-zh="取消并返回" data-en="Cancel">取消并返回</button>
+                </div>
+              </div>
+
+              <div id="fulfilledSection" class="key-box" hidden>
+                <strong style="font-size:16px;" data-zh="支付成功！你的专属单机永久授权码已签发" data-en="Payment Confirmed! Your Perpetual Activation Key">支付成功！你的专属单机永久授权码已签发</strong>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+                  <code id="claimedKeyText" class="key-code"></code>
+                  <button id="copyKeyBtn" class="btn btn-primary btn-sm" type="button" data-zh="复制授权码" data-en="Copy Key">复制授权码</button>
+                  <a id="goSelfhostBtn" class="btn btn-secondary btn-sm" href="/selfhost.html" hidden data-zh="前往下载私有部署离线包 →" data-en="Download Self-Hosted Server →">前往下载私有部署离线包 →</a>
+                </div>
+                <p id="fulfilledHint" class="buy-muted" style="margin:0;" data-zh="打开 MIPO 客户端 → 进入「设置 → 授权管理」→ 粘贴上方授权码并点击「激活永久授权」。" data-en="Open MIPO Desktop → Settings → Authorization → paste the key above and click Activate.">打开 MIPO 客户端 → 进入「设置 → 授权管理」→ 粘贴上方授权码并点击「激活永久授权」。</p>
+              </div>
+            </div>
+
+            <div class="wb-side-card">
+              <h3 data-zh="自动交付与消费者保障" data-en="Instant Delivery &amp; Buyer Protection">自动交付与消费者保障</h3>
+              <ul class="wb-step-list">
+                <li>
+                  <span class="wb-step-idx">KEY</span>
+                  <span data-zh="PayPal 授权扣款完成后自动捕获订单并在页面即时展示 MIPO 授权码，同时抄送至你的邮箱。" data-en="Automatically captures your PayPal approval and reveals your key on-screen + via email.">PayPal 授权扣款完成后自动捕获订单并在页面即时展示 MIPO 授权码，同时抄送至你的邮箱。</span>
+                </li>
+                <li>
+                  <span class="wb-step-idx">14D</span>
+                  <span data-zh="支持 14 天内不满意全额退款（退款后原订单对应的授权码将自动吊销）。" data-en="14-day full refund policy (issued key is revoked automatically upon refund).">支持 14 天内不满意全额退款（退款后原订单对应的授权码将自动吊销）。</span>
+                </li>
+                <li>
+                  <span class="wb-step-idx">HOST</span>
+                  <span data-zh="签发后即可解锁客户端云同步，并凭同一授权码下载私有部署离线包。" data-en="Immediately unlocks cloud sync and single-bundle self-hosted server downloads.">签发后即可解锁客户端云同步，并凭同一授权码下载私有部署离线包。</span>
+                </li>
+              </ul>
+              <div style="margin-top:auto;display:flex;flex-wrap:wrap;gap:14px;font-size:13px;">
+                <a href="/refund.html" style="color:var(--accent);font-weight:600;" data-zh="退款政策与条款 →" data-en="Refund Policy →">退款政策与条款 →</a>
+                <a href="/privacy.html" style="color:var(--accent);font-weight:600;" data-zh="隐私与安全政策 →" data-en="Privacy Policy →">隐私与安全政策 →</a>
+                <a href="/selfhost.html" style="color:var(--accent);font-weight:600;" data-zh="私有部署指南 →" data-en="Self-Host Guide →">私有部署指南 →</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 3: Open Source Contributions -->
+          <div id="panel-contribute" class="wb-panel-grid" role="tabpanel" hidden>
+            <div class="contrib-tracks">
+              <div class="contrib-track">
+                <span class="contrib-tag">PR · CODE / DOCS</span>
+                <h3 data-zh="提交合并开源 PR" data-en="Submit a Merged PR">提交合并开源 PR</h3>
+                <p data-zh="向 MIPO 开源仓库提交有实质贡献的功能改进、Bug 修复、文档修正或子应用优化，只要 PR 被合并即可免费兑换 1 份统一永久通行证。" data-en="Submit meaningful features, bug fixes, docs, or sub-app improvements to github.com/mipo-ai/mipo. Once merged, redeem 1 unified perpetual license free.">向 MIPO 开源仓库提交有实质贡献的功能改进、Bug 修复、文档修正或子应用优化，只要 PR 被合并即可免费兑换 1 份统一永久通行证。</p>
+              </div>
+              <div class="contrib-track">
+                <span class="contrib-tag">ARTICLE / VIDEO</span>
+                <h3 data-zh="原创技术文章或视频" data-en="Original Article or Video">原创技术文章或视频</h3>
+                <p data-zh="在个人博客、知乎、掘金、B 站、YouTube、Reddit 或 X 公开发表 MIPO 原创使用评测、集成教程或工作流实战（公开可访问、非转载），1 个有效链接可兑换 1 份永久授权。" data-en="Publish an original MIPO walkthrough, review, or workflow article/video on blogs, YouTube, Bilibili, Reddit, or X (1 public original link = 1 unified perpetual license).">在个人博客、知乎、掘金、B 站、YouTube、Reddit 或 X 公开发表 MIPO 原创使用评测、集成教程或工作流实战（公开可访问、非转载），1 个有效链接可兑换 1 份永久授权。</p>
+              </div>
+            </div>
+
+            <div class="wb-side-card">
+              <h3 data-zh="客户端内自助兑换流程" data-en="Redeem Directly in MIPO Desktop">客户端内自助兑换流程</h3>
+              <ul class="wb-step-list">
+                <li>
+                  <span class="wb-step-idx">01</span>
+                  <span data-zh="完成 PR 合并或公开发布原创文章/视频，保留 GitHub PR 链接或内容公开 URL。" data-en="Keep your merged GitHub PR URL or public original article/video URL.">完成 PR 合并或公开发布原创文章/视频，保留 GitHub PR 链接或内容公开 URL。</span>
+                </li>
+                <li>
+                  <span class="wb-step-idx">02</span>
+                  <span data-zh="打开 MIPO 客户端 → 「设置 → 授权管理」→ 「赞助 / 贡献申请授权」，粘贴链接并留下联系邮箱。" data-en="Open MIPO Desktop → Settings → Authorization, paste your link and email.">打开 MIPO 客户端 → 「设置 → 授权管理」→ 「赞助 / 贡献申请授权」，粘贴链接并留下联系邮箱。</span>
+                </li>
+                <li>
+                  <span class="wb-step-idx">03</span>
+                  <span data-zh="审核通过后将直接向当前设备与邮箱签发 MIPO-XXXX-... 永久授权码。" data-en="Once approved, your perpetual Ed25519 key is delivered straight to your device &amp; email.">审核通过后将直接向当前设备与邮箱签发 MIPO-XXXX-... 永久授权码。</span>
+                </li>
+              </ul>
+              <div style="margin-top:auto;">
+                <a class="btn btn-primary" href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-zh="前往 github.com/mipo-ai/mipo →" data-en="Open github.com/mipo-ai/mipo →">前往 github.com/mipo-ai/mipo →</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Horizontal Ed25519 Activation & Transfer Pipeline -->
+        <section aria-label="Ed25519 Activation Pipeline">
+          <div class="matrix-head" style="margin-bottom:16px;">
+            <h2 data-zh="Ed25519 授权与换机生命周期" data-en="Ed25519 Key &amp; Device Transfer Lifecycle">Ed25519 授权与换机生命周期</h2>
+          </div>
+          <div class="mipo-pipeline">
+            <div class="pipe-step">
+              <span class="pipe-num">STEP 01</span>
+              <strong data-zh="获取统一授权码" data-en="Obtain Unified Key">获取统一授权码</strong>
+              <p data-zh="PayPal 支付自动出码，或国内扫码赞赏 / 贡献审核后在客户端内直接领码。" data-en="Instant via PayPal, or issued inside Settings after QR / PR review.">PayPal 支付自动出码，或国内扫码赞赏 / 贡献审核后在客户端内直接领码。</p>
+            </div>
+            <div class="pipe-step">
+              <span class="pipe-num">STEP 02</span>
+              <strong data-zh="客户端一键激活" data-en="Activate in Settings">客户端一键激活</strong>
+              <p data-zh="打开 MIPO → 设置 → 授权管理，输入 MIPO-XXXX-... 即可完成本机设备签名绑定。" data-en="Paste your key in Settings → Authorization to bind your current computer.">打开 MIPO → 设置 → 授权管理，输入 MIPO-XXXX-... 即可完成本机设备签名绑定。</p>
+            </div>
+            <div class="pipe-step">
+              <span class="pipe-num">STEP 03</span>
+              <strong data-zh="离线公钥校验" data-en="Offline Ed25519 Verify">离线公钥校验</strong>
+              <p data-zh="客户端内置 Ed25519 公钥本地验签，断网环境同样稳定识别权益与私有部署身份。" data-en="Verified locally via Ed25519 public key even when completely offline.">客户端内置 Ed25519 公钥本地验签，断网环境同样稳定识别权益与私有部署身份。</p>
+            </div>
+            <div class="pipe-step">
+              <span class="pipe-num">STEP 04</span>
+              <strong data-zh="自主释放并换机" data-en="Transfer Anytime">自主释放并换机</strong>
+              <p data-zh="更换电脑时在旧机点击「释放换机」解绑，即可在新设备使用同一授权码重新激活。" data-en="Click Release Device on your old PC and reactivate on your new machine anytime.">更换电脑时在旧机点击「释放换机」解绑，即可在新设备使用同一授权码重新激活。</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Editorial 2-Column FAQ Grid -->
+        <section id="license-faq" aria-label="Licensing FAQ">
+          <div class="matrix-head" style="margin-bottom:16px;">
+            <h2 data-zh="常见疑问解答" data-en="Frequently Asked Questions">常见疑问解答</h2>
+          </div>
+          <div class="faq-grid-2">
+            <article class="faq-card-item">
+              <h3 data-zh="这是按月订阅制吗？" data-en="Is this a recurring subscription?">这是按月订阅制吗？</h3>
+              <p data-zh="不是。统一通行证为一次性买断永久授权，没有任何按月或按年强制扣费，也已永久取消一切子应用单独收费。" data-en="No. The unified pass is a one-time perpetual purchase with zero recurring fees or per-sub-app charges.">不是。统一通行证为一次性买断永久授权，没有任何按月或按年强制扣费，也已永久取消一切子应用单独收费。</p>
+            </article>
+            <article class="faq-card-item">
+              <h3 data-zh="不购买授权能否永久使用客户端和 14 款子应用？" data-en="Can I use MIPO Desktop &amp; 14 sub-apps free forever?">不购买授权能否永久使用客户端和 14 款子应用？</h3>
+              <p data-zh="完全可以。MIPO 客户端本地核心功能与 14 款官方子应用均按 Apache-2.0 开源免费，已移除 90 天限制，断网也可永久使用。" data-en="Yes. MIPO Desktop and all 14 official sub-apps are Apache-2.0 open source and free forever with no 90-day limits.">完全可以。MIPO 客户端本地核心功能与 14 款官方子应用均按 Apache-2.0 开源免费，已移除 90 天限制，断网也可永久使用。</p>
+            </article>
+            <article class="faq-card-item">
+              <h3 data-zh="微信 / 支付宝扫码后怎么领取授权码？" data-en="How do QR sponsors receive their key?">微信 / 支付宝扫码后怎么领取授权码？</h3>
+              <p data-zh="扫码后打开客户端「设置 → 授权管理」，点击「赞助 / 贡献申请授权」填写联系方式与付款备注提交，核验签发后会在客户端自动激活或邮件送达。" data-en="Open MIPO Desktop → Settings → Authorization, submit your contact and payment note; once reviewed, refresh inside the app to activate.">扫码后打开客户端「设置 → 授权管理」，点击「赞助 / 贡献申请授权」填写联系方式与付款备注提交，核验签发后会在客户端自动激活或邮件送达。</p>
+            </article>
+            <article class="faq-card-item">
+              <h3 data-zh="更换新电脑后如何迁移授权？" data-en="How do I transfer my license to a new computer?">更换新电脑后如何迁移授权？</h3>
+              <p data-zh="每份统一授权支持同时绑定 1 台活跃设备。在原电脑客户端点击「释放换机」即可解除占用，随后在新电脑粘贴原授权码激活。" data-en="Click Release Device in Settings → Authorization on your old machine, then activate the same key on your new computer.">每份统一授权支持同时绑定 1 台活跃设备。在原电脑客户端点击「释放换机」即可解除占用，随后在新电脑粘贴原授权码激活。</p>
+            </article>
+            <article class="faq-card-item">
+              <h3 data-zh="开源 PR 或文章/视频贡献有哪些要求？" data-en="What qualifies for a contributor license?">开源 PR 或文章/视频贡献有哪些要求？</h3>
+              <p data-zh="GitHub PR 需包含实质代码或文档改进并已合并；文章或视频须为公开可浏览的原创评测或教程（不强制只写好评），1 条链接兑换 1 份授权。" data-en="Merged GitHub PRs or original public walkthrough articles/videos (positive reviews not required; 1 link = 1 pass).">GitHub PR 需包含实质代码或文档改进并已合并；文章或视频须为公开可浏览的原创评测或教程（不强制只写好评），1 条链接兑换 1 份授权。</p>
+            </article>
+            <article class="faq-card-item">
+              <h3 data-zh="我的本地 AI 记忆会因为授权状态被锁定吗？" data-en="Could my local AI memories ever be locked?">我的本地 AI 记忆会因为授权状态被锁定吗？</h3>
+              <p data-zh="绝不会。你的所有记忆、任务和技能均保存在本机 SQLCipher 加密数据库中，无论是否购买授权，随时可离线读写、检索和完整导出。" data-en="Never. Your SQLCipher memories, tasks, and skills belong 100% to you and remain readable and exportable offline forever.">绝不会。你的所有记忆、任务和技能均保存在本机 SQLCipher 加密数据库中，无论是否购买授权，随时可离线读写、检索和完整导出。</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Midnight Obsidian Bottom Banner -->
+        <section class="mipo-obsidian-banner" aria-label="Download or Self-Host MIPO">
+          <div>
+            <h2 data-zh="先下载免费试用本地全栈，需要云同步再启用通行证。" data-en="Start free with local Open Core, add cloud sync whenever you need it.">先下载免费试用本地全栈，需要云同步再启用通行证。</h2>
+            <p data-zh="支持 macOS (Apple Silicon / Intel)、Windows 10/11 与 Linux，所有安装包均附带官方 SHA-256 校验。" data-en="Native desktop builds for macOS, Windows, and Linux with verified SHA-256 checksums.">支持 macOS (Apple Silicon / Intel)、Windows 10/11 与 Linux，所有安装包均附带官方 SHA-256 校验。</p>
+          </div>
+          <div class="obsidian-actions">
+            <a class="btn-obs-light" href="/#downloads" data-zh="免费下载 MIPO 桌面端" data-en="Download MIPO Desktop">免费下载 MIPO 桌面端</a>
+            <a class="btn-obs-ghost" href="/selfhost.html" data-zh="查看私有部署指南" data-en="Self-Host Guide">查看私有部署指南</a>
+          </div>
+        </section>
+
+      </div>
     </div>
   </main>
 
@@ -226,8 +915,8 @@
     <div class="container footer-grid">
       <div class="footer-top-row">
         <a class="brand" href="/" style="font-size:14.5px;">
-          <img src="/assets/mipo-logo.png" alt="MIPO" width="22" height="22" style="border-radius:6px;" />
-          <span>MIPO</span>
+          <img src="/assets/logo.svg" alt="MIPO AI" width="22" height="22" loading="lazy" decoding="async" style="border-radius:6px;" />
+          <span>MIPO AI</span>
         </a>
         <div class="footer-links">
           <a href="https://github.com/mipo-ai/mipo" target="_blank" rel="noopener noreferrer" data-i18n="navOpenSource" data-zh="开源仓库" data-en="Open Source">开源仓库</a>
@@ -242,7 +931,7 @@
     </div>
   </footer>
 
-  <script src="/app.js?v=4.3.5" defer></script>
-  <script src="/buy.js?v=4.3.5" defer></script>
+  <script src="/app.js?v=4.3.8" defer></script>
+  <script src="/buy.js?v=4.3.8" defer></script>
 </body>
 </html>

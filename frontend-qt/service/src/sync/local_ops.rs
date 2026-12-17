@@ -11,6 +11,8 @@ use crate::sync::{
 use crate::sync::{open_payload, seal_payload};
 use crate::vault::crypto::{open_sealed, seal_random};
 use crate::vault::{SharedVault, VaultError};
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex, OnceLock};
 use serde_json::{Value, json};
 
 /// Sensitive keys that MUST remain local-only and never sync across devices.
@@ -54,13 +56,59 @@ pub fn check_no_local_only_secrets(value: &Value) -> Result<(), VaultError> {
     Ok(())
 }
 
+#[derive(Clone)]
+struct CachedDecryptedRows {
+    fingerprint: (i64, i64, i64, i64, i64),
+    key_bytes: crate::vault::crypto::SymmetricKey,
+    rows: Arc<Vec<Value>>,
+}
+
+fn decrypted_memory_cache() -> &'static Mutex<HashMap<(String, String, bool, String), CachedDecryptedRows>> {
+    static CACHE: OnceLock<Mutex<HashMap<(String, String, bool, String), CachedDecryptedRows>>> =
+        OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+type MergedMemoryCacheKey = (String, String, String, bool);
+
+#[derive(Clone)]
+struct CachedMergedRows {
+    primary_fp: (i64, i64, i64, i64, i64),
+    primary_key: crate::vault::crypto::SymmetricKey,
+    secondary_fp: Option<(i64, i64, i64, i64, i64)>,
+    secondary_key: Option<crate::vault::crypto::SymmetricKey>,
+    overwrite_cutoff_ms: i64,
+    rows: Arc<Vec<Value>>,
+}
+
+fn merged_memory_cache() -> &'static Mutex<HashMap<MergedMemoryCacheKey, CachedMergedRows>> {
+    static CACHE: OnceLock<Mutex<HashMap<MergedMemoryCacheKey, CachedMergedRows>>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
 fn decrypt_memory_rows(
     vault: &SharedVault,
     account_id: &str,
     include_deleted: bool,
     origin_tag: Option<&str>,
-) -> Result<Vec<Value>, VaultError> {
+) -> Result<Arc<Vec<Value>>, VaultError> {
     let key = vault.memory_key()?;
+    let db_path = vault.db_path().to_string_lossy().into_owned();
+    let cache_key = (
+        db_path,
+        account_id.to_owned(),
+        include_deleted,
+        origin_tag.unwrap_or("").to_owned(),
+    );
+    let fingerprint = vault
+        .with_store(|store| store.memory_records_fingerprint(account_id, include_deleted))?;
+    if let Ok(guard) = decrypted_memory_cache().lock()
+        && let Some(hit) = guard.get(&cache_key)
+        && hit.fingerprint == fingerprint
+        && hit.key_bytes == key
+    {
+        return Ok(Arc::clone(&hit.rows));
+    }
     let rows = vault.with_store(|store| store.list_sealed_memory_records(account_id, include_deleted))?;
     let mut out = Vec::with_capacity(rows.len());
     for row in rows {
@@ -120,43 +168,52 @@ fn decrypt_memory_rows(
         }
         out.push(entry);
     }
-    Ok(out)
+    let arc_out = Arc::new(out);
+    if let Ok(mut guard) = decrypted_memory_cache().lock() {
+        if guard.len() >= 16 {
+            guard.clear();
+        }
+        guard.insert(
+            cache_key,
+            CachedDecryptedRows {
+                fingerprint,
+                key_bytes: key,
+                rows: Arc::clone(&arc_out),
+            },
+        );
+    }
+    Ok(arc_out)
 }
 
-/// Decrypt all local vault memory records for `account_id` (works 100% offline).
-/// Machine-universal `vault-local.db` is ALWAYS included and authoritative on newer
-/// edits/tombstones, so switching accounts or signing out NEVER hides or resurrects
-/// local AI memories.
-pub fn local_memory_list(
+/// Zero-copy cached merge of universal `vault-local.db` + active account cloud vault.
+pub fn local_memory_list_arc(
     vault: &SharedVault,
     account_id: &str,
     include_deleted: bool,
-) -> Result<Vec<Value>, VaultError> {
-    let mut by_id: std::collections::HashMap<String, Value> = std::collections::HashMap::new();
-    let mut merge_rows = |rows: Vec<Value>| {
-        for item in rows {
-            let Some(id) = item.get("id").and_then(Value::as_str).map(ToOwned::to_owned) else {
-                continue;
-            };
-            let new_ts = item.get("updated_at").and_then(Value::as_i64).unwrap_or(0);
-            match by_id.get(&id) {
-                Some(existing) => {
-                    let old_ts = existing.get("updated_at").and_then(Value::as_i64).unwrap_or(0);
-                    if new_ts > old_ts {
-                        by_id.insert(id, item);
-                    }
-                }
-                None => {
-                    by_id.insert(id, item);
-                }
-            }
-        }
-    };
+) -> Result<Arc<Vec<Value>>, VaultError> {
+    let primary_db = vault.db_path().to_string_lossy().into_owned();
+    let companion = vault.companion_local_vault();
+    let secondary_db = companion
+        .as_ref()
+        .map(|c| c.db_path().to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let cache_key: MergedMemoryCacheKey = (
+        primary_db,
+        secondary_db,
+        account_id.to_owned(),
+        include_deleted,
+    );
 
-    // 1. Machine-universal `vault-local.db` (always authoritative across all accounts,
-    //    including genuine local deletions & trash).
-    if let Some(companion) = vault.companion_local_vault() {
-        let overwrite_cutoff_ms = companion
+    if let Some(ref comp) = companion {
+        let primary_key = vault.memory_key()?;
+        let primary_fp = vault
+            .with_store(|store| store.memory_records_fingerprint(account_id, false))
+            .ok();
+        let comp_key = comp.memory_key().ok();
+        let comp_fp = comp
+            .with_store(|store| store.memory_records_fingerprint("local", true))
+            .ok();
+        let overwrite_cutoff_ms = comp
             .with_store_background(|store| {
                 Ok(store
                     .meta_get("via.sync.overwrite_cutoff_ms")?
@@ -164,30 +221,135 @@ pub fn local_memory_list(
                     .unwrap_or(0))
             })
             .unwrap_or(0);
-        if let Ok(local_rows) = decrypt_memory_rows(&companion, "local", true, Some("local")) {
-            merge_rows(local_rows);
-        }
-        // 2. Active account cloud DB: merge ONLY active (`include_deleted = false`) cloud
-        //    records newer than any explicit user overwrite cutoff.
-        if let Ok(acct_rows) = decrypt_memory_rows(vault, account_id, false, None) {
-            let filtered: Vec<Value> = if overwrite_cutoff_ms > 0 {
-                acct_rows
-                    .into_iter()
-                    .filter(|r| r.get("updated_at").and_then(Value::as_i64).unwrap_or(0) > overwrite_cutoff_ms)
-                    .collect()
-            } else {
-                acct_rows
-            };
-            merge_rows(filtered);
-        }
-    } else {
-        let primary_rows = decrypt_memory_rows(vault, account_id, true, None)?;
-        merge_rows(primary_rows);
-        if account_id != "local"
-            && let Ok(local_rows) = decrypt_memory_rows(vault, "local", true, Some("local"))
+
+        if let Some(pfp) = primary_fp
+            && let Ok(guard) = merged_memory_cache().lock()
+            && let Some(hit) = guard.get(&cache_key)
+            && hit.primary_fp == pfp
+            && hit.primary_key == primary_key
+            && hit.secondary_fp == comp_fp
+            && hit.secondary_key == comp_key
+            && hit.overwrite_cutoff_ms == overwrite_cutoff_ms
         {
-            merge_rows(local_rows);
+            return Ok(Arc::clone(&hit.rows));
         }
+
+        let mut by_id: HashMap<String, Value> = HashMap::new();
+        let mut merge_rows = |rows: &[Value], cutoff: i64| {
+            for item in rows {
+                let new_ts = item.get("updated_at").and_then(Value::as_i64).unwrap_or(0);
+                if cutoff > 0 && new_ts <= cutoff {
+                    continue;
+                }
+                let Some(id) = item.get("id").and_then(Value::as_str) else {
+                    continue;
+                };
+                match by_id.get(id) {
+                    Some(existing) => {
+                        let old_ts = existing.get("updated_at").and_then(Value::as_i64).unwrap_or(0);
+                        if new_ts > old_ts {
+                            by_id.insert(id.to_owned(), item.clone());
+                        }
+                    }
+                    None => {
+                        by_id.insert(id.to_owned(), item.clone());
+                    }
+                }
+            }
+        };
+
+        if let Ok(local_rows) = decrypt_memory_rows(comp, "local", true, Some("local")) {
+            merge_rows(&local_rows, 0);
+        }
+        if let Ok(acct_rows) = decrypt_memory_rows(vault, account_id, false, None) {
+            merge_rows(&acct_rows, overwrite_cutoff_ms);
+        }
+
+        let mut out: Vec<Value> = by_id
+            .into_values()
+            .filter(|rec| {
+                include_deleted
+                    || (rec.get("deleted").and_then(Value::as_bool) != Some(true)
+                        && rec.get("deleted_at").and_then(Value::as_i64).is_none())
+            })
+            .collect();
+        out.sort_by(|a, b| {
+            b.get("updated_at")
+                .and_then(Value::as_i64)
+                .unwrap_or(0)
+                .cmp(&a.get("updated_at").and_then(Value::as_i64).unwrap_or(0))
+        });
+        let arc_out = Arc::new(out);
+        if let Some(pfp) = primary_fp
+            && let Ok(mut guard) = merged_memory_cache().lock()
+        {
+            if guard.len() >= 16 {
+                guard.clear();
+            }
+            guard.insert(
+                cache_key,
+                CachedMergedRows {
+                    primary_fp: pfp,
+                    primary_key,
+                    secondary_fp: comp_fp,
+                    secondary_key: comp_key,
+                    overwrite_cutoff_ms,
+                    rows: Arc::clone(&arc_out),
+                },
+            );
+        }
+        return Ok(arc_out);
+    }
+
+    let primary_key = vault.memory_key()?;
+    let primary_fp = vault
+        .with_store(|store| store.memory_records_fingerprint(account_id, true))?;
+    let secondary_fp = if account_id != "local" {
+        vault
+            .with_store(|store| store.memory_records_fingerprint("local", true))
+            .ok()
+    } else {
+        None
+    };
+
+    if let Ok(guard) = merged_memory_cache().lock()
+        && let Some(hit) = guard.get(&cache_key)
+        && hit.primary_fp == primary_fp
+        && hit.primary_key == primary_key
+        && hit.secondary_fp == secondary_fp
+        && hit.secondary_key.is_none()
+        && hit.overwrite_cutoff_ms == 0
+    {
+        return Ok(Arc::clone(&hit.rows));
+    }
+
+    let mut by_id: HashMap<String, Value> = HashMap::new();
+    let mut merge_rows = |rows: &[Value]| {
+        for item in rows {
+            let Some(id) = item.get("id").and_then(Value::as_str) else {
+                continue;
+            };
+            let new_ts = item.get("updated_at").and_then(Value::as_i64).unwrap_or(0);
+            match by_id.get(id) {
+                Some(existing) => {
+                    let old_ts = existing.get("updated_at").and_then(Value::as_i64).unwrap_or(0);
+                    if new_ts > old_ts {
+                        by_id.insert(id.to_owned(), item.clone());
+                    }
+                }
+                None => {
+                    by_id.insert(id.to_owned(), item.clone());
+                }
+            }
+        }
+    };
+
+    let primary_rows = decrypt_memory_rows(vault, account_id, true, None)?;
+    merge_rows(&primary_rows);
+    if account_id != "local"
+        && let Ok(local_rows) = decrypt_memory_rows(vault, "local", true, Some("local"))
+    {
+        merge_rows(&local_rows);
     }
 
     let mut out: Vec<Value> = by_id
@@ -204,7 +366,36 @@ pub fn local_memory_list(
             .unwrap_or(0)
             .cmp(&a.get("updated_at").and_then(Value::as_i64).unwrap_or(0))
     });
-    Ok(out)
+    let arc_out = Arc::new(out);
+    if let Ok(mut guard) = merged_memory_cache().lock() {
+        if guard.len() >= 16 {
+            guard.clear();
+        }
+        guard.insert(
+            cache_key,
+            CachedMergedRows {
+                primary_fp,
+                primary_key,
+                secondary_fp,
+                secondary_key: None,
+                overwrite_cutoff_ms: 0,
+                rows: Arc::clone(&arc_out),
+            },
+        );
+    }
+    Ok(arc_out)
+}
+
+/// Decrypt all local vault memory records for `account_id` (works 100% offline).
+/// Machine-universal `vault-local.db` is ALWAYS included and authoritative on newer
+/// edits/tombstones, so switching accounts or signing out NEVER hides or resurrects
+/// local AI memories.
+pub fn local_memory_list(
+    vault: &SharedVault,
+    account_id: &str,
+    include_deleted: bool,
+) -> Result<Vec<Value>, VaultError> {
+    local_memory_list_arc(vault, account_id, include_deleted).map(|arc| (*arc).clone())
 }
 
 /// Directly write a memory record into machine-universal `vault-local.db`
@@ -256,8 +447,11 @@ pub fn local_memory_get(
     account_id: &str,
     record_id: &str,
 ) -> Result<Option<Value>, VaultError> {
-    let all = local_memory_list(vault, account_id, true)?;
-    Ok(all.into_iter().find(|r| r.get("id").and_then(Value::as_str) == Some(record_id)))
+    let all = local_memory_list_arc(vault, account_id, true)?;
+    Ok(all
+        .iter()
+        .find(|r| r.get("id").and_then(Value::as_str) == Some(record_id))
+        .cloned())
 }
 
 /// Offline full-text filter over decrypted local vault memory records.
@@ -268,9 +462,9 @@ pub fn local_memory_search(
     limit: usize,
 ) -> Result<Vec<Value>, VaultError> {
     let needle = query.trim().to_ascii_lowercase();
-    let all = local_memory_list(vault, account_id, false)?;
+    let all = local_memory_list_arc(vault, account_id, false)?;
     let matches: Vec<Value> = all
-        .into_iter()
+        .iter()
         .filter(|rec| {
             if needle.is_empty() {
                 return true;
@@ -286,6 +480,7 @@ pub fn local_memory_search(
             hay.contains(&needle)
         })
         .take(limit.clamp(1, 200))
+        .cloned()
         .collect();
     Ok(matches)
 }
@@ -908,7 +1103,7 @@ pub fn compute_local_parity_hashes(
     account_id: &str,
 ) -> Result<(usize, String, std::collections::BTreeMap<String, String>), VaultError> {
     use sha2::{Digest, Sha256};
-    let mut records = decrypt_memory_rows(vault, account_id, false, None)?;
+    let mut records = (*decrypt_memory_rows(vault, account_id, false, None)?).clone();
     records.sort_by(|a, b| {
         let aid = a.get("id").and_then(Value::as_str).unwrap_or("").trim();
         let bid = b.get("id").and_then(Value::as_str).unwrap_or("").trim();
@@ -1155,4 +1350,79 @@ pub(crate) fn verify_and_reconcile_parity_with_signing(
     });
     let _ = vault.with_store_background(|store| store.meta_set("sync.parity", &report.to_string()));
     Ok(report)
+}
+
+#[cfg(test)]
+mod cache_tests {
+    use super::*;
+    use crate::vault::Vault;
+    use crate::vault::crypto::SymmetricKey;
+    use crate::vault::keys::KeySource;
+
+    #[test]
+    fn memory_arc_and_entities_fingerprint_caches_invalidate_on_write_and_delete() {
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let master = SymmetricKey::random().expect("random key");
+        let vault: SharedVault = Arc::new(Vault::new(
+            tmp.path().join("vault.db"),
+            KeySource::Ephemeral { key: master },
+        ));
+        vault.unlock().expect("unlock vault");
+
+        write_local_universal_memory(
+            &vault,
+            "rec-cache-1",
+            false,
+            Some("antigravity"),
+            Some("first body"),
+            Some(&json!({"title": "First", "kind": "experience"})),
+        )
+        .expect("write rec-cache-1");
+
+        let arc_first = local_memory_list_arc(&vault, "acct-1", false).expect("list first");
+        let arc_second = local_memory_list_arc(&vault, "acct-1", false).expect("list second");
+        assert!(Arc::ptr_eq(&arc_first, &arc_second), "unchanged vault must hit Arc cache");
+        assert_eq!(arc_first.len(), 1);
+
+        write_local_universal_memory(
+            &vault,
+            "rec-cache-2",
+            false,
+            Some("claude"),
+            Some("second body"),
+            Some(&json!({"title": "Second", "kind": "experience"})),
+        )
+        .expect("write rec-cache-2");
+        let arc_after_write = local_memory_list_arc(&vault, "acct-1", false).expect("list after write");
+        assert!(!Arc::ptr_eq(&arc_first, &arc_after_write));
+        assert_eq!(arc_after_write.len(), 2);
+
+        write_local_universal_memory(&vault, "rec-cache-1", true, Some("antigravity"), None, None)
+            .expect("delete rec-cache-1");
+        let arc_after_delete = local_memory_list_arc(&vault, "acct-1", false).expect("list after delete");
+        assert_eq!(arc_after_delete.len(), 1);
+        assert_eq!(arc_after_delete[0]["id"], "rec-cache-2");
+
+        let key = vault.memory_key().expect("memory key");
+        let sealed = seal_random(&key, br#"{"name":"task-a"}"#, b"aad-a").expect("seal");
+        let fp0 = vault
+            .with_store(|s| s.entities_fingerprint("local", "task", false))
+            .expect("fp0");
+        assert_eq!(fp0.0, 0);
+        vault
+            .with_store(|s| s.upsert_local_entity("local", "task", "task-a", false, Some(&sealed), Some("aad-a")))
+            .expect("upsert entity");
+        let fp1 = vault
+            .with_store(|s| s.entities_fingerprint("local", "task", false))
+            .expect("fp1");
+        assert_eq!(fp1.0, 1);
+        assert_ne!(fp0, fp1);
+        vault
+            .with_store(|s| s.upsert_local_entity("local", "task", "task-a", true, Some(&sealed), Some("aad-a")))
+            .expect("delete entity");
+        let fp2 = vault
+            .with_store(|s| s.entities_fingerprint("local", "task", false))
+            .expect("fp2");
+        assert_eq!(fp2.0, 0);
+    }
 }

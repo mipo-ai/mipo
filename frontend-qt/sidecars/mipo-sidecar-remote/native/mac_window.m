@@ -438,55 +438,108 @@ char *mipo_mac_capture_window(const char *names_json, const char *bundles_json, 
 
 char *mipo_mac_click_window(const char *names_json, const char *bundles_json, const char *win_id_c, const char *win_title_c, double nx, double ny, const char *button_c, int focus_first) {
     @autoreleasepool {
-        if (!AXIsProcessTrusted()) {
-            return dup_json_obj(@{@"ok": @NO, @"code": @"ACCESSIBILITY_REQUIRED", @"permissionNeeded": @YES, @"permissionPane": @"accessibility", @"adhocSigned": @(is_adhoc_signed_internal())});
+        if (!AXIsProcessTrusted() && !CGPreflightPostEventAccess()) {
+            return dup_json_obj(@{
+                @"ok": @NO,
+                @"code": @"ACCESSIBILITY_REQUIRED",
+                @"permissionNeeded": @YES,
+                @"permissionPane": @"accessibility",
+                @"adhocSigned": @(is_adhoc_signed_internal()),
+                @"detail": @"目标 Mac 未授予「辅助功能」权限，无法模拟鼠标点击。请打开系统设置授予 MIPO 辅助功能权限后重试。"
+            });
         }
-        NSArray<NSDictionary *> *wins = list_windows_internal(parse_str_array(names_json), parse_str_array(bundles_json));
-        NSDictionary *target = pick_window(wins, win_id_c ? [NSString stringWithUTF8String:win_id_c] : @"", win_title_c ? [NSString stringWithUTF8String:win_title_c] : @"");
-        if (!target) return dup_json_obj(@{@"ok": @NO, @"code": @"TARGET_WINDOW_NOT_FOUND", @"detail": @"未找到目标应用窗口"});
-        if (focus_first) {
-            NSRunningApplication *app = [NSRunningApplication runningApplicationWithProcessIdentifier:[target[@"pid"] intValue]];
-            if (app) { [app activateWithOptions:NSApplicationActivateIgnoringOtherApps]; usleep(80000); }
+        NSString *wid = win_id_c ? [NSString stringWithUTF8String:win_id_c] : @"";
+        NSString *wt = win_title_c ? [NSString stringWithUTF8String:win_title_c] : @"";
+        CGPoint pt = CGPointZero;
+        NSString *matchedApp = @"Desktop";
+        NSString *outWinId = @"desktop";
+        NSString *outWinTitle = @"Desktop";
+
+        if ([wid isEqualToString:@"desktop"]) {
+            CGRect mainBounds = CGDisplayBounds(CGMainDisplayID());
+            pt = CGPointMake(mainBounds.origin.x + mainBounds.size.width * nx, mainBounds.origin.y + mainBounds.size.height * ny);
+        } else {
+            NSArray<NSDictionary *> *wins = list_windows_internal(parse_str_array(names_json), parse_str_array(bundles_json));
+            NSDictionary *target = pick_window(wins, wid, wt);
+            if (!target) {
+                CGRect mainBounds = CGDisplayBounds(CGMainDisplayID());
+                pt = CGPointMake(mainBounds.origin.x + mainBounds.size.width * nx, mainBounds.origin.y + mainBounds.size.height * ny);
+            } else {
+                if (focus_first) {
+                    NSRunningApplication *app = [NSRunningApplication runningApplicationWithProcessIdentifier:[target[@"pid"] intValue]];
+                    if (app) { [app activateWithOptions:NSApplicationActivateIgnoringOtherApps]; usleep(80000); }
+                }
+                NSDictionary *b = target[@"bounds"];
+                pt = CGPointMake([b[@"x"] doubleValue] + [b[@"width"] doubleValue] * nx, [b[@"y"] doubleValue] + [b[@"height"] doubleValue] * ny);
+                matchedApp = target[@"appName"] ?: @"";
+                outWinId = target[@"id"] ?: @"";
+                outWinTitle = target[@"title"] ?: @"";
+            }
         }
-        NSDictionary *b = target[@"bounds"];
-        CGPoint pt = CGPointMake([b[@"x"] doubleValue] + [b[@"width"] doubleValue] * nx, [b[@"y"] doubleValue] + [b[@"height"] doubleValue] * ny);
         NSString *btn = button_c ? [[NSString stringWithUTF8String:button_c] lowercaseString] : @"left";
         BOOL isRight = [btn isEqualToString:@"right"];
+        BOOL isMiddle = [btn isEqualToString:@"middle"];
         BOOL isDouble = [btn isEqualToString:@"double"];
-        CGEventType dn = isRight ? kCGEventRightMouseDown : kCGEventLeftMouseDown;
-        CGEventType up = isRight ? kCGEventRightMouseUp : kCGEventLeftMouseUp;
-        CGMouseButton mb = isRight ? kCGMouseButtonRight : kCGMouseButtonLeft;
+        CGEventType dn = isRight ? kCGEventRightMouseDown : (isMiddle ? kCGEventOtherMouseDown : kCGEventLeftMouseDown);
+        CGEventType up = isRight ? kCGEventRightMouseUp : (isMiddle ? kCGEventOtherMouseUp : kCGEventLeftMouseUp);
+        CGMouseButton mb = isRight ? kCGMouseButtonRight : (isMiddle ? kCGMouseButtonCenter : kCGMouseButtonLeft);
+        CGEventSourceRef src = CGEventSourceCreate(kCGEventSourceStateHIDSystemState);
+        CGEventRef mv = CGEventCreateMouseEvent(src, kCGEventMouseMoved, pt, kCGMouseButtonLeft);
+        if (mv) { CGEventPost(kCGHIDEventTap, mv); CFRelease(mv); usleep(8000); }
         int clicks = isDouble ? 2 : 1;
         for (int c = 1; c <= clicks; ++c) {
-            CGEventRef e1 = CGEventCreateMouseEvent(NULL, dn, pt, mb);
-            CGEventRef e2 = CGEventCreateMouseEvent(NULL, up, pt, mb);
-            CGEventSetIntegerValueField(e1, kCGMouseEventClickState, c);
-            CGEventSetIntegerValueField(e2, kCGMouseEventClickState, c);
-            CGEventPost(kCGHIDEventTap, e1);
+            CGEventRef e1 = CGEventCreateMouseEvent(src, dn, pt, mb);
+            CGEventRef e2 = CGEventCreateMouseEvent(src, up, pt, mb);
+            if (e1) { CGEventSetIntegerValueField(e1, kCGMouseEventClickState, c); CGEventPost(kCGHIDEventTap, e1); CFRelease(e1); }
             usleep(20000);
-            CGEventPost(kCGHIDEventTap, e2);
-            CFRelease(e1); CFRelease(e2);
+            if (e2) { CGEventSetIntegerValueField(e2, kCGMouseEventClickState, c); CGEventPost(kCGHIDEventTap, e2); CFRelease(e2); }
             if (c < clicks) usleep(30000);
         }
-        return dup_json_obj(@{@"ok": @YES, @"matchedApp": target[@"appName"] ?: @"", @"windowId": target[@"id"] ?: @"", @"windowTitle": target[@"title"] ?: @""});
+        if (src) CFRelease(src);
+        return dup_json_obj(@{@"ok": @YES, @"matchedApp": matchedApp, @"windowId": outWinId, @"windowTitle": outWinTitle});
     }
 }
 
 char *mipo_mac_scroll_window(const char *names_json, const char *bundles_json, const char *win_id_c, const char *win_title_c, double nx, double ny, int dx, int dy) {
     @autoreleasepool {
-        if (!AXIsProcessTrusted()) {
-            return dup_json_obj(@{@"ok": @NO, @"code": @"ACCESSIBILITY_REQUIRED", @"permissionNeeded": @YES, @"permissionPane": @"accessibility", @"adhocSigned": @(is_adhoc_signed_internal())});
+        if (!AXIsProcessTrusted() && !CGPreflightPostEventAccess()) {
+            return dup_json_obj(@{
+                @"ok": @NO,
+                @"code": @"ACCESSIBILITY_REQUIRED",
+                @"permissionNeeded": @YES,
+                @"permissionPane": @"accessibility",
+                @"adhocSigned": @(is_adhoc_signed_internal()),
+                @"detail": @"目标 Mac 未授予「辅助功能」权限，无法模拟鼠标滚轮。"
+            });
         }
-        NSArray<NSDictionary *> *wins = list_windows_internal(parse_str_array(names_json), parse_str_array(bundles_json));
-        NSDictionary *target = pick_window(wins, win_id_c ? [NSString stringWithUTF8String:win_id_c] : @"", win_title_c ? [NSString stringWithUTF8String:win_title_c] : @"");
-        if (!target) return dup_json_obj(@{@"ok": @NO, @"code": @"TARGET_WINDOW_NOT_FOUND", @"detail": @"未找到目标应用窗口"});
-        NSDictionary *b = target[@"bounds"];
-        CGPoint pt = CGPointMake([b[@"x"] doubleValue] + [b[@"width"] doubleValue] * nx, [b[@"y"] doubleValue] + [b[@"height"] doubleValue] * ny);
+        NSString *wid = win_id_c ? [NSString stringWithUTF8String:win_id_c] : @"";
+        NSString *wt = win_title_c ? [NSString stringWithUTF8String:win_title_c] : @"";
+        CGPoint pt = CGPointZero;
+        NSString *matchedApp = @"Desktop";
+        NSString *outWinId = @"desktop";
+        NSString *outWinTitle = @"Desktop";
+        if ([wid isEqualToString:@"desktop"]) {
+            CGRect mainBounds = CGDisplayBounds(CGMainDisplayID());
+            pt = CGPointMake(mainBounds.origin.x + mainBounds.size.width * nx, mainBounds.origin.y + mainBounds.size.height * ny);
+        } else {
+            NSArray<NSDictionary *> *wins = list_windows_internal(parse_str_array(names_json), parse_str_array(bundles_json));
+            NSDictionary *target = pick_window(wins, wid, wt);
+            if (target) {
+                NSDictionary *b = target[@"bounds"];
+                pt = CGPointMake([b[@"x"] doubleValue] + [b[@"width"] doubleValue] * nx, [b[@"y"] doubleValue] + [b[@"height"] doubleValue] * ny);
+                matchedApp = target[@"appName"] ?: @"";
+                outWinId = target[@"id"] ?: @"";
+                outWinTitle = target[@"title"] ?: @"";
+            } else {
+                CGRect mainBounds = CGDisplayBounds(CGMainDisplayID());
+                pt = CGPointMake(mainBounds.origin.x + mainBounds.size.width * nx, mainBounds.origin.y + mainBounds.size.height * ny);
+            }
+        }
         CGEventRef mv = CGEventCreateMouseEvent(NULL, kCGEventMouseMoved, pt, kCGMouseButtonLeft);
         if (mv) { CGEventPost(kCGHIDEventTap, mv); CFRelease(mv); }
         CGEventRef sc = CGEventCreateScrollWheelEvent(NULL, kCGScrollEventUnitPixel, 2, dy, dx);
         if (sc) { CGEventPost(kCGHIDEventTap, sc); CFRelease(sc); }
-        return dup_json_obj(@{@"ok": @YES, @"matchedApp": target[@"appName"] ?: @"", @"windowId": target[@"id"] ?: @"", @"windowTitle": target[@"title"] ?: @""});
+        return dup_json_obj(@{@"ok": @YES, @"matchedApp": matchedApp, @"windowId": outWinId, @"windowTitle": outWinTitle});
     }
 }
 
@@ -506,8 +559,15 @@ static void dispatch_key_mode(NSString *mode, NSString *text, int auto_submit) {
 
 char *mipo_mac_send_window(const char *names_json, const char *bundles_json, const char *win_id_c, const char *win_title_c, const char *mode_c, const char *text_c, int auto_submit, int click_anchor, double ax, double ay) {
     @autoreleasepool {
-        if (!AXIsProcessTrusted()) {
-            return dup_json_obj(@{@"ok": @NO, @"code": @"ACCESSIBILITY_REQUIRED", @"permissionNeeded": @YES, @"permissionPane": @"accessibility", @"adhocSigned": @(is_adhoc_signed_internal())});
+        if (!AXIsProcessTrusted() && !CGPreflightPostEventAccess()) {
+            return dup_json_obj(@{
+                @"ok": @NO,
+                @"code": @"ACCESSIBILITY_REQUIRED",
+                @"permissionNeeded": @YES,
+                @"permissionPane": @"accessibility",
+                @"adhocSigned": @(is_adhoc_signed_internal()),
+                @"detail": @"目标 Mac 未授予「辅助功能」权限，无法模拟键盘输入。"
+            });
         }
         NSArray<NSDictionary *> *wins = list_windows_internal(parse_str_array(names_json), parse_str_array(bundles_json));
         NSDictionary *target = pick_window(wins, win_id_c ? [NSString stringWithUTF8String:win_id_c] : @"", win_title_c ? [NSString stringWithUTF8String:win_title_c] : @"");

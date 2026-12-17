@@ -15,22 +15,22 @@
     "pt-BR": "Área de trabalho remota",
     "ru": "Удалённый рабочий стол"
   },
-  "version": "2.4.0",
+  "version": "2.5.0",
   "publisher": "MIPO Official",
   "author": {
     "name": "MIPO Official"
   },
   "description": {
-    "zh-CN": "ToDesk 风格固定刷新远程桌面：跨设备查看并直控完整远程桌面，支持固定周期快照刷新（非连续视频流、静态画面 0 KB 传输）、全屏键鼠直控、组合快捷键与远程终端",
-    "zh-TW": "ToDesk 風格固定重新整理遠端桌面：跨裝置檢視並直控完整遠端桌面，支援固定週期快照更新（非連續視訊串流、靜態畫面 0 KB 傳輸）、全螢幕鍵鼠直控、組合快速鍵與遠端終端",
-    "en-US": "ToDesk-style fixed-refresh remote desktop: view and control your full remote computer desktop across devices with configurable periodic snapshots (zero continuous video stream, 0 KB when static), direct mouse/keyboard control, shortcut dock, and remote terminal.",
-    "ja": "ToDesk 風の定周期リフレッシュリモートデスクトップ：デバイス間でリモート PC のデスクトップ全体を表示・直感操作。定期スナップショット更新（静止時は 0 KB 転送）、キーボード・マウス直接操作、ショートカットバー、リモート端末に対応。",
-    "ko": "ToDesk 스타일 고정 주기 원격 데스크톱: 정지 화면 0 KB 전송과 고정 주기 스냅샷 새로고침(비연속 스트리밍)으로 전체 원격 PC 화면을 저대역폭으로 제어하며 마우스/키보드 직관 조작, 단축키 바, 원격 터미널을 지원합니다.",
-    "fr": "Bureau à distance style ToDesk à rafraîchissement fixe : affichez et contrôlez tout le bureau de votre PC distant avec des captures périodiques configurables (0 Ko si statique), contrôle souris/clavier direct, raccourcis et terminal distant.",
-    "de": "Remote-Desktop im ToDesk-Stil mit fester Aktualisierungsrate: Steuern Sie den gesamten Desktop Ihres Remote-PCs per konfigurierbarem Intervall-Snapshot (0 KB bei statischem Bild), direkter Maus-/Tastatureingabe, Shortcut-Leiste und Remote-Terminal.",
-    "es": "Escritorio remoto estilo ToDesk con actualización fija: visualice y controle todo el escritorio remoto mediante capturas periódicas configurables (0 KB sin cambios), control directo de ratón/teclado, barra de atajos y terminal remoto.",
-    "pt-BR": "Área de trabalho remota estilo ToDesk com atualização fixa: controle todo o desktop remoto com capturas periódicas configuráveis (0 KB quando estático), controle direto de mouse/teclado, barra de atalhos e terminal remoto.",
-    "ru": "Удалённый рабочий стол в стиле ToDesk с фиксированным обновлением: полный контроль рабочего стола удалённого ПК через периодические снимки (0 КБ без изменений), прямое управление мышью и клавиатурой, панель сочетаний и удалённый терминал."
+    "zh-CN": "全能低带宽远程桌面：自由切换实时画面流、定时刷新与手动刷新三种模式，支持全屏鼠标拖拽、快捷键透传、多屏切换、剪贴板协同与远程终端",
+    "zh-TW": "全能低頻寬遠端桌面：自由切換即時畫面串流、定時重新整理與手動重新整理三種模式，支援全螢幕滑鼠拖曳、快速鍵透傳、多螢幕切換、剪貼簿協同與遠端終端",
+    "en-US": "Versatile low-bandwidth remote desktop: switch freely between Realtime Stream, Periodic Refresh, and Manual Refresh modes with drag control, shortcut passthrough, multi-monitor switching, clipboard sync, and remote terminal.",
+    "ja": "多機能・低帯域リモートデスクトップ：リアルタイム配信・定周期リフレッシュ・手動リフレッシュの3モードを自在に切替。ドラッグ操作、ショートカット透過、マルチモニター切替、クリップボード連携、リモート端末に対応。",
+    "ko": "다기능 저대역폭 원격 데스크톱: 실시간 스트림, 주기적 새로고침, 수동 새로고침 3가지 모드를 자유롭게 전환하며 드래그 제어, 단축키 전달, 다중 모니터 전환, 클립보드 동기화 및 원격 터미널을 지원합니다.",
+    "fr": "Bureau à distance polyvalent à faible bande passante : basculez entre flux temps réel, actualisation périodique et rafraîchissement manuel, avec glisser-déposer, raccourcis, multi-écrans, presse-papiers et terminal distant.",
+    "de": "Vielseitiger Low-Bandwidth-Remote-Desktop: Wechseln Sie zwischen Echtzeit-Stream, Intervall-Refresh und manuellem Refresh – mit Maus-Drag, Shortcut-Passthrough, Multi-Monitor, Zwischenablage-Sync und Remote-Terminal.",
+    "es": "Escritorio remoto versátil de bajo ancho de banda: alterne entre flujo en tiempo real, actualización periódica y actualización manual, con arrastre, atajos, multimonitor, portapapeles y terminal remoto.",
+    "pt-BR": "Área de trabalho remota versátil de baixa largura de banda: alterne entre fluxo em tempo real, atualização periódica e manual, com arraste, atalhos, múltiplos monitores, área de transferência e terminal remoto.",
+    "ru": "Универсальный удалённый рабочий стол с низким трафиком: переключение между потоком в реальном времени, периодическим и ручным обновлением, перетаскивание мышью, горячие клавиши, выбор монитора, буфер обмена и терминал."
   },
   "category": "developer",
   "icon": "agent",

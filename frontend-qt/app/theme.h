@@ -17,6 +17,7 @@ class ThemeManager final : public QObject {
     Q_PROPERTY(int buttonRadius READ buttonRadius NOTIFY themeChanged)
     Q_PROPERTY(qreal cardBorderWidth READ cardBorderWidth NOTIFY themeChanged)
     Q_PROPERTY(QVariantMap colors READ colors NOTIFY themeChanged)
+    Q_PROPERTY(QVariantMap styleTokens READ styleTokens NOTIFY themeChanged)
     Q_PROPERTY(QVariantMap graphTokens READ graphTokens NOTIFY themeChanged)
     Q_PROPERTY(bool reducedMotion READ reducedMotion NOTIFY themeChanged)
     Q_PROPERTY(bool systemReducedMotion READ systemReducedMotion NOTIFY themeChanged)
@@ -38,6 +39,7 @@ public:
     int buttonRadius() const { return m_buttonRadius; }
     qreal cardBorderWidth() const { return m_cardBorderWidth; }
     QVariantMap colors() const { return m_colors; }
+    QVariantMap styleTokens() const { return m_styleTokens; }
     QVariantMap graphTokens() const { return m_graphTokens; }
     bool reducedMotion() const { return m_reducedMotion; }
     bool systemReducedMotion() const { return m_systemReducedMotion; }
@@ -46,6 +48,7 @@ public:
 
     void setMode(const QString &mode);
     void setStylePreset(const QString &preset);
+    Q_INVOKABLE void applyStylePreset(const QString &preset);
     void setHomeLayout(const QString &layout);
     void setSidebarCollapsed(bool collapsed);
     void setShowHomeBranchPulse(bool visible);
@@ -78,5 +81,6 @@ private:
     bool m_reducedMotion = false;
     qreal m_graphRotationSpeed = 1.0;
     QVariantMap m_colors;
+    QVariantMap m_styleTokens;
     QVariantMap m_graphTokens;
 };

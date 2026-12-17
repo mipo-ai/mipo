@@ -25,7 +25,7 @@
     "pt-BR": "Inicializador genérico de proxy local para dev (sem serviço de proxy embutido): funciona por padrão com a ferramenta de captura (127.0.0.1:8888) ou proxy local HTTP/SOCKS5 personalizado, injetando variáveis de ambiente de proxy no processo e o argumento --proxy-server em navegadores, IDEs e apps desktop especificados, com suporte para exportar script de inicialização independente",
     "ru": "Универсальный лаунчер локального прокси для разработки (без встроенного прокси): по умолчанию работает со сниффером (127.0.0.1:8888) или пользовательским HTTP/SOCKS5 прокси отладки; передает переменные окружения и --proxy-server выбранным браузерам, IDE и десктоп-приложениям, поддерживает экспорт автономного скрипта запуска"
   },
-  "version": "2.2.0",
+  "version": "2.2.1",
   "author": {
     "name": "MIPO Official"
   },

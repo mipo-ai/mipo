@@ -439,3 +439,22 @@ use super::parsers::*;
 
         let _ = fs::remove_dir_all(root);
     }
+
+    #[test]
+    fn agent_guide_stays_compact_and_strips_legacy_unmarked_mipo_block() {
+        assert!(AGENT_GUIDE.len() < 1600, "AGENT_GUIDE bloated: {} bytes", AGENT_GUIDE.len());
+        assert!(
+            AGENT_GUIDE_ANTIGRAVITY.len() < 1600,
+            "AGENT_GUIDE_ANTIGRAVITY bloated: {} bytes",
+            AGENT_GUIDE_ANTIGRAVITY.len()
+        );
+        let stale = format!(
+            "{AGENT_GUIDE_BEGIN}\nOld MIPO block\n{AGENT_GUIDE_END}\n\n\
+             ## MIPO (browser and AI memory)\n\n### AI memory\n- Legacy item\n\n### Browser\n- Legacy browser\n\n## User Custom Section\nKeep me.\n"
+        );
+        let cleaned = with_agent_guide(&stale);
+        assert!(!cleaned.contains("## MIPO (browser and AI memory)"));
+        assert!(!cleaned.contains("Legacy browser"));
+        assert!(cleaned.contains("## User Custom Section\nKeep me."));
+        assert_eq!(cleaned.matches(AGENT_GUIDE_BEGIN).count(), 1);
+    }

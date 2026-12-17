@@ -112,12 +112,13 @@ Item {
     property string previousPage: "platform.home"
     property string selectedAgentForPermissions: "__default__"
 
+    readonly property var taskCenterRoutes: ["tasks.overview", "tasks.running", "tasks.waiting", "tasks.completed", "tasks.history", "tasks.runs"]
+    readonly property var agentCenterRoutes: ["agents.overview", "agents.connected", "agents.models", "agents.mcp", "agents.permissions", "agents.rules", "agents.logs"]
     readonly property var routes: [
         "platform.home",
         "memory.overview", "memory.day", "memory.records", "memory.graph", "memory.tasks", "memory.experience", "agents.skills", "memory.review", "memory.translate", "agents.transfer",
         "memory.knowledge", "memory.evidence", "settings",
-        "tasks.overview", "tasks.running", "tasks.waiting", "tasks.completed", "tasks.history", "tasks.runs",
-        "agents.overview", "agents.connected", "agents.models", "agents.mcp", "agents.permissions", "agents.rules", "agents.logs",
+        "tasks.center", "agents.center",
         "apps.market", "skills.market", "admin.apps", "apps.view",
         "tasks.branches", "tasks.summary"
     ]
@@ -293,14 +294,10 @@ Item {
         else if (activePage === "tasks.branches") devBranchRadarPage.refreshAll();
         else if (activePage === "tasks.summary") devWorkSummaryPage.refreshSummary();
         else if (activePage.indexOf("tasks.") === 0) {
-            const taskRoutes = ["tasks.overview", "tasks.running", "tasks.waiting", "tasks.completed", "tasks.history", "tasks.runs"];
-            const taskPage = taskPagesRepeater.itemAt(taskRoutes.indexOf(activePage));
-            if (taskPage) taskPage.refreshRequested();
+            taskCenterPage.refreshRequested();
         } else if (activePage.indexOf("agents.") === 0) {
-            const agentRoutes = ["agents.overview", "agents.connected", "agents.models", "agents.mcp", "agents.permissions", "agents.rules", "agents.logs"];
-            const agentPage = agentPagesRepeater.itemAt(agentRoutes.indexOf(activePage));
             hostRequested("mcp.local.info", {});
-            if (signedIn && agentPage) agentPage.refreshRequested();
+            if (signedIn) agentCenterDelegate.refreshRequested();
         }
     }
 
@@ -324,7 +321,15 @@ Item {
     StackLayout {
         anchors.fill: parent
         currentIndex: {
-            var pageKey = workspace.activePage.indexOf("admin.") === 0 ? "admin.apps" : workspace.activePage;
+            var p = workspace.activePage;
+            var pageKey = p;
+            if (p.indexOf("admin.") === 0) {
+                pageKey = "admin.apps";
+            } else if (workspace.taskCenterRoutes.indexOf(p) >= 0) {
+                pageKey = "tasks.center";
+            } else if (workspace.agentCenterRoutes.indexOf(p) >= 0) {
+                pageKey = "agents.center";
+            }
             return Math.max(0, workspace.routes.indexOf(pageKey));
         }
 
@@ -730,82 +735,77 @@ Item {
             onOperationCompleted: function(message) { workspace.operationCompleted(message) }
         }
 
-        Repeater {
-            id: taskPagesRepeater
-            model: ["tasks.overview", "tasks.running", "tasks.waiting", "tasks.completed", "tasks.history", "tasks.runs"]
-            delegate: TaskCenterPage {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                route: modelData
-                signedIn: workspace.signedIn
-                tasks: workspace.tasks
-                tasksTotal: workspace.tasksTotal
-                tasksLoading: workspace.tasksLoading
-                untrackedRepoAlerts: workspace.untrackedRepoAlerts
-                currentPage: workspace.tasksPage
-                selectedTask: workspace.selectedTask
-                searchQuery: workspace.taskSearchQuery
-                onTaskSelected: function(task) { workspace.taskSelected(task) }
-                onTaskEditorRequested: function(task, mode) { workspace.taskEditorRequested(task, mode) }
-                onToolRequested: function(tool, payload) { workspace.toolRequested(tool, payload) }
-                onRefreshRequested: workspace.loadTasksRequested()
-                onSilentRefreshRequested: workspace.silentLoadTasksRequested()
-                onPageRequested: function(page) { workspace.taskPageRequested(page) }
-                onSearchRequested: function(query) { workspace.taskSearchRequested(query) }
-                onBindEmailRequested: function(reason) { workspace.bindEmailRequested(reason) }
-            }
+        TaskCenterPage {
+            id: taskCenterPage
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            route: workspace.taskCenterRoutes.indexOf(workspace.activePage) >= 0
+                ? workspace.activePage : "tasks.overview"
+            signedIn: workspace.signedIn
+            tasks: workspace.tasks
+            tasksTotal: workspace.tasksTotal
+            tasksLoading: workspace.tasksLoading
+            untrackedRepoAlerts: workspace.untrackedRepoAlerts
+            currentPage: workspace.tasksPage
+            selectedTask: workspace.selectedTask
+            searchQuery: workspace.taskSearchQuery
+            onTaskSelected: function(task) { workspace.taskSelected(task) }
+            onTaskEditorRequested: function(task, mode) { workspace.taskEditorRequested(task, mode) }
+            onToolRequested: function(tool, payload) { workspace.toolRequested(tool, payload) }
+            onRefreshRequested: workspace.loadTasksRequested()
+            onSilentRefreshRequested: workspace.silentLoadTasksRequested()
+            onPageRequested: function(page) { workspace.taskPageRequested(page) }
+            onSearchRequested: function(query) { workspace.taskSearchRequested(query) }
+            onBindEmailRequested: function(reason) { workspace.bindEmailRequested(reason) }
         }
 
-        Repeater {
-            id: agentPagesRepeater
-            model: ["agents.overview", "agents.connected", "agents.models", "agents.mcp", "agents.permissions", "agents.rules", "agents.logs"]
-            delegate: AgentCenterPage {
-                id: agentCenterDelegate
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                route: modelData
-                activePage: workspace.activePage
-                selectedPermissionAgent: workspace.selectedAgentForPermissions
-                onSelectedPermissionAgentChanged: {
-                    if (workspace.selectedAgentForPermissions !== agentCenterDelegate.selectedPermissionAgent) {
-                        workspace.selectedAgentForPermissions = agentCenterDelegate.selectedPermissionAgent;
-                    }
+        AgentCenterPage {
+            id: agentCenterDelegate
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            route: workspace.agentCenterRoutes.indexOf(workspace.activePage) >= 0
+                ? workspace.activePage : "agents.overview"
+            activePage: workspace.activePage
+            selectedPermissionAgent: workspace.selectedAgentForPermissions
+            onSelectedPermissionAgentChanged: {
+                if (workspace.selectedAgentForPermissions !== agentCenterDelegate.selectedPermissionAgent) {
+                    workspace.selectedAgentForPermissions = agentCenterDelegate.selectedPermissionAgent;
                 }
-                Connections {
-                    target: workspace
-                    function onSelectedAgentForPermissionsChanged() {
-                        if (agentCenterDelegate.selectedPermissionAgent !== workspace.selectedAgentForPermissions) {
-                            agentCenterDelegate.selectedPermissionAgent = workspace.selectedAgentForPermissions;
-                        }
-                    }
-                }
-                signedIn: workspace.signedIn
-                agents: workspace.agents
-                connections: workspace.connections
-                devices: workspace.devices
-                usage: workspace.usage
-                hostResults: workspace.hostResults
-                lastHostMethod: workspace.lastHostMethod
-                server: workspace.server
-                deviceId: workspace.deviceId
-                deviceName: workspace.deviceName
-                appsMcpDeviceId: workspace.appsMcpDeviceId
-                appsMcpDeviceName: workspace.appsMcpDeviceName
-                newToken: workspace.newToken
-                tokens: workspace.tokens
-                searchQuery: workspace.searchQuery
-                onboardingGuideActive: workspace.onboardingGuideActive
-                onboardingAgentInstalled: workspace.onboardingAgentInstalled
-                onboardingInstallSummary: workspace.onboardingInstallSummary
-                onToolRequested: function(tool, payload) { workspace.toolRequested(tool, payload) }
-                onHostRequested: function(method, payload) { workspace.hostRequested(method, payload) }
-                onRouteRequested: function(route) { workspace.routeRequested(route) }
-                onRefreshRequested: workspace.loadAgentsRequested()
-                onOnboardingOpenRequested: workspace.onboardingOpenRequested()
-                onOnboardingDismissRequested: workspace.onboardingDismissRequested()
-                onBindEmailRequested: function(reason) { workspace.bindEmailRequested(reason) }
-                onOperationCompleted: function(message) { workspace.operationCompleted(message) }
             }
+            Connections {
+                target: workspace
+                function onSelectedAgentForPermissionsChanged() {
+                    if (agentCenterDelegate.selectedPermissionAgent !== workspace.selectedAgentForPermissions) {
+                        agentCenterDelegate.selectedPermissionAgent = workspace.selectedAgentForPermissions;
+                    }
+                }
+            }
+            signedIn: workspace.signedIn
+            agents: workspace.agents
+            connections: workspace.connections
+            devices: workspace.devices
+            usage: workspace.usage
+            hostResults: workspace.hostResults
+            lastHostMethod: workspace.lastHostMethod
+            server: workspace.server
+            deviceId: workspace.deviceId
+            deviceName: workspace.deviceName
+            appsMcpDeviceId: workspace.appsMcpDeviceId
+            appsMcpDeviceName: workspace.appsMcpDeviceName
+            newToken: workspace.newToken
+            tokens: workspace.tokens
+            searchQuery: workspace.searchQuery
+            onboardingGuideActive: workspace.onboardingGuideActive
+            onboardingAgentInstalled: workspace.onboardingAgentInstalled
+            onboardingInstallSummary: workspace.onboardingInstallSummary
+            onToolRequested: function(tool, payload) { workspace.toolRequested(tool, payload) }
+            onHostRequested: function(method, payload) { workspace.hostRequested(method, payload) }
+            onRouteRequested: function(route) { workspace.routeRequested(route) }
+            onRefreshRequested: workspace.loadAgentsRequested()
+            onOnboardingOpenRequested: workspace.onboardingOpenRequested()
+            onOnboardingDismissRequested: workspace.onboardingDismissRequested()
+            onBindEmailRequested: function(reason) { workspace.bindEmailRequested(reason) }
+            onOperationCompleted: function(message) { workspace.operationCompleted(message) }
         }
 
         Item {
@@ -813,13 +813,14 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             readonly property var inner: appMarketLoader.item
-            readonly property int activeTab: inner ? inner.activeTab : 0
+            readonly property int activeTab: inner ? inner.activeTab : 1
             readonly property bool catalogLoading: inner ? inner.catalogLoading : false
             function refreshPage() { if (inner && typeof inner.refreshPage === "function") inner.refreshPage(); }
             function handleHostFailure(method, message) { if (inner && typeof inner.handleHostFailure === "function") inner.handleHostFailure(method, message); }
             function filteredCatalogApps() { return (inner && typeof inner.filteredCatalogApps === "function") ? inner.filteredCatalogApps() : []; }
             function syncBindings() {
                 if (!inner) return;
+                if (workspace.activePage !== "apps.market" && inner.activeInstallJobCount === 0) return;
                 inner.adminMode = workspace.signedIn && workspace.superAdmin;
                 inner.signedIn = workspace.signedIn;
                 inner.appMarketLicensed = workspace.proLicensed || (workspace.signedIn && workspace.superAdmin);
@@ -843,6 +844,7 @@ Item {
             }
             Connections {
                 target: workspace
+                function onActivePageChanged() { if (workspace.activePage === "apps.market") appMarketPage.syncBindings(); }
                 function onSignedInChanged() { appMarketPage.syncBindings(); }
                 function onSuperAdminChanged() { appMarketPage.syncBindings(); }
                 function onProLicensedChanged() { appMarketPage.syncBindings(); }
@@ -911,11 +913,14 @@ Item {
             id: adminManagementPage
             Layout.fillWidth: true
             Layout.fillHeight: true
+            property bool everOpened: false
             readonly property var inner: adminManagementLoader.item
             function refresh(force) { if (inner && typeof inner.refresh === "function") inner.refresh(force); }
             function syncBindings() {
                 if (!inner) return;
-                inner.active = workspace.activePage.indexOf("admin.") === 0;
+                var isAdminRoute = workspace.activePage.indexOf("admin.") === 0;
+                if (!isAdminRoute && !inner.active) return;
+                inner.active = isAdminRoute;
                 inner.route = workspace.activePage === "admin.apps" ? "admin.market" : workspace.activePage;
                 inner.signedIn = workspace.signedIn;
                 inner.username = workspace.username;
@@ -928,13 +933,16 @@ Item {
             Loader {
                 id: adminManagementLoader
                 anchors.fill: parent
-                active: typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasAdminConsole
+                active: adminManagementPage.everOpened && (typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasAdminConsole)
                 source: active ? "AdminManagementPage.qml" : ""
                 onLoaded: adminManagementPage.syncBindings()
             }
             Connections {
                 target: workspace
-                function onActivePageChanged() { adminManagementPage.syncBindings(); }
+                function onActivePageChanged() {
+                    if (workspace.activePage.indexOf("admin.") === 0) adminManagementPage.everOpened = true;
+                    adminManagementPage.syncBindings();
+                }
                 function onSignedInChanged() { adminManagementPage.syncBindings(); }
                 function onUsernameChanged() { adminManagementPage.syncBindings(); }
                 function onAccountRoleChanged() { adminManagementPage.syncBindings(); }
@@ -1005,24 +1013,7 @@ Item {
     }
 
     onActivePageChanged: {
-        const involvesEmbedded = previousPage === "apps.view" || activePage === "apps.view";
         previousPage = activePage;
-        routeFade.stop();
-        if (involvesEmbedded || themeManager.reducedMotion) {
-            workspace.opacity = 1;
-            return;
-        }
-        workspace.opacity = 0;
-        routeFade.start();
-    }
-
-    NumberAnimation {
-        id: routeFade
-        target: workspace
-        property: "opacity"
-        from: 0
-        to: 1
-        duration: 170
-        easing.type: Easing.OutCubic
+        workspace.opacity = 1;
     }
 }

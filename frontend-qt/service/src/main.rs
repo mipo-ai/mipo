@@ -169,6 +169,7 @@ pub(crate) fn should_dispatch_to_worker(request: &Request) -> bool {
         | "billing.catalog"
         | "billing.order.create"
         | "billing.order.status"
+        | "billing.order.capture"
         | "billing.order.claim"
         | "billing.manual_request.create"
         | "billing.manual_request.mine"
@@ -648,6 +649,7 @@ fn is_allowed_when_trial_expired(method: &str) -> bool {
             | "billing.catalog"
             | "billing.order.create"
             | "billing.order.status"
+            | "billing.order.capture"
             | "billing.order.claim"
             | "billing.manual_request.create"
             | "billing.manual_request.mine"
@@ -1287,6 +1289,7 @@ fn run_concurrent_host(
         "billing.catalog"
         | "billing.order.create"
         | "billing.order.status"
+        | "billing.order.capture"
         | "billing.order.claim"
         | "billing.manual_request.create"
         | "billing.manual_request.mine" => {
@@ -1300,28 +1303,88 @@ fn run_concurrent_host(
                     api::execute_billing_catalog(&ctx, &params)
                 }
                 "billing.order.create" => {
-                    let mut guard = client
+                    let ctx = client
                         .lock()
-                        .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?;
-                    guard.billing_create_order(&params)
+                        .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?
+                        .billing_request_context()?;
+                    api::execute_billing_create_order(&ctx, &params)
                 }
                 "billing.order.status" => {
-                    let guard = client
+                    let ctx = client
                         .lock()
-                        .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?;
-                    guard.billing_order_status(&params)
+                        .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?
+                        .billing_request_context()?;
+                    api::execute_billing_order_status(&ctx, &params)
+                }
+                "billing.order.capture" => {
+                    let ctx = client
+                        .lock()
+                        .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?
+                        .billing_request_context()?;
+                    api::execute_billing_capture_order(&ctx, &params)
                 }
                 "billing.order.claim" => {
-                    let mut guard = client
+                    let ctx = client
                         .lock()
-                        .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?;
-                    guard.billing_claim_order(&params)
+                        .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?
+                        .billing_request_context()?;
+                    let claim = api::execute_billing_claim_order_http(&ctx, &params)?;
+                    let auto_activate = params
+                        .get("autoActivate")
+                        .or_else(|| params.get("auto_activate"))
+                        .and_then(Value::as_bool)
+                        .unwrap_or(true);
+                    let email = params
+                        .get("email")
+                        .or_else(|| params.get("buyerEmail"))
+                        .and_then(Value::as_str)
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .map(ToOwned::to_owned);
+                    let activation_key = claim
+                        .get("activationKey")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .trim()
+                        .to_owned();
+                    if auto_activate && !activation_key.is_empty() {
+                        let mut activate_params = json!({ "licenseKey": activation_key });
+                        if let Some(addr) = email {
+                            activate_params["email"] = json!(addr);
+                        }
+                        let mut guard = client
+                            .lock()
+                            .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?;
+                        match guard.license_activate(&activate_params) {
+                            Ok(act) => Ok(json!({
+                                "claim": claim,
+                                "activationKey": activation_key,
+                                "activated": true,
+                                "license": act.get("license").cloned().unwrap_or(Value::Null),
+                                "status": act.get("status").cloned().unwrap_or(Value::Null),
+                                "serverConfig": act.get("serverConfig").cloned().unwrap_or(Value::Null),
+                            })),
+                            Err(err) => Ok(json!({
+                                "claim": claim,
+                                "activationKey": activation_key,
+                                "activated": false,
+                                "activationError": err.message,
+                            })),
+                        }
+                    } else {
+                        Ok(json!({
+                            "claim": claim,
+                            "activationKey": activation_key,
+                            "activated": false,
+                        }))
+                    }
                 }
                 "billing.manual_request.create" => {
-                    let mut guard = client
+                    let ctx = client
                         .lock()
-                        .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?;
-                    guard.billing_manual_request_create(&params)
+                        .map_err(|_| HostError::new("HOST_INTERNAL", "Host client lock poisoned"))?
+                        .billing_request_context()?;
+                    api::execute_billing_manual_request_create(&ctx, &params)
                 }
                 "billing.manual_request.mine" => {
                     let ctx = client

@@ -467,6 +467,35 @@ fn agent_guide_for_platform(platform: &str) -> &'static str {
     }
 }
 
+fn strip_legacy_unmarked_mipo_section(text: &str) -> String {
+    let legacy_heading = "## MIPO (browser and AI memory)";
+    let Some(start) = text.find(legacy_heading) else {
+        return text.to_owned();
+    };
+    let rest = &text[start + legacy_heading.len()..];
+    let mut end_rel = rest.len();
+    let mut offset = 0usize;
+    for line in rest.split_inclusive('\n') {
+        let trimmed = line.trim();
+        let is_top_heading = trimmed.starts_with("# ")
+            || (trimmed.starts_with("## ")
+                && !trimmed.starts_with("## MIPO"));
+        if is_top_heading {
+            end_rel = offset;
+            break;
+        }
+        offset += line.len();
+    }
+    let before = text[..start].trim_end();
+    let after = rest[end_rel..].trim_start_matches(['\r', '\n']);
+    match (before.is_empty(), after.is_empty()) {
+        (true, true) => String::new(),
+        (true, false) => after.to_owned(),
+        (false, true) => format!("{before}\n"),
+        (false, false) => format!("{before}\n\n{after}"),
+    }
+}
+
 fn with_agent_guide_for_platform(text: &str, platform: &str) -> String {
     let guide = agent_guide_for_platform(platform);
     let block = format!("{AGENT_GUIDE_BEGIN}\n{guide}\n{AGENT_GUIDE_END}");
@@ -485,6 +514,8 @@ fn with_agent_guide_for_platform(text: &str, platform: &str) -> String {
         }
         kept = remainder;
     }
+    kept = strip_legacy_unmarked_mipo_section(&kept);
+    kept = kept.trim_start_matches(['\r', '\n']).to_owned();
     if platform == "cursor" {
         let trimmed = kept.trim();
         let body = if trimmed.is_empty() {

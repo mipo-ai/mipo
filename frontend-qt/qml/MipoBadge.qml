@@ -63,10 +63,12 @@ Rectangle {
     color: resolvedBg
     border.color: resolvedBorder
     border.width: 1
+    clip: true
 
     RowLayout {
         id: contentRow
         anchors.centerIn: parent
+        width: Math.min(implicitWidth, Math.max(0, badge.width - (badge.compact ? 10 : 14)))
         spacing: 5
 
         Rectangle {
@@ -85,6 +87,7 @@ Rectangle {
         }
 
         Label {
+            Layout.fillWidth: true
             text: badge.text
             color: badge.resolvedFg
             font.pixelSize: badge.fontSize

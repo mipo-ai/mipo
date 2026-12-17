@@ -291,6 +291,8 @@ endif()
 # Shared UI & Viewport primitives linked by both mipo-ai and mipo-app-runtime
 add_library(MipoPlatformUi STATIC
     app/browserhelper.h
+    app/iconprovider.cpp
+    app/iconprovider.h
     app/cadviewport.cpp
     app/cadviewport_internal.h
     app/cadviewport_render.cpp
@@ -1067,7 +1069,7 @@ install(FILES assets/mipo-ai@2x.png
     RENAME mipo-ai.png
 )
 
-set(CPACK_PACKAGE_NAME "mipo-ai-platform")
+set(CPACK_PACKAGE_NAME "MIPO-AI")
 set(CPACK_PACKAGE_VENDOR "MIPO")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "MIPO AI automation platform desktop")

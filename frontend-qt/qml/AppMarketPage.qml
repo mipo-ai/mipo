@@ -14,7 +14,7 @@ Item {
     property string username: ""
     property string activeEmbeddedAppId: ""
     property string defaultAppId: ""
-    property int activeTab: 0 // 0: 已安装应用, 1: 商店应用
+    property int activeTab: 1 // 1: 商店应用（默认未安装）, 0: 已安装应用
     property string activeCategory: "all"
     readonly property var appCategories: [
         {id: "all", label: qsTr("全部类型"), color: "", darkColor: ""},
@@ -37,6 +37,7 @@ Item {
     property bool catalogOffline: false
     property bool catalogCached: false
     property bool catalogStale: false
+    property double lastCatalogFetchMs: 0
     property string catalogError: ""
     property string searchQuery: ""
     property int appStateRevision: 0
@@ -441,9 +442,12 @@ Item {
     }
     function refreshPage() {
         refreshApps();
-        refreshCatalog();
+        if (!catalogLoaded || catalogOffline || (Date.now() - lastCatalogFetchMs) > 30000) {
+            refreshCatalog();
+        }
     }
     function refreshCatalog() {
+        lastCatalogFetchMs = Date.now();
         catalogLoading = true;
         catalogError = "";
         hostRequested("apps.marketplace.catalog", {});
@@ -695,9 +699,8 @@ Item {
 
     Component.onCompleted: refreshApps()
     onVisibleChanged: {
-        if (visible) {
-            refreshApps();
-            if (!catalogLoaded && !catalogLoading) refreshCatalog();
+        if (visible && !catalogLoaded && !catalogLoading) {
+            refreshCatalog();
         }
     }
     onAdminModeChanged: refreshApps()
@@ -807,6 +810,12 @@ Item {
                         activeKey: page.activeTab
                         items: [
                             {
+                                key: 1,
+                                icon: "layers",
+                                label: qsTr("商店应用"),
+                                badge: page.storeCatalogApps().length
+                            },
+                            {
                                 key: 0,
                                 icon: "window",
                                 label: qsTr("已安装应用"),
@@ -814,12 +823,6 @@ Item {
                                     ? (page.installedAppsAll().length + " · " + page.updatableInstalledApps().length + qsTr(" 可更新"))
                                     : page.installedAppsAll().length,
                                 badgeDot: page.updatableInstalledApps().length > 0
-                            },
-                            {
-                                key: 1,
-                                icon: "layers",
-                                label: qsTr("商店应用"),
-                                badge: page.storeCatalogApps().length
                             }
                         ]
                         onItemSelected: function(key) {

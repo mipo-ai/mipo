@@ -2,7 +2,7 @@
 
 <img src="docs/assets/mipo-logo.png" width="96" alt="MIPO Logo" />
 
-# MIPO — Open Core
+# MIPO AI — Open Core
 
 **Local-First Encrypted AI Memory, Task Orchestration, Local MCP Gateway & `.mipoapp` Desktop Runtime**
 

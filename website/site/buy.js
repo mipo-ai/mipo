@@ -3,9 +3,7 @@
   const STORAGE_KEY = "mipo.billing.activeOrder";
 
   let catalog = null;
-  let region = "CN";
-  let selectedProductCode = "";
-  let selectedMethod = "";
+  let activeTab = "cn-qr"; // "cn-qr" | "paypal" | "contribute"
   let activeOrder = null;
   let pollTimer = null;
 
@@ -39,25 +37,14 @@
     return sym + (cents % 100 === 0 ? String(Math.round(n)) : n.toFixed(2));
   }
 
-  function methodLabel(id) {
-    if (id === "wechat") return t("微信支付", "WeChat Pay");
-    if (id === "alipay") return t("支付宝", "Alipay");
-    return t("国际信用卡 / Apple Pay / PayPal", "Card / Apple Pay / PayPal");
+  function primaryProduct() {
+    if (!catalog || !Array.isArray(catalog.products) || catalog.products.length === 0) return null;
+    return catalog.products.find((p) => p.productCode === "mipo.pro.perpetual") || catalog.products[0];
   }
 
-  function currentMethods() {
-    if (!catalog) return [];
-    return region === "CN" ? (catalog.cnMethods || []) : (catalog.globalMethods || []);
-  }
-
-  function currentProduct() {
-    if (!catalog || !Array.isArray(catalog.products)) return null;
-    return catalog.products.find((p) => p.productCode === selectedProductCode) || null;
-  }
-
-  function saveOrderSession(orderNo, orderSecret, productCode) {
+  function saveOrderSession(orderNo, orderSecret, productCode, provider) {
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ orderNo, orderSecret, productCode }));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ orderNo, orderSecret, productCode, provider }));
     } catch (_) {}
   }
 
@@ -76,155 +63,189 @@
     } catch (_) {}
   }
 
-  function renderRegionTabs() {
-    $("regionCnBtn").classList.toggle("active", region === "CN");
-    $("regionGlobalBtn").classList.toggle("active", region === "GLOBAL");
-    const note = $("regionDetectedNote");
-    if (note && catalog) {
-      note.textContent = catalog.country
-        ? t(`已自动识别地区：${catalog.country}`, `Detected region: ${catalog.country}`)
-        : t("可随时手动切换人民币 / 美元结算", "Switch between CNY and USD billing anytime");
+  function switchTab(nextTab) {
+    if (!["cn-qr", "paypal", "contribute"].includes(nextTab)) return;
+    activeTab = nextTab;
+    document.querySelectorAll("[data-lic-tab]").forEach((btn) => {
+      const match = btn.getAttribute("data-lic-tab") === activeTab;
+      btn.classList.toggle("active", match);
+      btn.setAttribute("aria-selected", match ? "true" : "false");
+    });
+    for (const id of ["cn-qr", "paypal", "contribute"]) {
+      const panel = $(`panel-${id}`);
+      if (panel) panel.hidden = id !== activeTab;
+    }
+    renderPassCard();
+  }
+
+  function renderPassCard() {
+    const prod = primaryProduct();
+    const primaryEl = $("passPricePrimary");
+    const subEl = $("passPriceSecondary");
+    if (!primaryEl || !subEl) return;
+
+    if (!prod) {
+      primaryEl.textContent = t("赞助 / 贡献", "Sponsor / PR");
+      subEl.textContent = t("统一单机永久买断 · 零订阅费", "One-time unified license · No subscription");
+      return;
+    }
+
+    const hasCny = Number(prod.priceCnyCents || 0) > 0;
+    const hasUsd = Number(prod.priceUsdCents || 0) > 0;
+
+    if (activeTab === "contribute") {
+      primaryEl.textContent = t("免费兑换", "Free via PR");
+      subEl.textContent = t(
+        "提交合并 PR 或原创技术文章 / 视频即可免费获取",
+        "Earn a perpetual pass with a merged PR or original post"
+      );
+      return;
+    }
+
+    if (activeTab === "paypal" && hasUsd) {
+      primaryEl.textContent = `${formatMoney(prod.priceUsdCents, "USD")} USD`;
+      subEl.textContent = hasCny
+        ? t(`一次性买断 · 国内参考 ${formatMoney(prod.priceCnyCents, "CNY")}`, `One-time purchase · CN ref ${formatMoney(prod.priceCnyCents, "CNY")}`)
+        : t("一次性买断 · PayPal 自动签发 Ed25519 授权码", "One-time purchase · Instant PayPal Ed25519 key");
+      return;
+    }
+
+    if (hasCny) {
+      primaryEl.textContent = formatMoney(prod.priceCnyCents, "CNY");
+      subEl.textContent = hasUsd
+        ? t(`一次性买断 · 海外 PayPal ${formatMoney(prod.priceUsdCents, "USD")} USD`, `One-time purchase · International ${formatMoney(prod.priceUsdCents, "USD")} USD`)
+        : t("参考赞助额度 · 统一单机永久买断", "Suggested sponsorship · One-time unified license");
+    } else if (hasUsd) {
+      primaryEl.textContent = `${formatMoney(prod.priceUsdCents, "USD")} USD`;
+      subEl.textContent = t("一次性买断 · 统一单机永久授权", "One-time purchase · Unified perpetual license");
+    } else {
+      primaryEl.textContent = t("赞助 / 贡献", "Sponsor / PR");
+      subEl.textContent = t("统一单机永久买断 · 零订阅费", "One-time unified license · No subscription");
     }
   }
 
-  function renderManualSponsor() {
-    const panel = $("manualSponsorPanel");
-    if (!panel || !catalog) return;
-    const mc = catalog.manualContact || {};
+  function renderQrPanel() {
+    const mc = (catalog && catalog.manualContact) || {};
+    const prod = primaryProduct();
     const wx = typeof mc.cnWechatQrDataUrl === "string" && mc.cnWechatQrDataUrl.startsWith("data:image/") ? mc.cnWechatQrDataUrl : "";
     const ali = typeof mc.cnAlipayQrDataUrl === "string" && mc.cnAlipayQrDataUrl.startsWith("data:image/") ? mc.cnAlipayQrDataUrl : "";
-    const contactVal = String(mc.contactValue || "").trim();
-    const contactChan = String(mc.contactChannel || "").trim();
-    const instructions = String(mc.instructions || "").trim();
 
-    if (!wx && !ali && !contactVal && !instructions) {
-      panel.hidden = true;
-      return;
-    }
-    panel.hidden = false;
-    if (instructions && $("manualSponsorInstructions")) {
-      $("manualSponsorInstructions").textContent = instructions;
-    }
-    const badge = $("manualSponsorContact");
-    if (badge) {
-      if (contactVal) {
-        badge.hidden = false;
-        badge.textContent = contactChan ? `${contactChan}: ${contactVal}` : contactVal;
+    const wxImg = $("manualWechatImg");
+    const wxPh = $("manualWechatPlaceholder");
+    if (wxImg && wxPh) {
+      if (wx) {
+        wxImg.src = wx;
+        wxImg.hidden = false;
+        wxPh.hidden = true;
       } else {
-        badge.hidden = true;
+        wxImg.hidden = true;
+        wxPh.hidden = false;
       }
     }
-    const wxWrap = $("manualWechatWrap");
-    const wxImg = $("manualWechatImg");
-    if (wxWrap && wxImg) {
-      wxWrap.hidden = !wx;
-      if (wx) wxImg.src = wx;
-    }
-    const aliWrap = $("manualAlipayWrap");
+
     const aliImg = $("manualAlipayImg");
-    if (aliWrap && aliImg) {
-      aliWrap.hidden = !ali;
-      if (ali) aliImg.src = ali;
+    const aliPh = $("manualAlipayPlaceholder");
+    if (aliImg && aliPh) {
+      if (ali) {
+        aliImg.src = ali;
+        aliImg.hidden = false;
+        aliPh.hidden = true;
+      } else {
+        aliImg.hidden = true;
+        aliPh.hidden = false;
+      }
+    }
+
+    const cnyText = prod && prod.priceCnyCents > 0
+      ? t(`参考赞助 ${formatMoney(prod.priceCnyCents, "CNY")}`, `Suggested ${formatMoney(prod.priceCnyCents, "CNY")}`)
+      : "";
+
+    for (const badgeId of ["wechatPriceBadge", "alipayPriceBadge"]) {
+      const el = $(badgeId);
+      if (!el) continue;
+      if (cnyText) {
+        el.textContent = cnyText;
+        el.hidden = false;
+      } else {
+        el.hidden = true;
+      }
+    }
+
+    const strip = $("manualContactStrip");
+    const instEl = $("manualSponsorInstructions");
+    const contactEl = $("manualSponsorContact");
+    const instructions = String(mc.instructions || "").trim();
+    const contactVal = String(mc.contactValue || "").trim();
+    const contactChan = String(mc.contactChannel || "").trim();
+    if (strip) {
+      if (instructions || contactVal) {
+        strip.hidden = false;
+        if (instEl) {
+          instEl.textContent = instructions || t(
+            "扫码赞赏后请打开客户端「设置 → 授权管理」提交联系方式与备注核验发码。",
+            "After scanning, open Settings → Authorization in MIPO Desktop to submit your verification note."
+          );
+        }
+        if (contactEl) {
+          if (contactVal) {
+            contactEl.hidden = false;
+            contactEl.textContent = contactChan ? `${contactChan}: ${contactVal}` : contactVal;
+          } else {
+            contactEl.hidden = true;
+          }
+        }
+      } else {
+        strip.hidden = true;
+      }
     }
   }
 
-  function renderProducts() {
-    renderManualSponsor();
-    const grid = $("productGrid");
-    const bar = $("buyBar");
-    if (!grid || !catalog) return;
-    const list = catalog.products || [];
-    const hasAnyMethods = ((catalog.cnMethods || []).length + (catalog.globalMethods || []).length) > 0;
-    if (list.length === 0 || !hasAnyMethods) {
-      grid.innerHTML = "";
-      grid.hidden = true;
-      if (bar) bar.hidden = true;
-      $("checkoutPanel").hidden = true;
-      return;
-    }
-    grid.hidden = false;
-    if (bar) bar.hidden = false;
-    if (!selectedProductCode || !list.some((p) => p.productCode === selectedProductCode)) {
-      selectedProductCode = list[0].productCode;
-    }
-    grid.innerHTML = "";
-    for (const p of list) {
-      const card = document.createElement("div");
-      card.className = "prod-card" + (p.productCode === selectedProductCode ? " selected" : "");
-      const cents = region === "CN" ? p.priceCnyCents : p.priceUsdCents;
-      const cur = region === "CN" ? "CNY" : "USD";
-      const badgeText = p.kind === "subapp"
-        ? (p.billingMode === "one_time" ? t("子应用 · 一次性付费", "Sub-App · One-Time") : t("子应用 · 买断", "Sub-App · Buyout"))
-        : t("全能单机永久买断", "Perpetual All-Access");
-      card.innerHTML = `
-        <span class="prod-badge"></span>
-        <strong style="font-size:17px;"></strong>
-        <div class="prod-price"></div>
-        <p class="buy-muted" style="margin:0;"></p>
-      `;
-      card.querySelector(".prod-badge").textContent = badgeText;
-      card.querySelector("strong").textContent = p.name || p.productCode;
-      card.querySelector(".prod-price").textContent = formatMoney(cents, cur);
-      card.querySelector(".buy-muted").textContent = p.description || "";
-      card.addEventListener("click", () => {
-        selectedProductCode = p.productCode;
-        resetOrderUi();
-        renderProducts();
-        renderCheckout();
-      });
-      grid.appendChild(card);
-    }
-    renderCheckout();
-  }
+  function renderPayPalPanel() {
+    if (!catalog) return;
+    const prod = primaryProduct();
+    const globalMethods = catalog.globalMethods || [];
+    const hasPayPal = globalMethods.some((m) => m && m.id === "paypal");
+    const availableInGlobal = Boolean(prod && prod.availableInGlobal === true && prod.priceUsdCents > 0);
 
-  function renderCheckout() {
-    const panel = $("checkoutPanel");
-    const prod = currentProduct();
-    if (!panel || !prod) {
-      if (panel) panel.hidden = true;
-      return;
-    }
-    panel.hidden = false;
-    const cents = region === "CN" ? prod.priceCnyCents : prod.priceUsdCents;
-    const cur = region === "CN" ? "CNY" : "USD";
-    $("selectedProductName").textContent = prod.name || prod.productCode;
-    $("selectedProductDesc").textContent = prod.description || "";
-    $("selectedProductPrice").textContent = formatMoney(cents, cur);
-
-    const methods = currentMethods();
-    if (!methods.some((m) => m.id === selectedMethod)) {
-      selectedMethod = methods.length > 0 ? methods[0].id : "";
-    }
-    const container = $("methodButtons");
-    container.innerHTML = "";
-    for (const m of methods) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "method-btn" + (m.id === selectedMethod ? " active" : "");
-      btn.textContent = methodLabel(m.id);
-      btn.addEventListener("click", () => {
-        selectedMethod = m.id;
-        renderCheckout();
-      });
-      container.appendChild(btn);
+    const priceChip = $("paypalCardPrice");
+    if (priceChip) {
+      if (prod && prod.priceUsdCents > 0) {
+        priceChip.textContent = `${formatMoney(prod.priceUsdCents, "USD")} USD`;
+        priceChip.hidden = false;
+      } else {
+        priceChip.hidden = true;
+      }
     }
 
-    const available = region === "CN" ? prod.availableInCn : prod.availableInGlobal;
-    const hint = $("methodUnavailableHint");
     const submitBtn = $("createOrderBtn");
-    if (methods.length === 0) {
-      hint.hidden = false;
-      hint.textContent = region === "CN"
-        ? t("当前暂未配置国内支付网关，可切换为海外国际卡结算。", "Domestic China gateway is not configured yet; you can switch to International USD.")
-        : t("当前暂未配置海外收款网关，可切换为中国大陆结算。", "International MoR gateway is not configured yet; you can switch to China CNY.");
-      submitBtn.disabled = true;
-    } else if (!available) {
-      hint.hidden = false;
-      hint.textContent = t("该商品暂未在当前地区设置价格或外部商品 ID。", "This product is not priced for the selected region yet.");
-      submitBtn.disabled = true;
-    } else {
-      hint.hidden = true;
-      submitBtn.disabled = false;
+    const hint = $("methodUnavailableHint");
+    const hintText = $("methodUnavailableText");
+    if (submitBtn && hint) {
+      if (!hasPayPal) {
+        submitBtn.hidden = true;
+        submitBtn.disabled = true;
+        hint.hidden = false;
+        if (hintText) {
+          hintText.textContent = t(
+            "当前海外 PayPal 在线通道尚未开启，你可以直接使用微信 / 支付宝扫码赞赏，或通过提交开源 PR / 原创文章免费兑换。",
+            "PayPal checkout is currently disabled on this server. Please use WeChat/Alipay QR or redeem via an open-source contribution."
+          );
+        }
+      } else if (!availableInGlobal) {
+        submitBtn.hidden = true;
+        submitBtn.disabled = true;
+        hint.hidden = false;
+        if (hintText) {
+          hintText.textContent = t(
+            "当前统一许可证暂未配置美元价格，请切换到微信 / 支付宝扫码或贡献兑换通道。",
+            "USD pricing is not configured yet. Please use WeChat/Alipay QR or contribute to earn a pass."
+          );
+        }
+      } else {
+        submitBtn.hidden = false;
+        submitBtn.disabled = false;
+        hint.hidden = true;
+      }
     }
   }
 
@@ -242,8 +263,6 @@
     $("orderFormSection").hidden = false;
     $("pendingOrderSection").hidden = true;
     $("fulfilledSection").hidden = true;
-    $("qrBox").hidden = true;
-    $("qrBox").innerHTML = "";
     showError("");
   }
 
@@ -253,21 +272,16 @@
     $("fulfilledSection").hidden = true;
     $("pendingOrderSection").hidden = false;
     $("pendingOrderNo").textContent = order.orderNo || "";
+    $("pendingTitle").textContent = t(
+      "请前往 PayPal 完成美元支付",
+      "Complete Payment with PayPal"
+    );
+    $("pendingDesc").textContent = t(
+      "在 PayPal 授权付款后会自动返回本页并扣款签发你的专属永久授权码。",
+      "After approving on PayPal you will return here automatically to capture and receive your key."
+    );
 
-    const qrBox = $("qrBox");
     const link = $("openCheckoutLink");
-    if (order.qrSvg && order.qrSvg.startsWith("<svg")) {
-      qrBox.hidden = false;
-      qrBox.innerHTML = order.qrSvg;
-      $("pendingTitle").textContent = t("请使用手机扫码完成支付", "Scan the QR Code to Complete Payment");
-      $("pendingDesc").textContent = t("支付成功后页面将自动签发并展示你的专属永久授权码。", "Your activation key will appear here automatically once payment clears.");
-    } else {
-      qrBox.hidden = true;
-      qrBox.innerHTML = "";
-      $("pendingTitle").textContent = t("请前往安全收银台完成支付", "Complete Payment on the Checkout Page");
-      $("pendingDesc").textContent = t("完成支付后会自动返回本页并签发你的专属永久授权码。", "You will return here automatically once payment clears to receive your key.");
-    }
-
     if (order.checkoutUrl && order.checkoutUrl.startsWith("http")) {
       link.hidden = false;
       link.href = order.checkoutUrl;
@@ -277,6 +291,42 @@
 
     stopPolling();
     pollTimer = setInterval(() => pollOrderStatus(false), 2500);
+  }
+
+  async function capturePayPalOrder(manual) {
+    if (!activeOrder || !activeOrder.orderNo || !activeOrder.orderSecret) return;
+    try {
+      const resp = await fetch(`${API_BASE}/orders/${encodeURIComponent(activeOrder.orderNo)}/capture`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderSecret: activeOrder.orderSecret }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        if (manual) {
+          showError((data.error && data.error.message) || t("暂未确认 PayPal 扣款，请在 PayPal 完成付款后再试。", "PayPal payment not approved yet. Complete checkout on PayPal and try again."));
+        }
+        return;
+      }
+      if (data.status === "fulfilled") {
+        stopPolling();
+        if (data.keyReady) {
+          await claimKey(activeOrder.orderNo, activeOrder.orderSecret, data.emailSent);
+        } else {
+          $("orderFormSection").hidden = true;
+          $("pendingOrderSection").hidden = true;
+          $("fulfilledSection").hidden = false;
+          $("claimedKeyText").textContent = data.keyPreview || t("授权码已领取（请查收邮箱备份）", "Key already claimed (check your email backup)");
+          clearOrderSession();
+        }
+      } else if (manual) {
+        showError(t("PayPal 订单尚未完成，请稍后重试。", "PayPal payment not completed yet."));
+      }
+    } catch (_) {
+      if (manual) {
+        showError(t("确认 PayPal 订单时网络出错，请点击重试。", "Network error while capturing PayPal order."));
+      }
+    }
   }
 
   async function pollOrderStatus(manual) {
@@ -307,7 +357,7 @@
         stopPolling();
         showError(t("该订单已退款，关联授权已吊销。", "This order was refunded and its license was revoked."));
       } else if (manual) {
-        showError(t("暂未检测到入账，如刚刚完成付款请稍等几秒再试。", "Payment not confirmed yet. Please wait a few seconds and try again."));
+        await capturePayPalOrder(true);
       }
     } catch (_) {
       if (manual) showError(t("网络请求失败，请检查网络连接。", "Network error while checking order status."));
@@ -333,8 +383,7 @@
       $("claimedKeyText").textContent = data.activationKey || "";
       const selfhostBtn = $("goSelfhostBtn");
       if (selfhostBtn) {
-        const isMainBuyout = !selectedProductCode || !selectedProductCode.startsWith("mipo.subapp.");
-        if (isMainBuyout && data.activationKey) {
+        if (data.activationKey) {
           selfhostBtn.href = `/selfhost.html#key=${encodeURIComponent(data.activationKey)}`;
           selfhostBtn.hidden = false;
         } else {
@@ -354,8 +403,8 @@
 
   async function createOrder() {
     showError("");
-    const prod = currentProduct();
-    if (!prod || !selectedMethod) return;
+    const prod = primaryProduct();
+    if (!prod) return;
     const email = ($("buyerEmailInput").value || "").trim();
     const btn = $("createOrderBtn");
     btn.disabled = true;
@@ -365,8 +414,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           productCode: prod.productCode,
-          region,
-          payMethod: selectedMethod,
+          region: "GLOBAL",
+          payMethod: "paypal",
           buyerEmail: email,
           language: isZh() ? "zh-CN" : "en-US",
           source: "web",
@@ -374,13 +423,13 @@
       });
       const data = await resp.json();
       if (!resp.ok) {
-        showError((data.error && data.error.message) || t("下单失败，请稍后重试。", "Could not create order."));
+        showError((data.error && data.error.message) || t("下单失败，请稍后重试。", "Could not create PayPal order."));
         return;
       }
-      saveOrderSession(data.orderNo, data.orderSecret, data.productCode);
+      saveOrderSession(data.orderNo, data.orderSecret, data.productCode, "paypal");
       showPendingOrder(data);
-      if (!data.qrSvg && data.checkoutUrl && data.checkoutUrl.startsWith("http")) {
-        window.open(data.checkoutUrl, "_blank", "noopener,noreferrer");
+      if (data.checkoutUrl && data.checkoutUrl.startsWith("http")) {
+        window.location.href = data.checkoutUrl;
       }
     } catch (_) {
       showError(t("无法连接收款服务，请稍后重试。", "Could not reach billing service."));
@@ -394,51 +443,79 @@
       const resp = await fetch(`${API_BASE}/catalog`, { cache: "no-store" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       catalog = await resp.json();
-      region = String(catalog.region || "CN").toUpperCase() === "GLOBAL" ? "GLOBAL" : "CN";
-      if (region === "CN" && (catalog.cnMethods || []).length === 0 && (catalog.globalMethods || []).length > 0) {
-        region = "GLOBAL";
-      } else if (region === "GLOBAL" && (catalog.globalMethods || []).length === 0 && (catalog.cnMethods || []).length > 0) {
-        region = "CN";
-      }
-      renderRegionTabs();
-      renderProducts();
 
-      // Resume order automatically after returning from checkout redirect (?order=MPO...).
+      renderQrPanel();
+      renderPayPalPanel();
+
       const params = new URLSearchParams(window.location.search);
-      const returnOrderNo = params.get("order");
+      const isPayPalReturn = params.get("paypal_return") === "1";
+      const isPayPalCancel = params.get("paypal_cancel") === "1";
+      const returnOrderNo = params.get("order_no") || params.get("order");
       const saved = loadOrderSession();
+      const hasPayPal = (catalog.globalMethods || []).some((m) => m && m.id === "paypal");
+      const isGlobalVisitor = String(catalog.region || "").toUpperCase() === "GLOBAL";
+
+      if (isPayPalReturn || isPayPalCancel || (saved && saved.orderNo)) {
+        switchTab("paypal");
+      } else if (isGlobalVisitor && hasPayPal) {
+        switchTab("paypal");
+      } else {
+        switchTab("cn-qr");
+      }
+
+      if (isPayPalCancel) {
+        resetOrderUi();
+        showError(t("你已取消本次 PayPal 付款，可随时重新发起支付。", "PayPal checkout was cancelled. You can start again anytime."));
+        return;
+      }
+
       if (saved && saved.orderNo && saved.orderSecret && (!returnOrderNo || returnOrderNo === saved.orderNo)) {
-        if (saved.productCode) selectedProductCode = saved.productCode;
-        renderProducts();
         activeOrder = saved;
         $("orderFormSection").hidden = true;
         $("pendingOrderSection").hidden = false;
         $("pendingOrderNo").textContent = saved.orderNo;
-        $("pendingTitle").textContent = t("正在确认订单入账状态…", "Confirming Your Payment…");
-        await pollOrderStatus(false);
+        $("pendingTitle").textContent = isPayPalReturn
+          ? t("正在向 PayPal 确认并完成扣款…", "Capturing Your PayPal Payment…")
+          : t("正在确认订单入账状态…", "Confirming Your Payment…");
+
+        if (isPayPalReturn) {
+          await capturePayPalOrder(true);
+        } else {
+          await pollOrderStatus(false);
+        }
         if (activeOrder && $("fulfilledSection").hidden) {
           stopPolling();
           pollTimer = setInterval(() => pollOrderStatus(false), 2500);
         }
       }
     } catch (_) {
-      showError(t("暂时无法读取商品定价目录，请刷新页面重试。", "Could not load pricing catalog. Please refresh and try again."));
+      renderPassCard();
+      showError(t("暂时无法读取实时收款配置，请稍后刷新或直接在客户端「设置 → 授权管理」查看最新授权信息。", "Could not load live catalog right now. Please refresh or view details inside MIPO Desktop → Settings → Authorization."));
     }
   }
 
+  document.addEventListener("mipo:lang", () => {
+    renderPassCard();
+    renderQrPanel();
+    renderPayPalPanel();
+  });
+
   document.addEventListener("DOMContentLoaded", () => {
-    $("regionCnBtn").addEventListener("click", () => {
-      region = "CN";
-      renderRegionTabs();
-      renderProducts();
+    document.querySelectorAll("[data-lic-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showError("");
+        switchTab(btn.getAttribute("data-lic-tab"));
+      });
     });
-    $("regionGlobalBtn").addEventListener("click", () => {
-      region = "GLOBAL";
-      renderRegionTabs();
-      renderProducts();
+    document.querySelectorAll("[data-switch-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showError("");
+        switchTab(btn.getAttribute("data-switch-tab"));
+      });
     });
+
     $("createOrderBtn").addEventListener("click", createOrder);
-    $("checkNowBtn").addEventListener("click", () => pollOrderStatus(true));
+    $("checkNowBtn").addEventListener("click", () => capturePayPalOrder(true));
     $("cancelOrderBtn").addEventListener("click", resetOrderUi);
     $("copyKeyBtn").addEventListener("click", () => {
       const key = $("claimedKeyText").textContent.trim();

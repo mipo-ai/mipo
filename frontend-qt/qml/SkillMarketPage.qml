@@ -261,8 +261,13 @@ Item {
 
     property string currentSkillsRoot: ""
     property string defaultSkillsRoot: ""
+    property double lastLocalScanMs: 0
+    property double lastBuiltinScanMs: 0
 
-    function refreshLocalInstalledSkills() {
+    function refreshLocalInstalledSkills(force) {
+        var nowMs = Date.now();
+        if (force !== true && localInstalledSkills.length > 0 && (nowMs - lastLocalScanMs) < 10000) return;
+        lastLocalScanMs = nowMs;
         if (appRegistry && typeof appRegistry.skillsRootPath === "function") {
             currentSkillsRoot = String(appRegistry.skillsRootPath() || "");
         }
@@ -279,7 +284,7 @@ Item {
     function changeDefaultSkillsRoot(dirPath) {
         if (!appRegistry || typeof appRegistry.setSkillsRootPath !== "function") return;
         var res = appRegistry.setSkillsRootPath(String(dirPath || ""));
-        refreshLocalInstalledSkills();
+        refreshLocalInstalledSkills(true);
         notice = (res && res.ok)
             ? (res.isCustom ? (qsTr("技能默认保存目录已设为：") + String(res.path || "")) : qsTr("已恢复技能默认保存目录"))
             : String((res && res.message) || qsTr("设置技能保存目录失败"));
@@ -558,7 +563,10 @@ Item {
         });
     }
 
-    function refreshBuiltinAppSkills() {
+    function refreshBuiltinAppSkills(force) {
+        var nowMs = Date.now();
+        if (force !== true && builtinAppSkills.length > 0 && (nowMs - lastBuiltinScanMs) < 10000) return;
+        lastBuiltinScanMs = nowMs;
         builtinAppSkills = (appRegistry && typeof appRegistry.listBuiltinAppSkills === "function")
             ? toList(appRegistry.listBuiltinAppSkills())
             : [];
@@ -602,8 +610,6 @@ Item {
 
     onVisibleChanged: {
         if (visible) {
-            refreshLocalInstalledSkills();
-            refreshBuiltinAppSkills();
             if ((typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasOfficialSkillCatalog)
                 && !loaded && !loading) {
                 loadCatalog(false);
@@ -615,15 +621,15 @@ Item {
         }
     }
     Component.onCompleted: {
-        refreshLocalInstalledSkills();
-        refreshBuiltinAppSkills();
+        refreshLocalInstalledSkills(true);
+        refreshBuiltinAppSkills(true);
         consumeHostResult();
     }
-    onHostResultsChanged: consumeHostResult()
+    onHostResultsChanged: if (visible || loading) consumeHostResult()
     Connections {
         target: appRegistry
-        function onAppsChanged() { page.refreshBuiltinAppSkills(); }
-        function onSkillsChanged() { page.refreshLocalInstalledSkills(); }
+        function onAppsChanged() { page.lastBuiltinScanMs = 0; page.refreshBuiltinAppSkills(true); }
+        function onSkillsChanged() { page.lastLocalScanMs = 0; page.refreshLocalInstalledSkills(true); }
         ignoreUnknownSignals: true
     }
 

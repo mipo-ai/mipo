@@ -241,7 +241,7 @@ QVariantMap chineseCatalog()
         {"app.minimizeToTray", "最小化到托盘"}, {"app.quit", "退出 MIPO"},
         {"app.rememberCloseChoice", "记住我的选择，下次不再提示"},
         {"app.minimizedToTrayToast", "MIPO AI 已缩小到系统托盘，点击托盘图标可随时打开。"},
-        {"app.cancel", "取消"}, {"tray.open", "打开 MIPO"}, {"tray.quit", "退出 MIPO"},
+        {"app.cancel", "取消"}, {"tray.open", "打开 MIPO AI"}, {"tray.quit", "退出 MIPO AI"},
         {"update.restartNow", "立即重启并完成更新"}, {"update.restarting", "正在重启更新…"},
         {"loading.title", "正在加载…"},
         {"skills.installRequested", "已发起技能安装请求：%1"}, {"skills.search", "搜索技能..."},
@@ -380,7 +380,7 @@ QVariantMap englishCatalog()
         {"app.minimizeToTray", "Minimize to tray"}, {"app.quit", "Exit MIPO"},
         {"app.rememberCloseChoice", "Remember my choice and don't ask again"},
         {"app.minimizedToTrayToast", "MIPO AI has been minimized to the system tray. Click the tray icon to reopen it anytime."},
-        {"app.cancel", "Cancel"}, {"tray.open", "Open MIPO"}, {"tray.quit", "Exit MIPO"},
+        {"app.cancel", "Cancel"}, {"tray.open", "Open MIPO AI"}, {"tray.quit", "Exit MIPO AI"},
         {"update.restartNow", "Restart and install update"}, {"update.restarting", "Restarting to install…"},
         {"loading.title", "Loading…"},
         {"skills.installRequested", "Skill installation requested: %1"}, {"skills.search", "Search skills..."},
@@ -539,49 +539,49 @@ QVariantMap windowLocalePatch(const QString &language)
         {"app.closeTitle", "要關閉 MIPO 嗎？"},
         {"app.closeMessage", "您可以將 MIPO 最小化至系統匣並保持執行，或結束應用程式。"},
         {"app.minimizeToTray", "最小化至系統匣"}, {"app.quit", "結束 MIPO"},
-        {"app.cancel", "取消"}, {"tray.open", "開啟 MIPO"}, {"tray.quit", "結束 MIPO"}
+        {"app.cancel", "取消"}, {"tray.open", "開啟 MIPO AI"}, {"tray.quit", "結束 MIPO AI"}
     };
     if (language == QStringLiteral("ja")) return {
         {"app.closeTitle", "MIPO を終了しますか？"},
         {"app.closeMessage", "MIPO をシステムトレイに最小化して起動したままにするか、アプリを終了できます。"},
         {"app.minimizeToTray", "トレイに最小化"}, {"app.quit", "MIPO を終了"},
-        {"app.cancel", "キャンセル"}, {"tray.open", "MIPO を開く"}, {"tray.quit", "MIPO を終了"}
+        {"app.cancel", "キャンセル"}, {"tray.open", "MIPO AI を開く"}, {"tray.quit", "MIPO AI を終了"}
     };
     if (language == QStringLiteral("ko")) return {
         {"app.closeTitle", "MIPO를 종료할까요?"},
         {"app.closeMessage", "MIPO를 시스템 트레이로 최소화해 계속 실행하거나 앱을 종료할 수 있습니다."},
         {"app.minimizeToTray", "트레이로 최소화"}, {"app.quit", "MIPO 종료"},
-        {"app.cancel", "취소"}, {"tray.open", "MIPO 열기"}, {"tray.quit", "MIPO 종료"}
+        {"app.cancel", "취소"}, {"tray.open", "MIPO AI 열기"}, {"tray.quit", "MIPO AI 종료"}
     };
     if (language == QStringLiteral("fr")) return {
         {"app.closeTitle", "Fermer MIPO ?"},
         {"app.closeMessage", "Réduisez MIPO dans la zone de notification pour le laisser actif, ou quittez l’application."},
         {"app.minimizeToTray", "Réduire dans la zone de notification"}, {"app.quit", "Quitter MIPO"},
-        {"app.cancel", "Annuler"}, {"tray.open", "Ouvrir MIPO"}, {"tray.quit", "Quitter MIPO"}
+        {"app.cancel", "Annuler"}, {"tray.open", "Ouvrir MIPO AI"}, {"tray.quit", "Quitter MIPO AI"}
     };
     if (language == QStringLiteral("de")) return {
         {"app.closeTitle", "MIPO schließen?"},
         {"app.closeMessage", "MIPO kann im Infobereich weiterlaufen oder vollständig beendet werden."},
         {"app.minimizeToTray", "Im Infobereich minimieren"}, {"app.quit", "MIPO beenden"},
-        {"app.cancel", "Abbrechen"}, {"tray.open", "MIPO öffnen"}, {"tray.quit", "MIPO beenden"}
+        {"app.cancel", "Abbrechen"}, {"tray.open", "MIPO AI öffnen"}, {"tray.quit", "MIPO AI beenden"}
     };
     if (language == QStringLiteral("es")) return {
         {"app.closeTitle", "¿Cerrar MIPO?"},
         {"app.closeMessage", "Puedes minimizar MIPO a la bandeja del sistema para mantenerlo activo o salir de la aplicación."},
         {"app.minimizeToTray", "Minimizar a la bandeja"}, {"app.quit", "Salir de MIPO"},
-        {"app.cancel", "Cancelar"}, {"tray.open", "Abrir MIPO"}, {"tray.quit", "Salir de MIPO"}
+        {"app.cancel", "Cancelar"}, {"tray.open", "Abrir MIPO AI"}, {"tray.quit", "Salir de MIPO AI"}
     };
     if (language == QStringLiteral("pt-BR")) return {
         {"app.closeTitle", "Fechar o MIPO?"},
         {"app.closeMessage", "Minimize o MIPO para a bandeja do sistema para mantê-lo ativo ou encerre o aplicativo."},
         {"app.minimizeToTray", "Minimizar para a bandeja"}, {"app.quit", "Sair do MIPO"},
-        {"app.cancel", "Cancelar"}, {"tray.open", "Abrir o MIPO"}, {"tray.quit", "Sair do MIPO"}
+        {"app.cancel", "Cancelar"}, {"tray.open", "Abrir o MIPO AI"}, {"tray.quit", "Sair do MIPO AI"}
     };
     if (language == QStringLiteral("ru")) return {
         {"app.closeTitle", "Закрыть MIPO?"},
         {"app.closeMessage", "Можно свернуть MIPO в системный трей, чтобы оно продолжало работать, или завершить приложение."},
         {"app.minimizeToTray", "Свернуть в трей"}, {"app.quit", "Выйти из MIPO"},
-        {"app.cancel", "Отмена"}, {"tray.open", "Открыть MIPO"}, {"tray.quit", "Выйти из MIPO"}
+        {"app.cancel", "Отмена"}, {"tray.open", "Открыть MIPO AI"}, {"tray.quit", "Выйти из MIPO AI"}
     };
     return {};
 }

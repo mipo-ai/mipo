@@ -110,6 +110,7 @@ mod mac {
         fn mipo_host_remote_free_str(p: *mut c_char);
         fn mipo_host_mac_os_info() -> *mut c_char;
         fn mipo_host_mac_open_privacy_settings(pane: *const c_char, prompt_ax: c_int) -> c_int;
+        fn mipo_host_mac_list_displays() -> *mut c_char;
         fn mipo_host_mac_list_windows(names: *const c_char, bundles: *const c_char) -> *mut c_char;
         fn mipo_host_mac_focus_window(
             names: *const c_char,
@@ -125,6 +126,7 @@ mod mac {
             max_width: c_int,
             quality: c_int,
             desktop_fallback: c_int,
+            display_index: c_int,
         ) -> *mut c_char;
         fn mipo_host_mac_click_window(
             names: *const c_char,
@@ -135,7 +137,17 @@ mod mac {
             ny: f64,
             button: *const c_char,
             focus_first: c_int,
+            display_index: c_int,
         ) -> *mut c_char;
+        fn mipo_host_mac_mouse_event(
+            display_index: c_int,
+            kind: *const c_char,
+            nx: f64,
+            ny: f64,
+            button: *const c_char,
+        ) -> *mut c_char;
+        fn mipo_host_mac_clipboard_get() -> *mut c_char;
+        fn mipo_host_mac_clipboard_set(text: *const c_char) -> *mut c_char;
         fn mipo_host_mac_scroll_window(
             names: *const c_char,
             bundles: *const c_char,
@@ -145,6 +157,7 @@ mod mac {
             ny: f64,
             dx: c_int,
             dy: c_int,
+            display_index: c_int,
         ) -> *mut c_char;
         fn mipo_host_mac_send_window(
             names: *const c_char,
@@ -206,6 +219,13 @@ mod mac {
         unsafe { mipo_host_mac_open_privacy_settings(p.as_ptr(), if prompt { 1 } else { 0 }) != 0 }
     }
 
+    pub fn list_displays() -> Vec<Value> {
+        take_json(unsafe { mipo_host_mac_list_displays() })
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+    }
+
     pub fn list_windows(names: &[String], bundles: &[String]) -> Vec<Value> {
         let nj = to_cstr(&serde_json::to_string(names).unwrap_or_else(|_| "[]".to_owned()));
         let bj = to_cstr(&serde_json::to_string(bundles).unwrap_or_else(|_| "[]".to_owned()));
@@ -223,6 +243,7 @@ mod mac {
         take_json(unsafe { mipo_host_mac_focus_window(nj.as_ptr(), bj.as_ptr(), wid.as_ptr(), wt.as_ptr()) })
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn capture_window(
         names: &[String],
         bundles: &[String],
@@ -231,6 +252,7 @@ mod mac {
         max_width: i32,
         quality: i32,
         desktop_only: bool,
+        display_index: i32,
     ) -> Value {
         let nj = to_cstr(&serde_json::to_string(names).unwrap_or_else(|_| "[]".to_owned()));
         let bj = to_cstr(&serde_json::to_string(bundles).unwrap_or_else(|_| "[]".to_owned()));
@@ -245,10 +267,12 @@ mod mac {
                 max_width,
                 quality,
                 if desktop_only { 1 } else { 0 },
+                display_index,
             )
         })
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn click_window(
         names: &[String],
         bundles: &[String],
@@ -258,6 +282,7 @@ mod mac {
         ny: f64,
         button: &str,
         focus_first: bool,
+        display_index: i32,
     ) -> Value {
         let nj = to_cstr(&serde_json::to_string(names).unwrap_or_else(|_| "[]".to_owned()));
         let bj = to_cstr(&serde_json::to_string(bundles).unwrap_or_else(|_| "[]".to_owned()));
@@ -274,10 +299,27 @@ mod mac {
                 ny,
                 btn.as_ptr(),
                 if focus_first { 1 } else { 0 },
+                display_index,
             )
         })
     }
 
+    pub fn mouse_event(display_index: i32, kind: &str, nx: f64, ny: f64, button: &str) -> Value {
+        let k = to_cstr(kind);
+        let b = to_cstr(button);
+        take_json(unsafe { mipo_host_mac_mouse_event(display_index, k.as_ptr(), nx, ny, b.as_ptr()) })
+    }
+
+    pub fn clipboard_get() -> Value {
+        take_json(unsafe { mipo_host_mac_clipboard_get() })
+    }
+
+    pub fn clipboard_set(text: &str) -> Value {
+        let tx = to_cstr(text);
+        take_json(unsafe { mipo_host_mac_clipboard_set(tx.as_ptr()) })
+    }
+
+    #[allow(clippy::too_many_arguments)]
     pub fn scroll_window(
         names: &[String],
         bundles: &[String],
@@ -287,13 +329,14 @@ mod mac {
         ny: f64,
         dx: i32,
         dy: i32,
+        display_index: i32,
     ) -> Value {
         let nj = to_cstr(&serde_json::to_string(names).unwrap_or_else(|_| "[]".to_owned()));
         let bj = to_cstr(&serde_json::to_string(bundles).unwrap_or_else(|_| "[]".to_owned()));
         let wid = to_cstr(win_id);
         let wt = to_cstr(win_title);
         take_json(unsafe {
-            mipo_host_mac_scroll_window(nj.as_ptr(), bj.as_ptr(), wid.as_ptr(), wt.as_ptr(), nx, ny, dx, dy)
+            mipo_host_mac_scroll_window(nj.as_ptr(), bj.as_ptr(), wid.as_ptr(), wt.as_ptr(), nx, ny, dx, dy, display_index)
         })
     }
 
@@ -394,6 +437,8 @@ mod win {
     const MOUSEEVENTF_LEFTUP: u32 = 0x0004;
     const MOUSEEVENTF_RIGHTDOWN: u32 = 0x0008;
     const MOUSEEVENTF_RIGHTUP: u32 = 0x0010;
+    const MOUSEEVENTF_MIDDLEDOWN: u32 = 0x0020;
+    const MOUSEEVENTF_MIDDLEUP: u32 = 0x0040;
     const MOUSEEVENTF_WHEEL: u32 = 0x0800;
     const SM_XVIRTUALSCREEN: i32 = 76;
     const SM_YVIRTUALSCREEN: i32 = 77;
@@ -472,6 +517,12 @@ mod win {
     #[link(name = "user32")]
     unsafe extern "system" {
         fn EnumWindows(cb: extern "system" fn(Hwnd, isize) -> i32, lparam: isize) -> i32;
+        fn EnumDisplayMonitors(
+            hdc: Hdc,
+            clip: *const Rect,
+            cb: extern "system" fn(isize, Hdc, *mut Rect, isize) -> i32,
+            lparam: isize,
+        ) -> i32;
         fn IsWindowVisible(hwnd: Hwnd) -> i32;
         fn IsIconic(hwnd: Hwnd) -> i32;
         fn GetWindowTextW(hwnd: Hwnd, buf: *mut u16, max_count: i32) -> i32;
@@ -488,6 +539,7 @@ mod win {
         fn PrintWindow(hwnd: Hwnd, hdc: Hdc, flags: u32) -> i32;
         fn OpenClipboard(hwnd: Hwnd) -> i32;
         fn EmptyClipboard() -> i32;
+        fn GetClipboardData(format: u32) -> Handle;
         fn SetClipboardData(format: u32, mem: Handle) -> Handle;
         fn CloseClipboard() -> i32;
     }
@@ -741,6 +793,72 @@ mod win {
         }
     }
 
+    extern "system" fn enum_mon_cb(_hmon: isize, _hdc: Hdc, rc: *mut Rect, lparam: isize) -> i32 {
+        unsafe {
+            if !rc.is_null() {
+                let r = &*rc;
+                let out = &mut *(lparam as *mut Vec<(i32, i32, i32, i32)>);
+                out.push((
+                    r.left,
+                    r.top,
+                    (r.right - r.left).max(1),
+                    (r.bottom - r.top).max(1),
+                ));
+            }
+            1
+        }
+    }
+
+    pub fn list_displays() -> Vec<Value> {
+        let mut rects: Vec<(i32, i32, i32, i32)> = Vec::new();
+        unsafe {
+            EnumDisplayMonitors(0, std::ptr::null(), enum_mon_cb, &mut rects as *mut _ as isize);
+        }
+        if rects.is_empty() {
+            let vx = unsafe { GetSystemMetrics(SM_XVIRTUALSCREEN) };
+            let vy = unsafe { GetSystemMetrics(SM_YVIRTUALSCREEN) };
+            let vw = unsafe { GetSystemMetrics(SM_CXVIRTUALSCREEN) }.max(1);
+            let vh = unsafe { GetSystemMetrics(SM_CYVIRTUALSCREEN) }.max(1);
+            rects.push((vx, vy, vw, vh));
+        }
+        rects
+            .into_iter()
+            .enumerate()
+            .map(|(i, (x, y, w, h))| {
+                let primary = x == 0 && y == 0;
+                json!({
+                    "index": i as i32,
+                    "id": i as i32,
+                    "name": if primary { format!("显示器 {} (主屏)", i + 1) } else { format!("显示器 {}", i + 1) },
+                    "x": x,
+                    "y": y,
+                    "width": w,
+                    "height": h,
+                    "primary": primary
+                })
+            })
+            .collect()
+    }
+
+    fn display_rect(display_index: i32) -> (i32, i32, i32, i32) {
+        if display_index >= 0 {
+            let disps = list_displays();
+            if let Some(d) = disps.get(display_index as usize) {
+                return (
+                    d["x"].as_i64().unwrap_or(0) as i32,
+                    d["y"].as_i64().unwrap_or(0) as i32,
+                    d["width"].as_i64().unwrap_or(1) as i32,
+                    d["height"].as_i64().unwrap_or(1) as i32,
+                );
+            }
+        }
+        let vx = unsafe { GetSystemMetrics(SM_XVIRTUALSCREEN) };
+        let vy = unsafe { GetSystemMetrics(SM_YVIRTUALSCREEN) };
+        let vw = unsafe { GetSystemMetrics(SM_CXVIRTUALSCREEN) }.max(1);
+        let vh = unsafe { GetSystemMetrics(SM_CYVIRTUALSCREEN) }.max(1);
+        (vx, vy, vw, vh)
+    }
+
     pub fn capture_window(
         names: &[String],
         win_id: &str,
@@ -748,6 +866,7 @@ mod win {
         max_width: i32,
         quality: i32,
         desktop_only: bool,
+        display_index: i32,
     ) -> Value {
         if !desktop_only {
             let wins = list_windows(names);
@@ -775,10 +894,7 @@ mod win {
                 }
             }
         }
-        let vx = unsafe { GetSystemMetrics(SM_XVIRTUALSCREEN) };
-        let vy = unsafe { GetSystemMetrics(SM_YVIRTUALSCREEN) };
-        let vw = unsafe { GetSystemMetrics(SM_CXVIRTUALSCREEN) }.max(1);
-        let vh = unsafe { GetSystemMetrics(SM_CYVIRTUALSCREEN) }.max(1);
+        let (vx, vy, vw, vh) = display_rect(display_index);
         let Some(rgba) = capture_gdi_region(None, vx, vy, vw, vh) else {
             return json!({ "ok": false, "code": "CAPTURE_UNAVAILABLE", "detail": "Windows 画面抓取失败（可能处于锁屏或 UAC 安全桌面）" });
         };
@@ -906,7 +1022,7 @@ mod win {
         send_vk(0x11, true);
     }
 
-    fn resolve_target_rect(names: &[String], win_id: &str, win_title: &str, focus_first: bool) -> (i32, i32, i32, i32, Value) {
+    fn resolve_target_rect(names: &[String], win_id: &str, win_title: &str, focus_first: bool, display_index: i32) -> (i32, i32, i32, i32, Value) {
         if win_id != "desktop" {
             let wins = list_windows(names);
             if let Some(target) = pick_window(&wins, win_id, win_title) {
@@ -928,10 +1044,7 @@ mod win {
                 );
             }
         }
-        let vx = unsafe { GetSystemMetrics(SM_XVIRTUALSCREEN) };
-        let vy = unsafe { GetSystemMetrics(SM_YVIRTUALSCREEN) };
-        let vw = unsafe { GetSystemMetrics(SM_CXVIRTUALSCREEN) }.max(1);
-        let vh = unsafe { GetSystemMetrics(SM_CYVIRTUALSCREEN) }.max(1);
+        let (vx, vy, vw, vh) = display_rect(display_index);
         (vx, vy, vw, vh, json!({ "id": "desktop", "title": "Desktop", "appName": "Desktop" }))
     }
 
@@ -943,13 +1056,16 @@ mod win {
         ny: f64,
         button: &str,
         focus_first: bool,
+        display_index: i32,
     ) -> Value {
-        let (x, y, w, h, target) = resolve_target_rect(names, win_id, win_title, focus_first);
+        let (x, y, w, h, target) = resolve_target_rect(names, win_id, win_title, focus_first, display_index);
         let px = x + ((w as f64) * nx) as i32;
         let py = y + ((h as f64) * ny) as i32;
         let btn = button.to_ascii_lowercase();
         let (dn, up, clicks) = if btn == "right" {
             (MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP, 1)
+        } else if btn == "middle" {
+            (MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP, 1)
         } else if btn == "double" {
             (MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, 2)
         } else {
@@ -986,8 +1102,87 @@ mod win {
         })
     }
 
-    pub fn scroll_window(names: &[String], win_id: &str, win_title: &str, nx: f64, ny: f64, dy: i32) -> Value {
-        let (x, y, w, h, target) = resolve_target_rect(names, win_id, win_title, false);
+    pub fn mouse_event(display_index: i32, kind: &str, nx: f64, ny: f64, button: &str) -> Value {
+        let (x, y, w, h) = display_rect(display_index);
+        let px = x + ((w as f64) * nx) as i32;
+        let py = y + ((h as f64) * ny) as i32;
+        unsafe {
+            SetCursorPos(px, py);
+        }
+        let k = kind.to_ascii_lowercase();
+        let b = button.to_ascii_lowercase();
+        let flag = match (k.as_str(), b.as_str()) {
+            ("down", "right") => Some(MOUSEEVENTF_RIGHTDOWN),
+            ("down", "middle") => Some(MOUSEEVENTF_MIDDLEDOWN),
+            ("down", _) => Some(MOUSEEVENTF_LEFTDOWN),
+            ("up", "right") => Some(MOUSEEVENTF_RIGHTUP),
+            ("up", "middle") => Some(MOUSEEVENTF_MIDDLEUP),
+            ("up", _) => Some(MOUSEEVENTF_LEFTUP),
+            _ => None,
+        };
+        if let Some(dw_flags) = flag {
+            let inp = Input {
+                r#type: INPUT_MOUSE,
+                u: InputUnion {
+                    mi: MouseInput { dx: 0, dy: 0, mouse_data: 0, dw_flags, time: 0, dw_extra_info: 0 },
+                },
+            };
+            unsafe {
+                SendInput(1, &inp, std::mem::size_of::<Input>() as i32);
+            }
+        }
+        json!({ "ok": true, "matchedApp": "Desktop", "windowId": "desktop", "windowTitle": "Desktop" })
+    }
+
+    pub fn clipboard_get() -> Value {
+        let mut text = String::new();
+        unsafe {
+            if OpenClipboard(0) != 0 {
+                let h = GetClipboardData(CF_UNICODETEXT);
+                if !h.is_null() {
+                    let ptr = GlobalLock(h) as *const u16;
+                    if !ptr.is_null() {
+                        let mut len = 0usize;
+                        while len < 65536 && *ptr.add(len) != 0 {
+                            len += 1;
+                        }
+                        let slice = std::slice::from_raw_parts(ptr, len);
+                        text = String::from_utf16_lossy(slice);
+                        GlobalUnlock(h);
+                    }
+                }
+                CloseClipboard();
+            }
+        }
+        json!({ "ok": true, "text": text })
+    }
+
+    pub fn clipboard_set(text: &str) -> Value {
+        let truncated: String = text.chars().take(65536).collect();
+        let wide: Vec<u16> = OsStr::new(&truncated).encode_wide().chain(Some(0)).collect();
+        let bytes = wide.len() * 2;
+        let mut ok = false;
+        unsafe {
+            if OpenClipboard(0) != 0 {
+                EmptyClipboard();
+                let mem = GlobalAlloc(GMEM_MOVEABLE, bytes);
+                if !mem.is_null() {
+                    let dst = GlobalLock(mem) as *mut u16;
+                    if !dst.is_null() {
+                        std::ptr::copy_nonoverlapping(wide.as_ptr(), dst, wide.len());
+                        GlobalUnlock(mem);
+                        SetClipboardData(CF_UNICODETEXT, mem);
+                        ok = true;
+                    }
+                }
+                CloseClipboard();
+            }
+        }
+        json!({ "ok": ok, "length": truncated.chars().count() })
+    }
+
+    pub fn scroll_window(names: &[String], win_id: &str, win_title: &str, nx: f64, ny: f64, dy: i32, display_index: i32) -> Value {
+        let (x, y, w, h, target) = resolve_target_rect(names, win_id, win_title, false, display_index);
         let px = x + ((w as f64) * nx) as i32;
         let py = y + ((h as f64) * ny) as i32;
         unsafe {
@@ -1080,7 +1275,7 @@ mod win {
         ax: f64,
         ay: f64,
     ) -> Value {
-        let (x, y, w, h, target) = resolve_target_rect(names, win_id, win_title, true);
+        let (x, y, w, h, target) = resolve_target_rect(names, win_id, win_title, true, 0);
         if click_anchor && (0.0..=1.0).contains(&ax) && (0.0..=1.0).contains(&ay) {
             let px = x + ((w as f64) * ax) as i32;
             let py = y + ((h as f64) * ay) as i32;
@@ -1291,6 +1486,23 @@ mod linux {
         json!({ "ok": true, "matchedApp": target["appName"], "windowId": target["id"], "windowTitle": target["title"] })
     }
 
+    pub fn list_displays() -> Vec<Value> {
+        let Ok((conn, screen_num)) = x11rb::connect(None) else {
+            return Vec::new();
+        };
+        let screen = &conn.setup().roots[screen_num];
+        vec![json!({
+            "index": 0,
+            "id": 0,
+            "name": "主显示器",
+            "x": 0,
+            "y": 0,
+            "width": screen.width_in_pixels,
+            "height": screen.height_in_pixels,
+            "primary": true
+        })]
+    }
+
     pub fn click_window(names: &[String], win_id: &str, win_title: &str, nx: f64, ny: f64, button: &str) -> Value {
         let Ok((conn, screen_num)) = x11rb::connect(None) else {
             return json!({ "ok": false, "code": "UNSUPPORTED_PLATFORM", "detail": "未连接到 X11 显示服务" });
@@ -1314,7 +1526,7 @@ mod linux {
         }
         let px = (x + ((w as f64) * nx) as i32).clamp(0, i16::MAX as i32) as i16;
         let py = (y + ((h as f64) * ny) as i32).clamp(0, i16::MAX as i32) as i16;
-        let detail = if button.eq_ignore_ascii_case("right") { 3u8 } else { 1u8 };
+        let detail = if button.eq_ignore_ascii_case("right") { 3u8 } else if button.eq_ignore_ascii_case("middle") { 2u8 } else { 1u8 };
         let clicks = if button.eq_ignore_ascii_case("double") { 2 } else { 1 };
         let _ = conn.xtest_fake_input(x11rb::protocol::xproto::MOTION_NOTIFY_EVENT, 0, 0, screen.root, px, py, 0);
         for _ in 0..clicks {
@@ -1323,6 +1535,58 @@ mod linux {
         }
         let _ = conn.flush();
         json!({ "ok": true, "matchedApp": target["appName"], "windowId": target["id"], "windowTitle": target["title"] })
+    }
+
+    pub fn mouse_event(kind: &str, nx: f64, ny: f64, button: &str) -> Value {
+        let Ok((conn, screen_num)) = x11rb::connect(None) else {
+            return json!({ "ok": false, "code": "UNSUPPORTED_PLATFORM", "detail": "未连接到 X11 显示服务" });
+        };
+        let screen = &conn.setup().roots[screen_num];
+        let px = ((screen.width_in_pixels as f64) * nx).clamp(0.0, i16::MAX as f64) as i16;
+        let py = ((screen.height_in_pixels as f64) * ny).clamp(0.0, i16::MAX as f64) as i16;
+        let detail = if button.eq_ignore_ascii_case("right") { 3u8 } else if button.eq_ignore_ascii_case("middle") { 2u8 } else { 1u8 };
+        let _ = conn.xtest_fake_input(x11rb::protocol::xproto::MOTION_NOTIFY_EVENT, 0, 0, screen.root, px, py, 0);
+        if kind.eq_ignore_ascii_case("down") {
+            let _ = conn.xtest_fake_input(x11rb::protocol::xproto::BUTTON_PRESS_EVENT, detail, 0, screen.root, px, py, 0);
+        } else if kind.eq_ignore_ascii_case("up") {
+            let _ = conn.xtest_fake_input(x11rb::protocol::xproto::BUTTON_RELEASE_EVENT, detail, 0, screen.root, px, py, 0);
+        }
+        let _ = conn.flush();
+        json!({ "ok": true, "matchedApp": "Desktop", "windowId": "desktop", "windowTitle": "Desktop" })
+    }
+
+    pub fn clipboard_get() -> Value {
+        for (bin, args) in [("wl-paste", ["-n"].as_slice()), ("xclip", ["-o", "-selection", "clipboard"].as_slice()), ("xsel", ["-ob"].as_slice())] {
+            if let Ok(out) = std::process::Command::new(bin).args(args).output()
+                && out.status.success()
+            {
+                let text: String = String::from_utf8_lossy(&out.stdout).chars().take(65536).collect();
+                return json!({ "ok": true, "text": text });
+            }
+        }
+        json!({ "ok": true, "text": "" })
+    }
+
+    pub fn clipboard_set(text: &str) -> Value {
+        use std::io::Write;
+        let truncated: String = text.chars().take(65536).collect();
+        for (bin, args) in [("wl-copy", [].as_slice()), ("xclip", ["-i", "-selection", "clipboard"].as_slice()), ("xsel", ["-ib"].as_slice())] {
+            if let Ok(mut child) = std::process::Command::new(bin)
+                .args(args)
+                .stdin(std::process::Stdio::piped())
+                .spawn()
+            {
+                if let Some(mut stdin) = child.stdin.take() {
+                    let _ = stdin.write_all(truncated.as_bytes());
+                }
+                if let Ok(st) = child.wait()
+                    && st.success()
+                {
+                    return json!({ "ok": true, "length": truncated.chars().count() });
+                }
+            }
+        }
+        json!({ "ok": false, "code": "CLIPBOARD_UNAVAILABLE", "detail": "Linux 剪贴板工具不可用（需安装 wl-copy/xclip/xsel）" })
     }
 
     pub fn scroll_window(names: &[String], win_id: &str, win_title: &str, nx: f64, ny: f64, dy: i32) -> Value {
@@ -1374,6 +1638,21 @@ pub fn open_privacy_settings(pane: &str, prompt: bool) -> bool {
     }
 }
 
+pub fn list_displays() -> Vec<Value> {
+    #[cfg(target_os = "macos")]
+    {
+        mac::list_displays()
+    }
+    #[cfg(windows)]
+    {
+        win::list_displays()
+    }
+    #[cfg(target_os = "linux")]
+    {
+        linux::list_displays()
+    }
+}
+
 pub fn list_windows(names: &[String], bundles: &[String]) -> Vec<Value> {
     #[cfg(target_os = "macos")]
     {
@@ -1408,6 +1687,7 @@ pub fn focus_window(names: &[String], bundles: &[String], win_id: &str, win_titl
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn capture_window(
     names: &[String],
     bundles: &[String],
@@ -1416,19 +1696,20 @@ pub fn capture_window(
     max_width: i32,
     quality: i32,
     desktop_only: bool,
+    display_index: i32,
 ) -> Value {
     #[cfg(target_os = "macos")]
     {
-        mac::capture_window(names, bundles, win_id, win_title, max_width, quality, desktop_only)
+        mac::capture_window(names, bundles, win_id, win_title, max_width, quality, desktop_only, display_index)
     }
     #[cfg(windows)]
     {
         let _ = bundles;
-        win::capture_window(names, win_id, win_title, max_width, quality, desktop_only)
+        win::capture_window(names, win_id, win_title, max_width, quality, desktop_only, display_index)
     }
     #[cfg(target_os = "linux")]
     {
-        let _ = bundles;
+        let _ = (bundles, display_index);
         linux::capture_window(names, win_id, win_title, max_width, quality, desktop_only)
     }
 }
@@ -1443,20 +1724,67 @@ pub fn click_window(
     ny: f64,
     button: &str,
     focus_first: bool,
+    display_index: i32,
 ) -> Value {
     #[cfg(target_os = "macos")]
     {
-        mac::click_window(names, bundles, win_id, win_title, nx, ny, button, focus_first)
+        mac::click_window(names, bundles, win_id, win_title, nx, ny, button, focus_first, display_index)
     }
     #[cfg(windows)]
     {
         let _ = bundles;
-        win::click_window(names, win_id, win_title, nx, ny, button, focus_first)
+        win::click_window(names, win_id, win_title, nx, ny, button, focus_first, display_index)
     }
     #[cfg(target_os = "linux")]
     {
-        let _ = (bundles, focus_first);
+        let _ = (bundles, focus_first, display_index);
         linux::click_window(names, win_id, win_title, nx, ny, button)
+    }
+}
+
+pub fn mouse_event(display_index: i32, kind: &str, nx: f64, ny: f64, button: &str) -> Value {
+    #[cfg(target_os = "macos")]
+    {
+        mac::mouse_event(display_index, kind, nx, ny, button)
+    }
+    #[cfg(windows)]
+    {
+        win::mouse_event(display_index, kind, nx, ny, button)
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let _ = display_index;
+        linux::mouse_event(kind, nx, ny, button)
+    }
+}
+
+pub fn clipboard_get() -> Value {
+    #[cfg(target_os = "macos")]
+    {
+        mac::clipboard_get()
+    }
+    #[cfg(windows)]
+    {
+        win::clipboard_get()
+    }
+    #[cfg(target_os = "linux")]
+    {
+        linux::clipboard_get()
+    }
+}
+
+pub fn clipboard_set(text: &str) -> Value {
+    #[cfg(target_os = "macos")]
+    {
+        mac::clipboard_set(text)
+    }
+    #[cfg(windows)]
+    {
+        win::clipboard_set(text)
+    }
+    #[cfg(target_os = "linux")]
+    {
+        linux::clipboard_set(text)
     }
 }
 
@@ -1470,19 +1798,20 @@ pub fn scroll_window(
     ny: f64,
     dx: i32,
     dy: i32,
+    display_index: i32,
 ) -> Value {
     #[cfg(target_os = "macos")]
     {
-        mac::scroll_window(names, bundles, win_id, win_title, nx, ny, dx, dy)
+        mac::scroll_window(names, bundles, win_id, win_title, nx, ny, dx, dy, display_index)
     }
     #[cfg(windows)]
     {
         let _ = (bundles, dx);
-        win::scroll_window(names, win_id, win_title, nx, ny, dy)
+        win::scroll_window(names, win_id, win_title, nx, ny, dy, display_index)
     }
     #[cfg(target_os = "linux")]
     {
-        let _ = (bundles, dx);
+        let _ = (bundles, dx, display_index);
         linux::scroll_window(names, win_id, win_title, nx, ny, dy)
     }
 }

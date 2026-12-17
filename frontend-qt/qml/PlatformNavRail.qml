@@ -123,27 +123,41 @@ Item {
         function onRunningAppsChanged() { rail.refreshSubApps(); }
     }
 
+    readonly property var st: themeManager.styleTokens || ({})
+    readonly property bool floatingSidebar: st.floatingSidebar !== undefined ? Boolean(st.floatingSidebar) : true
+    readonly property int railItemRadius: st.buttonStyle === "pill" ? 18 : (st.buttonStyle === "brutalist" ? 3 : themeManager.buttonRadius)
+
     Rectangle {
         anchors.fill: parent
         color: themeManager.colors.canvas
     }
 
-    // Floating Rounded Liquid Glass Rail Container
+    // Floating Rounded Glass Rail OR Flush Docked Rail (switches dynamically by styleTokens.floatingSidebar)
     Rectangle {
         id: floatingGlassPanel
         anchors.fill: parent
-        anchors.leftMargin: 10
-        anchors.topMargin: 10
-        anchors.bottomMargin: 10
-        anchors.rightMargin: 4
-        radius: themeManager.cardRadius
+        anchors.leftMargin: rail.floatingSidebar ? 10 : 0
+        anchors.topMargin: rail.floatingSidebar ? 10 : 0
+        anchors.bottomMargin: rail.floatingSidebar ? 10 : 0
+        anchors.rightMargin: rail.floatingSidebar ? 4 : 0
+        radius: rail.floatingSidebar ? themeManager.cardRadius : 0
         color: themeManager.colors.sidebar
-        border.width: themeManager.cardBorderWidth
+        border.width: rail.floatingSidebar ? themeManager.cardBorderWidth : 0
         border.color: themeManager.colors.border
 
-        // Top Specular Highlight Hairline
+        // Right structural divider when docked flush
         Rectangle {
-            visible: themeManager.dark
+            visible: !rail.floatingSidebar
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            width: themeManager.stylePreset === "swiss" ? 2 : 1
+            color: themeManager.colors.border
+        }
+
+        // Top Specular / Jade Gold Highlight Hairline
+        Rectangle {
+            visible: rail.floatingSidebar && (themeManager.dark || st.cardTopRimMode === "gold")
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
@@ -151,7 +165,7 @@ Item {
             anchors.rightMargin: floatingGlassPanel.radius
             anchors.topMargin: 1
             height: 1
-            color: Qt.rgba(1, 1, 1, 0.10)
+            color: st.cardTopRimMode === "gold" ? Qt.rgba(0.886, 0.722, 0.420, 0.45) : Qt.rgba(1, 1, 1, 0.10)
         }
 
         ColumnLayout {
@@ -183,21 +197,21 @@ Item {
 
                         Layout.fillWidth: true
                         implicitHeight: 36
-                        radius: themeManager.buttonRadius
+                        radius: rail.railItemRadius
                         color: selected
                             ? themeManager.colors.accentSurface
                             : (wsMouse.containsMouse ? themeManager.colors.hover : "transparent")
-                        border.width: selected ? 1 : 0
-                        border.color: Qt.alpha(themeManager.colors.accent, 0.45)
+                        border.width: selected ? (themeManager.stylePreset === "swiss" ? 1.5 : 1) : 0
+                        border.color: themeManager.stylePreset === "swiss" ? themeManager.colors.border : Qt.alpha(themeManager.colors.accent, 0.45)
 
                         Rectangle {
                             visible: wsItem.selected && !rail.collapsed
                             anchors.left: parent.left
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.leftMargin: 2
-                            width: 3
+                            width: themeManager.stylePreset === "swiss" ? 4 : 3
                             height: 18
-                            radius: 1.5
+                            radius: themeManager.stylePreset === "swiss" ? 0 : 1.5
                             color: themeManager.colors.accent
                         }
 
@@ -316,21 +330,21 @@ Item {
 
                         Layout.fillWidth: true
                         implicitHeight: 38
-                        radius: themeManager.buttonRadius
+                        radius: rail.railItemRadius
                         color: selected
                             ? themeManager.colors.accentSurface
                             : (memRowMouse.containsMouse ? themeManager.colors.hover : "transparent")
-                        border.width: selected ? 1 : 0
-                        border.color: Qt.alpha(themeManager.colors.accent, 0.45)
+                        border.width: selected ? (themeManager.stylePreset === "swiss" ? 1.5 : 1) : 0
+                        border.color: themeManager.stylePreset === "swiss" ? themeManager.colors.border : Qt.alpha(themeManager.colors.accent, 0.45)
 
                         Rectangle {
                             visible: memRow.selected && !rail.collapsed
                             anchors.left: parent.left
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.leftMargin: 2
-                            width: 3
+                            width: themeManager.stylePreset === "swiss" ? 4 : 3
                             height: 18
-                            radius: 1.5
+                            radius: themeManager.stylePreset === "swiss" ? 0 : 1.5
                             color: themeManager.colors.accent
                         }
 
@@ -508,7 +522,7 @@ Item {
                     readonly property bool selected: rail.activePage === "settings"
                     Layout.fillWidth: true
                     implicitHeight: 34
-                    radius: themeManager.buttonRadius
+                    radius: rail.railItemRadius
                     color: selected
                         ? themeManager.colors.accentSurfaceStrong
                         : (settingsBtnMouse.containsMouse ? themeManager.colors.hover : "transparent")
@@ -561,7 +575,7 @@ Item {
                     visible: !rail.minimalMode
                     Layout.fillWidth: true
                     implicitHeight: 30
-                    radius: themeManager.buttonRadius
+                    radius: rail.railItemRadius
                     color: collapseMouse.containsMouse ? themeManager.colors.hover : "transparent"
 
                     RowLayout {

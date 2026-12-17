@@ -60,10 +60,16 @@ use agent_protocol::AgentSessionManager;
 use pty_session::{EventSink, PtyManager};
 use serde_json::{Value, json};
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+fn monotonic_ms() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as u64)
+}
 
 type StreamEmitter = Arc<dyn Fn(u64, Value) + Send + Sync>;
 
@@ -88,6 +94,7 @@ pub struct RemoteEngine {
     agents: AgentSessionManager,
     ui_states: Mutex<HashMap<String, AgentUiState>>,
     streams: Arc<Mutex<HashMap<u64, ActiveStream>>>,
+    last_input_ms: Arc<AtomicU64>,
 }
 
 static GLOBAL_ENGINE: OnceLock<Arc<RemoteEngine>> = OnceLock::new();
@@ -111,20 +118,39 @@ fn wrap_screen_result(res: Value, fallback_err: &str) -> Value {
             .as_str()
             .filter(|s| !s.is_empty())
             .unwrap_or("WINDOW_ACTION_FAILED");
-        let detail = res["detail"]
+        let pane = res["permissionPane"]
             .as_str()
             .filter(|s| !s.is_empty())
-            .unwrap_or(fallback_err);
+            .map(str::to_owned)
+            .or_else(|| {
+                if code == "ACCESSIBILITY_REQUIRED" {
+                    Some("accessibility".to_owned())
+                } else {
+                    None
+                }
+            });
+        let adhoc = res["adhocSigned"].as_bool().unwrap_or(false);
+        let raw_detail = res["detail"].as_str().map(str::trim).unwrap_or("");
+        let detail = if !raw_detail.is_empty() {
+            raw_detail.to_owned()
+        } else if code == "ACCESSIBILITY_REQUIRED" || pane.as_deref() == Some("accessibility") {
+            if adhoc {
+                "目标 Mac 未授予 MIPO AI「辅助功能」权限（更新临时签名版本后需在系统设置 → 隐私与安全性 → 辅助功能中选中 MIPO AI 点「-」移除再重新「+」添加，或关闭再重新开启）。请点击「打开授权设置」。".to_owned()
+            } else {
+                "目标 Mac 未授予 MIPO AI「辅助功能」权限，无法模拟鼠标或键盘操作。请点击右侧「打开授权设置」勾选 MIPO AI 后重试。".to_owned()
+            }
+        } else {
+            fallback_err.to_owned()
+        };
         let mut out = failure(code, detail);
         if let Some(obj) = out.as_object_mut() {
-            if let Some(pane) = res["permissionPane"].as_str() {
-                obj.insert("permissionPane".to_owned(), json!(pane));
-                obj.insert(
-                    "needsAccessibility".to_owned(),
-                    json!(pane == "accessibility"),
-                );
+            if let Some(p) = pane {
+                let needs_ax = p == "accessibility";
+                obj.insert("permissionNeeded".to_owned(), json!(true));
+                obj.insert("permissionPane".to_owned(), json!(p));
+                obj.insert("needsAccessibility".to_owned(), json!(needs_ax));
             }
-            if res["adhocSigned"].as_bool().unwrap_or(false) {
+            if adhoc {
                 obj.insert("adhocSigned".to_owned(), json!(true));
             }
         }
@@ -157,7 +183,12 @@ impl RemoteEngine {
             agents: AgentSessionManager::new(sink),
             ui_states: Mutex::new(HashMap::new()),
             streams,
+            last_input_ms: Arc::new(AtomicU64::new(0)),
         }
+    }
+
+    fn touch_input(&self) {
+        self.last_input_ms.store(monotonic_ms(), Ordering::Relaxed);
     }
 
     pub fn register_stream(&self, stream_id: u64, emitter: StreamEmitter) {
@@ -210,7 +241,11 @@ impl RemoteEngine {
 
     /// Handle a full-duplex streaming command arriving over `/mcp/device` or local loopback.
     pub fn handle_stream_cmd(&self, stream_id: u64, cmd: &Value) {
-        let req_id = cmd.get("reqId").cloned().unwrap_or(Value::Null);
+        let req_id = cmd
+            .get("reqId")
+            .or_else(|| cmd.get("id"))
+            .cloned()
+            .unwrap_or(Value::Null);
         let action = cmd["action"]
             .as_str()
             .or_else(|| cmd["op"].as_str())
@@ -281,12 +316,13 @@ impl RemoteEngine {
         let win_title = payload["windowTitle"].as_str().unwrap_or("").trim().to_owned();
         let scope = payload["scope"].as_str().unwrap_or("").trim().to_ascii_lowercase();
         let desktop_only = scope == "desktop" || win_id == "desktop" || agent_id == "desktop";
-        let max_w = payload["maxWidth"].as_i64().unwrap_or(1024).clamp(480, 1600) as i32;
-        let quality = payload["quality"].as_i64().unwrap_or(55).clamp(25, 85) as i32;
-        let fps = payload["fps"].as_u64().unwrap_or(4).clamp(1, 10);
-        let active_interval = Duration::from_millis(1000 / fps);
-        let idle_interval = Duration::from_millis(900);
+        let display_index = payload["displayIndex"].as_i64().unwrap_or(0) as i32;
+        let max_w = payload["maxWidth"].as_i64().unwrap_or(1280).clamp(480, 1920) as i32;
+        let quality = payload["quality"].as_i64().unwrap_or(60).clamp(25, 90) as i32;
+        let fps = payload["fps"].as_u64().unwrap_or(12).clamp(1, 20);
+        let active_interval = Duration::from_millis((1000 / fps).max(45));
         let (names, bundles) = probe::resolve_agent_candidates(&agent_id, &custom_app, false);
+        let last_input_ref = Arc::clone(&self.last_input_ms);
 
         let _ = thread::Builder::new()
             .name(format!("mipo-scr-{stream_id}"))
@@ -294,6 +330,7 @@ impl RemoteEngine {
                 let mut last_hash = String::new();
                 let mut static_streak = 0u32;
                 let mut err_streak = 0u32;
+                let mut last_seen_input = last_input_ref.load(Ordering::Relaxed);
                 while !stop_flag.load(Ordering::Relaxed) {
                     let cap = screen_engine::capture_window(
                         &names,
@@ -303,6 +340,7 @@ impl RemoteEngine {
                         max_w,
                         quality,
                         desktop_only,
+                        display_index,
                     );
                     if !cap["ok"].as_bool().unwrap_or(false) {
                         err_streak += 1;
@@ -311,6 +349,12 @@ impl RemoteEngine {
                             stream_id,
                             json!({
                                 "kind": "screen_error",
+                                "code": wrapped["code"],
+                                "message": wrapped["message"],
+                                "permissionPane": wrapped["permissionPane"],
+                                "permissionNeeded": wrapped["permissionNeeded"],
+                                "needsAccessibility": wrapped["needsAccessibility"],
+                                "adhocSigned": wrapped["adhocSigned"],
                                 "error": wrapped,
                             }),
                         );
@@ -342,6 +386,8 @@ impl RemoteEngine {
                                 "width": cap["width"],
                                 "height": cap["height"],
                                 "bytes": bytes,
+                                "fps": fps,
+                                "displayIndex": display_index,
                                 "dataUrl": format!("data:image/jpeg;base64,{jpg_b64}"),
                                 "capturedAt": crate::api::now_ms(),
                             }),
@@ -349,21 +395,31 @@ impl RemoteEngine {
                     } else {
                         static_streak = static_streak.saturating_add(1);
                     }
-                    let sleep_for = if static_streak >= 6 {
-                        idle_interval
-                    } else {
+                    let recent_input = monotonic_ms().saturating_sub(last_input_ref.load(Ordering::Relaxed)) < 2500;
+                    let sleep_for = if recent_input || static_streak < 4 {
                         active_interval
+                    } else if static_streak < 12 {
+                        Duration::from_millis(250)
+                    } else if static_streak < 24 {
+                        Duration::from_millis(550)
+                    } else {
+                        Duration::from_millis(850)
                     };
                     let mut slept = Duration::ZERO;
                     while slept < sleep_for && !stop_flag.load(Ordering::Relaxed) {
-                        let step = Duration::from_millis(50).min(sleep_for - slept);
+                        let cur_in = last_input_ref.load(Ordering::Relaxed);
+                        if cur_in != last_seen_input {
+                            last_seen_input = cur_in;
+                            break;
+                        }
+                        let step = Duration::from_millis(35).min(sleep_for - slept);
                         thread::sleep(step);
                         slept += step;
                     }
                 }
             });
 
-        json!({ "ok": true, "streaming": true, "fps": fps })
+        json!({ "ok": true, "streaming": true, "fps": fps, "displayIndex": display_index })
     }
 
     fn append_event(&self, agent_id: &str, line: &str) {
@@ -520,6 +576,7 @@ impl RemoteEngine {
                 let use_anchor = payload["useAnchor"].as_bool().unwrap_or(false);
                 let ax = payload["anchorX"].as_f64().unwrap_or(-1.0);
                 let ay = payload["anchorY"].as_f64().unwrap_or(-1.0);
+                self.touch_input();
                 self.append_event(agent_id, &format!("-> GUI 输入 ({}B)", text.len()));
                 let (full_names, full_bundles) = probe::resolve_agent_candidates(agent_id, custom_app, true);
                 let res = if is_desktop || !win_id.is_empty() || use_anchor {
@@ -547,6 +604,20 @@ impl RemoteEngine {
                     obj.insert("echoedText".to_owned(), json!(text));
                 }
                 wrapped
+            }
+            "list_displays" => {
+                json!({
+                    "ok": true,
+                    "displays": screen_engine::list_displays(),
+                })
+            }
+            "clipboard_get" => screen_engine::clipboard_get(),
+            "clipboard_set" => {
+                let text = payload["text"].as_str().unwrap_or("");
+                if text.is_empty() {
+                    return failure("EMPTY_CLIPBOARD", "剪贴板文本不能为空");
+                }
+                screen_engine::clipboard_set(text)
             }
             "list_windows" => {
                 let st = self.ui_states.lock().unwrap().get(agent_id).cloned().unwrap_or_default();
@@ -580,8 +651,10 @@ impl RemoteEngine {
                     return failure("INVALID_COORDS", "坐标必须在 [0, 1] 范围内");
                 };
                 let btn = payload["button"].as_str().unwrap_or("left").trim();
+                let display_index = payload["displayIndex"].as_i64().unwrap_or(0) as i32;
                 let req_win_id = payload["windowId"].as_str().unwrap_or("").trim();
                 let eff_win_id = if req_win_id.is_empty() && agent_id == "desktop" { "desktop" } else { req_win_id };
+                self.touch_input();
                 let r = screen_engine::click_window(
                     &names,
                     &bundles,
@@ -591,12 +664,40 @@ impl RemoteEngine {
                     y.clamp(0.0, 1.0),
                     btn,
                     true,
+                    display_index,
                 );
                 wrap_screen_result(r, "远程窗口点击失败")
+            }
+            "mouse_move" | "mouse_down" | "mouse_up" => {
+                let Some(x) = payload["x"].as_f64() else {
+                    return failure("INVALID_COORDS", "坐标必须在 [0, 1] 范围内");
+                };
+                let Some(y) = payload["y"].as_f64() else {
+                    return failure("INVALID_COORDS", "坐标必须在 [0, 1] 范围内");
+                };
+                let btn = payload["button"].as_str().unwrap_or("left").trim();
+                let display_index = payload["displayIndex"].as_i64().unwrap_or(0) as i32;
+                let kind = match effective_op {
+                    "mouse_down" => "down",
+                    "mouse_up" => "up",
+                    _ if payload["dragging"].as_bool().unwrap_or(false) => "drag",
+                    _ => "move",
+                };
+                self.touch_input();
+                let r = screen_engine::mouse_event(
+                    display_index,
+                    kind,
+                    x.clamp(0.0, 1.0),
+                    y.clamp(0.0, 1.0),
+                    btn,
+                );
+                wrap_screen_result(r, "远程鼠标操作失败")
             }
             "window_scroll" => {
                 let req_win_id = payload["windowId"].as_str().unwrap_or("").trim();
                 let eff_win_id = if req_win_id.is_empty() && agent_id == "desktop" { "desktop" } else { req_win_id };
+                let display_index = payload["displayIndex"].as_i64().unwrap_or(0) as i32;
+                self.touch_input();
                 let r = screen_engine::scroll_window(
                     &names,
                     &bundles,
@@ -606,6 +707,7 @@ impl RemoteEngine {
                     payload["y"].as_f64().unwrap_or(0.5).clamp(0.0, 1.0),
                     payload["deltaX"].as_i64().unwrap_or(0) as i32,
                     payload["deltaY"].as_i64().unwrap_or(-120) as i32,
+                    display_index,
                 );
                 wrap_screen_result(r, "远程窗口滚动失败")
             }
@@ -613,6 +715,7 @@ impl RemoteEngine {
                 let key = payload["key"].as_str().unwrap_or("").trim();
                 let req_win_id = payload["windowId"].as_str().unwrap_or("").trim();
                 let eff_win_id = if req_win_id.is_empty() && agent_id == "desktop" { "desktop" } else { req_win_id };
+                self.touch_input();
                 let r = screen_engine::send_window(
                     &names,
                     &bundles,
@@ -628,8 +731,9 @@ impl RemoteEngine {
                 wrap_screen_result(r, "发送远程快捷键失败")
             }
             "capture_view" => {
-                let max_w = payload["maxWidth"].as_i64().unwrap_or(960).clamp(320, 1920) as i32;
-                let quality = payload["quality"].as_i64().unwrap_or(55).clamp(20, 85) as i32;
+                let max_w = payload["maxWidth"].as_i64().unwrap_or(1280).clamp(320, 1920) as i32;
+                let quality = payload["quality"].as_i64().unwrap_or(60).clamp(20, 90) as i32;
+                let display_index = payload["displayIndex"].as_i64().unwrap_or(0) as i32;
                 let win_id = payload["windowId"].as_str().unwrap_or("").trim();
                 let win_title = payload["windowTitle"].as_str().unwrap_or("").trim();
                 let scope = payload["scope"].as_str().unwrap_or("").trim().to_ascii_lowercase();
@@ -645,6 +749,7 @@ impl RemoteEngine {
                     max_w,
                     quality,
                     desktop_only,
+                    display_index,
                 );
                 if !cap["ok"].as_bool().unwrap_or(false) {
                     return wrap_screen_result(cap, "当前环境无法抓取目标画面");
@@ -764,5 +869,49 @@ impl RemoteEngine {
             }
             _ => failure("UNKNOWN_ACTION", format!("不支持的远程操作: {act}")),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wrap_screen_result_surfaces_accessibility_guidance_instead_of_generic_failure() {
+        let wrapped = wrap_screen_result(
+            json!({
+                "ok": false,
+                "code": "ACCESSIBILITY_REQUIRED",
+                "adhocSigned": true,
+            }),
+            "远程窗口点击失败",
+        );
+        assert_eq!(wrapped["ok"], false);
+        assert_eq!(wrapped["code"], "ACCESSIBILITY_REQUIRED");
+        assert_eq!(wrapped["permissionPane"], "accessibility");
+        assert_eq!(wrapped["needsAccessibility"], true);
+        let msg = wrapped["message"].as_str().unwrap_or("");
+        assert!(msg.contains("辅助功能"), "unexpected msg: {msg}");
+        assert!(!msg.contains("远程窗口点击失败"), "should not fall back to generic message");
+    }
+
+    #[test]
+    fn dispatch_action_validates_mouse_coords_and_clipboard_and_lists_displays() {
+        let engine = RemoteEngine::new();
+        let bad_click = engine.dispatch_action("window_click", &json!({ "y": 0.5 }));
+        assert_eq!(bad_click["ok"], false);
+        assert_eq!(bad_click["code"], "INVALID_COORDS");
+
+        let bad_move = engine.dispatch_action("mouse_move", &json!({ "x": 0.5 }));
+        assert_eq!(bad_move["ok"], false);
+        assert_eq!(bad_move["code"], "INVALID_COORDS");
+
+        let empty_clip = engine.dispatch_action("clipboard_set", &json!({ "text": "" }));
+        assert_eq!(empty_clip["ok"], false);
+        assert_eq!(empty_clip["code"], "EMPTY_CLIPBOARD");
+
+        let displays = engine.dispatch_action("list_displays", &json!({}));
+        assert_eq!(displays["ok"], true);
+        assert!(displays["displays"].is_array());
     }
 }

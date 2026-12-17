@@ -1,6 +1,7 @@
 #include "appregistry.h"
 #include "autostart.h"
 #include "browserhelper.h"
+#include "iconprovider.h"
 #include "cadviewport.h"
 #include "capabilityregistry.h"
 #include "memorybridge.h"
@@ -579,6 +580,8 @@ int main(int argc, char **argv) {
     ThemeManager theme;
     WindowController windowController;
     QQmlApplicationEngine engine;
+    engine.addImageProvider(QStringLiteral("mipoicon"), new MipoIconProvider());
+    engine.rootContext()->setContextProperty(QStringLiteral("mipoIconProviderReady"), true);
 
     locale.syncAppTranslations(appRegistry.listInstalledApps());
     QObject::connect(&appRegistry, &AppRegistry::appsChanged, &locale, [&locale, &appRegistry, &engine] {

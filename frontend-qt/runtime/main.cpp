@@ -2,6 +2,7 @@
 #include "appregistry.h"
 #include "appregistry_internal.h"
 #include "browserhelper.h"
+#include "iconprovider.h"
 #include "cadviewport.h"
 #include "localemanager.h"
 #include "mipo_i18n.h"
@@ -498,6 +499,8 @@ int main(int argc, char **argv)
     qmlRegisterType<TerminalCanvas>("Mipo.Terminal", 1, 0, "TerminalCanvas");
 
     QQmlApplicationEngine engine;
+    engine.addImageProvider(QStringLiteral("mipoicon"), new MipoIconProvider());
+    engine.rootContext()->setContextProperty(QStringLiteral("mipoIconProviderReady"), true);
     QObject::connect(&appRegistry, &AppRegistry::appsChanged, &locale, [&locale, &appRegistry, &engine] {
         locale.syncAppTranslations(appRegistry.listInstalledApps());
         engine.retranslate();

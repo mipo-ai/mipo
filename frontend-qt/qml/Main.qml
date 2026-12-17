@@ -18,10 +18,10 @@ import "PageLoadState.js" as PageLoadState
 
 ApplicationWindow {
     id: window
-    width: 1440
-    height: 900
-    minimumWidth: 980
-    minimumHeight: 640
+    width: 1280
+    height: 820
+    minimumWidth: 960
+    minimumHeight: 620
     visible: !startInTray && !startMinimized
     title: {
         var embeddedName = (window.activeEmbeddedApp && window.activeEmbeddedApp.name) ? String(window.activeEmbeddedApp.name) : "";
@@ -638,7 +638,16 @@ ApplicationWindow {
             }
         }
     }
+    Timer {
+        id: trayMenuSyncTimer
+        interval: 150
+        repeat: false
+        onTriggered: window.syncTrayMenuNow()
+    }
     function syncTrayMenu() {
+        trayMenuSyncTimer.restart();
+    }
+    function syncTrayMenuNow() {
         if (window.standaloneMode) {
             var appTitle = window.standaloneDisplayName;
             var openLbl = qsTr("打开 ") + appTitle;
@@ -2266,6 +2275,7 @@ ApplicationWindow {
             anchors.top: windowChrome.bottom
             anchors.bottom: parent.bottom
             z: 60
+            showDelayMs: window.initialRestorePending ? 0 : 220
             active: (window.initialRestorePending
                 || ((window.currentPageLoading || headerRefreshFeedback.active) && window.platformEntered))
                 && !window.standaloneMode
@@ -2433,8 +2443,8 @@ ApplicationWindow {
         menu: Platform.Menu {
             id: trayMenu
             onAboutToShow: window.refreshTodayTraySummary(false)
-            Platform.MenuItem { text: window.standaloneMode ? (qsTr("打开 ") + window.standaloneDisplayName) : (localeManager.catalog["tray.open"] || qsTr("打开 MIPO")); onTriggered: window.restoreFromTray() }
-            Platform.MenuItem { text: window.standaloneMode ? (qsTr("退出 ") + window.standaloneDisplayName) : (localeManager.catalog["tray.quit"] || qsTr("退出 MIPO")); onTriggered: window.exitApplication() }
+            Platform.MenuItem { text: window.standaloneMode ? (qsTr("打开 ") + window.standaloneDisplayName) : (localeManager.catalog["tray.open"] || qsTr("打开 MIPO AI")); onTriggered: window.restoreFromTray() }
+            Platform.MenuItem { text: window.standaloneMode ? (qsTr("退出 ") + window.standaloneDisplayName) : (localeManager.catalog["tray.quit"] || qsTr("退出 MIPO AI")); onTriggered: window.exitApplication() }
         }
         onActivated: function(reason) { if (reason === Platform.SystemTrayIcon.Trigger || reason === Platform.SystemTrayIcon.DoubleClick) window.restoreFromTray(); }
     }

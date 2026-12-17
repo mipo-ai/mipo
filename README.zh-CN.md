@@ -2,7 +2,7 @@
 
 <img src="docs/assets/mipo-logo.png" width="96" alt="MIPO Logo" />
 
-# MIPO — Open Core 开源核心版
+# MIPO AI — Open Core 开源核心版
 
 **本地优先的跨 AI 工具共享加密记忆、任务防漏编排、本地 MCP 网关与 `.mipoapp` 桌面插件运行时**
 

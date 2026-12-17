@@ -6,11 +6,19 @@ import QtQuick.Effects
 Button {
     id: control
 
+    readonly property var st: themeManager.styleTokens || ({})
+    readonly property string btnStyle: String(st.buttonStyle || "default")
+    readonly property int resolvedRadius: {
+        if (btnStyle === "brutalist") return Math.min(cornerRadius, 3);
+        if (btnStyle === "pill") return Math.max(cornerRadius, Math.round(height / 2));
+        return cornerRadius;
+    }
+
     property bool loading: false
     property string variant: "" // "" (auto) | "primary" | "secondary" | "ghost" | "danger"
     property string iconName: ""
     property int iconSize: 15
-    property int cornerRadius: themeManager.buttonRadius
+    property int cornerRadius: themeManager.buttonRadius || 9
     property color accentColor: themeManager.colors.accent
     property color accentSurfaceColor: themeManager.colors.accentSurface
     property int contentSpacing: 7
@@ -27,6 +35,7 @@ Button {
     bottomPadding: 7
     font.pixelSize: 13
     font.weight: (isPrimary || isSelected) ? Font.DemiBold : Font.Medium
+    font.family: (st.cardMonoMeta && isPrimary) ? "Menlo" : Qt.application.font.family
 
     HoverHandler {
         cursorShape: control.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
@@ -74,7 +83,7 @@ Button {
                 fillMode: Image.PreserveAspectFit
                 smooth: true
                 opacity: control.enabled ? 1 : 0.5
-                layer.enabled: true
+                layer.enabled: parent.visible && String(control.icon.source).length > 0
                 layer.effect: MultiEffect {
                     colorization: 1.0
                     colorizationColor: control.resolvedTextColor
@@ -95,7 +104,15 @@ Button {
     }
 
     background: Rectangle {
-        radius: control.cornerRadius
+        radius: control.resolvedRadius
+        Rectangle {
+            visible: control.btnStyle === "brutalist" && !control.flat && control.enabled
+            z: -1
+            x: 2; y: 2
+            width: parent.width; height: parent.height
+            radius: parent.radius
+            color: control.isPrimary ? themeManager.colors.accent : (control.st.cardShadowColor || "#18181B")
+        }
         gradient: control.enabled && control.isPrimary ? primaryGradient : null
         Gradient {
             id: primaryGradient
@@ -112,11 +129,11 @@ Button {
             }
         }
         Rectangle {
-            visible: control.enabled && control.isPrimary
+            visible: control.enabled && (control.isPrimary || control.btnStyle === "luxury")
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-            anchors.leftMargin: control.cornerRadius; anchors.rightMargin: control.cornerRadius; anchors.topMargin: 1
+            anchors.leftMargin: control.resolvedRadius; anchors.rightMargin: control.resolvedRadius; anchors.topMargin: 1
             height: 1
-            opacity: control.down ? 0.35 : 0.75
+            opacity: control.down ? 0.35 : (control.isPrimary ? 0.75 : 0.45)
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0.0; color: "#85F5C469" }
@@ -138,6 +155,8 @@ Button {
             return control.flat ? "transparent" : themeManager.colors.surfaceRaised;
         }
         border.width: {
+            if (control.btnStyle === "brutalist" && !control.flat) return 1.5;
+            if (control.btnStyle === "pill" && !control.isSelected && !control.isDanger && !control.hovered) return 0;
             if (control.isPrimary) return 1;
             if (control.flat && !control.hovered && !control.visualFocus && !control.down && !control.isSelected) return 0;
             return 1;

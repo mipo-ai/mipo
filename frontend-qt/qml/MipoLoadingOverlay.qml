@@ -4,13 +4,34 @@ import QtQuick.Layouts 6.8
 
 Item {
     id: overlayRoot
-    visible: active
+    visible: active && delayReady
     property bool active: false
+    property int showDelayMs: 0
+    property bool delayReady: showDelayMs <= 0
     property string title: ""
     property string subtitle: ""
     property int orbSize: 136
     property bool dimBackground: false
     property bool compact: false
+
+    onActiveChanged: {
+        if (!active) {
+            showDelayTimer.stop();
+            delayReady = (showDelayMs <= 0);
+        } else if (showDelayMs <= 0) {
+            delayReady = true;
+        } else {
+            delayReady = false;
+            showDelayTimer.restart();
+        }
+    }
+
+    Timer {
+        id: showDelayTimer
+        interval: Math.max(1, overlayRoot.showDelayMs)
+        repeat: false
+        onTriggered: overlayRoot.delayReady = true
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -23,6 +44,7 @@ Item {
         spacing: overlayRoot.compact ? 8 : 10
         MipoLoadingIndicator {
             Layout.alignment: Qt.AlignHCenter
+            active: overlayRoot.visible
             orbSize: overlayRoot.orbSize
         }
         Label {

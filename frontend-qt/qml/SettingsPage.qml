@@ -612,20 +612,87 @@ Item {
                                             id: styleTile
                                             required property var modelData
                                             readonly property bool selected: themeManager.stylePreset === modelData.id
+                                            readonly property string sid: String(modelData.id || "")
                                             Layout.fillWidth: true
                                             implicitHeight: styleTileCol.implicitHeight + 22
-                                            radius: themeManager.cardRadius
+                                            radius: sid === "swiss" ? 3 : (sid === "pastel" ? 18 : themeManager.cardRadius)
                                             color: selected
                                                 ? themeManager.colors.accentSurface
                                                 : (styleTileMouse.containsMouse ? themeManager.colors.hover : themeManager.colors.surfaceRaised)
-                                            border.width: selected ? Math.max(1.5, themeManager.cardBorderWidth) : 1
-                                            border.color: selected ? themeManager.colors.accent : themeManager.colors.border
+                                            border.width: selected ? Math.max(2, themeManager.cardBorderWidth) : (sid === "swiss" ? 1.5 : 1)
+                                            border.color: selected ? themeManager.colors.accent : (sid === "swiss" ? styleTile.modelData.s4 : themeManager.colors.border)
 
                                             ColumnLayout {
                                                 id: styleTileCol
                                                 anchors.fill: parent
                                                 anchors.margins: 11
-                                                spacing: 6
+                                                spacing: 7
+
+                                                // Live Miniature Visual Style Preview (shows geometry, sidebar float vs dock, shadows, rims & texture)
+                                                Rectangle {
+                                                    Layout.fillWidth: true
+                                                    Layout.preferredHeight: 42
+                                                    radius: styleTile.sid === "swiss" ? 2 : (styleTile.sid === "pastel" ? 12 : 7)
+                                                    color: styleTile.modelData.s1
+                                                    border.width: styleTile.sid === "swiss" ? 1.5 : 1
+                                                    border.color: styleTile.sid === "swiss" ? "#18181b" : Qt.alpha(styleTile.modelData.s3, 0.35)
+                                                    clip: true
+
+                                                    // Mini Sidebar (floating pill vs full-height docked)
+                                                    Rectangle {
+                                                        readonly property bool floatBar: styleTile.sid === "apple" || styleTile.sid === "pastel" || styleTile.sid === "jade" || styleTile.sid === "gallery_dark"
+                                                        x: floatBar ? 4 : 0
+                                                        y: floatBar ? 4 : 0
+                                                        width: 22
+                                                        height: floatBar ? parent.height - 8 : parent.height
+                                                        radius: floatBar ? 5 : 0
+                                                        color: styleTile.modelData.s2
+                                                        border.width: floatBar ? 1 : 0
+                                                        border.color: Qt.alpha(styleTile.modelData.s3, 0.30)
+
+                                                        Rectangle {
+                                                            x: 4; y: 6; width: 14; height: 4
+                                                            radius: styleTile.sid === "pastel" ? 2 : (styleTile.sid === "swiss" ? 0 : 2)
+                                                            color: styleTile.modelData.s3
+                                                        }
+                                                    }
+
+                                                    // Mini Hero Card + Grid Cards
+                                                    Rectangle {
+                                                        x: 32; y: 6
+                                                        width: parent.width - 42; height: 14
+                                                        radius: styleTile.sid === "swiss" ? 1 : (styleTile.sid === "pastel" ? 7 : 4)
+                                                        color: styleTile.modelData.s2
+                                                        border.width: 1
+                                                        border.color: styleTile.sid === "swiss" ? "#18181b" : Qt.alpha(styleTile.modelData.s3, 0.40)
+                                                        Rectangle {
+                                                            visible: styleTile.sid === "swiss"
+                                                            z: -1; x: 2; y: 2; width: parent.width; height: parent.height; color: "#18181b"
+                                                        }
+                                                        Rectangle {
+                                                            visible: styleTile.sid === "gallery_dark" || styleTile.sid === "jade"
+                                                            anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                                                            height: 2; color: styleTile.modelData.s3
+                                                        }
+                                                    }
+                                                    Row {
+                                                        x: 32; y: 24; spacing: 5
+                                                        Repeater {
+                                                            model: 3
+                                                            delegate: Rectangle {
+                                                                width: 28; height: 12
+                                                                radius: styleTile.sid === "swiss" ? 1 : (styleTile.sid === "pastel" ? 6 : 3)
+                                                                color: styleTile.modelData.s2
+                                                                border.width: 1
+                                                                border.color: styleTile.sid === "swiss" ? "#18181b" : Qt.alpha(styleTile.modelData.s4, 0.30)
+                                                                Rectangle {
+                                                                    visible: styleTile.sid === "hardware_dot" && index === 0
+                                                                    x: parent.width - 5; y: 3; width: 3; height: 3; radius: 1.5; color: styleTile.modelData.s3
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
 
                                                 RowLayout {
                                                     Layout.fillWidth: true
@@ -653,14 +720,6 @@ Item {
                                                     font.pixelSize: 12
                                                     elide: Text.ElideRight
                                                 }
-
-                                                RowLayout {
-                                                    spacing: 5
-                                                    Rectangle { width: 16; height: 16; radius: 4; color: styleTile.modelData.s1; border.width: 1; border.color: themeManager.colors.border }
-                                                    Rectangle { width: 16; height: 16; radius: 4; color: styleTile.modelData.s2; border.width: 1; border.color: themeManager.colors.border }
-                                                    Rectangle { width: 16; height: 16; radius: 4; color: styleTile.modelData.s3; border.width: 1; border.color: themeManager.colors.border }
-                                                    Rectangle { width: 16; height: 16; radius: 4; color: styleTile.modelData.s4; border.width: 1; border.color: themeManager.colors.border }
-                                                }
                                             }
 
                                             MouseArea {
@@ -668,7 +727,7 @@ Item {
                                                 anchors.fill: parent
                                                 hoverEnabled: true
                                                 cursorShape: Qt.PointingHandCursor
-                                                onClicked: themeManager.stylePreset = styleTile.modelData.id
+                                                onClicked: themeManager.applyStylePreset(styleTile.modelData.id)
                                             }
                                         }
                                     }

@@ -313,6 +313,31 @@ impl VaultStore {
         Ok(rows.len())
     }
 
+    pub fn memory_records_fingerprint(
+        &self,
+        account_id: &str,
+        include_deleted: bool,
+    ) -> Result<(i64, i64, i64, i64, i64), VaultError> {
+        let sql = if include_deleted {
+            "SELECT COUNT(*), COALESCE(SUM(updated_at), 0), COALESCE(SUM(revision), 0), COALESCE(MAX(updated_at), 0), COALESCE(MAX(rowid), 0)
+             FROM memory_records WHERE account_id=?1"
+        } else {
+            "SELECT COUNT(*), COALESCE(SUM(updated_at), 0), COALESCE(SUM(revision), 0), COALESCE(MAX(updated_at), 0), COALESCE(MAX(rowid), 0)
+             FROM memory_records WHERE account_id=?1 AND deleted=0"
+        };
+        self.conn_ref()
+            .query_row(sql, [account_id], |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                    row.get(3)?,
+                    row.get(4)?,
+                ))
+            })
+            .map_err(|e| VaultError::Sqlite(e.to_string()))
+    }
+
     pub fn list_sealed_memory_records(&self, account_id: &str, include_deleted: bool) -> Result<Vec<SealedMemoryRow>, VaultError> {
         let sql = if include_deleted {
             "SELECT record_id, revision, deleted, source_agent, sealed_content, sealed_meta, content_aad, meta_aad, key_version, updated_at
@@ -1169,6 +1194,32 @@ impl VaultStore {
             )
             .map_err(|e| VaultError::Sqlite(e.to_string()))?;
         Ok(())
+    }
+
+    pub fn entities_fingerprint(
+        &self,
+        account_id: &str,
+        entity_type: &str,
+        include_deleted: bool,
+    ) -> Result<(i64, i64, i64, i64, i64), VaultError> {
+        let sql = if include_deleted {
+            "SELECT COUNT(*), COALESCE(SUM(updated_at), 0), COALESCE(SUM(revision), 0), COALESCE(MAX(updated_at), 0), COALESCE(MAX(rowid), 0)
+             FROM sync_entities WHERE account_id=?1 AND entity_type=?2"
+        } else {
+            "SELECT COUNT(*), COALESCE(SUM(updated_at), 0), COALESCE(SUM(revision), 0), COALESCE(MAX(updated_at), 0), COALESCE(MAX(rowid), 0)
+             FROM sync_entities WHERE account_id=?1 AND entity_type=?2 AND deleted=0"
+        };
+        self.conn_ref()
+            .query_row(sql, rusqlite::params![account_id, entity_type], |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                    row.get(3)?,
+                    row.get(4)?,
+                ))
+            })
+            .map_err(|e| VaultError::Sqlite(e.to_string()))
     }
 
     pub fn list_sealed_entities(

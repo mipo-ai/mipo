@@ -38,6 +38,11 @@ Item {
     readonly property bool isCommandHubLayout: homeLayout === "command_hub"
     readonly property bool isConsoleListLayout: homeLayout === "console_list"
     readonly property bool isStandardBentoLayout: !isDockIslandLayout && !isGalleryTilesLayout && !isCommandHubLayout && !isConsoleListLayout
+    readonly property var styleTok: themeManager.styleTokens || ({})
+    readonly property string canvasPattern: String(styleTok.canvasPattern || (themeManager.stylePreset === "apple" ? "orbs" : "none"))
+    readonly property bool monoMeta: Boolean(styleTok.cardMonoMeta)
+    readonly property bool squareIcons: Boolean(styleTok.cardSquareIcons)
+    readonly property string mastheadBadge: String(styleTok.mastheadBadge || "")
     property string commandQuery: ""
     readonly property int totalMemoryCount: {
         var gm = Number(homePage.graphMemoryTotal || 0);
@@ -54,6 +59,10 @@ Item {
     property real nebulaPhase: 0.0
     property var installedSubApps: []
     property var catalogSubApps: []
+    property string subAppFilter: "all" // "all" | "installed"
+    property var cachedAllSubAppCards: []
+    property var cachedInstalledSubAppCards: []
+    property var cachedSubAppCards: []
 
     function refreshSubApps() {
         var _rev = homePage.appListRevision;
@@ -87,6 +96,63 @@ Item {
             }
         }
         catalogSubApps = catOut;
+        rebuildSubAppCardsCache();
+    }
+
+    function rebuildSubAppCardsCache() {
+        var list = [];
+        var installedCards = [];
+        var defId = (typeof appRegistry !== "undefined" && appRegistry && typeof appRegistry.defaultAppId === "function")
+            ? String(appRegistry.defaultAppId() || "")
+            : "";
+
+        for (var i = 0; i < homePage.installedSubApps.length; i++) {
+            var a = homePage.installedSubApps[i];
+            if (!a) continue;
+            var cPair = cardGradientForApp(a);
+            var aid = String(a.id || "");
+            var ver = String(a.version || "").trim();
+            var isRun = (homePage.activeEmbeddedApp && String(homePage.activeEmbeddedApp.id || "") === aid)
+                || (typeof appRegistry !== "undefined" && appRegistry && typeof appRegistry.isAppRunning === "function" && appRegistry.isAppRunning(aid));
+            var card = {
+                id: aid,
+                name: String(a.name || aid),
+                description: String(a.description || qsTr("本地安全运行的可扩展子应用")),
+                versionText: ver.length > 0 ? ("v" + ver) : qsTr("已就绪"),
+                installed: true,
+                running: Boolean(isRun),
+                isDefault: defId === aid,
+                gradStart: cPair.start,
+                gradEnd: cPair.end,
+                rawApp: a
+            };
+            list.push(card);
+            installedCards.push(card);
+        }
+
+        if (!homePage.isOfflineEdition && homePage.allowAppMarket) {
+            for (var j = 0; j < homePage.catalogSubApps.length; j++) {
+                var catApp = homePage.catalogSubApps[j];
+                if (!catApp) continue;
+                var catPair = cardGradientForApp(catApp);
+                var catVer = String(catApp.version || "").trim();
+                list.push({
+                    id: String(catApp.id || ""),
+                    name: String(catApp.name || catApp.id || ""),
+                    description: String(catApp.description || qsTr("官方开源子应用，可从应用市场一键安装")),
+                    versionText: catVer.length > 0 ? ("v" + catVer) : qsTr("未安装"),
+                    installed: false,
+                    running: false,
+                    isDefault: false,
+                    gradStart: catPair.start,
+                    gradEnd: catPair.end,
+                    rawApp: catApp
+                });
+            }
+        }
+        cachedAllSubAppCards = list;
+        cachedInstalledSubAppCards = installedCards;
+        cachedSubAppCards = list.slice(0, 12);
     }
 
     function aiToolChips() {
@@ -164,58 +230,17 @@ Item {
     }
 
     function allSubAppCardsModel() {
-        var list = [];
-        var defId = (typeof appRegistry !== "undefined" && appRegistry && typeof appRegistry.defaultAppId === "function")
-            ? String(appRegistry.defaultAppId() || "")
-            : "";
-
-        for (var i = 0; i < homePage.installedSubApps.length; i++) {
-            var a = homePage.installedSubApps[i];
-            if (!a) continue;
-            var cPair = cardGradientForApp(a);
-            var aid = String(a.id || "");
-            var ver = String(a.version || "").trim();
-            var isRun = (homePage.activeEmbeddedApp && String(homePage.activeEmbeddedApp.id || "") === aid)
-                || (typeof appRegistry !== "undefined" && appRegistry && typeof appRegistry.isAppRunning === "function" && appRegistry.isAppRunning(aid));
-            list.push({
-                id: aid,
-                name: String(a.name || aid),
-                description: String(a.description || qsTr("本地安全运行的可扩展子应用")),
-                versionText: ver.length > 0 ? ("v" + ver) : qsTr("已就绪"),
-                installed: true,
-                running: Boolean(isRun),
-                isDefault: defId === aid,
-                gradStart: cPair.start,
-                gradEnd: cPair.end,
-                rawApp: a
-            });
-        }
-
-        if (!homePage.isOfflineEdition && homePage.allowAppMarket) {
-            for (var j = 0; j < homePage.catalogSubApps.length; j++) {
-                var catApp = homePage.catalogSubApps[j];
-                if (!catApp) continue;
-                var catPair = cardGradientForApp(catApp);
-                var catVer = String(catApp.version || "").trim();
-                list.push({
-                    id: String(catApp.id || ""),
-                    name: String(catApp.name || catApp.id || ""),
-                    description: String(catApp.description || qsTr("官方开源子应用，可从应用市场一键安装")),
-                    versionText: catVer.length > 0 ? ("v" + catVer) : qsTr("未安装"),
-                    installed: false,
-                    running: false,
-                    isDefault: false,
-                    gradStart: catPair.start,
-                    gradEnd: catPair.end,
-                    rawApp: catApp
-                });
-            }
-        }
-        return list;
+        return cachedAllSubAppCards;
     }
 
     function subAppCardsModel() {
-        return allSubAppCardsModel().slice(0, 12);
+        return cachedSubAppCards;
+    }
+
+    function bentoSubAppCardsModel() {
+        return homePage.subAppFilter === "installed"
+            ? cachedInstalledSubAppCards.slice(0, 12)
+            : cachedSubAppCards;
     }
 
     function cardGradientForApp(app) {
@@ -284,6 +309,8 @@ Item {
 
     Component.onCompleted: refreshSubApps()
     onAppListRevisionChanged: refreshSubApps()
+    onAllowAppMarketChanged: refreshSubApps()
+    onActiveEmbeddedAppChanged: rebuildSubAppCardsCache()
 
     Connections {
         target: typeof appRegistry !== "undefined" ? appRegistry : null
@@ -294,16 +321,19 @@ Item {
 
     Connections {
         target: themeManager
-        function onThemeChanged() { nebulaPreviewCanvas.requestPaint(); }
+        function onThemeChanged() {
+            nebulaPreviewCanvas.requestPaint();
+            styleBackdropCanvas.requestPaint();
+        }
     }
 
     Timer {
         id: nebulaOrbitTimer
-        interval: 45
+        interval: 66
         repeat: true
-        running: homePage.visible && !themeManager.reducedMotion
+        running: homePage.visible && homePage.isStandardBentoLayout && !themeManager.reducedMotion
         onTriggered: {
-            homePage.nebulaPhase = (homePage.nebulaPhase + 0.025) % (Math.PI * 2);
+            homePage.nebulaPhase = (homePage.nebulaPhase + 0.035) % (Math.PI * 2);
             nebulaPreviewCanvas.requestPaint();
         }
     }
@@ -313,15 +343,91 @@ Item {
         color: themeManager.colors.canvas
     }
 
-    // Subtle Liquid Glass Ambient Glow Backdrop
+    // Style-Specific Ambient Glow Backdrops (zero-timer static geometry)
     Rectangle {
-        visible: themeManager.dark && themeManager.stylePreset === "apple"
-        width: 520
+        visible: homePage.canvasPattern === "orbs" || homePage.canvasPattern === "jade_aura" || homePage.canvasPattern === "spotlight"
+        width: 560
         height: 360
         radius: 180
-        x: Math.max(0, homePage.width * 0.25)
-        y: -80
-        color: Qt.alpha(themeManager.colors.purple, 0.08)
+        x: Math.max(0, homePage.width * 0.20)
+        y: -110
+        color: homePage.canvasPattern === "jade_aura"
+            ? Qt.alpha(themeManager.colors.accent, themeManager.dark ? 0.08 : 0.05)
+            : (homePage.canvasPattern === "spotlight"
+                ? Qt.alpha(themeManager.colors.accent, 0.07)
+                : Qt.alpha(themeManager.colors.purple, themeManager.dark ? 0.09 : 0.05))
+    }
+    Rectangle {
+        visible: homePage.canvasPattern === "orbs" || homePage.canvasPattern === "pastel_blobs"
+        width: 440
+        height: 320
+        radius: 160
+        x: Math.max(0, homePage.width * 0.56)
+        y: Math.max(40, homePage.height * 0.45)
+        color: homePage.canvasPattern === "pastel_blobs"
+            ? Qt.alpha(themeManager.colors.warning, themeManager.dark ? 0.08 : 0.10)
+            : Qt.alpha(themeManager.colors.accent, themeManager.dark ? 0.07 : 0.04)
+    }
+    Rectangle {
+        visible: homePage.canvasPattern === "pastel_blobs"
+        width: 460
+        height: 300
+        radius: 150
+        x: -60
+        y: -70
+        color: Qt.alpha(themeManager.colors.purple, themeManager.dark ? 0.09 : 0.11)
+    }
+
+    // Static Geometric Texture Backdrop (dots / engineering grid / Swiss editorial guide lines)
+    Canvas {
+        id: styleBackdropCanvas
+        anchors.fill: parent
+        visible: homePage.canvasPattern === "dots" || homePage.canvasPattern === "grid" || homePage.canvasPattern === "paper_rule"
+        onWidthChanged: if (visible) requestPaint()
+        onHeightChanged: if (visible) requestPaint()
+        onVisibleChanged: if (visible) requestPaint()
+        onPaint: {
+            var ctx = getContext("2d");
+            var w = width;
+            var h = height;
+            if (w <= 0 || h <= 0) return;
+            ctx.clearRect(0, 0, w, h);
+            var pat = homePage.canvasPattern;
+            if (pat === "dots") {
+                ctx.fillStyle = themeManager.colors.borderStrong || "#3F3F46";
+                ctx.globalAlpha = themeManager.dark ? 0.28 : 0.20;
+                for (var dx = 16; dx < w; dx += 24) {
+                    for (var dy = 16; dy < h; dy += 24) {
+                        ctx.fillRect(dx, dy, 1.5, 1.5);
+                    }
+                }
+            } else if (pat === "grid") {
+                ctx.strokeStyle = themeManager.colors.accent || "#F59E0B";
+                ctx.globalAlpha = themeManager.dark ? 0.06 : 0.05;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                for (var gx = 0; gx < w; gx += 36) {
+                    ctx.moveTo(gx, 0);
+                    ctx.lineTo(gx, h);
+                }
+                for (var gy = 0; gy < h; gy += 36) {
+                    ctx.moveTo(0, gy);
+                    ctx.lineTo(w, gy);
+                }
+                ctx.stroke();
+            } else if (pat === "paper_rule") {
+                ctx.strokeStyle = themeManager.colors.border || "#18181B";
+                ctx.globalAlpha = 0.08;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                for (var px = 1; px <= 3; px++) {
+                    var lx = Math.round((w * px) / 4);
+                    ctx.moveTo(lx, 0);
+                    ctx.lineTo(lx, h);
+                }
+                ctx.stroke();
+            }
+        }
     }
 
     ScrollView {
@@ -336,537 +442,406 @@ Item {
 
             ColumnLayout {
                 id: rootCol
-                width: Math.min(parent.width - 26, 1240)
+                width: Math.min(parent.width - 40, 960)
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.top
-                anchors.topMargin: 10
-                spacing: 16
+                anchors.topMargin: 8
+                spacing: 12
 
-            // TIER 1: Full-Width MCP Hub Hero Glass Card
+            // TIER 1: Sleek Single-Row Workspace Status Strip (MCP + AI Tools + Branch Radar + Tasks)
+            MipoCard {
+                visible: homePage.isStandardBentoLayout
+                Layout.fillWidth: true
+                implicitHeight: statusStripRow.implicitHeight + 14
+
+                RowLayout {
+                    id: statusStripRow
+                    anchors.fill: parent
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 12
+                    anchors.topMargin: 7
+                    anchors.bottomMargin: 7
+                    spacing: 8
+
+                    Rectangle {
+                        visible: homePage.mastheadBadge.length > 0
+                        implicitWidth: mastheadLbl.implicitWidth + 14
+                        implicitHeight: 22
+                        radius: themeManager.stylePreset === "swiss" ? 2 : (homePage.styleTok.buttonStyle === "pill" ? 11 : 4)
+                        color: themeManager.stylePreset === "swiss"
+                            ? themeManager.colors.accent
+                            : themeManager.colors.accentSurface
+                        border.width: themeManager.stylePreset === "swiss" ? 0 : 1
+                        border.color: themeManager.colors.accentBorder
+
+                        Label {
+                            id: mastheadLbl
+                            anchors.centerIn: parent
+                            text: homePage.mastheadBadge
+                            color: themeManager.stylePreset === "swiss"
+                                ? themeManager.colors.accentOnSolid
+                                : themeManager.colors.accentText
+                            font.family: "Menlo"
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                    }
+
+                    MipoBadge {
+                        text: homePage.mcpOnlineText()
+                        tone: "success"
+                        dot: true
+                        compact: true
+                    }
+
+                    Rectangle {
+                        width: 1
+                        height: 16
+                        color: themeManager.colors.border
+                    }
+
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        MipoButton {
+                            implicitHeight: 26
+                            leftPadding: 11
+                            rightPadding: 11
+                            topPadding: 0
+                            bottomPadding: 0
+                            cornerRadius: 13
+                            font.pixelSize: 12
+                            text: String(homePage.connectedAiToolCount()) + qsTr("/5 个 AI 工具")
+                            onClicked: homePage.routeRequested("agents.mcp")
+                        }
+
+                        MipoButton {
+                            visible: themeManager.showHomeBranchPulse
+                            implicitHeight: 26
+                            leftPadding: 11
+                            rightPadding: 11
+                            topPadding: 0
+                            bottomPadding: 0
+                            cornerRadius: 13
+                            font.pixelSize: 12
+                            accentColor: themeManager.colors.warning
+                            accentSurfaceColor: themeManager.colors.warningSurface
+                            highlighted: Boolean(homePage.untrackedRepoAlerts && homePage.untrackedRepoAlerts.length > 0)
+                            text: (homePage.untrackedRepoAlerts && homePage.untrackedRepoAlerts.length > 0)
+                                ? (String(homePage.untrackedRepoAlerts.length) + qsTr(" 项提醒"))
+                                : qsTr("Git 分支雷达")
+                            onClicked: homePage.routeRequested("tasks.branches")
+                        }
+
+                        MipoButton {
+                            visible: themeManager.showHomeBranchPulse
+                            implicitHeight: 26
+                            leftPadding: 11
+                            rightPadding: 11
+                            topPadding: 0
+                            bottomPadding: 0
+                            cornerRadius: 13
+                            font.pixelSize: 12
+                            text: {
+                                var p = homePage.taskPulseCounts();
+                                return p.running > 0 ? (String(p.running) + qsTr(" 任务进行中")) : qsTr("任务");
+                            }
+                            onClicked: homePage.routeRequested("tasks.overview")
+                        }
+                    }
+
+                    MipoButton {
+                        implicitHeight: 26
+                        leftPadding: 12
+                        rightPadding: 12
+                        cornerRadius: 9
+                        font.pixelSize: 12
+                        text: qsTr("接入 AI 工具")
+                        onClicked: homePage.routeRequested("agents.mcp")
+                    }
+                }
+            }
+
+            // TIER 2: Balanced Full-Width AI Memory Spotlight Card
             MipoCard {
                 visible: homePage.isStandardBentoLayout
                 Layout.fillWidth: true
                 elevated: true
-                implicitHeight: mcpHeroCol.implicitHeight + 36
+                implicitHeight: Math.max(106, memSpotRow.implicitHeight + 24)
+                hovered: memSpotMouse.containsMouse
+                accentBordered: memSpotMouse.containsMouse
 
-                Rectangle {
+                MouseArea {
+                    id: memSpotMouse
                     anchors.fill: parent
-                    radius: parent.radius
-                    opacity: themeManager.dark ? 0.55 : 0.25
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: homePage.openMemoryRequested()
+                }
+
+                // Style hero gradient wash (Pastel watercolor / Jade emerald / Gallery spotlight / Classic wash)
+                Rectangle {
+                    visible: String(homePage.styleTok.heroGradientStart || "transparent") !== "transparent"
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    radius: Math.max(0, themeManager.cardRadius - 1)
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
-                        GradientStop { position: 0.0; color: themeManager.colors.accentSurface }
-                        GradientStop { position: 0.6; color: "transparent" }
-                        GradientStop { position: 1.0; color: themeManager.colors.purpleSurface }
+                        GradientStop { position: 0.0; color: homePage.styleTok.heroGradientStart || "transparent" }
+                        GradientStop { position: 1.0; color: homePage.styleTok.heroGradientEnd || "transparent" }
                     }
                 }
 
-                ColumnLayout {
-                    id: mcpHeroCol
+                RowLayout {
+                    id: memSpotRow
                     anchors.fill: parent
-                    anchors.margins: 18
-                    spacing: 12
+                    anchors.margins: 12
+                    spacing: 14
 
-                    RowLayout {
+                    Rectangle {
+                        Layout.preferredWidth: 40
+                        Layout.preferredHeight: 40
+                        Layout.alignment: Qt.AlignVCenter
+                        radius: homePage.squareIcons ? 4 : (homePage.styleTok.buttonStyle === "pill" ? 20 : 11)
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: "#FF8A2B" }
+                            GradientStop { position: 1.0; color: "#FF3B6B" }
+                        }
+                        Icon {
+                            anchors.centerIn: parent
+                            name: "mark"
+                            size: 19
+                            color: "#FFFFFF"
+                        }
+                    }
+
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 12
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: 4
 
-                        ColumnLayout {
+                        RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
-
-                            // Top Status Pills Row
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 8
-
-                                MipoBadge {
-                                    text: homePage.mcpOnlineText()
-                                    tone: "success"
-                                    dot: true
-                                    compact: true
-                                }
-
-                                MipoBadge {
-                                    text: qsTr("已接入 ") + String(homePage.connectedAiToolCount()) + qsTr("/5 个 AI 工具")
-                                    tone: "neutral"
-                                    compact: true
-                                }
+                            Label {
+                                text: qsTr("AI 记忆")
+                                color: themeManager.colors.text
+                                font.pixelSize: 15
+                                font.bold: true
                             }
-
-                            // Hero Title
+                            MipoBadge {
+                                text: qsTr("自带")
+                                tone: "warning"
+                                compact: true
+                            }
                             Label {
                                 Layout.fillWidth: true
-                                text: qsTr("MIPO 平台 · 本地 AI 工具与子应用总控台")
-                                color: themeManager.colors.text
-                                font.pixelSize: 20
-                                font.bold: true
+                                text: homePage.memoryStatsSubtitle()
+                                color: themeManager.colors.muted
+                                font.pixelSize: 11
                                 elide: Text.ElideRight
                             }
                         }
 
-                        // Right Purple-Blue Gradient Pill CTA
-                        MipoButton {
-                            implicitHeight: 38
-                            leftPadding: 18
-                            rightPadding: 18
-                            cornerRadius: 12
-                            variant: "primary"
-                            text: qsTr("一键接入全部 AI 工具")
-                            onClicked: homePage.routeRequested("agents.mcp")
+                        Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 2
+                            elide: Text.ElideRight
+                            text: qsTr("3D 记忆星云、跨工具长期记忆与经验沉淀。点开即可进入 3D 记忆星云与全部视图。")
+                            color: themeManager.colors.textSecondary
+                            font.pixelSize: 12
                         }
                     }
 
-                    // Bottom AI Tool Chips Row
-                    Flow {
-                        Layout.fillWidth: true
-                        spacing: 8
-                        Repeater {
-                            model: homePage.aiToolChips()
-                            delegate: Rectangle {
-                                id: aiChip
-                                required property var modelData
-                                implicitHeight: 28
-                                implicitWidth: chipRow.implicitWidth + 18
-                                radius: 14
-                                color: modelData.connected
-                                    ? themeManager.colors.successSurface
-                                    : (chipMouse.containsMouse ? themeManager.colors.hover : themeManager.colors.surfaceMuted)
-                                border.width: 1
-                                border.color: modelData.connected
-                                    ? themeManager.colors.successBorder
-                                    : themeManager.colors.border
+                    // Embedded Miniature 3D Orbiting Nebula Canvas Preview
+                    Rectangle {
+                        visible: homePage.width >= 760
+                        Layout.preferredWidth: 132
+                        Layout.preferredHeight: 74
+                        Layout.alignment: Qt.AlignVCenter
+                        radius: 12
+                        color: themeManager.graphTokens.background || "#070B16"
+                        border.width: 1
+                        border.color: nebulaBoxMouse.containsMouse ? themeManager.colors.accentBorder : themeManager.colors.borderSubtle
 
-                                RowLayout {
-                                    id: chipRow
-                                    anchors.centerIn: parent
-                                    spacing: 6
-                                    Rectangle {
-                                        width: 6
-                                        height: 6
-                                        radius: 3
-                                        color: aiChip.modelData.connected ? themeManager.colors.success : themeManager.colors.faint
-                                    }
-                                    Label {
-                                        text: aiChip.modelData.label
-                                        color: aiChip.modelData.connected ? themeManager.colors.success : themeManager.colors.muted
-                                        font.pixelSize: 12
-                                        font.weight: Font.Medium
-                                    }
+                        Canvas {
+                            id: nebulaPreviewCanvas
+                            anchors.fill: parent
+                            anchors.margins: 4
+                            onPaint: {
+                                var ctx = getContext("2d");
+                                var w = width;
+                                var h = height;
+                                if (w <= 0 || h <= 0) return;
+                                ctx.clearRect(0, 0, w, h);
+
+                                var cx = w / 2;
+                                var cy = h / 2;
+                                var tokens = themeManager.graphTokens || ({});
+                                var lineCol = tokens.line || "#5A78B8";
+                                var accentCol = tokens.accent || "#4A8CFF";
+                                var coreCol = tokens.core || "#F59E0B";
+                                var purpleCol = tokens.experience || "#A78BFA";
+                                var greenCol = tokens.knowledge || "#34D399";
+
+                                ctx.save();
+                                ctx.strokeStyle = lineCol;
+                                ctx.globalAlpha = 0.28;
+                                ctx.lineWidth = 1;
+                                var rings = [
+                                    {rx: 62, ry: 18, rot: -0.22},
+                                    {rx: 48, ry: 14, rot: 0.34},
+                                    {rx: 34, ry: 24, rot: -0.05}
+                                ];
+                                for (var r = 0; r < rings.length; r++) {
+                                    ctx.save();
+                                    ctx.translate(cx, cy);
+                                    ctx.rotate(rings[r].rot);
+                                    ctx.beginPath();
+                                    ctx.ellipse(-rings[r].rx, -rings[r].ry, rings[r].rx * 2, rings[r].ry * 2);
+                                    ctx.stroke();
+                                    ctx.restore();
                                 }
 
-                                MouseArea {
-                                    id: chipMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: homePage.routeRequested("agents.mcp")
+                                var palette = [coreCol, accentCol, purpleCol, greenCol];
+                                var pts = [];
+                                for (var i = 0; i < 16; i++) {
+                                    var rg = rings[i % rings.length];
+                                    var ang = homePage.nebulaPhase * (i % 2 === 0 ? 1 : -0.7) + (i * Math.PI * 2) / 16;
+                                    var lx = Math.cos(ang) * rg.rx;
+                                    var ly = Math.sin(ang) * rg.ry;
+                                    var rx = lx * Math.cos(rg.rot) - ly * Math.sin(rg.rot) + cx;
+                                    var ry = lx * Math.sin(rg.rot) + ly * Math.cos(rg.rot) + cy;
+                                    pts.push({x: rx, y: ry, r: 2.0 + (i % 3) * 0.85, c: palette[i % palette.length]});
                                 }
+
+                                ctx.globalAlpha = 0.20;
+                                ctx.strokeStyle = lineCol;
+                                for (var j = 0; j < pts.length; j++) {
+                                    var nxt = pts[(j + 3) % pts.length];
+                                    ctx.beginPath();
+                                    ctx.moveTo(pts[j].x, pts[j].y);
+                                    ctx.lineTo(nxt.x, nxt.y);
+                                    ctx.stroke();
+                                }
+
+                                ctx.globalAlpha = 0.25;
+                                ctx.fillStyle = coreCol;
+                                ctx.beginPath();
+                                ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.globalAlpha = 0.95;
+                                ctx.beginPath();
+                                ctx.arc(cx, cy, 3.6, 0, Math.PI * 2);
+                                ctx.fill();
+
+                                ctx.globalAlpha = 0.92;
+                                for (var k = 0; k < pts.length; k++) {
+                                    ctx.fillStyle = pts[k].c;
+                                    ctx.beginPath();
+                                    ctx.arc(pts[k].x, pts[k].y, pts[k].r, 0, Math.PI * 2);
+                                    ctx.fill();
+                                }
+                                ctx.restore();
                             }
                         }
-                    }
-                }
-            }
 
-            // TIER 2: Split Spotlight Row (AI Memory + Mini 3D Nebula vs Git Branch Radar + Tasks Pulse)
-            GridLayout {
-                visible: homePage.isStandardBentoLayout
-                Layout.fillWidth: true
-                columns: (!homePage.dualSplitLayout && homePage.width >= 880 && themeManager.showHomeBranchPulse) ? 12 : 1
-                columnSpacing: 14
-                rowSpacing: 14
-
-                // Left Spotlight Card: AI 记忆 (System Built-In Core Sub-App)
-                MipoCard {
-                    Layout.columnSpan: (!homePage.dualSplitLayout && homePage.width >= 880 && themeManager.showHomeBranchPulse) ? 8 : 1
-                    Layout.fillWidth: true
-                    implicitHeight: Math.max(176, memSpotRow.implicitHeight + 36)
-                    hovered: memSpotMouse.containsMouse
-                    accentBordered: memSpotMouse.containsMouse
-
-                    MouseArea {
-                        id: memSpotMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: homePage.openMemoryRequested()
+                        MouseArea {
+                            id: nebulaBoxMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: homePage.openMemoryRequested()
+                        }
                     }
 
                     RowLayout {
-                        id: memSpotRow
-                        anchors.fill: parent
-                        anchors.margins: 18
-                        spacing: 16
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: 8
 
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 10
-
-                            // Header: Warm Icon + Title + Built-In Badge + Stats
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 12
-
-                                Rectangle {
-                                    Layout.preferredWidth: 46
-                                    Layout.preferredHeight: 46
-                                    radius: 13
-                                    gradient: Gradient {
-                                        GradientStop { position: 0.0; color: "#FF8A2B" }
-                                        GradientStop { position: 1.0; color: "#FF3B6B" }
-                                    }
-                                    Icon {
-                                        anchors.centerIn: parent
-                                        name: "mark"
-                                        size: 22
-                                        color: "#FFFFFF"
-                                    }
-                                }
-
-                                ColumnLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 3
-
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: 8
-                                        Label {
-                                            text: qsTr("AI 记忆")
-                                            color: themeManager.colors.text
-                                            font.pixelSize: 16
-                                            font.bold: true
-                                        }
-                                        MipoBadge {
-                                            text: qsTr("系统自带子应用")
-                                            tone: "warning"
-                                            compact: true
-                                        }
-                                    }
-
-                                    Label {
-                                        Layout.fillWidth: true
-                                        text: homePage.memoryStatsSubtitle()
-                                        color: themeManager.colors.muted
-                                        font.pixelSize: 12
-                                        elide: Text.ElideRight
-                                    }
-                                }
-                            }
-
-                            Label {
-                                Layout.fillWidth: true
-                                wrapMode: Text.WordWrap
-                                text: qsTr("3D 记忆星云、跨工具长期记忆与经验沉淀。点开即可进入 3D 记忆星云与全部视图。")
-                                color: themeManager.colors.textSecondary
-                                font.pixelSize: 12
-                            }
-
-                            // Action Buttons: Orange Enter CTA + Default Toggle Pill
-                            RowLayout {
-                                spacing: 8
-
-                                Rectangle {
-                                    implicitHeight: 32
-                                    implicitWidth: enterMemRow.implicitWidth + 24
-                                    radius: 10
-                                    gradient: Gradient {
-                                        GradientStop { position: 0.0; color: "#F97316" }
-                                        GradientStop { position: 1.0; color: "#EA580C" }
-                                    }
-                                    opacity: enterMemMouse.containsMouse ? 0.92 : 1.0
-
-                                    RowLayout {
-                                        id: enterMemRow
-                                        anchors.centerIn: parent
-                                        spacing: 6
-                                        Label {
-                                            text: qsTr("进入 AI 记忆 →")
-                                            color: "#FFFFFF"
-                                            font.pixelSize: 12
-                                            font.bold: true
-                                        }
-                                    }
-
-                                    MouseArea {
-                                        id: enterMemMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: homePage.openMemoryRequested()
-                                    }
-                                }
-
-                                MipoButton {
-                                    implicitHeight: 32
-                                    cornerRadius: 10
-                                    iconName: "star"
-                                    highlighted: themeManager.startupPage === "mipo.memory"
-                                    text: themeManager.startupPage === "mipo.memory" ? qsTr("已设默认") : qsTr("设默认")
-                                    onClicked: {
-                                        var next = themeManager.startupPage === "mipo.memory" ? "platform.home" : "mipo.memory";
-                                        themeManager.startupPage = next;
-                                        homePage.operationCompleted(next === "mipo.memory"
-                                            ? qsTr("下次启动将直接进入 AI 记忆")
-                                            : qsTr("已恢复启动默认进入平台首页"));
-                                    }
-                                }
+                        MipoButton {
+                            implicitHeight: 30
+                            cornerRadius: 9
+                            iconName: "star"
+                            highlighted: themeManager.startupPage === "mipo.memory"
+                            text: themeManager.startupPage === "mipo.memory" ? qsTr("已设默认") : qsTr("设默认")
+                            onClicked: {
+                                var next = themeManager.startupPage === "mipo.memory" ? "platform.home" : "mipo.memory";
+                                themeManager.startupPage = next;
+                                homePage.operationCompleted(next === "mipo.memory"
+                                    ? qsTr("下次启动将直接进入 AI 记忆")
+                                    : qsTr("已恢复启动默认进入平台首页"));
                             }
                         }
 
-                        // Right Embedded Miniature 3D Orbiting Nebula Canvas Preview
-                        Rectangle {
-                            visible: homePage.width >= 680
-                            Layout.preferredWidth: 198
-                            Layout.preferredHeight: 124
-                            Layout.alignment: Qt.AlignVCenter
-                            radius: 12
-                            color: themeManager.graphTokens.background || "#070B16"
-                            border.width: 1
-                            border.color: nebulaBoxMouse.containsMouse ? themeManager.colors.accentBorder : themeManager.colors.borderSubtle
-
-                            Canvas {
-                                id: nebulaPreviewCanvas
-                                anchors.fill: parent
-                                anchors.margins: 4
-                                onPaint: {
-                                    var ctx = getContext("2d");
-                                    var w = width;
-                                    var h = height;
-                                    if (w <= 0 || h <= 0) return;
-                                    ctx.clearRect(0, 0, w, h);
-
-                                    var cx = w / 2;
-                                    var cy = h / 2;
-                                    var tokens = themeManager.graphTokens || ({});
-                                    var lineCol = tokens.line || "#5A78B8";
-                                    var accentCol = tokens.accent || "#4A8CFF";
-                                    var coreCol = tokens.core || "#F59E0B";
-                                    var purpleCol = tokens.experience || "#A78BFA";
-                                    var greenCol = tokens.knowledge || "#34D399";
-
-                                    // 3 tilted orbital rings
-                                    ctx.save();
-                                    ctx.strokeStyle = lineCol;
-                                    ctx.globalAlpha = 0.28;
-                                    ctx.lineWidth = 1;
-                                    var rings = [
-                                        {rx: 74, ry: 22, rot: -0.22},
-                                        {rx: 58, ry: 17, rot: 0.34},
-                                        {rx: 42, ry: 30, rot: -0.05}
-                                    ];
-                                    for (var r = 0; r < rings.length; r++) {
-                                        ctx.save();
-                                        ctx.translate(cx, cy);
-                                        ctx.rotate(rings[r].rot);
-                                        ctx.beginPath();
-                                        ctx.ellipse(-rings[r].rx, -rings[r].ry, rings[r].rx * 2, rings[r].ry * 2);
-                                        ctx.stroke();
-                                        ctx.restore();
-                                    }
-
-                                    // Compute orbiting constellation nodes
-                                    var palette = [coreCol, accentCol, purpleCol, greenCol];
-                                    var pts = [];
-                                    for (var i = 0; i < 16; i++) {
-                                        var rg = rings[i % rings.length];
-                                        var ang = homePage.nebulaPhase * (i % 2 === 0 ? 1 : -0.7) + (i * Math.PI * 2) / 16;
-                                        var lx = Math.cos(ang) * rg.rx;
-                                        var ly = Math.sin(ang) * rg.ry;
-                                        var rx = lx * Math.cos(rg.rot) - ly * Math.sin(rg.rot) + cx;
-                                        var ry = lx * Math.sin(rg.rot) + ly * Math.cos(rg.rot) + cy;
-                                        pts.push({x: rx, y: ry, r: 2.2 + (i % 3) * 0.9, c: palette[i % palette.length]});
-                                    }
-
-                                    // Connecting faint edges
-                                    ctx.globalAlpha = 0.20;
-                                    ctx.strokeStyle = lineCol;
-                                    for (var j = 0; j < pts.length; j++) {
-                                        var nxt = pts[(j + 3) % pts.length];
-                                        ctx.beginPath();
-                                        ctx.moveTo(pts[j].x, pts[j].y);
-                                        ctx.lineTo(nxt.x, nxt.y);
-                                        ctx.stroke();
-                                    }
-
-                                    // Center core glow
-                                    ctx.globalAlpha = 0.25;
-                                    ctx.fillStyle = coreCol;
-                                    ctx.beginPath();
-                                    ctx.arc(cx, cy, 12, 0, Math.PI * 2);
-                                    ctx.fill();
-                                    ctx.globalAlpha = 0.95;
-                                    ctx.beginPath();
-                                    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-                                    ctx.fill();
-
-                                    // Orbiting nodes
-                                    ctx.globalAlpha = 0.92;
-                                    for (var k = 0; k < pts.length; k++) {
-                                        ctx.fillStyle = pts[k].c;
-                                        ctx.beginPath();
-                                        ctx.arc(pts[k].x, pts[k].y, pts[k].r, 0, Math.PI * 2);
-                                        ctx.fill();
-                                    }
-                                    ctx.restore();
-                                }
-                            }
-
-                            MouseArea {
-                                id: nebulaBoxMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: homePage.openMemoryRequested()
-                            }
-                        }
-                    }
-                }
-
-                // Right Stacked Mini Cards: Git Branch Radar & Automation Tasks Pulse
-                ColumnLayout {
-                    visible: themeManager.showHomeBranchPulse
-                    Layout.columnSpan: (!homePage.dualSplitLayout && homePage.width >= 880) ? 4 : 1
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    spacing: 12
-
-                    // Top Card: Git 分支雷达
-                    MipoCard {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        implicitHeight: 82
-                        hovered: branchMiniMouse.containsMouse
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.margins: 16
-                            spacing: 10
-
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 4
-                                Label {
-                                    text: qsTr("Git 分支雷达")
-                                    color: themeManager.colors.text
-                                    font.pixelSize: 14
-                                    font.bold: true
-                                }
-                                Label {
-                                    Layout.fillWidth: true
-                                    text: {
-                                        var alerts = homePage.untrackedRepoAlerts || [];
-                                        if (alerts.length > 0) {
-                                            return qsTr("检测到 ") + String(alerts.length) + qsTr(" 个仓库存在未合并或未提交改动");
-                                        }
-                                        return qsTr("所有本地仓库状态正常，持续守护代码分支");
-                                    }
-                                    color: themeManager.colors.muted
-                                    font.pixelSize: 12
-                                    elide: Text.ElideRight
-                                }
-                            }
-
-                            MipoButton {
-                                implicitHeight: 28
-                                cornerRadius: 14
-                                text: (homePage.untrackedRepoAlerts && homePage.untrackedRepoAlerts.length > 0)
-                                    ? (String(homePage.untrackedRepoAlerts.length) + qsTr(" 项提醒"))
-                                    : qsTr("查看雷达")
-                                accentColor: themeManager.colors.warning
-                                accentSurfaceColor: themeManager.colors.warningSurface
-                                highlighted: Boolean(homePage.untrackedRepoAlerts && homePage.untrackedRepoAlerts.length > 0)
-                                onClicked: homePage.routeRequested("tasks.branches")
-                            }
-                        }
-
-                        MouseArea {
-                            id: branchMiniMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: homePage.routeRequested("tasks.branches")
-                        }
-                    }
-
-                    // Bottom Card: 自动化任务脉搏
-                    MipoCard {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        implicitHeight: 82
-                        hovered: taskMiniMouse.containsMouse
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.margins: 16
-                            spacing: 10
-
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 4
-                                Label {
-                                    text: qsTr("自动化任务脉搏")
-                                    color: themeManager.colors.text
-                                    font.pixelSize: 14
-                                    font.bold: true
-                                }
-                                Label {
-                                    Layout.fillWidth: true
-                                    text: {
-                                        var p = homePage.taskPulseCounts();
-                                        if (p.total === 0) return qsTr("暂无待处理任务，随时由 AI 接续执行");
-                                        return String(p.running) + qsTr(" 个进行中 · ") + String(p.completed) + qsTr(" 个已完成");
-                                    }
-                                    color: themeManager.colors.muted
-                                    font.pixelSize: 12
-                                    elide: Text.ElideRight
-                                }
-                            }
-
-                            MipoButton {
-                                implicitHeight: 28
-                                cornerRadius: 14
-                                highlighted: true
-                                text: qsTr("查看任务")
-                                onClicked: homePage.routeRequested("tasks.overview")
-                            }
-                        }
-
-                        MouseArea {
-                            id: taskMiniMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: homePage.routeRequested("tasks.overview")
+                        MipoButton {
+                            implicitHeight: 30
+                            leftPadding: 14
+                            rightPadding: 14
+                            cornerRadius: 9
+                            variant: "primary"
+                            text: qsTr("进入 AI 记忆 →")
+                            onClicked: homePage.openMemoryRequested()
                         }
                     }
                 }
             }
 
-            // TIER 3: All Sub-Apps Header + 4-Column Liquid Glass App Grid
+            // TIER 3: Decluttered Sub-Apps Section (Filter Pills + Airy 3-Column Grid)
             ColumnLayout {
                 visible: homePage.isStandardBentoLayout
                 Layout.fillWidth: true
-                spacing: 12
+                spacing: 10
 
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 10
 
                     Label {
-                        Layout.fillWidth: true
-                        text: qsTr("全部子应用（点击即用）")
+                        text: qsTr("子应用")
                         color: themeManager.colors.text
                         font.pixelSize: 15
                         font.bold: true
-                        elide: Text.ElideRight
                     }
+
+                    RowLayout {
+                        spacing: 6
+                        MipoButton {
+                            implicitHeight: 26
+                            leftPadding: 12
+                            rightPadding: 12
+                            topPadding: 0
+                            bottomPadding: 0
+                            cornerRadius: 13
+                            font.pixelSize: 12
+                            highlighted: homePage.subAppFilter === "all"
+                            text: qsTr("全部")
+                            onClicked: homePage.subAppFilter = "all"
+                        }
+                        MipoButton {
+                            implicitHeight: 26
+                            leftPadding: 12
+                            rightPadding: 12
+                            topPadding: 0
+                            bottomPadding: 0
+                            cornerRadius: 13
+                            font.pixelSize: 12
+                            highlighted: homePage.subAppFilter === "installed"
+                            text: qsTr("已安装")
+                            onClicked: homePage.subAppFilter = "installed"
+                        }
+                    }
+
+                    Item { Layout.fillWidth: true }
 
                     MipoButton {
                         visible: !homePage.isOfflineEdition && homePage.allowAppMarket
                         flat: true
                         implicitHeight: 26
                         font.pixelSize: 12
-                        text: qsTr("探索全部开源子应用 →")
+                        text: qsTr("应用市场 →")
                         onClicked: homePage.routeRequested("apps.market")
                     }
                 }
@@ -874,26 +849,46 @@ Item {
                 GridLayout {
                     Layout.fillWidth: true
                     columns: homePage.dualSplitLayout
-                        ? (homePage.width >= 1160 ? 2 : 1)
-                        : (homePage.width >= 1120 ? 4 : (homePage.width >= 820 ? 3 : (homePage.width >= 540 ? 2 : 1)))
-                    columnSpacing: 12
-                    rowSpacing: 12
+                        ? (homePage.width >= 1060 ? 2 : 1)
+                        : (homePage.width >= 820 ? 3 : (homePage.width >= 560 ? 2 : 1))
+                    columnSpacing: 10
+                    rowSpacing: 10
 
                     Repeater {
-                        model: homePage.subAppCardsModel()
+                        model: homePage.bentoSubAppCardsModel()
                         delegate: MipoCard {
                             id: subCard
                             required property var modelData
+                            required property int index
 
                             Layout.fillWidth: true
-                            implicitHeight: 154
+                            implicitHeight: 118
                             hovered: subCardMouse.containsMouse
+                            opacity: (subCard.modelData.installed || subCardMouse.containsMouse) ? 1.0 : 0.86
 
                             function openOrInstall() {
                                 if (subCard.modelData.installed && subCard.modelData.rawApp) {
                                     homePage.embeddedAppOpenRequested(subCard.modelData.rawApp);
                                 } else {
                                     homePage.routeRequested("apps.market");
+                                }
+                            }
+
+                            // Gallery top accent color ribbon (Gallery Dark preset)
+                            Rectangle {
+                                visible: String(homePage.styleTok.cardTopRimMode || "") === "ribbon"
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.leftMargin: 12
+                                anchors.rightMargin: 12
+                                anchors.topMargin: 1
+                                height: 3
+                                radius: 2
+                                gradient: Gradient {
+                                    orientation: Gradient.Horizontal
+                                    GradientStop { position: 0.0; color: subCard.modelData.gradStart }
+                                    GradientStop { position: 1.0; color: subCard.modelData.gradEnd }
                                 }
                             }
 
@@ -907,17 +902,17 @@ Item {
 
                             ColumnLayout {
                                 anchors.fill: parent
-                                anchors.margins: 14
-                                spacing: 10
+                                anchors.margins: 12
+                                spacing: 7
 
                                 RowLayout {
                                     Layout.fillWidth: true
                                     spacing: 10
 
                                     Rectangle {
-                                        Layout.preferredWidth: 38
-                                        Layout.preferredHeight: 38
-                                        radius: 11
+                                        Layout.preferredWidth: 34
+                                        Layout.preferredHeight: 34
+                                        radius: homePage.squareIcons ? 3 : (homePage.styleTok.buttonStyle === "pill" ? 17 : 9)
                                         gradient: Gradient {
                                             GradientStop { position: 0.0; color: subCard.modelData.gradStart }
                                             GradientStop { position: 1.0; color: subCard.modelData.gradEnd }
@@ -925,7 +920,7 @@ Item {
                                         Icon {
                                             anchors.centerIn: parent
                                             name: homePage.cardIconName(subCard.modelData.id)
-                                            size: 18
+                                            size: 16
                                             color: "#FFFFFF"
                                         }
                                     }
@@ -933,13 +928,25 @@ Item {
                                     ColumnLayout {
                                         Layout.fillWidth: true
                                         spacing: 2
-                                        Label {
+                                        RowLayout {
                                             Layout.fillWidth: true
-                                            text: subCard.modelData.name
-                                            color: themeManager.colors.text
-                                            font.pixelSize: 14
-                                            font.bold: true
-                                            elide: Text.ElideRight
+                                            spacing: 6
+                                            Label {
+                                                Layout.fillWidth: true
+                                                text: subCard.modelData.name
+                                                color: themeManager.colors.text
+                                                font.pixelSize: 13
+                                                font.bold: true
+                                                elide: Text.ElideRight
+                                            }
+                                            Label {
+                                                visible: homePage.monoMeta
+                                                text: (subCard.index < 9 ? "0" : "") + String(subCard.index + 1)
+                                                color: themeManager.colors.faint
+                                                font.family: "Menlo"
+                                                font.pixelSize: 10
+                                                font.bold: true
+                                            }
                                         }
                                         RowLayout {
                                             Layout.fillWidth: true
@@ -960,12 +967,6 @@ Item {
                                             }
                                         }
                                     }
-
-                                    Icon {
-                                        name: "star"
-                                        size: 13
-                                        color: subCard.modelData.isDefault ? themeManager.colors.warning : themeManager.colors.faint
-                                    }
                                 }
 
                                 Label {
@@ -974,9 +975,10 @@ Item {
                                     wrapMode: Text.WordWrap
                                     maximumLineCount: 2
                                     elide: Text.ElideRight
+                                    lineHeight: 1.25
                                     text: subCard.modelData.description
                                     color: themeManager.colors.muted
-                                    font.pixelSize: 12
+                                    font.pixelSize: 11
                                 }
 
                                 RowLayout {
@@ -984,41 +986,42 @@ Item {
                                     spacing: 8
 
                                     MipoButton {
-                                        visible: Boolean(subCard.modelData.installed)
-                                        implicitHeight: 26
-                                        leftPadding: 10
-                                        rightPadding: 10
+                                        visible: Boolean(subCard.modelData.installed && subCard.modelData.running)
+                                        flat: true
+                                        implicitHeight: 24
+                                        leftPadding: 8
+                                        rightPadding: 8
                                         topPadding: 0
                                         bottomPadding: 0
-                                        cornerRadius: 7
-                                        font.pixelSize: 12
-                                        text: subCard.modelData.running ? qsTr("停止") : qsTr("启动")
+                                        font.pixelSize: 11
+                                        text: qsTr("停止")
                                         onClicked: {
-                                            if (subCard.modelData.running && typeof appRegistry !== "undefined" && appRegistry && typeof appRegistry.stopApp === "function") {
+                                            if (typeof appRegistry !== "undefined" && appRegistry && typeof appRegistry.stopApp === "function") {
                                                 appRegistry.stopApp(subCard.modelData.id);
                                                 homePage.refreshSubApps();
-                                            } else {
-                                                subCard.openOrInstall();
                                             }
                                         }
                                     }
 
                                     Label {
-                                        visible: !Boolean(subCard.modelData.installed)
-                                        text: qsTr("未安装")
-                                        color: themeManager.colors.faint
-                                        font.pixelSize: 12
+                                        visible: !Boolean(subCard.modelData.running)
+                                        text: subCard.modelData.installed ? qsTr("已安装") : qsTr("未安装")
+                                        color: subCard.modelData.installed ? themeManager.colors.muted : themeManager.colors.faint
+                                        font.pixelSize: 11
                                     }
 
                                     Item { Layout.fillWidth: true }
 
                                     MipoButton {
-                                        flat: true
                                         implicitHeight: 26
-                                        leftPadding: 6
-                                        rightPadding: 6
-                                        font.pixelSize: 12
-                                        text: subCard.modelData.installed ? qsTr("打开 →") : qsTr("安装 →")
+                                        leftPadding: 12
+                                        rightPadding: 12
+                                        topPadding: 0
+                                        bottomPadding: 0
+                                        cornerRadius: 7
+                                        font.pixelSize: 11
+                                        highlighted: Boolean(subCard.modelData.installed)
+                                        text: subCard.modelData.installed ? qsTr("打开") : qsTr("安装")
                                         onClicked: subCard.openOrInstall()
                                     }
                                 }

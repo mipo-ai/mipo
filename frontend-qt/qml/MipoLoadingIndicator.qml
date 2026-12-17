@@ -21,11 +21,11 @@ Item {
 
     Timer {
         id: animTimer
-        interval: 16
+        interval: 33
         repeat: true
         running: indicator.visible && !themeManager.reducedMotion
         onTriggered: {
-            indicator.phase = (indicator.phase + 0.022) % (Math.PI * 2);
+            indicator.phase = (indicator.phase + 0.044) % (Math.PI * 2);
             orbCanvas.requestPaint();
         }
     }

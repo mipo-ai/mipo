@@ -596,6 +596,109 @@ QVariantMap makePresetGraphTokens(const QString &preset, const QVariantMap &colo
     return graph;
 }
 
+QVariantMap makeStyleTokens(const QString &preset, bool dark, const QVariantMap &colors) {
+    const QString accent = colors.value(QStringLiteral("accent")).toString();
+    const bool floatingSidebar = (preset == QStringLiteral("apple")
+        || preset == QStringLiteral("pastel")
+        || preset == QStringLiteral("jade")
+        || preset == QStringLiteral("gallery_dark"));
+
+    QString shadowStyle = QStringLiteral("none");
+    QString shadowColor = QStringLiteral("#20000000");
+    QString shadowHover = accent;
+    if (preset == QStringLiteral("swiss")) {
+        shadowStyle = QStringLiteral("hard");
+        shadowColor = dark ? QStringLiteral("#55E7E2D8") : QStringLiteral("#18181B");
+        shadowHover = QStringLiteral("#D9381E");
+    } else if (preset == QStringLiteral("pastel")) {
+        shadowStyle = QStringLiteral("soft");
+        shadowColor = dark ? QStringLiteral("#38000000") : QStringLiteral("#16292524");
+        shadowHover = dark ? QStringLiteral("#48000000") : QStringLiteral("#24292524");
+    } else if (preset == QStringLiteral("gallery_dark")) {
+        shadowStyle = QStringLiteral("soft");
+        shadowColor = dark ? QStringLiteral("#48000000") : QStringLiteral("#180F172A");
+        shadowHover = QStringLiteral("#30FF8A3D");
+    } else if (preset == QStringLiteral("apple") || preset == QStringLiteral("amber") || preset == QStringLiteral("jade")) {
+        shadowStyle = QStringLiteral("glow");
+        shadowColor = dark ? QStringLiteral("#32000000") : QStringLiteral("#140F172A");
+        shadowHover = accent;
+    }
+
+    QString topRimMode = QStringLiteral("none");
+    if (preset == QStringLiteral("apple")) topRimMode = QStringLiteral("specular");
+    else if (preset == QStringLiteral("jade")) topRimMode = QStringLiteral("gold");
+    else if (preset == QStringLiteral("obsidian_pro")) topRimMode = QStringLiteral("metallic");
+    else if (preset == QStringLiteral("amber")) topRimMode = QStringLiteral("amber");
+    else if (preset == QStringLiteral("gallery_dark")) topRimMode = QStringLiteral("ribbon");
+
+    const bool cornerReticles = (preset == QStringLiteral("amber") || preset == QStringLiteral("hardware_dot"));
+    const bool monoMeta = (preset == QStringLiteral("swiss")
+        || preset == QStringLiteral("amber")
+        || preset == QStringLiteral("hardware_dot")
+        || preset == QStringLiteral("obsidian_pro"));
+    const bool squareIcons = (preset == QStringLiteral("swiss") || preset == QStringLiteral("hardware_dot"));
+
+    QString canvasPattern = QStringLiteral("none");
+    if (preset == QStringLiteral("apple")) canvasPattern = QStringLiteral("orbs");
+    else if (preset == QStringLiteral("pastel")) canvasPattern = QStringLiteral("pastel_blobs");
+    else if (preset == QStringLiteral("hardware_dot")) canvasPattern = QStringLiteral("dots");
+    else if (preset == QStringLiteral("amber") || preset == QStringLiteral("obsidian_pro")) canvasPattern = QStringLiteral("grid");
+    else if (preset == QStringLiteral("gallery_dark")) canvasPattern = QStringLiteral("spotlight");
+    else if (preset == QStringLiteral("jade")) canvasPattern = QStringLiteral("jade_aura");
+    else if (preset == QStringLiteral("swiss")) canvasPattern = QStringLiteral("paper_rule");
+
+    QString buttonStyle = QStringLiteral("default");
+    if (preset == QStringLiteral("swiss")) buttonStyle = QStringLiteral("brutalist");
+    else if (preset == QStringLiteral("pastel")) buttonStyle = QStringLiteral("pill");
+    else if (preset == QStringLiteral("hardware_dot") || preset == QStringLiteral("amber")) buttonStyle = QStringLiteral("hardware");
+    else if (preset == QStringLiteral("jade") || preset == QStringLiteral("obsidian_pro")) buttonStyle = QStringLiteral("luxury");
+
+    QString mastheadBadge;
+    if (preset == QStringLiteral("swiss")) mastheadBadge = QStringLiteral("MIPO AI // INDEX");
+    else if (preset == QStringLiteral("amber")) mastheadBadge = QStringLiteral("MIPO AI // MK-IV");
+    else if (preset == QStringLiteral("hardware_dot")) mastheadBadge = QStringLiteral("MIPO AI // MODULAR");
+    else if (preset == QStringLiteral("jade")) mastheadBadge = QStringLiteral("MIPO AI · JADE");
+
+    QString heroGradStart = QStringLiteral("transparent");
+    QString heroGradEnd = QStringLiteral("transparent");
+    if (preset == QStringLiteral("pastel")) {
+        heroGradStart = dark ? QStringLiteral("#22A78BFA") : QStringLiteral("#FFEFE6FF");
+        heroGradEnd = dark ? QStringLiteral("#1CF472B6") : QStringLiteral("#FFFFF3E6");
+    } else if (preset == QStringLiteral("classic")) {
+        heroGradStart = dark ? QStringLiteral("#1A38BDF8") : QStringLiteral("#143D5AF1");
+        heroGradEnd = dark ? QStringLiteral("#146366F1") : QStringLiteral("#1042C49E");
+    } else if (preset == QStringLiteral("gallery_dark")) {
+        heroGradStart = dark ? QStringLiteral("#1AFF8A3D") : QStringLiteral("#12EA580C");
+        heroGradEnd = dark ? QStringLiteral("#1438BDF8") : QStringLiteral("#100284C7");
+    } else if (preset == QStringLiteral("jade")) {
+        heroGradStart = dark ? QStringLiteral("#1ED8BA7A") : QStringLiteral("#149A732A");
+        heroGradEnd = dark ? QStringLiteral("#145EEAD4") : QStringLiteral("#100F766E");
+    } else if (preset == QStringLiteral("amber")) {
+        heroGradStart = dark ? QStringLiteral("#1AF59E0B") : QStringLiteral("#10B45309");
+        heroGradEnd = dark ? QStringLiteral("#0CFB923C") : QStringLiteral("#08C2410C");
+    } else if (preset == QStringLiteral("obsidian_pro")) {
+        heroGradStart = dark ? QStringLiteral("#1A818CF8") : QStringLiteral("#124F46E5");
+        heroGradEnd = dark ? QStringLiteral("#14EAB308") : QStringLiteral("#0EB45309");
+    }
+
+    return QVariantMap{
+        {QStringLiteral("preset"), preset},
+        {QStringLiteral("floatingSidebar"), floatingSidebar},
+        {QStringLiteral("cardShadowStyle"), shadowStyle},
+        {QStringLiteral("cardShadowColor"), shadowColor},
+        {QStringLiteral("cardShadowHoverColor"), shadowHover},
+        {QStringLiteral("cardTopRimMode"), topRimMode},
+        {QStringLiteral("cardCornerReticles"), cornerReticles},
+        {QStringLiteral("cardMonoMeta"), monoMeta},
+        {QStringLiteral("cardSquareIcons"), squareIcons},
+        {QStringLiteral("canvasPattern"), canvasPattern},
+        {QStringLiteral("buttonStyle"), buttonStyle},
+        {QStringLiteral("mastheadBadge"), mastheadBadge},
+        {QStringLiteral("heroGradientStart"), heroGradStart},
+        {QStringLiteral("heroGradientEnd"), heroGradEnd},
+    };
+}
+
 } // namespace
 
 ThemeManager::ThemeManager(QObject *parent) : QObject(parent) {
@@ -657,6 +760,30 @@ void ThemeManager::setStylePreset(const QString &preset) {
     if (!isValidStylePreset(preset) || m_stylePreset == preset) return;
     m_stylePreset = preset;
     QSettings().setValue(QStringLiteral("appearance/stylePreset"), m_stylePreset);
+    refresh();
+}
+
+void ThemeManager::applyStylePreset(const QString &preset) {
+    if (!isValidStylePreset(preset)) return;
+    QString targetMode = m_mode;
+    if (preset == QStringLiteral("swiss") || preset == QStringLiteral("pastel")) {
+        targetMode = QStringLiteral("light");
+    } else if (preset == QStringLiteral("apple")
+               || preset == QStringLiteral("obsidian_pro")
+               || preset == QStringLiteral("hardware_dot")
+               || preset == QStringLiteral("gallery_dark")
+               || preset == QStringLiteral("amber")
+               || preset == QStringLiteral("jade")) {
+        targetMode = QStringLiteral("dark");
+    }
+    const bool modeChanged = (m_mode != targetMode);
+    const bool presetChanged = (m_stylePreset != preset);
+    if (!modeChanged && !presetChanged) return;
+    m_mode = targetMode;
+    m_stylePreset = preset;
+    QSettings settings;
+    settings.setValue(QStringLiteral("appearance/theme"), m_mode);
+    settings.setValue(QStringLiteral("appearance/stylePreset"), m_stylePreset);
     refresh();
 }
 
@@ -749,39 +876,48 @@ void ThemeManager::refresh() {
     }
     const bool reducedMotion = m_systemReducedMotion || m_reducedMotionPreference;
     const QVariantMap next = makePresetColors(m_stylePreset, dark);
+    const QVariantMap nextStyleTokens = makeStyleTokens(m_stylePreset, dark, next);
     const qreal rotationSpeed = (dark ? 0.08 : 0.06) * m_graphRotationSpeed;
     const QVariantMap graph = makePresetGraphTokens(m_stylePreset, next, dark, reducedMotion, rotationSpeed);
 
-    int nextCardRadius = 14;
-    int nextButtonRadius = 9;
+    int nextCardRadius = 10;
+    int nextButtonRadius = 7;
     qreal nextCardBorderWidth = 1.0;
-    if (m_stylePreset == QStringLiteral("apple") || m_stylePreset == QStringLiteral("gallery_dark")) {
+    if (m_stylePreset == QStringLiteral("apple")) {
+        nextCardRadius = 16;
+        nextButtonRadius = 10;
+    } else if (m_stylePreset == QStringLiteral("gallery_dark")) {
+        nextCardRadius = 18;
+        nextButtonRadius = 11;
+    } else if (m_stylePreset == QStringLiteral("jade")) {
         nextCardRadius = 16;
         nextButtonRadius = 10;
     } else if (m_stylePreset == QStringLiteral("apple_studio")) {
-        nextCardRadius = 14;
-        nextButtonRadius = 9;
+        nextCardRadius = 12;
+        nextButtonRadius = 8;
     } else if (m_stylePreset == QStringLiteral("obsidian_pro")) {
-        nextCardRadius = 10;
-        nextButtonRadius = 7;
+        nextCardRadius = 8;
+        nextButtonRadius = 6;
     } else if (m_stylePreset == QStringLiteral("hardware_dot")) {
-        nextCardRadius = 6;
-        nextButtonRadius = 5;
+        nextCardRadius = 4;
+        nextButtonRadius = 3;
         nextCardBorderWidth = 1.2;
     } else if (m_stylePreset == QStringLiteral("swiss")) {
-        nextCardRadius = 6;
-        nextButtonRadius = 4;
-        nextCardBorderWidth = 1.5;
+        nextCardRadius = 3;
+        nextButtonRadius = 2;
+        nextCardBorderWidth = 2.0;
     } else if (m_stylePreset == QStringLiteral("pastel")) {
-        nextCardRadius = 18;
-        nextButtonRadius = 11;
+        nextCardRadius = 20;
+        nextButtonRadius = 16;
     } else if (m_stylePreset == QStringLiteral("amber")) {
-        nextCardRadius = 10;
-        nextButtonRadius = 7;
+        nextCardRadius = 8;
+        nextButtonRadius = 5;
+        nextCardBorderWidth = 1.2;
     }
 
     if (m_dark == dark
         && m_colors == next
+        && m_styleTokens == nextStyleTokens
         && m_graphTokens == graph
         && m_reducedMotion == reducedMotion
         && m_cardRadius == nextCardRadius
@@ -792,6 +928,7 @@ void ThemeManager::refresh() {
 
     m_dark = dark;
     m_colors = next;
+    m_styleTokens = nextStyleTokens;
     m_graphTokens = graph;
     m_reducedMotion = reducedMotion;
     m_cardRadius = nextCardRadius;

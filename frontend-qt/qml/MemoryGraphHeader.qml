@@ -52,7 +52,11 @@ Item {
                     text: headerArea.page.graphSummaryLoading && headerArea.page.graphTotal === 0
                         ? qsTr("正在读取真实统计…")
                         : (headerArea.page.graphMode === "global"
-                            ? (headerArea.page.graphTotal.toLocaleString() + qsTr(" 条记忆 · ") + headerArea.page.clusterCountSummary() + qsTr(" 个主题簇"))
+                            ? (headerArea.activeKindKey.length > 0
+                                ? (headerArea.page.kindLabel(headerArea.activeKindKey, headerArea.activeKindKey)
+                                    + " · " + headerArea.page.kindCount(headerArea.activeKindKey).toLocaleString()
+                                    + qsTr(" 条 · ") + headerArea.page.nebulaDisplayNodes().length + qsTr(" 个主题簇"))
+                                : (headerArea.page.graphTotal.toLocaleString() + qsTr(" 条记忆 · ") + headerArea.page.clusterCountSummary() + qsTr(" 个主题簇")))
                             : (headerArea.page.clusterTitle() + " · " + headerArea.page.graphClusterTotal.toLocaleString()))
                     color: headerArea.page.graphTokenSet.textPrimary
                     font.pixelSize: 12
@@ -105,8 +109,9 @@ Item {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
-                    headerArea.page.selectedGraphKinds = null;
+                    var keepKinds = headerArea.page.selectedGraphKinds;
                     headerArea.page.globalRequested();
+                    headerArea.page.selectedGraphKinds = keepKinds;
                 }
             }
         }
@@ -300,7 +305,10 @@ Item {
                         : "all";
                     headerArea.page.clusterRequested(targetKind, 0, "");
                 } else {
-                    headerArea.page.clusterRequested("project", 0, picked.value);
+                    var projTargetKind = (headerArea.page.selectedGraphKinds && headerArea.page.selectedGraphKinds.length > 0)
+                        ? headerArea.page.selectedGraphKinds[0]
+                        : "project";
+                    headerArea.page.clusterRequested(projTargetKind, 0, picked.value);
                 }
             }
         }

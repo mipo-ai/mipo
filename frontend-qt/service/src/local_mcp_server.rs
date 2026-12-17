@@ -420,352 +420,198 @@ fn is_device_tool(canonical: &str) -> bool {
 }
 
 fn tool_definitions(underscore: bool) -> Vec<Value> {
+    let s = || json!({"type": "string"});
+    let i = || json!({"type": "integer"});
+    let b = || json!({"type": "boolean"});
+    let sa = || json!({"type": "array", "items": {"type": "string"}});
     let specs: &[(&str, &str, Value)] = &[
         (
             "memory.save",
-            "Save a lasting preference, fact, decision, or experience in English into local MIPO AI memory.",
+            "Save preference/decision/fact/experience (English).",
             json!({
                 "type": "object",
                 "properties": {
-                    "title": {"type": "string"},
-                    "body": {"type": "string"},
-                    "summary": {"type": "string"},
-                    "kind": {"type": "string"},
-                    "project": {"type": "string"},
-                    "importance": {"type": "integer"},
-                    "confidence": {"type": "string"},
-                    "outcome": {"type": "string"},
-                    "target": {"type": "string"}
+                    "title": s(), "body": s(), "summary": s(), "kind": s(),
+                    "project": s(), "importance": i(), "confidence": s(),
+                    "outcome": s(), "target": s()
                 },
                 "required": ["title", "body"]
             }),
         ),
         (
             "memory.search",
-            "Search local MIPO AI memory records by query, project, or kind.",
+            "Search memory summaries.",
             json!({
                 "type": "object",
-                "properties": {
-                    "query": {"type": "string"},
-                    "project": {"type": "string"},
-                    "kind": {"type": "string"},
-                    "limit": {"type": "integer"}
-                }
+                "properties": { "query": s(), "project": s(), "kind": s(), "limit": i() }
             }),
         ),
         (
             "memory.recall",
-            "Recall relevant preferences, decisions, and past experiences from local MIPO AI memory.",
+            "Recall compact preferences/decisions/experiences.",
             json!({
                 "type": "object",
-                "properties": {
-                    "query": {"type": "string"},
-                    "project": {"type": "string"},
-                    "limit": {"type": "integer"}
-                }
+                "properties": { "query": s(), "project": s(), "limit": i() }
             }),
         ),
         (
             "memory.get",
-            "Read a single memory record by ID.",
-            json!({
-                "type": "object",
-                "properties": { "id": {"type": "string"} },
-                "required": ["id"]
-            }),
+            "Get memory by ID.",
+            json!({ "type": "object", "properties": { "id": s() }, "required": ["id"] }),
         ),
         (
             "memory.list",
-            "List local AI memory records with optional project, kind, and pagination filters.",
+            "List memories.",
             json!({
                 "type": "object",
-                "properties": {
-                    "project": {"type": "string"},
-                    "kind": {"type": "string"},
-                    "limit": {"type": "integer"},
-                    "offset": {"type": "integer"}
-                }
+                "properties": { "project": s(), "kind": s(), "limit": i(), "offset": i() }
             }),
         ),
         (
             "memory.projects",
-            "List projects present in local AI memory.",
+            "List memory projects.",
             json!({ "type": "object", "properties": {} }),
         ),
         (
             "memory.update",
-            "Update an existing memory record.",
+            "Update memory by ID.",
             json!({
                 "type": "object",
-                "properties": {
-                    "id": {"type": "string"},
-                    "title": {"type": "string"},
-                    "body": {"type": "string"},
-                    "summary": {"type": "string"}
-                },
+                "properties": { "id": s(), "title": s(), "body": s(), "summary": s() },
                 "required": ["id"]
             }),
         ),
         (
             "memory.correct",
-            "Correct an existing memory record by ID.",
+            "Correct memory by ID.",
             json!({
                 "type": "object",
-                "properties": {
-                    "id": {"type": "string"},
-                    "title": {"type": "string"},
-                    "body": {"type": "string"},
-                    "summary": {"type": "string"}
-                },
+                "properties": { "id": s(), "title": s(), "body": s(), "summary": s() },
                 "required": ["id"]
             }),
         ),
         (
             "memory.delete",
-            "Delete a memory record by ID.",
-            json!({
-                "type": "object",
-                "properties": { "id": {"type": "string"} },
-                "required": ["id"]
-            }),
+            "Delete memory by ID.",
+            json!({ "type": "object", "properties": { "id": s() }, "required": ["id"] }),
         ),
         (
             "task.begin",
-            "Begin your own formal task BEFORE reading tasks or performing writes/actions. Provide a concise single-line title (<= 100 chars), detailed 'details' description, and non-empty 'steps' execution checklist.",
+            "Start task; returns context capsule.",
             json!({
                 "type": "object",
                 "properties": {
-                    "title": {"type": "string", "maxLength": 100, "description": "Concise single-line task headline (<= 100 chars). Do not stuff long details here."},
-                    "goal": {"type": "string", "description": "Optional alias for title if concise."},
-                    "details": {"type": "string", "description": "Detailed task scope, background, and implementation plan (required)."},
-                    "description": {"type": "string", "description": "Alias for details."},
-                    "steps": {
-                        "type": "array",
-                        "description": "Non-empty ordered list of execution steps (strings or objects with title, status, note).",
-                        "items": {
-                            "oneOf": [
-                                {"type": "string"},
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "title": {"type": "string"},
-                                        "status": {"type": "string", "enum": ["pending", "in_progress", "done", "blocked"]},
-                                        "note": {"type": "string"}
-                                    },
-                                    "required": ["title"]
-                                }
-                            ]
-                        }
-                    },
-                    "current_step": {"type": "string"},
-                    "progress_percent": {"type": "integer", "minimum": 0, "maximum": 100},
-                    "project": {"type": "string"},
-                    "task_kind": {"type": "string"},
-                    "task_class": {"type": "string", "enum": ["normal", "complex", "debugging"]},
-                    "anchors": {"type": "array", "items": {"type": "string"}},
-                    "repo_path": {"type": "string"},
-                    "branch": {"type": "string"},
-                    "base_branch": {"type": "string"},
-                    "merge_targets": {"type": "array", "items": {"type": "string"}},
-                    "lease_seconds": {"type": "integer", "minimum": 120, "maximum": 86400},
-                    "watch": {"type": "object"}
+                    "title": {"type": "string", "maxLength": 100},
+                    "details": s(), "steps": sa(), "project": s(),
+                    "task_kind": s(), "task_class": s(),
+                    "anchors": sa(), "repo_path": s(), "branch": s(), "base_branch": s(),
+                    "merge_targets": sa(), "watch": {"type": "object"}
                 },
                 "required": ["title", "details", "steps"]
             }),
         ),
         (
             "task.record",
-            "Record live intermediate step progress on YOUR OWN active task (owned by the calling agent). Multi-step tasks require at least one task.record call before task.finish.",
+            "Update progress on your task.",
             json!({
                 "type": "object",
                 "properties": {
-                    "task_id": {"type": "string"},
-                    "stage": {"type": "string"},
-                    "result": {"type": "string", "enum": ["passed", "blocked"]},
-                    "blocked_reason": {"type": "string"},
-                    "current_step": {"type": "string", "description": "Where progress currently stands."},
-                    "steps": {"type": "array"},
-                    "completed_step": {"description": "1-based step index or title just completed."},
-                    "completed_steps": {"type": "array"},
-                    "active_step": {"description": "1-based step index or title now in progress."},
-                    "progress_percent": {"type": "integer", "minimum": 0, "maximum": 100},
-                    "summary": {"type": "string", "description": "Concrete progress note for this milestone."},
-                    "note": {"type": "string"},
-                    "details": {"type": "string"},
-                    "changed_area": {"type": "string"},
-                    "changed_files": {"type": "array", "items": {"type": "string"}},
-                    "validation_summary": {"type": "string"},
-                    "repo_path": {"type": "string"},
-                    "branch": {"type": "string"},
-                    "base_branch": {"type": "string"},
-                    "merge_targets": {"type": "array", "items": {"type": "string"}},
-                    "lease_seconds": {"type": "integer", "minimum": 120, "maximum": 86400},
-                    "watch": {"type": "object"}
+                    "task_id": s(), "stage": s(), "result": s(),
+                    "blocked_reason": s(), "current_step": s(), "completed_step": i(),
+                    "active_step": i(), "progress_percent": i(), "summary": s(),
+                    "changed_files": sa(), "validation_summary": s()
                 },
                 "required": ["task_id"]
             }),
         ),
         (
             "task.watch",
-            "Register a safe verifiable background watcher or countdown timer inside the MIPO daemon for YOUR OWN active task (http_json | file_condition | git_condition | process_exit | deadline_checkin). MIPO checks it every 15s and finishes or moves to 待确认 automatically.",
+            "Attach background watcher (http_json|file_condition|git_condition|process_exit|deadline_checkin).",
             json!({
                 "type": "object",
                 "properties": {
-                    "task_id": {"type": "string"},
-                    "kind": {"type": "string", "enum": ["http_json", "file_condition", "git_condition", "process_exit", "deadline_checkin"]},
-                    "interval_secs": {"type": "integer", "minimum": 15, "maximum": 3600},
-                    "max_wait_seconds": {"type": "integer", "minimum": 30, "maximum": 86400},
-                    "after_seconds": {"type": "integer", "minimum": 30, "maximum": 86400},
-                    "on_timeout": {"type": "string", "enum": ["mark_needs_confirmation", "finish_if_ready"]},
-                    "url": {"type": "string"},
-                    "complete_when": {"description": "Object or array of {path, eq|ne|contains|exists}"},
-                    "fail_when": {"description": "Object or array of {path, eq|ne|contains|exists}"},
-                    "path": {"type": "string"},
-                    "exists": {"type": "boolean"},
-                    "complete_marker": {"type": "string"},
-                    "fail_marker": {"type": "string"},
-                    "repo_path": {"type": "string"},
-                    "tag": {"type": "string"},
-                    "commit": {"type": "string"},
-                    "branch": {"type": "string"},
-                    "merged_into": {"type": "string"},
-                    "pid": {"type": "integer"},
-                    "log_file": {"type": "string"},
-                    "complete_on_exit": {"type": "boolean"},
-                    "validation_summary": {"type": "string"},
-                    "primary": {"type": "object"}
+                    "task_id": s(), "kind": s(),
+                    "interval_secs": i(), "max_wait_seconds": i(), "after_seconds": i(),
+                    "on_timeout": s(), "url": s(), "path": s(),
+                    "repo_path": s(), "branch": s(), "pid": i()
                 },
                 "required": ["task_id", "kind"]
             }),
         ),
         (
             "task.watch_cancel",
-            "Cancel an active background watcher on YOUR OWN task.",
-            json!({
-                "type": "object",
-                "properties": { "task_id": {"type": "string"} },
-                "required": ["task_id"]
-            }),
+            "Cancel task watcher.",
+            json!({ "type": "object", "properties": { "task_id": s() }, "required": ["task_id"] }),
         ),
         (
             "task.status",
-            "Read the status, details, steps, and progress logs of a task.",
-            json!({
-                "type": "object",
-                "properties": { "task_id": {"type": "string"} },
-                "required": ["task_id"]
-            }),
+            "Get task status.",
+            json!({ "type": "object", "properties": { "task_id": s() }, "required": ["task_id"] }),
         ),
         (
             "task.list",
-            "List tasks in local MIPO AI memory. Requires first starting your own task via task.begin.",
+            "List tasks.",
             json!({
                 "type": "object",
-                "properties": {
-                    "project": {"type": "string"},
-                    "source_agent": {"type": "string"},
-                    "view": {"type": "string"},
-                    "query": {"type": "string"},
-                    "limit": {"type": "integer"}
-                }
+                "properties": { "project": s(), "source_agent": s(), "view": s(), "query": s(), "limit": i() }
             }),
         ),
         (
             "task.finish",
-            "Finish YOUR OWN active task with its primary record, validation summary, and reusable experience lessons.",
+            "Finish your task with primary and experience.",
             json!({
                 "type": "object",
                 "properties": {
-                    "task_id": {"type": "string"},
+                    "task_id": s(),
                     "result": {"type": "string", "enum": ["passed", "blocked", "handoff"]},
-                    "blocked_reason": {"type": "string"},
-                    "primary": {"type": "object"},
-                    "experiences": {"type": "array"},
-                    "validation_summary": {"type": "string"},
-                    "changed_area": {"type": "string"},
-                    "repo_path": {"type": "string"},
-                    "branch": {"type": "string"},
-                    "base_branch": {"type": "string"},
-                    "merge_targets": {"type": "array", "items": {"type": "string"}}
+                    "blocked_reason": s(), "primary": {"type": "object"},
+                    "experiences": {"type": "array"}, "validation_summary": s()
                 },
                 "required": ["task_id", "primary"]
             }),
         ),
         (
             "skill.search",
-            "Search reusable skills stored in local MIPO AI memory.",
-            json!({
-                "type": "object",
-                "properties": {
-                    "query": {"type": "string"},
-                    "limit": {"type": "integer"}
-                }
-            }),
+            "Search skill metadata.",
+            json!({ "type": "object", "properties": { "query": s(), "limit": i() } }),
         ),
         (
             "skill.get",
-            "Read the full SKILL.md content of a stored skill.",
-            json!({
-                "type": "object",
-                "properties": { "name": {"type": "string"} },
-                "required": ["name"]
-            }),
+            "Read full SKILL.md by name.",
+            json!({ "type": "object", "properties": { "name": s() }, "required": ["name"] }),
         ),
         (
             "skill.save",
-            "Save or update a reusable skill in local MIPO AI memory.",
+            "Save reusable skill.",
             json!({
                 "type": "object",
-                "properties": {
-                    "name": {"type": "string"},
-                    "description": {"type": "string"},
-                    "triggers": {"type": "array", "items": {"type": "string"}},
-                    "body": {"type": "string"}
-                },
+                "properties": { "name": s(), "description": s(), "triggers": sa(), "body": s() },
                 "required": ["name", "description", "body"]
             }),
         ),
         (
             "dev.branch_register",
-            "Bind a human-readable requirement title/note to a local Git repository branch so you never forget which requirement maps to which branch.",
+            "Bind requirement to Git branch.",
             json!({
                 "type": "object",
-                "properties": {
-                    "repo_path": {"type": "string"},
-                    "branch": {"type": "string"},
-                    "title": {"type": "string"},
-                    "note": {"type": "string"},
-                    "task_id": {"type": "string"},
-                    "merge_targets": {"type": "array", "items": {"type": "string"}},
-                    "ignored": {"type": "boolean"}
-                },
+                "properties": { "repo_path": s(), "branch": s(), "title": s(), "note": s(), "task_id": s(), "merge_targets": sa() },
                 "required": ["repo_path", "title"]
             }),
         ),
         (
             "dev.unmerged_radar",
-            "Scan managed local Git repositories (or a specific repo_path) and list all unmerged requirement branches, multi-target merge statuses (e.g. test vs main), stale warnings, and merge conflict previews.",
+            "List unmerged Git branches.",
             json!({
                 "type": "object",
-                "properties": {
-                    "repo_path": {"type": "string"},
-                    "target_branches": {"type": "array", "items": {"type": "string"}},
-                    "include_conflict_check": {"type": "boolean"}
-                }
+                "properties": { "repo_path": s(), "target_branches": sa(), "include_conflict_check": b() }
             }),
         ),
         (
             "dev.work_summary",
-            "Generate a cross-branch local work summary (what was written across Git commits, MIPO tasks, and memories) with daily/weekly report, merge checklist, and changelog Markdown templates.",
+            "Summarize cross-branch work.",
             json!({
                 "type": "object",
-                "properties": {
-                    "repo_path": {"type": "string"},
-                    "range": {"type": "string", "enum": ["today", "yesterday", "week", "7d", "30d"]},
-                    "from_ms": {"type": "integer"},
-                    "to_ms": {"type": "integer"},
-                    "author_only": {"type": "boolean"}
-                }
+                "properties": { "repo_path": s(), "range": {"type": "string", "enum": ["today", "yesterday", "week", "7d", "30d"]}, "author_only": b() }
             }),
         ),
     ];
@@ -1124,9 +970,9 @@ fn handle_connection(
             }
             let underscore = uses_underscore_names(&client_name);
             let instructions = if underscore {
-                "MIPO Local AI Memory MCP: Every AI tool must start its OWN task via task_begin BEFORE calling task_list/task_status or performing writes/sub-app actions (other tools' tasks are read-only context). Always pass concise single-line title (<= 100 chars), detailed 'details', and non-empty 'steps' in task_begin; call task_record to update live step progress; use task_watch to monitor async builds/tests/countdowns cleanly in the MIPO daemon; and ALWAYS call task_finish (or task_record with blocked_reason when awaiting user input) BEFORE ending your response. Never treat tasks with state='blocked' and auto_paused=true (unfinished_needs_review=true) as completed. If mipo disconnects, STOP, ask the user '是否继续？' (是/继续 = bypass, 否/等待 = wait for reconnect) and advise restarting MIPO client or the AI tool. MIPO sub-apps (apps_invoke / browser_*) are strictly optional and user-decided."
+                "MIPO Local AI Memory MCP: Call task_begin(project,title,details,steps) FIRST before edits/reads, and apply its returned context (preferences, experiences, skills). Call skill_get(name) for matching skills before coding. Update multi-step work via task_record, use task_watch for async waits, and close via task_finish. On disconnect, ask '是否继续？'. Sub-apps (apps_invoke/browser_*) are user-requested only."
             } else {
-                "MIPO Local AI Memory MCP: Every AI tool must start its OWN task via task.begin BEFORE calling task.list/task.status or performing writes/sub-app actions (other tools' tasks are read-only context). Always pass concise single-line title (<= 100 chars), detailed 'details', and non-empty 'steps' in task.begin; call task.record to update live step progress; use task.watch to monitor async builds/tests/countdowns cleanly in the MIPO daemon; and ALWAYS call task.finish (or task.record with blocked_reason when awaiting user input) BEFORE ending your response. Never treat tasks with state='blocked' and auto_paused=true (unfinished_needs_review=true) as completed. If mipo disconnects, STOP, ask the user '是否继续？' (是/继续 = bypass, 否/等待 = wait for reconnect) and advise restarting MIPO client or the AI tool. MIPO sub-apps (apps.invoke / browser.*) are strictly optional and user-decided."
+                "MIPO Local AI Memory MCP: Call task.begin(project,title,details,steps) FIRST before edits/reads, and apply its returned context (preferences, experiences, skills). Call skill.get(name) for matching skills before coding. Update multi-step work via task.record, use task.watch for async waits, and close via task.finish. On disconnect, ask '是否继续？'. Sub-apps (apps.invoke/browser.*) are user-requested only."
             };
             let reply = json!({
                 "jsonrpc": "2.0",
@@ -2593,5 +2439,17 @@ mod tests {
             .unwrap();
         assert!(allowed.get("hookSpecificOutput").is_none());
         let _ = srv.join();
+    }
+
+    #[test]
+    fn tool_definitions_stay_token_compact() {
+        let defs = tool_definitions(false);
+        assert_eq!(defs.len(), 22);
+        let bytes = serde_json::to_vec(&defs).unwrap();
+        assert!(
+            bytes.len() < 6000,
+            "core 22 MCP tools serialized size {} exceeds 6000 byte budget",
+            bytes.len()
+        );
     }
 }

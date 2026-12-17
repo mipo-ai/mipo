@@ -221,7 +221,10 @@ Item {
                                         root.graph.focusNodeById(projId);
                                         root.page.activateGraphNode(projId);
                                     } else {
-                                        root.page.clusterRequested("project", 0, topicRow.modelData.project);
+                                        var k = (root.page.selectedGraphKinds && root.page.selectedGraphKinds.length > 0)
+                                            ? root.page.selectedGraphKinds[0]
+                                            : "project";
+                                        root.page.clusterRequested(k, 0, topicRow.modelData.project);
                                     }
                                 }
                             }
@@ -263,8 +266,14 @@ Item {
                         onClicked: {
                             var preview = root.preview;
                             if (preview && preview.aggregate) {
-                                if (preview.projectAggregate) root.page.clusterRequested("project", 0, preview.project);
-                                else root.page.clusterRequested(preview.expandKind, 0, "");
+                                if (preview.projectAggregate) {
+                                    var k2 = (root.page.selectedGraphKinds && root.page.selectedGraphKinds.length > 0)
+                                        ? root.page.selectedGraphKinds[0]
+                                        : "project";
+                                    root.page.clusterRequested(k2, 0, preview.project);
+                                } else {
+                                    root.page.clusterRequested(preview.expandKind, 0, "");
+                                }
                             }
                         }
                     }

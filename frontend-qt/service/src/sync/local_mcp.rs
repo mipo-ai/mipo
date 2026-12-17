@@ -12,17 +12,14 @@
 
 use crate::api::MemoryClient;
 use crate::sync::local_ops::{
-    local_memory_get, local_memory_list, local_memory_search, write_local_universal_memory,
+    local_memory_get, local_memory_list_arc, local_memory_search, write_local_universal_memory,
 };
 use crate::sync::{EngineError, SCHEMA_VERSION, local_memory_write, to_engine_error};
 use crate::vault::SharedVault;
 use crate::vault::store::now_ms;
 use serde_json::{Value, json};
-use std::collections::BTreeMap;
-#[cfg(feature = "commercial-sync")]
+use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, Mutex, OnceLock};
-#[cfg(not(feature = "commercial-sync"))]
-use std::sync::{Arc, Mutex};
 
 /// Returns true when the tool is a local-only automation task operation.
 /// Automation tasks are stored strictly locally in encrypted SQLCipher (`vault-local.db`),
@@ -1281,9 +1278,9 @@ pub(crate) fn load_local_task(
 pub(crate) fn list_local_tasks(vault: &SharedVault, account_id: &str) -> Result<Vec<Value>, EngineError> {
     let mut out = Vec::new();
     let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
-    let mut push_items = |items: Vec<Value>| {
+    let mut push_items = |items: &[Value]| {
         for raw in items {
-            let item = normalize_task_payload(raw);
+            let item = normalize_task_payload(raw.clone());
             let tid = item
                 .get("task_id")
                 .or_else(|| item.get("id"))
@@ -1298,15 +1295,15 @@ pub(crate) fn list_local_tasks(vault: &SharedVault, account_id: &str) -> Result<
     if let Some(universal) = vault.companion_local_vault()
         && let Ok(local_items) = list_vault_entities_only(&universal, "local", "task")
     {
-        push_items(local_items);
+        push_items(&local_items);
     }
     if account_id != "local"
         && let Ok(local_items) = list_vault_entities_only(vault, "local", "task")
     {
-        push_items(local_items);
+        push_items(&local_items);
     }
     if let Ok(acct_items) = list_vault_entities_only(vault, account_id, "task") {
-        push_items(acct_items);
+        push_items(&acct_items);
     }
     out.sort_by(|a, b| {
         let ca = a
@@ -1654,6 +1651,357 @@ fn maybe_bind_task_branch(vault: &SharedVault, task: &Value, agent: &str) {
     let _ = crate::dev_radar::bind_branch(vault, &bind_args);
 }
 
+fn truncate_chars_clean(raw: &str, max_chars: usize) -> String {
+    let trimmed = raw.trim();
+    if trimmed.chars().count() <= max_chars {
+        return trimmed.to_owned();
+    }
+    let prefix: String = trimmed.chars().take(max_chars.saturating_sub(1)).collect();
+    format!("{}…", prefix.trim_end())
+}
+
+fn non_empty_str(v: Option<&Value>) -> &str {
+    v.and_then(Value::as_str).map(str::trim).unwrap_or("")
+}
+
+fn skill_has_body(skill: &Value) -> bool {
+    !non_empty_str(skill.get("body")).is_empty() || !non_empty_str(skill.get("content")).is_empty()
+}
+
+fn skill_key_lowercase(skill: &Value) -> Option<String> {
+    let s = non_empty_str(skill.get("slug"));
+    if !s.is_empty() {
+        return Some(s.to_ascii_lowercase());
+    }
+    let n = non_empty_str(skill.get("name"));
+    if !n.is_empty() {
+        return Some(n.to_ascii_lowercase());
+    }
+    None
+}
+
+fn hydrate_skill_from_fs(skill: &mut Value, fs_map: &HashMap<String, Value>) {
+    // 1. Prefer the skill's explicit local_path on disk if available.
+    let local_path = non_empty_str(skill.get("local_path")).to_owned();
+    if !local_path.is_empty() {
+        let p = std::path::Path::new(&local_path);
+        if p.is_file()
+            && let Ok(parsed) = crate::skill_files::read_skill(p, false)
+            && let Some(obj) = skill.as_object_mut()
+        {
+            if !skill_has_body(&Value::Object(obj.clone()))
+                && let Some(b) = parsed.get("body").cloned()
+            {
+                obj.insert("body".to_owned(), b.clone());
+                obj.insert("content".to_owned(), b);
+            }
+            if obj
+                .get("triggers")
+                .and_then(Value::as_array)
+                .is_none_or(Vec::is_empty)
+                && let Some(tr) = parsed.get("triggers").cloned()
+            {
+                obj.insert("triggers".to_owned(), tr);
+            }
+            if let Some(parent) = p.parent()
+                && let Ok(dir_parsed) = crate::skill_files::read_skill(parent, true)
+                && let Some(files) = dir_parsed.get("files").filter(|f| f.as_array().is_some_and(|a| !a.is_empty()))
+            {
+                obj.insert("files".to_owned(), files.clone());
+            }
+        }
+    }
+    // 2. Fallback to filesystem skill dirs (~/.mipo/skills, ~/.codex/skills, etc.) by slug/name.
+    let key = skill_key_lowercase(skill).or_else(|| {
+        let name = non_empty_str(skill.get("name"));
+        if name.is_empty() {
+            None
+        } else {
+            Some(name.to_ascii_lowercase())
+        }
+    });
+    let matched_fs = key.as_deref().and_then(|k| fs_map.get(k)).or_else(|| {
+        let name_low = non_empty_str(skill.get("name")).to_ascii_lowercase();
+        if name_low.is_empty() {
+            None
+        } else {
+            fs_map.values().find(|fs_s| {
+                non_empty_str(fs_s.get("name")).eq_ignore_ascii_case(&name_low)
+                    || non_empty_str(fs_s.get("slug")).eq_ignore_ascii_case(&name_low)
+            })
+        }
+    });
+    if let Some(fs_skill) = matched_fs
+        && let Some(obj) = skill.as_object_mut()
+    {
+        if !skill_has_body(&Value::Object(obj.clone()))
+            && let Some(body) = fs_skill.get("body").cloned()
+        {
+            obj.insert("body".to_owned(), body.clone());
+            obj.insert("content".to_owned(), body);
+        }
+        if non_empty_str(obj.get("local_path")).is_empty()
+            && let Some(lp) = fs_skill.get("local_path").cloned()
+        {
+            obj.insert("local_path".to_owned(), lp);
+        }
+        if obj
+            .get("triggers")
+            .and_then(Value::as_array)
+            .is_none_or(Vec::is_empty)
+            && let Some(tr) = fs_skill.get("triggers").cloned()
+        {
+            obj.insert("triggers".to_owned(), tr);
+        }
+    }
+}
+
+fn compact_external_memory_record(rec: &Value, preview_only: bool) -> Value {
+    let mut obj = serde_json::Map::new();
+    for key in ["id", "kind", "project", "title", "source_agent", "updated_at"] {
+        if let Some(v) = rec.get(key) {
+            obj.insert(key.to_owned(), v.clone());
+        }
+    }
+    let summary = non_empty_str(rec.get("summary"));
+    let body = non_empty_str(rec.get("body"));
+    if !summary.is_empty() {
+        obj.insert("summary".to_owned(), json!(truncate_chars_clean(summary, 360)));
+    }
+    if preview_only {
+        if summary.is_empty() && !body.is_empty() {
+            obj.insert("body_preview".to_owned(), json!(truncate_chars_clean(body, 320)));
+        }
+    } else if (summary.is_empty() || summary.chars().count() < 80) && !body.is_empty() {
+        obj.insert("body".to_owned(), json!(truncate_chars_clean(body, 500)));
+    }
+    if let Some(anchors) = rec.get("anchors").and_then(Value::as_object) {
+        let mut compact_anchors = serde_json::Map::new();
+        for (k, v) in anchors {
+            if let Some(arr) = v.as_array()
+                && !arr.is_empty()
+            {
+                compact_anchors.insert(k.clone(), Value::Array(arr.clone()));
+            }
+        }
+        if !compact_anchors.is_empty() {
+            obj.insert("anchors".to_owned(), Value::Object(compact_anchors));
+        }
+    }
+    Value::Object(obj)
+}
+
+fn compact_skill_summary(skill: &Value) -> Value {
+    let mut obj = serde_json::Map::new();
+    for key in ["id", "slug", "name", "status", "origin", "source", "local_path", "updated_at"] {
+        if let Some(v) = skill.get(key) {
+            if v.as_str().is_some_and(|s| s.trim().is_empty()) {
+                continue;
+            }
+            obj.insert(key.to_owned(), v.clone());
+        }
+    }
+    let desc = non_empty_str(skill.get("description"));
+    if !desc.is_empty() {
+        obj.insert("description".to_owned(), json!(truncate_chars_clean(desc, 220)));
+    }
+    if let Some(tr) = skill.get("triggers").and_then(Value::as_array)
+        && !tr.is_empty()
+    {
+        obj.insert("triggers".to_owned(), Value::Array(tr.clone()));
+    }
+    Value::Object(obj)
+}
+
+fn sanitize_skill_for_external_get(mut skill: Value) -> Value {
+    if let Some(obj) = skill.as_object_mut() {
+        if non_empty_str(obj.get("body")).is_empty()
+            && let Some(content) = obj.get("content").cloned().filter(|v| !non_empty_str(Some(v)).is_empty())
+        {
+            obj.insert("body".to_owned(), content);
+        }
+        if !non_empty_str(obj.get("body")).is_empty() {
+            obj.remove("content");
+        }
+    }
+    skill
+}
+
+fn build_task_begin_context(
+    vault: &SharedVault,
+    account_id: &str,
+    project: &str,
+    query: &str,
+    anchors: &Value,
+    exclude_task_id: &str,
+) -> Value {
+    let proj_trim = project.trim();
+    let proj_low = proj_trim.to_ascii_lowercase();
+    let mut terms: Vec<String> = query
+        .split(|c: char| !c.is_alphanumeric() && c != '_' && c != '-')
+        .map(|s| s.trim().to_ascii_lowercase())
+        .filter(|s| s.chars().count() >= 2)
+        .collect();
+    if let Some(arr) = anchors.as_array() {
+        for a in arr {
+            if let Some(s) = a.as_str().map(str::trim).filter(|s| !s.is_empty()) {
+                terms.push(s.to_ascii_lowercase());
+            }
+        }
+    }
+    terms.sort();
+    terms.dedup();
+
+    let all_records = local_memory_list_arc(vault, account_id, false).unwrap_or_default();
+    let is_active = |rec: &Value| -> bool {
+        let deleted = rec.get("deleted").and_then(Value::as_bool) == Some(true)
+            || rec.get("deleted_at").is_some_and(|v| !v.is_null());
+        let status = rec.get("status").and_then(Value::as_str).unwrap_or("active");
+        !deleted && status == "active"
+    };
+    let matches_proj_or_global = |rec: &Value| -> (bool, bool) {
+        let rp = rec.get("project").and_then(Value::as_str).unwrap_or("").trim();
+        let exact = !proj_low.is_empty() && rp.eq_ignore_ascii_case(proj_trim);
+        let global = rp.is_empty();
+        (exact || global || proj_low.is_empty(), exact)
+    };
+
+    let mut standing_scored: Vec<(bool, i64, i64, Value)> = Vec::new();
+    let mut exp_scored: Vec<(usize, bool, i64, i64, Value)> = Vec::new();
+
+    for rec in all_records.iter() {
+        if !is_active(rec) {
+            continue;
+        }
+        let kind = rec.get("kind").and_then(Value::as_str).unwrap_or("");
+        let (visible, exact_proj) = matches_proj_or_global(rec);
+        if !visible {
+            continue;
+        }
+        let importance = rec.get("importance").and_then(Value::as_i64).unwrap_or(5);
+        let updated_at = rec.get("updated_at").and_then(Value::as_i64).unwrap_or(0);
+        let title = non_empty_str(rec.get("title"));
+        let summary_raw = {
+            let s = non_empty_str(rec.get("summary"));
+            if !s.is_empty() { s } else { non_empty_str(rec.get("body")) }
+        };
+
+        if matches!(kind, "preference" | "decision" | "rule") {
+            standing_scored.push((
+                exact_proj,
+                importance,
+                updated_at,
+                json!({
+                    "id": rec.get("id").and_then(Value::as_str).unwrap_or(""),
+                    "kind": kind,
+                    "project": rec.get("project").and_then(Value::as_str).unwrap_or(""),
+                    "title": title,
+                    "summary": truncate_chars_clean(summary_raw, 200),
+                }),
+            ));
+        } else if kind == "experience" {
+            let outcome = rec.get("outcome").and_then(Value::as_str).unwrap_or("");
+            if outcome == "REINFORCE" {
+                continue;
+            }
+            let hay = format!("{} {} {}", title, summary_raw, rec.get("anchors").unwrap_or(&Value::Null))
+                .to_ascii_lowercase();
+            let hits = terms.iter().filter(|t| hay.contains(t.as_str())).count();
+            if hits == 0 && !exact_proj && !terms.is_empty() {
+                continue;
+            }
+            exp_scored.push((
+                hits,
+                exact_proj,
+                importance,
+                updated_at,
+                json!({
+                    "id": rec.get("id").and_then(Value::as_str).unwrap_or(""),
+                    "project": rec.get("project").and_then(Value::as_str).unwrap_or(""),
+                    "title": title,
+                    "summary": truncate_chars_clean(summary_raw, 240),
+                }),
+            ));
+        }
+    }
+
+    standing_scored.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.1.cmp(&a.1)).then_with(|| b.2.cmp(&a.2)));
+    let preferences_and_decisions: Vec<Value> = standing_scored
+        .into_iter()
+        .take(8)
+        .map(|(_, _, _, v)| v)
+        .collect();
+
+    exp_scored.sort_by(|a, b| {
+        b.0.cmp(&a.0)
+            .then_with(|| b.1.cmp(&a.1))
+            .then_with(|| b.2.cmp(&a.2))
+            .then_with(|| b.3.cmp(&a.3))
+    });
+    let experiences: Vec<Value> = exp_scored.into_iter().take(4).map(|(_, _, _, _, v)| v).collect();
+
+    let skills_all = list_unified_skills(vault, account_id).unwrap_or_default();
+    let mut skill_scored: Vec<(usize, bool, Value)> = skills_all
+        .into_iter()
+        .filter(|s| s.get("deleted").and_then(Value::as_bool) != Some(true))
+        .map(|s| {
+            let name = non_empty_str(s.get("name"));
+            let slug = non_empty_str(s.get("slug"));
+            let desc = non_empty_str(s.get("description"));
+            let triggers = s.get("triggers").cloned().unwrap_or_else(|| json!([]));
+            let hay = format!("{} {} {} {}", name, slug, desc, triggers).to_ascii_lowercase();
+            let hits = terms.iter().filter(|t| hay.contains(t.as_str())).count();
+            let verified = s.get("status").and_then(Value::as_str) == Some("verified");
+            let item = json!({
+                "name": name,
+                "slug": if slug.is_empty() { name } else { slug },
+                "description": truncate_chars_clean(desc, 160),
+                "triggers": triggers,
+            });
+            (hits, verified, item)
+        })
+        .collect();
+    skill_scored.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.1.cmp(&a.1)));
+    let skills: Vec<Value> = skill_scored.into_iter().take(6).map(|(_, _, v)| v).collect();
+
+    let mut related_tasks_raw: Vec<(i64, Value)> = Vec::new();
+    if let Ok(tasks) = list_local_tasks(vault, account_id) {
+        for t in tasks {
+            let tid = t.get("task_id").or_else(|| t.get("id")).and_then(Value::as_str).unwrap_or("");
+            if tid.is_empty() || tid == exclude_task_id {
+                continue;
+            }
+            let tp = t.get("project").and_then(Value::as_str).unwrap_or("").trim();
+            if !proj_low.is_empty() && !tp.eq_ignore_ascii_case(proj_trim) {
+                continue;
+            }
+            let updated_at = t.get("updated_at").and_then(Value::as_i64).unwrap_or(0);
+            let title = t.get("title").or_else(|| t.get("goal")).and_then(Value::as_str).unwrap_or("");
+            let state = t.get("state").and_then(Value::as_str).unwrap_or("pending");
+            let summary = non_empty_str(t.get("details"));
+            related_tasks_raw.push((
+                updated_at,
+                json!({
+                    "task_id": tid,
+                    "title": title,
+                    "state": state,
+                    "summary": truncate_chars_clean(summary, 160),
+                }),
+            ));
+        }
+    }
+    related_tasks_raw.sort_by(|a, b| b.0.cmp(&a.0));
+    let related_tasks: Vec<Value> = related_tasks_raw.into_iter().take(3).map(|(_, v)| v).collect();
+
+    json!({
+        "preferences_and_decisions": preferences_and_decisions,
+        "experiences": experiences,
+        "skills": skills,
+        "related_tasks": related_tasks,
+        "skill_hint": "Call skill.get(name) to read full SKILL.md for any relevant skill before editing.",
+    })
+}
+
 /// Execute a core `memory.*` (or `center.restore`) tool against the local
 /// encrypted SQLCipher vault.
 ///
@@ -1687,23 +2035,24 @@ pub fn execute_local_memory_tool(
         return Ok(None);
     }
     let hydrated = allow_unhydrated_read || is_local_memory_hydrated(vault, account_id);
+    let external_caller = !agent.trim().is_empty() && canonical_agent_key(agent) != "mipo";
     match tool {
         "memory.list" => {
             if !hydrated {
                 return Ok(None);
             }
             let want_deleted = args.get("deleted").and_then(Value::as_bool).unwrap_or(false);
-            let all = local_memory_list(vault, account_id, want_deleted).map_err(to_engine_error)?;
+            let all = local_memory_list_arc(vault, account_id, want_deleted).map_err(to_engine_error)?;
             let skills_opt = if args.get("has_relations").and_then(Value::as_bool).is_some() {
                 list_local_entities(vault, account_id, "skill").ok()
             } else {
                 None
             };
-            let filtered = filter_records(all, args, skills_opt.as_deref());
+            let filtered = filter_records_refs(&all, args, skills_opt.as_deref());
             let total = filtered.len();
             let offset = args.get("offset").and_then(Value::as_u64).unwrap_or(0) as usize;
             let limit = args.get("limit").and_then(Value::as_u64).unwrap_or(50).clamp(1, 200) as usize;
-            let page: Vec<Value> = filtered.into_iter().skip(offset).take(limit).collect();
+            let page: Vec<Value> = filtered.into_iter().skip(offset).take(limit).cloned().collect();
             Ok(Some(json!({
                 "records": page,
                 "total": total,
@@ -1732,13 +2081,19 @@ pub fn execute_local_memory_tool(
                 return Ok(None);
             }
             let query = args.get("query").and_then(Value::as_str).unwrap_or("");
-            let limit = args.get("limit").and_then(Value::as_u64).unwrap_or(50).clamp(1, 200) as usize;
+            let default_limit = if external_caller { 10 } else { 50 };
+            let max_limit = if external_caller { 30 } else { 200 };
+            let limit = args
+                .get("limit")
+                .and_then(Value::as_u64)
+                .unwrap_or(default_limit)
+                .clamp(1, max_limit) as usize;
             let want_deleted = args.get("deleted").and_then(Value::as_bool).unwrap_or(false);
-            let matches = if want_deleted {
+            let matches: Vec<Value> = if want_deleted {
                 let needle = query.trim().to_ascii_lowercase();
-                local_memory_list(vault, account_id, true)
-                    .map_err(to_engine_error)?
-                    .into_iter()
+                let all_deleted = local_memory_list_arc(vault, account_id, true).map_err(to_engine_error)?;
+                all_deleted
+                    .iter()
                     .filter(|rec| {
                         if needle.is_empty() {
                             return true;
@@ -1753,6 +2108,7 @@ pub fn execute_local_memory_tool(
                         .to_ascii_lowercase();
                         hay.contains(&needle)
                     })
+                    .cloned()
                     .collect()
             } else {
                 local_memory_search(vault, account_id, query, 200).map_err(to_engine_error)?
@@ -1762,23 +2118,44 @@ pub fn execute_local_memory_tool(
             } else {
                 None
             };
-            let filtered = filter_records(matches, args, skills_opt.as_deref());
+            let filtered = filter_records_refs(&matches, args, skills_opt.as_deref());
             let total = filtered.len();
-            let page: Vec<Value> = filtered.into_iter().take(limit).collect();
-            Ok(Some(json!({
-                "results": page,
-                "total": total,
-                "source": "local",
-            })))
+            if external_caller {
+                let page: Vec<Value> = filtered
+                    .into_iter()
+                    .take(limit)
+                    .map(|rec| compact_external_memory_record(rec, true))
+                    .collect();
+                Ok(Some(json!({
+                    "results": page,
+                    "total": total,
+                    "hint": "Call memory.get(id) for full body.",
+                    "source": "local",
+                })))
+            } else {
+                let page: Vec<Value> = filtered.into_iter().take(limit).cloned().collect();
+                Ok(Some(json!({
+                    "results": page,
+                    "total": total,
+                    "source": "local",
+                })))
+            }
         }
         "memory.recall" => {
             if !hydrated {
                 return Ok(None);
             }
             let query = args.get("query").and_then(Value::as_str).unwrap_or("");
-            let top_k = args.get("top_k").and_then(Value::as_u64).unwrap_or(10).clamp(1, 20) as usize;
+            let default_top_k = if external_caller { 6 } else { 10 };
+            let max_top_k = if external_caller { 15 } else { 20 };
+            let top_k = args
+                .get("top_k")
+                .or_else(|| args.get("limit"))
+                .and_then(Value::as_u64)
+                .unwrap_or(default_top_k)
+                .clamp(1, max_top_k) as usize;
             let matches = local_memory_search(vault, account_id, query, 200).map_err(to_engine_error)?;
-            let mut filtered = filter_records(matches, args, None);
+            let mut filtered = filter_records_refs(&matches, args, None);
             if let Some(anchors) = args.get("anchors").and_then(Value::as_array) {
                 let needles: Vec<String> = anchors
                     .iter()
@@ -1793,9 +2170,17 @@ pub fn execute_local_memory_tool(
                     });
                 }
             }
-            filtered.truncate(top_k);
+            let page: Vec<Value> = if external_caller {
+                filtered
+                    .into_iter()
+                    .take(top_k)
+                    .map(|rec| compact_external_memory_record(rec, false))
+                    .collect()
+            } else {
+                filtered.into_iter().take(top_k).cloned().collect()
+            };
             Ok(Some(json!({
-                "records": filtered,
+                "records": page,
                 "source": "local",
             })))
         }
@@ -1803,9 +2188,9 @@ pub fn execute_local_memory_tool(
             if !hydrated {
                 return Ok(None);
             }
-            let all = local_memory_list(vault, account_id, false).map_err(to_engine_error)?;
+            let all = local_memory_list_arc(vault, account_id, false).map_err(to_engine_error)?;
             let mut counts: BTreeMap<String, usize> = BTreeMap::new();
-            for rec in all {
+            for rec in all.iter() {
                 let proj = rec
                     .get("project")
                     .and_then(Value::as_str)
@@ -1826,7 +2211,7 @@ pub fn execute_local_memory_tool(
             if !hydrated {
                 return Ok(None);
             }
-            let all = local_memory_list(vault, account_id, false).map_err(to_engine_error)?;
+            let all = local_memory_list_arc(vault, account_id, false).map_err(to_engine_error)?;
             let tasks = list_local_tasks(vault, account_id).unwrap_or_default();
             let skills = list_local_entities(vault, account_id, "skill").unwrap_or_default();
             Ok(Some(build_local_overview(&all, &tasks, &skills)))
@@ -1835,15 +2220,15 @@ pub fn execute_local_memory_tool(
             if !hydrated {
                 return Ok(None);
             }
-            let all = local_memory_list(vault, account_id, true).map_err(to_engine_error)?;
-            let trashed: Vec<Value> = all
-                .into_iter()
+            let all = local_memory_list_arc(vault, account_id, true).map_err(to_engine_error)?;
+            let trashed: Vec<&Value> = all
+                .iter()
                 .filter(|r| r.get("deleted").and_then(Value::as_bool) == Some(true) || r.get("deleted_at").and_then(Value::as_i64).is_some())
                 .collect();
             let total = trashed.len();
             let offset = args.get("offset").and_then(Value::as_u64).unwrap_or(0) as usize;
             let limit = args.get("limit").and_then(Value::as_u64).unwrap_or(50).clamp(1, 200) as usize;
-            let page: Vec<Value> = trashed.into_iter().skip(offset).take(limit).collect();
+            let page: Vec<Value> = trashed.into_iter().skip(offset).take(limit).cloned().collect();
             Ok(Some(json!({
                 "records": page,
                 "total": total,
@@ -1856,9 +2241,9 @@ pub fn execute_local_memory_tool(
             }
             let from = args.get("from").and_then(Value::as_i64).unwrap_or(0);
             let to = args.get("to").and_then(Value::as_i64).unwrap_or_else(now_ms);
-            let all = local_memory_list(vault, account_id, false).map_err(to_engine_error)?;
+            let all = local_memory_list_arc(vault, account_id, false).map_err(to_engine_error)?;
             let mut items = Vec::new();
-            for rec in all {
+            for rec in all.iter() {
                 let updated = rec.get("updated_at").and_then(Value::as_i64).unwrap_or(0);
                 let created = rec.get("created_at").and_then(Value::as_i64).unwrap_or(updated);
                 if (created >= from && created < to) || (updated >= from && updated < to) {
@@ -1912,9 +2297,9 @@ pub fn execute_local_memory_tool(
             let from = args.get("from").and_then(Value::as_i64).unwrap_or(0);
             let to = args.get("to").and_then(Value::as_i64).unwrap_or_else(now_ms);
             let offset_min = args.get("offset_minutes").and_then(Value::as_i64).unwrap_or(0);
-            let all = local_memory_list(vault, account_id, false).map_err(to_engine_error)?;
+            let all = local_memory_list_arc(vault, account_id, false).map_err(to_engine_error)?;
             let mut counts: BTreeMap<String, i64> = BTreeMap::new();
-            for rec in all {
+            for rec in all.iter() {
                 let updated = rec.get("updated_at").and_then(Value::as_i64).unwrap_or(0);
                 let created = rec.get("created_at").and_then(Value::as_i64).unwrap_or(updated);
                 for ts in [created, updated] {
@@ -2446,6 +2831,28 @@ pub fn execute_local_memory_tool(
                 )
             };
 
+            let context_query = if !details.is_empty() {
+                format!("{title} {details}")
+            } else {
+                title.to_owned()
+            };
+            let context = build_task_begin_context(
+                vault,
+                account_id,
+                project,
+                &context_query,
+                &anchors,
+                &id,
+            );
+            let mut compact_task = serde_json::Map::new();
+            compact_task.insert("id".to_owned(), json!(id));
+            compact_task.insert("task_id".to_owned(), json!(id));
+            compact_task.insert("project".to_owned(), json!(project));
+            compact_task.insert("title".to_owned(), json!(title));
+            compact_task.insert("state".to_owned(), json!("pending"));
+            compact_task.insert("stage".to_owned(), json!("implementation"));
+            compact_task.insert("source_agent".to_owned(), json!(caller_agent));
+
             Ok(Some(json!({
                 "task_id": id,
                 "title": title,
@@ -2460,8 +2867,9 @@ pub fn execute_local_memory_tool(
                 "auto_paused_task_ids": auto_paused_task_ids,
                 "auto_closed_task_ids": [],
                 "unfinished_warning": unfinished_warning,
-                "task": task,
-                "next": "Execute your steps, call task.record after completing key steps to update steps/current_step/summary, and finish with task.finish.",
+                "context": context,
+                "task": Value::Object(compact_task),
+                "next": "Apply context above (call skill.get(name) for relevant skills), execute steps, call task.record for multi-step progress, and close with task.finish.",
                 "source": "local",
                 "offline": true,
             })))
@@ -3354,16 +3762,34 @@ pub fn execute_local_memory_tool(
                 .map(str::trim)
                 .filter(|s| !s.is_empty())
                 .ok_or_else(|| EngineError::new("INVALID_INPUT", "skill id or name is required"))?;
-            if let Some(skill) = load_universal_entity(vault, account_id, "skill", id)? {
-                return Ok(Some(json!({ "skill": skill, "source": "local" })));
-            }
-            let all = list_unified_skills(vault, account_id)?;
-            if let Some(found) = all.into_iter().find(|s| {
-                s.get("id").and_then(Value::as_str) == Some(id)
-                    || s.get("slug").and_then(Value::as_str) == Some(id)
-                    || s.get("name").and_then(Value::as_str) == Some(id)
-            }) {
-                return Ok(Some(json!({ "skill": found, "source": "local" })));
+            let fs_map: HashMap<String, Value> = scan_filesystem_skills()
+                .into_iter()
+                .filter_map(|s| skill_key_lowercase(&s).map(|k| (k, s)))
+                .collect();
+            let found_opt = if let Some(mut skill) = load_universal_entity(vault, account_id, "skill", id)? {
+                hydrate_skill_from_fs(&mut skill, &fs_map);
+                Some(skill)
+            } else {
+                let all = list_unified_skills(vault, account_id)?;
+                all.into_iter().find(|s| {
+                    s.get("id").and_then(Value::as_str) == Some(id)
+                        || s.get("slug").and_then(Value::as_str).is_some_and(|v| v.eq_ignore_ascii_case(id))
+                        || s.get("name").and_then(Value::as_str).is_some_and(|v| v.eq_ignore_ascii_case(id))
+                }).map(|mut s| {
+                    hydrate_skill_from_fs(&mut s, &fs_map);
+                    s
+                })
+            };
+            if let Some(skill) = found_opt {
+                if !skill_has_body(&skill) && !allow_unhydrated_read {
+                    return Ok(None);
+                }
+                let out_skill = if external_caller {
+                    sanitize_skill_for_external_get(skill)
+                } else {
+                    skill
+                };
+                return Ok(Some(json!({ "skill": out_skill, "source": "local" })));
             }
             if !allow_unhydrated_read {
                 return Ok(None);
@@ -3393,12 +3819,28 @@ pub fn execute_local_memory_tool(
                 true
             });
             let total = skills.len();
-            Ok(Some(json!({
-                "skills": skills,
-                "total": total,
-                "offline": true,
-                "source": "local",
-            })))
+            if external_caller && tool == "skill.search" {
+                let limit = args.get("limit").and_then(Value::as_u64).unwrap_or(15).clamp(1, 50) as usize;
+                let compact_skills: Vec<Value> = skills
+                    .into_iter()
+                    .take(limit)
+                    .map(|s| compact_skill_summary(&s))
+                    .collect();
+                Ok(Some(json!({
+                    "skills": compact_skills,
+                    "total": total,
+                    "hint": "Call skill.get(name) to read full SKILL.md.",
+                    "offline": true,
+                    "source": "local",
+                })))
+            } else {
+                Ok(Some(json!({
+                    "skills": skills,
+                    "total": total,
+                    "offline": true,
+                    "source": "local",
+                })))
+            }
         }
         "center.usage" => {
             if !allow_unhydrated_read {
@@ -3774,7 +4216,11 @@ fn record_has_relations(rec: &Value, skills: Option<&[Value]>) -> bool {
     false
 }
 
-fn filter_records(records: Vec<Value>, args: &Value, skills: Option<&[Value]>) -> Vec<Value> {
+fn filter_records_refs<'a>(
+    records: &'a [Value],
+    args: &Value,
+    skills: Option<&[Value]>,
+) -> Vec<&'a Value> {
     let want_deleted = args.get("deleted").and_then(Value::as_bool).unwrap_or(false);
     let want_status = args
         .get("status")
@@ -3826,7 +4272,7 @@ fn filter_records(records: Vec<Value>, args: &Value, skills: Option<&[Value]>) -
     let has_relations = args.get("has_relations").and_then(Value::as_bool);
 
     records
-        .into_iter()
+        .iter()
         .filter(|rec| {
             let is_del = rec.get("deleted").and_then(Value::as_bool) == Some(true)
                 || rec.get("deleted_at").and_then(Value::as_i64).is_some();
@@ -4183,12 +4629,55 @@ pub fn load_local_entity(
     Ok(Some(parsed))
 }
 
+type EntityCacheKey = (String, String, String);
+
+#[derive(Clone)]
+struct CachedEntitiesOnly {
+    fingerprint: (i64, i64, i64, i64, i64),
+    key_bytes: crate::vault::crypto::SymmetricKey,
+    items: Arc<Vec<Value>>,
+}
+
+#[derive(Clone)]
+struct CachedEntitiesWithTombstones {
+    fingerprint: (i64, i64, i64, i64, i64),
+    key_bytes: crate::vault::crypto::SymmetricKey,
+    items: Arc<Vec<(String, bool, Value, i64)>>,
+}
+
+fn entities_only_cache() -> &'static Mutex<HashMap<EntityCacheKey, CachedEntitiesOnly>> {
+    static CACHE: OnceLock<Mutex<HashMap<EntityCacheKey, CachedEntitiesOnly>>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn entities_tombstone_cache() -> &'static Mutex<HashMap<EntityCacheKey, CachedEntitiesWithTombstones>> {
+    static CACHE: OnceLock<Mutex<HashMap<EntityCacheKey, CachedEntitiesWithTombstones>>> =
+        OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
 fn list_vault_entities_only(
     vault: &SharedVault,
     account_id: &str,
     entity_type: &str,
-) -> Result<Vec<Value>, EngineError> {
+) -> Result<Arc<Vec<Value>>, EngineError> {
     let key = vault.memory_key().map_err(to_engine_error)?;
+    let cache_key = (
+        vault.db_path().to_string_lossy().into_owned(),
+        account_id.to_owned(),
+        entity_type.to_owned(),
+    );
+    let fingerprint = vault
+        .with_store(|store| store.entities_fingerprint(account_id, entity_type, false))
+        .map_err(to_engine_error)?;
+    if let Ok(guard) = entities_only_cache().lock()
+        && let Some(hit) = guard.get(&cache_key)
+        && hit.fingerprint == fingerprint
+        && hit.key_bytes == key
+    {
+        return Ok(Arc::clone(&hit.items));
+    }
+
     let rows = vault
         .with_store(|store| store.list_sealed_entities(account_id, entity_type, false))
         .map_err(to_engine_error)?;
@@ -4203,15 +4692,45 @@ fn list_vault_entities_only(
             out.push(parsed);
         }
     }
-    Ok(out)
+    let arc_out = Arc::new(out);
+    if let Ok(mut guard) = entities_only_cache().lock() {
+        if guard.len() >= 64 {
+            guard.clear();
+        }
+        guard.insert(
+            cache_key,
+            CachedEntitiesOnly {
+                fingerprint,
+                key_bytes: key,
+                items: Arc::clone(&arc_out),
+            },
+        );
+    }
+    Ok(arc_out)
 }
 
 fn list_vault_entities_with_tombstones(
     vault: &SharedVault,
     account_id: &str,
     entity_type: &str,
-) -> Result<Vec<(String, bool, Value, i64)>, EngineError> {
+) -> Result<Arc<Vec<(String, bool, Value, i64)>>, EngineError> {
     let key = vault.memory_key().map_err(to_engine_error)?;
+    let cache_key = (
+        vault.db_path().to_string_lossy().into_owned(),
+        account_id.to_owned(),
+        entity_type.to_owned(),
+    );
+    let fingerprint = vault
+        .with_store(|store| store.entities_fingerprint(account_id, entity_type, true))
+        .map_err(to_engine_error)?;
+    if let Ok(guard) = entities_tombstone_cache().lock()
+        && let Some(hit) = guard.get(&cache_key)
+        && hit.fingerprint == fingerprint
+        && hit.key_bytes == key
+    {
+        return Ok(Arc::clone(&hit.items));
+    }
+
     let rows = vault
         .with_store(|store| store.list_sealed_entities(account_id, entity_type, true))
         .map_err(to_engine_error)?;
@@ -4226,7 +4745,21 @@ fn list_vault_entities_with_tombstones(
         };
         out.push((id, deleted, parsed, updated_at));
     }
-    Ok(out)
+    let arc_out = Arc::new(out);
+    if let Ok(mut guard) = entities_tombstone_cache().lock() {
+        if guard.len() >= 64 {
+            guard.clear();
+        }
+        guard.insert(
+            cache_key,
+            CachedEntitiesWithTombstones {
+                fingerprint,
+                key_bytes: key,
+                items: Arc::clone(&arc_out),
+            },
+        );
+    }
+    Ok(arc_out)
 }
 
 pub fn list_local_entities(
@@ -4236,35 +4769,37 @@ pub fn list_local_entities(
 ) -> Result<Vec<Value>, EngineError> {
     let mut by_id: std::collections::HashMap<String, (bool, Value, i64)> =
         std::collections::HashMap::new();
-    let mut merge = |items: Vec<(String, bool, Value, i64)>, mark_local: bool| {
-        for (id, deleted, mut val, ts) in items {
-            if mark_local {
-                val["origin"] = json!("local");
-            }
-            match by_id.get(&id) {
-                Some((_, _, old_ts)) if ts <= *old_ts => {}
-                _ => {
-                    by_id.insert(id, (deleted, val, ts));
+    let mut merge = |items: &[(String, bool, Value, i64)], mark_local: bool| {
+        for (id, deleted, val, ts) in items {
+            let should_insert = match by_id.get(id.as_str()) {
+                Some((_, _, old_ts)) => *ts > *old_ts,
+                None => true,
+            };
+            if should_insert {
+                let mut cloned = val.clone();
+                if mark_local {
+                    cloned["origin"] = json!("local");
                 }
+                by_id.insert(id.clone(), (*deleted, cloned, *ts));
             }
         }
     };
 
     if let Some(companion) = vault.companion_local_vault() {
         if let Ok(local_items) = list_vault_entities_with_tombstones(&companion, "local", entity_type) {
-            merge(local_items, true);
+            merge(&local_items, true);
         }
         if let Ok(acct_items) = list_vault_entities_with_tombstones(vault, account_id, entity_type) {
-            merge(acct_items, false);
+            merge(&acct_items, false);
         }
     } else {
         if let Ok(local_items) = list_vault_entities_with_tombstones(vault, "local", entity_type) {
-            merge(local_items, true);
+            merge(&local_items, true);
         }
         if account_id != "local"
             && let Ok(acct_items) = list_vault_entities_with_tombstones(vault, account_id, entity_type)
         {
-            merge(acct_items, false);
+            merge(&acct_items, false);
         }
     }
 
@@ -4361,22 +4896,24 @@ fn scan_filesystem_skills() -> Vec<Value> {
 
 fn list_unified_skills(vault: &SharedVault, account_id: &str) -> Result<Vec<Value>, EngineError> {
     let mut skills = list_local_entities(vault, account_id, "skill")?;
-    let mut seen: std::collections::HashSet<String> = skills
-        .iter()
-        .filter_map(|s| {
-            s.get("slug")
-                .or_else(|| s.get("name"))
-                .and_then(Value::as_str)
-                .map(|v| v.to_ascii_lowercase())
-        })
-        .collect();
-    for fs_skill in scan_filesystem_skills() {
-        let slug = fs_skill
-            .get("slug")
-            .and_then(Value::as_str)
-            .unwrap_or_default()
-            .to_ascii_lowercase();
-        if !slug.is_empty() && seen.insert(slug) {
+    let fs_skills = scan_filesystem_skills();
+    let mut fs_map: HashMap<String, Value> = HashMap::new();
+    for fs_s in &fs_skills {
+        if let Some(slug) = skill_key_lowercase(fs_s) {
+            fs_map.insert(slug, fs_s.clone());
+        }
+    }
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+    for skill in &mut skills {
+        hydrate_skill_from_fs(skill, &fs_map);
+        if let Some(k) = skill_key_lowercase(skill) {
+            seen.insert(k);
+        }
+    }
+    for fs_skill in fs_skills {
+        if let Some(slug) = skill_key_lowercase(&fs_skill)
+            && seen.insert(slug)
+        {
             skills.push(fs_skill);
         }
     }
@@ -4405,7 +4942,24 @@ pub fn mirror_online_entities(
                         .and_then(Value::as_str)
                         .filter(|s| !s.is_empty())
                     {
-                        let _ = save_local_entity(vault, account_id, "skill", id, false, skill);
+                        let mut merged = skill.clone();
+                        if !skill_has_body(&merged)
+                            && let Ok(Some(existing)) = load_universal_entity(vault, account_id, "skill", id)
+                            && let Some(obj) = merged.as_object_mut()
+                        {
+                            for field in ["body", "content", "files", "local_path"] {
+                                if let Some(val) = existing.get(field)
+                                    && !non_empty_str(Some(val)).is_empty()
+                                {
+                                    obj.entry(field.to_owned()).or_insert_with(|| val.clone());
+                                } else if field == "files"
+                                    && let Some(arr) = existing.get("files").filter(|f| f.as_array().is_some_and(|a| !a.is_empty()))
+                                {
+                                    obj.entry("files".to_owned()).or_insert_with(|| arr.clone());
+                                }
+                            }
+                        }
+                        let _ = save_local_entity(vault, account_id, "skill", id, false, &merged);
                     }
                 }
             }
@@ -4427,5 +4981,230 @@ pub fn mirror_online_entities(
             }
         }
         _ => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::vault::Vault;
+    use crate::vault::crypto::SymmetricKey;
+    use crate::vault::keys::KeySource;
+    use tempfile::tempdir;
+
+    fn test_vault() -> (tempfile::TempDir, SharedVault) {
+        let dir = tempdir().unwrap();
+        let db = dir.path().join("vault-local.db");
+        let key = SymmetricKey::from_bytes([13u8; 32]);
+        let vault = Arc::new(Vault::new(db, KeySource::Ephemeral { key }));
+        vault.unlock().unwrap();
+        vault
+            .with_store_background(|s| {
+                s.meta_set("sync.enabled", "1")?;
+                Ok(())
+            })
+            .unwrap();
+        (dir, vault)
+    }
+
+    #[test]
+    fn task_begin_returns_context_and_external_calls_are_token_compact() {
+        let (_dir, vault) = test_vault();
+        // Save a standing preference, an experience, and a related prior task.
+        let _ = execute_local_memory_tool(
+            &vault,
+            "",
+            "local",
+            "dev-1",
+            "mipo",
+            "memory.save",
+            &json!({
+                "title": "Use compact MCP replies",
+                "body": "Always keep MCP responses concise for external AI tools.",
+                "kind": "preference",
+                "project": "demo-proj",
+                "importance": 9
+            }),
+            true,
+        )
+        .unwrap();
+        let _ = execute_local_memory_tool(
+            &vault,
+            "",
+            "local",
+            "dev-1",
+            "mipo",
+            "memory.save",
+            &json!({
+                "title": "Hydrate skill bodies before coding",
+                "body": "Check skill.get when vault only cached summary metadata. Full details preserved here.",
+                "summary": "Check skill.get for full instructions.",
+                "kind": "experience",
+                "project": "demo-proj",
+                "importance": 8
+            }),
+            true,
+        )
+        .unwrap();
+
+        let begun = execute_local_memory_tool(
+            &vault,
+            "",
+            "local",
+            "dev-1",
+            "codex",
+            "task.begin",
+            &json!({
+                "project": "demo-proj",
+                "title": "Optimize token usage",
+                "details": "Restore task.begin context capsule and hydrate skill body.",
+                "steps": ["Inspect", "Fix"]
+            }),
+            true,
+        )
+        .unwrap()
+        .unwrap();
+        let ctx = &begun["context"];
+        assert!(ctx["preferences_and_decisions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| r["title"] == "Use compact MCP replies"));
+        assert!(ctx["experiences"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| r["title"] == "Hydrate skill bodies before coding"));
+        assert!(ctx["skill_hint"].as_str().unwrap().contains("skill.get"));
+
+        let recalled = execute_local_memory_tool(
+            &vault,
+            "",
+            "local",
+            "dev-1",
+            "codex",
+            "memory.recall",
+            &json!({ "query": "skill", "project": "demo-proj", "limit": 1 }),
+            true,
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(recalled["records"].as_array().unwrap().len(), 1);
+        assert!(recalled["records"][0].get("applies_when").is_none());
+
+        let searched = execute_local_memory_tool(
+            &vault,
+            "",
+            "local",
+            "dev-1",
+            "codex",
+            "memory.search",
+            &json!({ "query": "compact", "project": "demo-proj" }),
+            true,
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(searched["hint"], "Call memory.get(id) for full body.");
+    }
+
+    #[test]
+    fn skill_get_hydrates_from_filesystem_and_mirror_preserves_body() {
+        let (dir, vault) = test_vault();
+        let skill_dir = dir.path().join("fs-skills/hydrate-demo-skill");
+        std::fs::create_dir_all(&skill_dir).unwrap();
+        let skill_md = skill_dir.join("SKILL.md");
+        std::fs::write(
+            &skill_md,
+            "---\nname: hydrate-demo-skill\ndescription: Debug backend issues\ntriggers:\n  - debug\n---\n\n# Steps\n1. Inspect logs.\n",
+        )
+        .unwrap();
+
+        // Save vault skill with full body and local_path pointing to SKILL.md.
+        save_universal_entity(
+            &vault,
+            "local",
+            "skill",
+            "skill-01",
+            false,
+            &json!({
+                "id": "skill-01",
+                "slug": "hydrate-demo-skill",
+                "name": "hydrate-demo-skill",
+                "description": "Debug backend issues",
+                "body": "# Steps\n1. Inspect logs.\n",
+                "content": "# Steps\n1. Inspect logs.\n",
+                "local_path": skill_md.to_string_lossy(),
+                "status": "verified"
+            }),
+        )
+        .unwrap();
+
+        // Mirror metadata-only summary: must NOT erase existing body or local_path!
+        mirror_online_entities(
+            &vault,
+            "local",
+            "skill.search",
+            &json!({
+                "skills": [{
+                    "id": "skill-01",
+                    "name": "hydrate-demo-skill",
+                    "description": "Debug backend issues",
+                    "size": 7917,
+                    "status": "verified"
+                }]
+            }),
+        );
+        let preserved = load_universal_entity(&vault, "local", "skill", "skill-01")
+            .unwrap()
+            .unwrap();
+        assert!(skill_has_body(&preserved));
+
+        // Even if vault record has empty body, local_path hydration restores SKILL.md body on skill.get!
+        save_universal_entity(
+            &vault,
+            "local",
+            "skill",
+            "skill-02",
+            false,
+            &json!({
+                "id": "skill-02",
+                "slug": "hydrate-demo-skill",
+                "name": "hydrate-demo-skill-fs",
+                "description": "Empty vault body with filesystem backing",
+                "local_path": skill_md.to_string_lossy(),
+                "status": "verified"
+            }),
+        )
+        .unwrap();
+        let got = execute_local_memory_tool(
+            &vault,
+            "",
+            "local",
+            "dev-1",
+            "codex",
+            "skill.get",
+            &json!({ "name": "hydrate-demo-skill-fs" }),
+            true,
+        )
+        .unwrap()
+        .unwrap();
+        assert!(got["skill"]["body"].as_str().unwrap().contains("Inspect logs."));
+        assert!(got["skill"].get("content").is_none());
+
+        // skill.search returns metadata only (no body/content) for external caller
+        let listed = execute_local_memory_tool(
+            &vault,
+            "",
+            "local",
+            "dev-1",
+            "codex",
+            "skill.search",
+            &json!({ "query": "hydrate-demo-skill", "limit": 5 }),
+            true,
+        )
+        .unwrap()
+        .unwrap();
+        assert!(listed["skills"][0].get("body").is_none());
+        assert!(listed["skills"][0].get("content").is_none());
     }
 }

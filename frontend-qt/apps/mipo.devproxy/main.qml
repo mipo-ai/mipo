@@ -624,6 +624,7 @@ Rectangle {
         appendLog(res.ok ? "INFO" : "WARN", "[Dev Proxy] " + msg);
         showToast(msg);
         refreshLocalSystemApps();
+        if (res.ok) postLaunchRefreshTimer.restart();
     }
 
     function launchSelectedAppsBatch() {
@@ -641,6 +642,7 @@ Rectangle {
         appendLog(res.ok ? "INFO" : "WARN", "[Batch Launcher] " + summary);
         showToast(summary);
         refreshLocalSystemApps();
+        if (res.ok) postLaunchRefreshTimer.restart();
     }
 
     function exportBatchProxyScript() {
@@ -763,6 +765,7 @@ Rectangle {
         if (typeof devProxySidecar !== "undefined" && devProxySidecar && typeof devProxySidecar.clearPendingCallbacks === "function") {
             devProxySidecar.clearPendingCallbacks();
         }
+        if (postLaunchRefreshTimer) postLaunchRefreshTimer.stop();
     }
 
     Component.onCompleted: {
@@ -775,6 +778,7 @@ Rectangle {
     Component.onDestruction: cleanupBeforeUnload()
 
     Timer { id: toastTimer; interval: 4000; repeat: false; onTriggered: root.statusToast = "" }
+    Timer { id: postLaunchRefreshTimer; interval: 1400; repeat: false; onTriggered: root.refreshLocalSystemApps() }
 
     ColumnLayout {
         anchors.fill: parent

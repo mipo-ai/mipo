@@ -1,5 +1,7 @@
 .pragma library
 
+var _lastDetectAgentsAtMs = 0;
+
 function _tr(s) { return typeof qsTr === "function" ? qsTr(s) : s; }
 function _isSubAppInstalled(ctx, appId) {
     if (!appId || !ctx || !ctx.appRegistry || typeof ctx.appRegistry.appById !== "function") return null;
@@ -537,8 +539,14 @@ function loadPageData(window, ctx, page, force) {
     window.beginPageTiming(page);
     if (page === "platform.home") {
         ctx.Qt.callLater(function() { window.notePageContent(page); });
-        window.call("mcp.local.info", {});
-        window.call("memory.detect_agents", {});
+        if (skipCache || !(window.hostResults && window.hostResults["mcp.local.info"])) {
+            window.call("mcp.local.info", {});
+        }
+        var nowMs = Date.now();
+        if (skipCache || (nowMs - _lastDetectAgentsAtMs) > 30000) {
+            _lastDetectAgentsAtMs = nowMs;
+            window.call("memory.detect_agents", {});
+        }
         window.callTool("center.overview", {}, skipCache);
         window.callTool("center.agents", {}, skipCache);
         window.loadTasks(skipCache, 0, true);

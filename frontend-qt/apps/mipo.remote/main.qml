@@ -128,10 +128,18 @@ Rectangle {
     property var dirBrowserRoots: []
     property var dirBrowserEntries: []
 
-    // Screen Info & ToDesk Fixed-Refresh Remote Desktop State
+    // Screen Info & 3-Mode Remote Desktop State (realtime / interval / manual)
     property bool screenPanelOpen: false
     property bool screenPanelWide: false
     property int screenTab: 0
+    property string screenRefreshMode: "realtime" // "realtime" | "interval" | "manual"
+    property int streamTargetFps: 12
+    property var displaysList: []
+    property int selectedDisplayIndex: 0
+    property bool autoClipboardSync: true
+    property real measuredFps: 0
+    property int _fpsFrameCount: 0
+    property bool _pendingRealtimeStreamStart: false
     property string remoteWindowTitle: ""
     property string remoteOutputFeed: qsTr("// 等待首次连接或点击「读取远程文本」同步状态")
     property string lastSnapshotDataUrl: ""
@@ -308,8 +316,10 @@ Rectangle {
         var canBridge = typeof memoryBridge !== "undefined" && memoryBridge && memoryBridge.ready;
         if (streamConnected && canBridge && !cb) {
             streamCmdSeq += 1;
+            var reqTag = "sc-" + streamCmdSeq;
             memoryBridge.call("remote.stream.send", {
-                id: "sc-" + streamCmdSeq,
+                id: reqTag,
+                reqId: reqTag,
                 action: action,
                 payload: payload || ({})
             });
@@ -513,36 +523,78 @@ Rectangle {
         mobileCopyResetTimer.restart();
     }
 
-    function toggleScreenStream() {
-        if (screenStreaming) {
-            stopScreenStream();
-            return;
-        }
+    function startScreenStream() {
         if (!streamConnected) {
-            followRefreshEnabled = true;
-            captureRemoteSnapshot(true);
-            statusError = false;
-            statusBanner = qsTr("当前后端未建立实时流通道，已自动降级为智能跟随刷新");
+            _pendingRealtimeStreamStart = true;
+            connectRemoteStream();
+            realtimeFallbackTimer.restart();
             return;
         }
+        _pendingRealtimeStreamStart = false;
+        realtimeFallbackTimer.stop();
         var ag = activeAgentObj();
+        var desktopMode = selectedAgentId === "desktop" || selectedWindowId === "desktop";
         screenStreaming = true;
         followRefreshEnabled = false;
         sendStreamCommand("screen_stream_start", {
-            agentId: selectedAgentId,
-            customAppName: ag.isCustom ? ag.name : "",
-            windowId: selectedWindowId,
-            windowTitle: selectedWindowTitle,
+            agentId: desktopMode ? "desktop" : selectedAgentId,
+            customAppName: (!desktopMode && ag.isCustom) ? ag.name : "",
+            scope: desktopMode ? "desktop" : "window",
+            windowId: desktopMode ? "desktop" : selectedWindowId,
+            windowTitle: desktopMode ? "" : selectedWindowTitle,
+            displayIndex: selectedDisplayIndex,
             maxWidth: snapshotMaxWidth,
             quality: snapshotQuality,
-            fps: 4
+            fps: streamTargetFps
         });
     }
 
+    function toggleScreenStream() {
+        if (screenStreaming) {
+            setScreenRefreshMode("manual");
+        } else {
+            setScreenRefreshMode("realtime");
+        }
+    }
+
     function stopScreenStream() {
+        _pendingRealtimeStreamStart = false;
+        realtimeFallbackTimer.stop();
         if (!screenStreaming) return;
         screenStreaming = false;
         sendStreamCommand("screen_stream_stop", {});
+    }
+
+    function setScreenRefreshMode(mode) {
+        var next = (mode === "realtime" || mode === "interval" || mode === "manual") ? mode : "realtime";
+        screenRefreshMode = next;
+        if (next === "realtime") {
+            followRefreshEnabled = false;
+            burstRefreshTimer.stop();
+            if (remoteDesktopConnected) {
+                startScreenStream();
+            }
+        } else if (next === "interval") {
+            stopScreenStream();
+            followRefreshEnabled = true;
+            if (fixedRefreshIntervalMs <= 0) fixedRefreshIntervalMs = 2000;
+            if (remoteDesktopConnected) {
+                captureRemoteSnapshot(true);
+            }
+        } else {
+            stopScreenStream();
+            followRefreshEnabled = false;
+            burstRefreshTimer.stop();
+        }
+    }
+
+    function cycleStreamFps() {
+        if (streamTargetFps < 12) streamTargetFps = 12;
+        else if (streamTargetFps < 20) streamTargetFps = 20;
+        else streamTargetFps = 8;
+        if (remoteDesktopConnected && screenRefreshMode === "realtime") {
+            startScreenStream();
+        }
     }
 
     // --- Interactive PTY Terminal Actions ---
@@ -791,11 +843,34 @@ Rectangle {
             streamConnected = true;
             streamMode = String(ev.mode || p.mode || "relay");
             if (viewMode === "terminal") refreshPtySessions();
+            if (remoteDesktopConnected && screenRefreshMode === "realtime" && (_pendingRealtimeStreamStart || !screenStreaming)) {
+                startScreenStream();
+            }
             return;
         }
         if (kind === "disconnected") {
             streamConnected = false;
             screenStreaming = false;
+            return;
+        }
+        if (kind === "cmd_reply") {
+            var cmdRes = p.result;
+            var cmdAct = String(p.action || "");
+            if (cmdRes && cmdRes.ok === false) {
+                if (cmdAct === "window_click" || cmdAct === "mouse_down" || cmdAct === "mouse_up" || cmdAct === "mouse_move" || cmdAct === "window_scroll" || cmdAct === "window_key") {
+                    statusError = true;
+                    statusBanner = String(cmdRes.message || qsTr("远程操控失败"));
+                    statusPermissionPane = cmdRes.permissionPane
+                        ? String(cmdRes.permissionPane)
+                        : (cmdRes.needsAccessibility ? "accessibility" : "");
+                }
+            } else if (cmdRes && cmdRes.ok === true && (cmdAct === "window_click" || cmdAct === "mouse_down" || cmdAct === "mouse_up")) {
+                if (statusPermissionPane === "accessibility") {
+                    statusPermissionPane = "";
+                    statusError = false;
+                    statusBanner = "";
+                }
+            }
             return;
         }
         if (kind === "pty_output") {
@@ -858,23 +933,33 @@ Rectangle {
             return;
         }
         if (kind === "screen_frame") {
+            snapshotLoading = false;
             if (p.frameHash) lastFrameHash = String(p.frameHash);
             if (p.windowId) selectedWindowId = String(p.windowId);
             if (p.windowTitle) selectedWindowTitle = String(p.windowTitle);
             lastCaptureScope = String(p.captureScope || "window");
             lastFrameUnchanged = p.unchanged === true;
+            _fpsFrameCount += 1;
+            if (statusPermissionPane === "screen") {
+                statusPermissionPane = "";
+                statusError = false;
+                statusBanner = "";
+            }
             if (!lastFrameUnchanged && p.dataUrl) {
                 lastSnapshotDataUrl = String(p.dataUrl);
-                lastSnapshotMeta = (p.width || 0) + "×" + (p.height || 0) + " JPEG · " + RemoteHelpers.formatBytes(p.bytes || 0) + qsTr(" · 实时流");
+                var fpsPart = measuredFps > 0 ? (" · " + measuredFps.toFixed(0) + " FPS") : "";
+                lastSnapshotMeta = (p.width || 0) + "×" + (p.height || 0) + " JPEG · " + RemoteHelpers.formatBytes(p.bytes || 0) + fpsPart + qsTr(" · 实时流");
                 recordTransfer("screen_stream", Number(p.bytes || 0), 0, true);
             }
             return;
         }
         if (kind === "screen_error") {
+            var errObj = (p.error && typeof p.error === "object") ? p.error : p;
+            snapshotLoading = false;
             screenStreaming = false;
             statusError = true;
-            statusBanner = String(p.message || qsTr("远程画面流中断"));
-            statusPermissionPane = String(p.permissionPane || "");
+            statusBanner = String(errObj.message || p.message || qsTr("远程画面流中断"));
+            statusPermissionPane = String(errObj.permissionPane || p.permissionPane || "");
         }
     }
 
@@ -967,13 +1052,21 @@ Rectangle {
         lastCaptureScope = "desktop";
         viewMode = "window";
         remoteDesktopConnected = true;
-        followRefreshEnabled = true;
-        if (fixedRefreshIntervalMs <= 0) fixedRefreshIntervalMs = 2000;
+        refreshDisplays();
         captureRemoteSnapshot(true);
+        if (screenRefreshMode === "realtime") {
+            followRefreshEnabled = false;
+            startScreenStream();
+        } else if (screenRefreshMode === "interval") {
+            followRefreshEnabled = true;
+            if (fixedRefreshIntervalMs <= 0) fixedRefreshIntervalMs = 2000;
+        } else {
+            followRefreshEnabled = false;
+        }
     }
 
     function disconnectRemoteDesktop() {
-        if (screenStreaming) stopScreenStream();
+        stopScreenStream();
         remoteDesktopConnected = false;
         followRefreshEnabled = false;
         snapshotLoading = false;
@@ -981,6 +1074,8 @@ Rectangle {
         lastFrameHash = "";
         lastFrameUnchanged = false;
         lastSnapshotMeta = "";
+        measuredFps = 0;
+        _fpsFrameCount = 0;
         burstRefreshTimer.stop();
     }
 
@@ -1392,18 +1487,111 @@ Rectangle {
         });
     }
 
+    function refreshDisplays() {
+        invokeRemote("list_displays", {}, function(res) {
+            if (res && res.ok && res.displays !== undefined) {
+                displaysList = RemoteHelpers._toList(res.displays);
+                if (selectedDisplayIndex >= displaysList.length) {
+                    selectedDisplayIndex = 0;
+                }
+            }
+        });
+    }
+
+    function cycleDisplay() {
+        if (!displaysList || displaysList.length <= 1) return;
+        selectedDisplayIndex = (selectedDisplayIndex + 1) % displaysList.length;
+        lastFrameHash = "";
+        if (remoteDesktopConnected && screenRefreshMode === "realtime") {
+            startScreenStream();
+        } else if (remoteDesktopConnected) {
+            captureRemoteSnapshot(true);
+        }
+    }
+
+    function currentDisplayLabel() {
+        if (!displaysList || displaysList.length === 0) return qsTr("主屏");
+        var idx = Math.max(0, Math.min(displaysList.length - 1, selectedDisplayIndex));
+        return qsTr("屏 ") + (idx + 1) + "/" + displaysList.length;
+    }
+
+    function pushLocalClipboard(silent, cb) {
+        clipboardHelper.text = "";
+        clipboardHelper.paste();
+        var txt = String(clipboardHelper.text || "");
+        if (!txt) {
+            if (!silent) {
+                statusError = false;
+                statusBanner = qsTr("本机剪贴板暂无文本内容");
+            }
+            if (cb) cb(false);
+            return;
+        }
+        invokeRemote("clipboard_set", { text: txt }, function(res) {
+            if (!silent) {
+                if (!res || res.ok === false) {
+                    statusError = true;
+                    statusBanner = (res && res.message) ? res.message : qsTr("发送剪贴板失败");
+                } else {
+                    statusError = false;
+                    statusBanner = qsTr("已将本机剪贴板文本同步到远程电脑");
+                }
+            }
+            if (cb) cb(Boolean(res && res.ok));
+        });
+    }
+
+    function pullRemoteClipboard(silent) {
+        invokeRemote("clipboard_get", {}, function(res) {
+            if (!res || res.ok === false) {
+                if (!silent) {
+                    statusError = true;
+                    statusBanner = (res && res.message) ? res.message : qsTr("读取远程剪贴板失败");
+                }
+                return;
+            }
+            var txt = String(res.text || "");
+            if (!txt) {
+                if (!silent) {
+                    statusError = false;
+                    statusBanner = qsTr("远程电脑剪贴板暂无文本内容");
+                }
+                return;
+            }
+            clipboardHelper.text = txt;
+            clipboardHelper.selectAll();
+            clipboardHelper.copy();
+            if (!silent) {
+                statusError = false;
+                statusBanner = qsTr("已将远程剪贴板文本复制到本机");
+            }
+        });
+    }
+
     function triggerPostActionBurst() {
+        if (screenRefreshMode !== "interval") return;
         burstStep = 0; burstRefreshTimer.interval = 260; burstRefreshTimer.restart();
     }
 
     function dispatchWindowOp(op, extra, okMsg) {
-        var body = Object.assign({ windowId: selectedWindowId, windowTitle: selectedWindowTitle }, extra || ({}));
+        var desktopMode = selectedAgentId === "desktop" || selectedWindowId === "desktop";
+        var body = Object.assign({
+            agentId: desktopMode ? "desktop" : selectedAgentId,
+            windowId: desktopMode ? "desktop" : selectedWindowId,
+            windowTitle: desktopMode ? "" : selectedWindowTitle,
+            displayIndex: selectedDisplayIndex
+        }, extra || ({}));
+        if (streamConnected && (op === "window_click" || op === "mouse_move" || op === "mouse_down" || op === "mouse_up" || op === "window_scroll" || op === "window_key")) {
+            sendStreamCommand(op, body);
+            if (op !== "mouse_move") triggerPostActionBurst();
+            return;
+        }
         runQuickAction(op, body, qsTr("操作失败："), function(res) {
             if (res.windowId) selectedWindowId = String(res.windowId);
             if (res.windowTitle) selectedWindowTitle = String(res.windowTitle);
             if (okMsg) statusBanner = okMsg;
             if (res.message && op === "open_project_dir") statusBanner = String(res.message);
-            triggerPostActionBurst();
+            if (op !== "mouse_move") triggerPostActionBurst();
         });
     }
 
@@ -1422,34 +1610,33 @@ Rectangle {
     }
     function focusWindow() { dispatchWindowOp("focus_window", {}, ""); }
     function sendWindowClick(x, y, button) { dispatchWindowOp("window_click", { x: x, y: y, button: button || "left" }, ""); }
+    function sendMouseOp(op, x, y, button, dragging) {
+        dispatchWindowOp(op, { x: x, y: y, button: button || "left", dragging: Boolean(dragging) }, "");
+    }
     function sendWindowScroll(x, y, dx, dy) { dispatchWindowOp("window_scroll", { x: x, y: y, deltaX: dx, deltaY: dy }, ""); }
     function sendWindowKey(key) { dispatchWindowOp("window_key", { key: key }, ""); }
     function openProjectDirInRemoteApp() {
         dispatchWindowOp("open_project_dir", { projectDir: currentProjectDir, envId: selectedEnvId, distro: selectedDistro }, "");
     }
     function toggleFollowRefresh() {
-        if (screenStreaming) stopScreenStream();
-        followRefreshEnabled = !followRefreshEnabled;
-        if (followRefreshEnabled && fixedRefreshIntervalMs <= 0) {
-            fixedRefreshIntervalMs = 2000;
-        }
-        if (followRefreshEnabled) {
-            captureRemoteSnapshot(true);
+        if (screenRefreshMode === "interval") {
+            setScreenRefreshMode("manual");
+        } else {
+            setScreenRefreshMode("interval");
         }
     }
     function fixedRefreshIntervalLabel() {
-        if (!followRefreshEnabled || fixedRefreshIntervalMs <= 0) return qsTr("手动");
+        if (screenRefreshMode === "realtime") return qsTr("实时");
+        if (screenRefreshMode === "manual" || !followRefreshEnabled || fixedRefreshIntervalMs <= 0) return qsTr("手动");
         return Math.max(1, Math.round(fixedRefreshIntervalMs / 1000)) + "s";
     }
     function cycleFixedRefreshInterval() {
-        if (screenStreaming) stopScreenStream();
-        followRefreshEnabled = true;
         if (fixedRefreshIntervalMs <= 1000) fixedRefreshIntervalMs = 2000;
         else if (fixedRefreshIntervalMs <= 2000) fixedRefreshIntervalMs = 3000;
         else if (fixedRefreshIntervalMs <= 3000) fixedRefreshIntervalMs = 5000;
         else if (fixedRefreshIntervalMs <= 5000) fixedRefreshIntervalMs = 10000;
         else fixedRefreshIntervalMs = 1000;
-        captureRemoteSnapshot(true);
+        setScreenRefreshMode("interval");
     }
 
     function captureRemoteSnapshot(forceRefresh) {
@@ -1463,6 +1650,7 @@ Rectangle {
             scope: desktopMode ? "desktop" : "window",
             windowId: desktopMode ? "desktop" : selectedWindowId,
             windowTitle: desktopMode ? "" : selectedWindowTitle,
+            displayIndex: selectedDisplayIndex,
             maxWidth: snapshotMaxWidth,
             quality: snapshotQuality,
             lastHash: forceRefresh === true ? "" : lastFrameHash,
@@ -1475,7 +1663,11 @@ Rectangle {
                 statusPermissionPane = (res && res.permissionPane) ? String(res.permissionPane) : "";
                 return;
             }
-            statusPermissionPane = "";
+            if (statusPermissionPane === "screen") {
+                statusPermissionPane = "";
+                statusError = false;
+                statusBanner = "";
+            }
             if (res.frameHash) lastFrameHash = String(res.frameHash);
             if (!desktopMode) {
                 if (res.windowId) selectedWindowId = String(res.windowId);
@@ -1494,16 +1686,22 @@ Rectangle {
     }
 
     function snapshotQualityLabel() {
-        if (snapshotMaxWidth <= 720) return qsTr("画质: 省流 (720px)");
-        if (snapshotMaxWidth >= 1500) return qsTr("画质: 高清 (1600px)");
-        return qsTr("画质: 均衡 (1280px)");
+        if (snapshotMaxWidth <= 720) return qsTr("画质: 省流 (720p)");
+        if (snapshotMaxWidth >= 1800) return qsTr("画质: 原画 (1920p)");
+        if (snapshotMaxWidth >= 1500) return qsTr("画质: 高清 (1600p)");
+        return qsTr("画质: 均衡 (1280p)");
     }
 
     function cycleSnapshotQuality() {
         if (snapshotMaxWidth <= 720) { snapshotMaxWidth = 1280; snapshotQuality = 60; }
         else if (snapshotMaxWidth <= 1280) { snapshotMaxWidth = 1600; snapshotQuality = 75; }
+        else if (snapshotMaxWidth <= 1600) { snapshotMaxWidth = 1920; snapshotQuality = 82; }
         else { snapshotMaxWidth = 720; snapshotQuality = 45; }
-        if (remoteDesktopConnected) captureRemoteSnapshot(true);
+        if (remoteDesktopConnected && screenRefreshMode === "realtime") {
+            startScreenStream();
+        } else if (remoteDesktopConnected) {
+            captureRemoteSnapshot(true);
+        }
     }
 
     function cycleSnapshotInterval() {
@@ -1650,11 +1848,42 @@ Rectangle {
         }
     }
     Timer {
+        id: realtimeFallbackTimer
+        interval: 4000
+        repeat: false
+        onTriggered: {
+            if (root._pendingRealtimeStreamStart && !root.streamConnected && root.screenRefreshMode === "realtime") {
+                root._pendingRealtimeStreamStart = false;
+                root.screenRefreshMode = "interval";
+                root.followRefreshEnabled = true;
+                root.statusError = false;
+                root.statusBanner = qsTr("实时流通道建立超时，已自动切换为定时刷新模式");
+                if (root.remoteDesktopConnected) root.captureRemoteSnapshot(true);
+            }
+        }
+    }
+    Timer {
         id: followTimer
         interval: Math.max(1000, root.fixedRefreshIntervalMs > 0 ? root.fixedRefreshIntervalMs : 2000)
         repeat: true
-        running: root.visible && root.viewMode === "window" && root.remoteDesktopConnected && root.followRefreshEnabled && root.fixedRefreshIntervalMs > 0 && root.targetOnline && !root.snapshotLoading && !root.isSelfSelectedOffline()
+        running: root.visible && root.viewMode === "window" && root.remoteDesktopConnected && root.screenRefreshMode === "interval" && root.followRefreshEnabled && root.fixedRefreshIntervalMs > 0 && root.targetOnline && !root.snapshotLoading && !root.isSelfSelectedOffline()
         onTriggered: root.captureRemoteSnapshot(false)
+    }
+    Timer {
+        id: bandwidthClock
+        interval: 1000
+        repeat: true
+        running: true
+        onTriggered: {
+            root.elapsedSeconds += 1;
+            if (root.screenStreaming) {
+                root.measuredFps = root._fpsFrameCount;
+                root._fpsFrameCount = 0;
+            } else {
+                root.measuredFps = 0;
+                root._fpsFrameCount = 0;
+            }
+        }
     }
     Timer {
         id: remotePollTimer
@@ -1664,7 +1893,6 @@ Rectangle {
             && typeof windowController !== "undefined" && windowController && windowController.autoRefreshEnabled === true
         onTriggered: root.readRemoteOutput(true)
     }
-    Timer { id: bandwidthClock; interval: 1000; repeat: true; running: true; onTriggered: root.elapsedSeconds += 1 }
     Timer {
         interval: Math.max(1000, root.snapshotIntervalSec * 1000)
         repeat: true
@@ -1691,6 +1919,7 @@ Rectangle {
         draftSyncTimer.stop();
         pollRefreshTimer.stop();
         burstRefreshTimer.stop();
+        realtimeFallbackTimer.stop();
         disconnectRemoteStream();
     }
 
@@ -1705,6 +1934,7 @@ Rectangle {
 
     Timer { id: mobileCopyResetTimer; interval: 2000; repeat: false; onTriggered: root.mobileUrlCopied = false }
     TextEdit { id: mobileUrlCopyHelper; visible: false }
+    TextEdit { id: clipboardHelper; visible: false }
 
     RowLayout {
         anchors.fill: parent

@@ -17,6 +17,11 @@ Rectangle {
     property bool toolbarExpanded: true
     property bool fitToWindow: true
     property bool inputDockOpen: false
+    property real pressCanvasX: 0
+    property real pressCanvasY: 0
+    property string activeMouseButton: "left"
+    property bool sentMouseDown: false
+    property double lastMouseMoveMs: 0
 
     color: remote.cBg
 
@@ -25,6 +30,13 @@ Rectangle {
         interval: 650
         repeat: false
         onTriggered: stageRoot.showClickRipple = false
+    }
+
+    Timer {
+        id: postCopyPullTimer
+        interval: 220
+        repeat: false
+        onTriggered: stageRoot.remote.pullRemoteClipboard(true)
     }
 
     Timer {
@@ -57,9 +69,26 @@ Rectangle {
         var hasAlt = (mods & Qt.AltModifier) !== 0;
 
         if (hasCtrlOrCmd) {
-            if (ev.key === Qt.Key_C) { stageRoot.remote.sendWindowKey("copy"); return true; }
-            if (ev.key === Qt.Key_V) { stageRoot.remote.sendWindowKey("paste"); return true; }
-            if (ev.key === Qt.Key_X) { stageRoot.remote.sendWindowKey("cut"); return true; }
+            if (ev.key === Qt.Key_C) {
+                stageRoot.remote.sendWindowKey("copy");
+                if (stageRoot.remote.autoClipboardSync) postCopyPullTimer.restart();
+                return true;
+            }
+            if (ev.key === Qt.Key_V) {
+                if (stageRoot.remote.autoClipboardSync) {
+                    stageRoot.remote.pushLocalClipboard(true, function(_ok) {
+                        stageRoot.remote.sendWindowKey("paste");
+                    });
+                } else {
+                    stageRoot.remote.sendWindowKey("paste");
+                }
+                return true;
+            }
+            if (ev.key === Qt.Key_X) {
+                stageRoot.remote.sendWindowKey("cut");
+                if (stageRoot.remote.autoClipboardSync) postCopyPullTimer.restart();
+                return true;
+            }
             if (ev.key === Qt.Key_A) { stageRoot.remote.sendWindowKey("select_all"); return true; }
             if (ev.key === Qt.Key_Z) { stageRoot.remote.sendWindowKey((mods & Qt.ShiftModifier) ? "redo" : "undo"); return true; }
             if (ev.key === Qt.Key_S) { stageRoot.remote.sendWindowKey("save"); return true; }
@@ -216,26 +245,84 @@ Rectangle {
                                     wrapMode: Text.WordWrap
                                     color: stageRoot.remote.cMuted
                                     font.pixelSize: 12
-                                    text: qsTr("ToDesk 式远程桌面直控：展示目标电脑完整桌面，采用固定周期截图刷新替代实时视频流，静止画面 0 KB 传输。")
+                                    text: qsTr("支持「实时画面（正常远程）」、「定时刷新（省流量）」与「手动刷新」三种模式；支持鼠标拖拽、多屏切换与剪贴板协同。")
                                 }
                             }
                         }
 
                         Rectangle { Layout.fillWidth: true; height: 1; color: stageRoot.remote.cBorder }
 
-                        // Refresh Interval Presets + Quality Selector
+                        // 3-Mode Screen Selector (Realtime / Interval / Manual)
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
 
                             Label {
-                                text: qsTr("刷新周期")
+                                text: qsTr("画面模式")
                                 color: stageRoot.remote.cTextSec
                                 font.pixelSize: 12
                                 font.bold: true
                             }
 
                             Flow {
+                                Layout.fillWidth: true
+                                spacing: 6
+                                RemoteButton {
+                                    remote: stageRoot.remote
+                                    text: qsTr("⚡ 实时画面（正常远程）")
+                                    compact: true
+                                    activeState: stageRoot.remote.screenRefreshMode === "realtime"
+                                    onClicked: stageRoot.remote.setScreenRefreshMode("realtime")
+                                }
+                                RemoteButton {
+                                    remote: stageRoot.remote
+                                    text: qsTr("⏱ 定时刷新（省流量）")
+                                    compact: true
+                                    activeState: stageRoot.remote.screenRefreshMode === "interval"
+                                    onClicked: stageRoot.remote.setScreenRefreshMode("interval")
+                                }
+                                RemoteButton {
+                                    remote: stageRoot.remote
+                                    text: qsTr("✋ 手动刷新")
+                                    compact: true
+                                    activeState: stageRoot.remote.screenRefreshMode === "manual"
+                                    onClicked: stageRoot.remote.setScreenRefreshMode("manual")
+                                }
+                            }
+                        }
+
+                        // Contextual FPS / Interval Presets + Quality Selector
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+
+                            Label {
+                                visible: stageRoot.remote.screenRefreshMode !== "manual"
+                                text: stageRoot.remote.screenRefreshMode === "realtime" ? qsTr("目标帧率") : qsTr("刷新周期")
+                                color: stageRoot.remote.cTextSec
+                                font.pixelSize: 12
+                                font.bold: true
+                            }
+
+                            Flow {
+                                visible: stageRoot.remote.screenRefreshMode === "realtime"
+                                Layout.fillWidth: true
+                                spacing: 6
+                                Repeater {
+                                    model: [8, 12, 20]
+                                    delegate: RemoteButton {
+                                        required property int modelData
+                                        remote: stageRoot.remote
+                                        text: modelData + " FPS"
+                                        compact: true
+                                        activeState: stageRoot.remote.streamTargetFps === modelData
+                                        onClicked: stageRoot.remote.streamTargetFps = modelData
+                                    }
+                                }
+                            }
+
+                            Flow {
+                                visible: stageRoot.remote.screenRefreshMode === "interval"
                                 Layout.fillWidth: true
                                 spacing: 6
                                 Repeater {
@@ -253,6 +340,8 @@ Rectangle {
                                     }
                                 }
                             }
+
+                            Item { visible: stageRoot.remote.screenRefreshMode === "manual"; Layout.fillWidth: true }
 
                             RemoteButton {
                                 remote: stageRoot.remote
@@ -367,21 +456,72 @@ Rectangle {
                 MouseArea {
                     anchors.fill: stageImg
                     visible: stageImg.visible
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: function(mouse) {
+                    onPressed: function(mouse) {
                         canvasFocus.forceActiveFocus();
                         var mapped = RemoteHelpers.mapCanvasToNorm(
                             mouse.x, mouse.y, stageImg.width, stageImg.height,
                             stageImg.paintedWidth, stageImg.paintedHeight);
                         if (!mapped.inside) return;
+                        stageRoot.pressCanvasX = mouse.x;
+                        stageRoot.pressCanvasY = mouse.y;
+                        stageRoot.activeMouseButton = (mouse.button === Qt.RightButton)
+                            ? "right"
+                            : (mouse.button === Qt.MiddleButton ? "middle" : "left");
+                        stageRoot.lastMouseMoveMs = Date.now();
+                        if (stageRoot.remote.screenRefreshMode === "realtime" || stageRoot.remote.streamConnected) {
+                            stageRoot.sentMouseDown = true;
+                            stageRoot.remote.sendMouseOp("mouse_down", mapped.x, mapped.y, stageRoot.activeMouseButton, false);
+                        } else {
+                            stageRoot.sentMouseDown = false;
+                        }
+                    }
+                    onPositionChanged: function(mouse) {
+                        var mapped = RemoteHelpers.mapCanvasToNorm(
+                            mouse.x, mouse.y, stageImg.width, stageImg.height,
+                            stageImg.paintedWidth, stageImg.paintedHeight);
+                        if (!mapped.inside) return;
+                        var now = Date.now();
+                        if (pressed) {
+                            var dist = Math.abs(mouse.x - stageRoot.pressCanvasX) + Math.abs(mouse.y - stageRoot.pressCanvasY);
+                            if (!stageRoot.sentMouseDown && dist > 5) {
+                                stageRoot.sentMouseDown = true;
+                                var startMapped = RemoteHelpers.mapCanvasToNorm(
+                                    stageRoot.pressCanvasX, stageRoot.pressCanvasY, stageImg.width, stageImg.height,
+                                    stageImg.paintedWidth, stageImg.paintedHeight);
+                                if (startMapped.inside) {
+                                    stageRoot.remote.sendMouseOp("mouse_down", startMapped.x, startMapped.y, stageRoot.activeMouseButton, false);
+                                }
+                            }
+                            if (stageRoot.sentMouseDown && (now - stageRoot.lastMouseMoveMs >= 40)) {
+                                stageRoot.lastMouseMoveMs = now;
+                                stageRoot.remote.sendMouseOp("mouse_move", mapped.x, mapped.y, stageRoot.activeMouseButton, true);
+                            }
+                        } else if (stageRoot.remote.screenRefreshMode === "realtime" && canvasFocus.activeFocus && (now - stageRoot.lastMouseMoveMs >= 80)) {
+                            stageRoot.lastMouseMoveMs = now;
+                            stageRoot.remote.sendMouseOp("mouse_move", mapped.x, mapped.y, "left", false);
+                        }
+                    }
+                    onReleased: function(mouse) {
+                        var mapped = RemoteHelpers.mapCanvasToNorm(
+                            mouse.x, mouse.y, stageImg.width, stageImg.height,
+                            stageImg.paintedWidth, stageImg.paintedHeight);
+                        if (!mapped.inside) {
+                            stageRoot.sentMouseDown = false;
+                            return;
+                        }
                         stageRoot.lastClickNormX = mapped.x;
                         stageRoot.lastClickNormY = mapped.y;
                         stageRoot.showClickRipple = true;
                         rippleTimer.restart();
-                        var btn = (mouse.button === Qt.RightButton) ? "right" : "left";
-                        stageRoot.remote.sendWindowClick(mapped.x, mapped.y, btn);
+                        if (stageRoot.sentMouseDown) {
+                            stageRoot.remote.sendMouseOp("mouse_up", mapped.x, mapped.y, stageRoot.activeMouseButton, false);
+                        } else {
+                            stageRoot.remote.sendWindowClick(mapped.x, mapped.y, stageRoot.activeMouseButton);
+                        }
+                        stageRoot.sentMouseDown = false;
                     }
                     onDoubleClicked: function(mouse) {
                         if (mouse.button !== Qt.LeftButton) return;
@@ -452,7 +592,7 @@ Rectangle {
 
                     Rectangle {
                         width: 8; height: 8; radius: 4
-                        color: stageRoot.remote.followRefreshEnabled ? "#22c55e" : "#94a3b8"
+                        color: stageRoot.remote.screenStreaming ? "#22c55e" : (stageRoot.remote.screenRefreshMode === "interval" ? "#38bdf8" : "#94a3b8")
                     }
 
                     Label {
@@ -462,27 +602,51 @@ Rectangle {
                         font.pixelSize: 12
                         font.weight: Font.Medium
                         elide: Text.ElideMiddle
-                        Layout.maximumWidth: 180
+                        Layout.maximumWidth: 150
                     }
 
                     Rectangle { width: 1; height: 18; color: Qt.rgba(0.35, 0.43, 0.58, 0.45) }
 
                     RemoteButton {
                         remote: stageRoot.remote
-                        text: stageRoot.remote.followRefreshEnabled
-                            ? (qsTr("⏱ 固定刷新 ") + stageRoot.remote.fixedRefreshIntervalLabel())
-                            : qsTr("⏸ 已暂停刷新")
-                        variant: stageRoot.remote.followRefreshEnabled ? "success" : "default"
+                        text: qsTr("⚡ 实时")
+                        variant: stageRoot.remote.screenRefreshMode === "realtime" ? "success" : "default"
                         compact: true
-                        activeState: stageRoot.remote.followRefreshEnabled
-                        onClicked: stageRoot.remote.toggleFollowRefresh()
+                        activeState: stageRoot.remote.screenRefreshMode === "realtime"
+                        onClicked: stageRoot.remote.setScreenRefreshMode("realtime")
                     }
 
                     RemoteButton {
                         remote: stageRoot.remote
-                        text: stageRoot.remote.fixedRefreshIntervalLabel()
+                        text: qsTr("⏱ 定时")
+                        variant: stageRoot.remote.screenRefreshMode === "interval" ? "primary" : "default"
                         compact: true
-                        onClicked: stageRoot.remote.cycleFixedRefreshInterval()
+                        activeState: stageRoot.remote.screenRefreshMode === "interval"
+                        onClicked: stageRoot.remote.setScreenRefreshMode("interval")
+                    }
+
+                    RemoteButton {
+                        remote: stageRoot.remote
+                        text: qsTr("✋ 手动")
+                        compact: true
+                        activeState: stageRoot.remote.screenRefreshMode === "manual"
+                        onClicked: stageRoot.remote.setScreenRefreshMode("manual")
+                    }
+
+                    RemoteButton {
+                        visible: stageRoot.remote.screenRefreshMode === "realtime" || stageRoot.remote.screenRefreshMode === "interval"
+                        remote: stageRoot.remote
+                        text: stageRoot.remote.screenRefreshMode === "realtime"
+                            ? (stageRoot.remote.streamTargetFps + "fps")
+                            : stageRoot.remote.fixedRefreshIntervalLabel()
+                        compact: true
+                        onClicked: {
+                            if (stageRoot.remote.screenRefreshMode === "realtime") {
+                                stageRoot.remote.cycleStreamFps();
+                            } else {
+                                stageRoot.remote.cycleFixedRefreshInterval();
+                            }
+                        }
                     }
 
                     RemoteButton {
@@ -492,6 +656,14 @@ Rectangle {
                         compact: true
                         enabled: !stageRoot.remote.snapshotLoading
                         onClicked: stageRoot.remote.captureRemoteSnapshot(true)
+                    }
+
+                    RemoteButton {
+                        visible: stageRoot.remote.displaysList && stageRoot.remote.displaysList.length > 1
+                        remote: stageRoot.remote
+                        text: "🖥 " + stageRoot.remote.currentDisplayLabel()
+                        compact: true
+                        onClicked: stageRoot.remote.cycleDisplay()
                     }
 
                     RemoteButton {
@@ -546,7 +718,11 @@ Rectangle {
 
                 Label {
                     anchors.centerIn: parent
-                    text: stageRoot.toolbarExpanded ? "▲" : ("▼ " + stageRoot.remote.fixedRefreshIntervalLabel())
+                    text: stageRoot.toolbarExpanded
+                        ? "▲"
+                        : ("▼ " + (stageRoot.remote.screenRefreshMode === "realtime"
+                            ? (stageRoot.remote.streamTargetFps + "fps")
+                            : stageRoot.remote.fixedRefreshIntervalLabel()))
                     color: "#cbd5e1"
                     font.pixelSize: 9
                     font.bold: true
@@ -606,7 +782,11 @@ Rectangle {
                         remote: stageRoot.remote
                         text: "✕"
                         compact: true
-                        onClicked: stageRoot.remote.statusBanner = ""
+                        onClicked: {
+                            stageRoot.remote.statusBanner = "";
+                            stageRoot.remote.statusPermissionPane = "";
+                            stageRoot.remote.statusError = false;
+                        }
                     }
                 }
             }
@@ -637,8 +817,12 @@ Rectangle {
 
                 RemoteBadge {
                     remote: stageRoot.remote
-                    text: qsTr("全屏桌面")
-                    tone: "success"
+                    text: stageRoot.remote.screenRefreshMode === "realtime"
+                        ? qsTr("⚡ 实时流")
+                        : (stageRoot.remote.screenRefreshMode === "interval"
+                            ? (qsTr("⏱ 定时 ") + stageRoot.remote.fixedRefreshIntervalLabel())
+                            : qsTr("✋ 手动模式"))
+                    tone: stageRoot.remote.screenRefreshMode === "realtime" ? "success" : "cyan"
                 }
                 RemoteBadge {
                     remote: stageRoot.remote
@@ -649,7 +833,9 @@ Rectangle {
                 Label {
                     text: stageRoot.remote.lastSnapshotMeta.length > 0
                         ? stageRoot.remote.lastSnapshotMeta
-                        : qsTr("固定刷新待命中")
+                        : (stageRoot.remote.screenRefreshMode === "realtime"
+                            ? qsTr("实时流就绪")
+                            : (stageRoot.remote.screenRefreshMode === "interval" ? qsTr("固定刷新待命中") : qsTr("按「刷新」抓取最新画面")))
                     color: "#cbd5e1"
                     font.family: stageRoot.remote.monoFont
                     font.pixelSize: 10
@@ -711,7 +897,17 @@ Rectangle {
                         RemoteButton { remote: stageRoot.remote; text: "Tab"; compact: true; onClicked: stageRoot.remote.sendWindowKey("tab") }
                         RemoteButton { remote: stageRoot.remote; text: "Backspace"; compact: true; onClicked: stageRoot.remote.sendWindowKey("backspace") }
                         RemoteButton { remote: stageRoot.remote; text: qsTr("显示桌面"); compact: true; onClicked: stageRoot.remote.sendWindowKey("show_desktop") }
+                        RemoteButton { remote: stageRoot.remote; text: qsTr("任务管理器"); compact: true; onClicked: stageRoot.remote.sendWindowKey("task_manager") }
+                        RemoteButton { remote: stageRoot.remote; text: qsTr("📤 发送剪贴板"); compact: true; onClicked: stageRoot.remote.pushLocalClipboard(false) }
+                        RemoteButton { remote: stageRoot.remote; text: qsTr("📥 读取剪贴板"); compact: true; onClicked: stageRoot.remote.pullRemoteClipboard(false) }
                         RemoteButton { remote: stageRoot.remote; text: qsTr("锁屏"); compact: true; variant: "danger"; onClicked: stageRoot.remote.sendWindowKey("lock_screen") }
+                        CheckBox {
+                            checked: stageRoot.remote.autoClipboardSync
+                            text: qsTr("自动同步剪贴板")
+                            font.pixelSize: 11
+                            palette.text: "#cbd5e1"
+                            onToggled: stageRoot.remote.autoClipboardSync = checked
+                        }
                     }
 
                     RemoteButton {

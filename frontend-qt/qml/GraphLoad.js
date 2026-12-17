@@ -121,23 +121,50 @@ function clusterSources(owner, kind, page, project) {
                                                        args: {brief: true, limit: serviceSkillLimit, offset: serviceSkillOffset}});
         return skillSources;
     }
-    if (kind === "experience") return [{target: "records", tool: "memory.list", field: "records", args: {kind: "experience", limit: PAGE_SIZE, offset: pageStart}}];
-    if (kind === "evidence") return pageStart < Number(owner.graphTypeCounts.evidence || 0)
-        ? [{target: "records", tool: "memory.list", field: "records", args: {kind: "evidence", limit: Math.min(PAGE_SIZE, Number(owner.graphTypeCounts.evidence) - pageStart), offset: pageStart}}] : [];
+    if (kind === "experience") {
+        var expArgs = {kind: "experience", limit: PAGE_SIZE, offset: pageStart};
+        if (project) expArgs.project = project;
+        return [{target: "records", tool: "memory.list", field: "records", args: expArgs}];
+    }
+    if (kind === "evidence") {
+        if (project) {
+            return [{target: "records", tool: "memory.list", field: "records", args: {kind: "evidence", project: project, limit: PAGE_SIZE, offset: pageStart}}];
+        }
+        return pageStart < Number(owner.graphTypeCounts.evidence || 0)
+            ? [{target: "records", tool: "memory.list", field: "records", args: {kind: "evidence", limit: Math.min(PAGE_SIZE, Number(owner.graphTypeCounts.evidence) - pageStart), offset: pageStart}}] : [];
+    }
     if (kind === "knowledge") {
         var knowledgeSources = [];
-        appendKindPage(knowledgeSources, owner.graphSourceTotals, ["fact", "decision", "preference", "knowledge"], pageStart, PAGE_SIZE, "records");
+        appendKindPage(knowledgeSources, owner.graphSourceTotals, ["fact", "decision", "preference", "knowledge"], pageStart, PAGE_SIZE, "records", project);
         return knowledgeSources;
     }
     if (kind === "workflow") {
         var workflowSources = [];
-        appendKindPage(workflowSources, owner.graphSourceTotals, ["handoff", "workflow"], pageStart, PAGE_SIZE, "records");
+        appendKindPage(workflowSources, owner.graphSourceTotals, ["handoff", "workflow"], pageStart, PAGE_SIZE, "records", project);
         return workflowSources;
     }
     return [];
 }
 
-function appendKindPage(sources, totals, kinds, pageStart, pageSize, target) {
+function appendKindPage(sources, totals, kinds, pageStart, pageSize, target, project) {
+    if (project) {
+        var projKindTotal = 0;
+        var projs = (totals && totals.projects) || [];
+        for (var p = 0; p < projs.length; p++) {
+            if (projs[p] && projs[p].project === project && projs[p].kindCounts) {
+                for (var ki = 0; ki < kinds.length; ki++) {
+                    projKindTotal += Number(projs[p].kindCounts[kinds[ki]] || 0);
+                }
+                break;
+            }
+        }
+        if (projKindTotal > 0 && pageStart >= projKindTotal) return;
+        for (var j = 0; j < kinds.length; j++) {
+            sources.push({target: target, tool: "memory.list", field: "records",
+                          args: {kind: kinds[j], project: project, limit: Math.max(1, Math.floor(pageSize / kinds.length)), offset: pageStart}});
+        }
+        return;
+    }
     var offset = pageStart;
     var remaining = pageSize;
     for (var i = 0; i < kinds.length && remaining > 0; i++) {
@@ -307,6 +334,16 @@ function cacheKey(kind, page, project) {
     return String(kind) + ":" + String(project || "") + ":" + String(page);
 }
 
+function projectKindCount(totals, project, kind) {
+    var projs = (totals && totals.projects) || [];
+    for (var i = 0; i < projs.length; i++) {
+        if (projs[i] && projs[i].project === project && projs[i].kindCounts) {
+            return Number(projs[i].kindCounts[kind] || 0);
+        }
+    }
+    return 0;
+}
+
 function commitCluster(owner, kind, page, data, cache, project) {
     var isAllNetwork = (kind === "all" || kind === "network");
     owner.graphMode = "cluster";
@@ -320,7 +357,8 @@ function commitCluster(owner, kind, page, data, cache, project) {
             ? Number(owner.graphSourceTotals.projectCounts[owner.graphClusterProject] || 0)
             : (kind === "task-service" ? Number(owner.graphSourceTotals.tasks || 0)
                : (kind === "skill-service" ? Number(owner.graphSourceTotals.serviceSkills || 0)
-                  : Number(owner.graphTypeCounts[kind] || 0))));
+                  : (project ? (projectKindCount(owner.graphSourceTotals, project, kind) || (data.records || []).length)
+                     : Number(owner.graphTypeCounts[kind] || 0)))));
     owner.graphRecords = data.records || [];
     owner.graphClusterTasks = data.tasks || [];
     owner.graphClusterSkills = data.skills || [];

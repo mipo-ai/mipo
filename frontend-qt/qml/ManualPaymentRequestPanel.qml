@@ -91,7 +91,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
         MipoBadge {
-            text: panel.hasQrCodes ? qsTr("扫码付款 · 人工发码") : qsTr("人工发码模式")
+            text: panel.hasQrCodes ? qsTr("扫码赞赏 · 人工发码") : qsTr("人工发码通道")
             tone: "info"
             dot: true
             compact: true
@@ -111,8 +111,8 @@ ColumnLayout {
         color: themeManager.colors.muted
         font.pixelSize: 12
         text: panel.hasQrCodes
-            ? qsTr("当前未开通国内在线自动支付。请使用微信或支付宝扫码后，向管理员发送申请消息，管理员核实后将为您发送授权验证码。")
-            : qsTr("当前未开通在线支付。请先联系管理员发消息申请授权验证码，收到后在下方输入即可永久解锁。")
+            ? qsTr("请使用微信或支付宝扫描下方二维码赞赏/付款，完成后在下方提交申请留言，管理员核实后将立即为您签发永久授权码。")
+            : qsTr("请联系管理员发消息申请授权验证码，收到后在下方输入即可永久解锁。")
     }
 
     // Domestic WeChat / Alipay QR Code Display
