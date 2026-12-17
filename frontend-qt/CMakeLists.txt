@@ -4,7 +4,7 @@ if(APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
     set(CMAKE_OSX_DEPLOYMENT_TARGET "14.0" CACHE STRING "Minimum macOS deployment target (macOS 14 Sonoma)" FORCE)
 endif()
 
-project(MipoAi VERSION 4.4.2 LANGUAGES CXX)
+project(MipoAi VERSION 4.5.0 LANGUAGES CXX)
 
 option(MIPO_HARDENED_BUILD "Strip QML sources, symbols, debug paths, and build Rust host in release mode" ON)
 option(MIPO_STORE_BUILD "Build for Microsoft Store / App Store without restricted proxy apps or external self-update" OFF)
@@ -551,6 +551,8 @@ set(MIPO_OPEN_QML_FILES
         qml/SettingsServerOfflineCard.qml
         qml/SettingsFeedbackCard.qml
         qml/SettingsAboutCard.qml
+        qml/PluginCenterPage.qml
+        qml/PluginCreatorDialog.qml
         qml/MipoLegalDialog.qml
         qml/AgentOverviewTab.qml
         qml/AgentConnectedTab.qml
@@ -718,12 +720,38 @@ if(APPLE AND NOT CMAKE_CROSSCOMPILING)
                 "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/MacOS/mipo-app-runtime"
         )
     endif()
+    set(MIPO_BUILTIN_PLUGINS_STEP
+        COMMAND "${CMAKE_COMMAND}" -E rm -rf
+            "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/plugins"
+    )
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/plugins")
+        set(MIPO_BUILTIN_PLUGINS_STEP
+            COMMAND "${CMAKE_COMMAND}" -E rm -rf
+                "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/plugins"
+            COMMAND "${CMAKE_COMMAND}" -E copy_directory
+                "${CMAKE_CURRENT_SOURCE_DIR}/plugins"
+                "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/plugins"
+        )
+    endif()
     set(MIPO_EXTERNAL_PROVIDER_STEP
         COMMAND "${CMAKE_COMMAND}" -E rm -rf
             "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/providers"
     )
     if(MIPO_EXTERNAL_PROVIDER_ENABLED)
-        set(MIPO_EXTERNAL_PROVIDER_STEP
+        set(MIPO_BUILTIN_PLUGINS_STEP
+        COMMAND "${CMAKE_COMMAND}" -E rm -rf
+            "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/plugins"
+    )
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/plugins")
+        set(MIPO_BUILTIN_PLUGINS_STEP
+            COMMAND "${CMAKE_COMMAND}" -E rm -rf
+                "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/plugins"
+            COMMAND "${CMAKE_COMMAND}" -E copy_directory
+                "${CMAKE_CURRENT_SOURCE_DIR}/plugins"
+                "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/plugins"
+        )
+    endif()
+    set(MIPO_EXTERNAL_PROVIDER_STEP
             COMMAND "${CMAKE_COMMAND}" -E rm -rf
                 "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/providers"
             COMMAND "${CMAKE_COMMAND}" -E make_directory
@@ -775,6 +803,7 @@ if(APPLE AND NOT CMAKE_CROSSCOMPILING)
             "${CMAKE_CURRENT_SOURCE_DIR}/packaging/macos-qt.conf"
             "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/qt.conf"
         ${MIPO_OFFICIAL_APPS_STEP}
+        ${MIPO_BUILTIN_PLUGINS_STEP}
         ${MIPO_EXTERNAL_PROVIDER_STEP}
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
             "${RUST_HOST_BINARY}"
@@ -926,6 +955,7 @@ if(APPLE AND NOT MIPO_SKIP_MACDEPLOYQT)
             "${RUST_HOST_BINARY}"
             "$<TARGET_BUNDLE_DIR:mipo-ai>/Contents/Resources/mipo-ai-host"
         ${MIPO_OFFICIAL_APPS_STEP}
+        ${MIPO_BUILTIN_PLUGINS_STEP}
         ${MIPO_EXTERNAL_PROVIDER_STEP}
         COMMAND "${MIPO_CODESIGN_EXECUTABLE}"
             --force --deep --sign - --timestamp=none
@@ -1123,6 +1153,11 @@ if(APPLE)
             DESTINATION "mipo-ai.app/Contents/Resources/sidecars"
         )
     endif()
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/plugins")
+        install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/plugins/"
+            DESTINATION "mipo-ai.app/Contents/Resources/plugins"
+        )
+    endif()
     if(MIPO_EXTERNAL_PROVIDER_ENABLED)
         install(PROGRAMS "${MIPO_EXTERNAL_PROVIDER_BINARY}"
             DESTINATION "mipo-ai.app/Contents/Resources/providers"
@@ -1147,6 +1182,11 @@ else()
         )
         install(PROGRAMS ${MIPO_SIDECAR_BINARIES}
             DESTINATION "sidecars"
+        )
+    endif()
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/plugins")
+        install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/plugins/"
+            DESTINATION "plugins"
         )
     endif()
     if(MIPO_EXTERNAL_PROVIDER_ENABLED)

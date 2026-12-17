@@ -99,6 +99,10 @@ function handleReply(window, ctx, requestId, method, result) {
         || method === "memory.intel.dashboard"
         || method === "memory.intel.recall.history"
         || method === "feedback.mine"
+        || method === "plugins.list"
+        || method === "plugins.profile.list"
+        || method === "plugins.hooks.traces"
+        || method === "plugins.tool.invoke"
         || method.indexOf("remote.agent.") === 0;
     if (!isBackgroundPoll) window.busy = false;
 
@@ -550,6 +554,53 @@ function handleReply(window, ctx, requestId, method, result) {
             window.notify(_tr("问题反馈已提交，感谢你的反馈"));
         } else if (method === "feedback.reply" && result && result.ok === true) {
             window.notify(_tr("补充回复已发送"));
+        }
+        return;
+    }
+    if (method.indexOf("plugins.") === 0) {
+        window.lastHostMethod = method;
+        var nextPluginRes = Object.assign({}, window.hostResults);
+        nextPluginRes[method] = result;
+        if (result && result.plugins !== undefined) {
+            nextPluginRes["plugins.list"] = result;
+            window.pluginRegistryState = result;
+            if (ctx && ctx.themeManager && typeof ctx.themeManager.registerPluginThemes === "function") {
+                ctx.themeManager.registerPluginThemes(result.activeThemes || []);
+            }
+            if (method === "plugins.profile.apply" && result.appliedProfile && result.appliedProfile.homeLayoutHint) {
+                var hintLayout = String(result.appliedProfile.homeLayoutHint || "").trim();
+                if (hintLayout.length > 0 && ctx && ctx.themeManager) {
+                    ctx.themeManager.homeLayout = hintLayout;
+                }
+            }
+        }
+        if (method === "plugins.hooks.traces" && result && _isListLike(result.traces) && nextPluginRes["plugins.list"]) {
+            nextPluginRes["plugins.list"] = Object.assign({}, nextPluginRes["plugins.list"], {
+                hookTraces: _copyList(result.traces)
+            });
+            window.pluginRegistryState = nextPluginRes["plugins.list"];
+        }
+        window.hostResults = nextPluginRes;
+        if (method === "plugins.tool.invoke" && window.pendingPluginToolCallbacks) {
+            var cbKey = String(requestId || "");
+            var cbFn = window.pendingPluginToolCallbacks[cbKey];
+            if (typeof cbFn === "function") {
+                var remCbs = Object.assign({}, window.pendingPluginToolCallbacks);
+                delete remCbs[cbKey];
+                window.pendingPluginToolCallbacks = remCbs;
+                cbFn(result);
+            }
+        }
+        if (method === "plugins.scaffold" && result && result.createdId) {
+            window.notify(_tr("已现场生成并挂载插件：") + String(result.createdId));
+        } else if (method === "plugins.uninstall") {
+            window.notify(_tr("扩展插件已卸载并清理作用域"));
+        } else if (method === "plugins.profile.apply" && result && result.appliedProfile) {
+            window.notify(_tr("已切换至场景 Profile：") + String(result.appliedProfile.name || result.appliedProfile.id));
+        } else if (method === "plugins.profile.import") {
+            window.notify(_tr("已导入工作台 Profile 配置方案"));
+        } else if (method === "plugins.reload") {
+            window.notify(_tr("插件总线已重载"));
         }
         return;
     }

@@ -482,6 +482,10 @@ function submitSearch(window, value) {
 
 function selectRoute(window, route) {
     if (!route || route.length === 0) return;
+    if (route.indexOf("settings:") === 0) {
+        window.settingsInitialSection = route.slice("settings:".length);
+        route = "settings";
+    }
     if (route === "memory.skills" || route === "agents.skills" || route === "skills.library") {
         if (window.isOfflineEdition) {
             route = "agents.skills";
@@ -542,6 +546,9 @@ function loadPageData(window, ctx, page, force) {
         if (skipCache || !(window.hostResults && window.hostResults["mcp.local.info"])) {
             window.call("mcp.local.info", {});
         }
+        if (skipCache || !(window.hostResults && window.hostResults["plugins.list"])) {
+            window.call("plugins.list", {});
+        }
         var nowMs = Date.now();
         if (skipCache || (nowMs - _lastDetectAgentsAtMs) > 30000) {
             _lastDetectAgentsAtMs = nowMs;
@@ -573,6 +580,9 @@ function loadPageData(window, ctx, page, force) {
             window.call("memory.info", {});
         }
         var targetSec = String(window.settingsInitialSection || "");
+        if (skipCache || targetSec === "plugins" || !(window.hostResults && window.hostResults["plugins.list"])) {
+            window.call("plugins.list", {});
+        }
         if (skipCache || targetSec === "license" || targetSec === "security") {
             window.call("license.status", {});
             window.call("server.config.get", {});

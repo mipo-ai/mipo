@@ -2288,6 +2288,10 @@ pub fn execute_local_memory_tool(
             if let Some(telem) = telemetry_opt {
                 crate::memory_intelligence::record_recall_telemetry(vault, account_id, telem);
             }
+            let _ = crate::plugin_harness::fire_hook(
+                "memory.after_recall",
+                &json!({ "query": query, "project": req_project, "result_count": ordered_refs.len() }),
+            );
             let page: Vec<Value> = if external_caller {
                 ordered_refs
                     .into_iter()
@@ -2537,6 +2541,21 @@ pub fn execute_local_memory_tool(
                     record[extra] = v.clone();
                 }
             }
+            let added_tags = crate::plugin_harness::fire_hook("memory.before_save", &record);
+            if !added_tags.is_empty() {
+                let mut existing_anchors: Vec<Value> = record
+                    .get("anchors")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default();
+                for tag in added_tags {
+                    let tv = Value::String(tag);
+                    if !existing_anchors.contains(&tv) {
+                        existing_anchors.push(tv);
+                    }
+                }
+                record["anchors"] = Value::Array(existing_anchors);
+            }
             let sync_payload = json!({
                 "account_id": account_id,
                 "device_id": device_id,
@@ -2566,6 +2585,7 @@ pub fn execute_local_memory_tool(
                 !hydrated,
                 account_id,
             );
+            let _ = crate::plugin_harness::fire_hook("memory.after_save", &record);
             let mut reply = json!({
                 "result": "created",
                 "record": record,

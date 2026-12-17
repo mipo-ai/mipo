@@ -37,6 +37,7 @@ Item {
                 if (!w.standaloneMode) {
                     w.syncAppsMcpTools();
                     w.call("mcp.local.info", {});
+                    w.call("plugins.list", {});
                 }
             }
         }

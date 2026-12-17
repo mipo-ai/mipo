@@ -19,6 +19,7 @@ class ThemeManager final : public QObject {
     Q_PROPERTY(QVariantMap colors READ colors NOTIFY themeChanged)
     Q_PROPERTY(QVariantMap styleTokens READ styleTokens NOTIFY themeChanged)
     Q_PROPERTY(QVariantMap graphTokens READ graphTokens NOTIFY themeChanged)
+    Q_PROPERTY(QVariantList pluginThemes READ pluginThemes NOTIFY themeChanged)
     Q_PROPERTY(bool reducedMotion READ reducedMotion NOTIFY themeChanged)
     Q_PROPERTY(bool systemReducedMotion READ systemReducedMotion NOTIFY themeChanged)
     Q_PROPERTY(bool reducedMotionPreference READ reducedMotionPreference WRITE setReducedMotionPreference NOTIFY themeChanged)
@@ -41,6 +42,7 @@ public:
     QVariantMap colors() const { return m_colors; }
     QVariantMap styleTokens() const { return m_styleTokens; }
     QVariantMap graphTokens() const { return m_graphTokens; }
+    QVariantList pluginThemes() const { return m_pluginThemes; }
     bool reducedMotion() const { return m_reducedMotion; }
     bool systemReducedMotion() const { return m_systemReducedMotion; }
     bool reducedMotionPreference() const { return m_reducedMotionPreference; }
@@ -57,6 +59,7 @@ public:
     void setGraphRotationSpeed(qreal speed);
     Q_INVOKABLE void resetAppearanceDefaults();
     Q_INVOKABLE QString graphKindColor(const QString &kind) const;
+    Q_INVOKABLE void registerPluginThemes(const QVariantList &themes);
 
 signals:
     void themeChanged();
@@ -66,6 +69,7 @@ protected:
 
 private:
     void refresh();
+    bool isValidPresetId(const QString &preset) const;
     QString m_mode = QStringLiteral("system");
     bool m_dark = true;
     QString m_stylePreset = QStringLiteral("apple");
@@ -83,4 +87,5 @@ private:
     QVariantMap m_colors;
     QVariantMap m_styleTokens;
     QVariantMap m_graphTokens;
+    QVariantList m_pluginThemes;
 };

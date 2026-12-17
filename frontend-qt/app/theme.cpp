@@ -716,7 +716,14 @@ ThemeManager::ThemeManager(QObject *parent) : QObject(parent) {
         m_mode = QStringLiteral("dark");
 
     m_stylePreset = settings.value(QStringLiteral("appearance/stylePreset"), QStringLiteral("apple")).toString();
-    if (!isValidStylePreset(m_stylePreset)) m_stylePreset = QStringLiteral("apple");
+    if (!isValidPresetId(m_stylePreset)) {
+        // Keep plugin preset id until registerPluginThemes() runs, or fallback smoothly in refresh().
+        if (!m_stylePreset.startsWith(QStringLiteral("cyber_"))
+            && !m_stylePreset.startsWith(QStringLiteral("plugin_"))
+            && !m_stylePreset.startsWith(QStringLiteral("theme_"))) {
+            m_stylePreset = QStringLiteral("apple");
+        }
+    }
 
     m_homeLayout = settings.value(QStringLiteral("appearance/homeLayout"), QStringLiteral("sidebar")).toString();
     if (!isValidHomeLayout(m_homeLayout)) m_homeLayout = QStringLiteral("sidebar");
@@ -757,14 +764,14 @@ void ThemeManager::setMode(const QString &mode) {
 }
 
 void ThemeManager::setStylePreset(const QString &preset) {
-    if (!isValidStylePreset(preset) || m_stylePreset == preset) return;
+    if (!isValidPresetId(preset) || m_stylePreset == preset) return;
     m_stylePreset = preset;
     QSettings().setValue(QStringLiteral("appearance/stylePreset"), m_stylePreset);
     refresh();
 }
 
 void ThemeManager::applyStylePreset(const QString &preset) {
-    if (!isValidStylePreset(preset)) return;
+    if (!isValidPresetId(preset)) return;
     QString targetMode = m_mode;
     if (preset == QStringLiteral("swiss") || preset == QStringLiteral("pastel")) {
         targetMode = QStringLiteral("light");
@@ -864,6 +871,27 @@ QString ThemeManager::graphKindColor(const QString &kind) const {
     return m_graphTokens.value(normalized, m_graphTokens.value(QStringLiteral("unknown"))).toString();
 }
 
+bool ThemeManager::isValidPresetId(const QString &preset) const {
+    if (isValidStylePreset(preset)) return true;
+    for (const QVariant &v : m_pluginThemes) {
+        if (v.toMap().value(QStringLiteral("id")).toString() == preset) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void ThemeManager::registerPluginThemes(const QVariantList &themes) {
+    if (m_pluginThemes == themes) return;
+    m_pluginThemes = themes;
+    if (!isValidPresetId(m_stylePreset)) {
+        m_stylePreset = QStringLiteral("apple");
+        QSettings().setValue(QStringLiteral("appearance/stylePreset"), m_stylePreset);
+    }
+    refresh();
+    emit themeChanged();
+}
+
 void ThemeManager::refresh() {
     bool dark = m_dark;
     if (m_mode == QStringLiteral("light")) dark = false;
@@ -875,15 +903,40 @@ void ThemeManager::refresh() {
         else dark = QGuiApplication::palette().color(QPalette::Window).lightness() < 128;
     }
     const bool reducedMotion = m_systemReducedMotion || m_reducedMotionPreference;
-    const QVariantMap next = makePresetColors(m_stylePreset, dark);
-    const QVariantMap nextStyleTokens = makeStyleTokens(m_stylePreset, dark, next);
-    const qreal rotationSpeed = (dark ? 0.08 : 0.06) * m_graphRotationSpeed;
-    const QVariantMap graph = makePresetGraphTokens(m_stylePreset, next, dark, reducedMotion, rotationSpeed);
+
+    QVariantMap matchedPluginTheme;
+    for (const QVariant &v : m_pluginThemes) {
+        const QVariantMap tm = v.toMap();
+        if (tm.value(QStringLiteral("id")).toString() == m_stylePreset) {
+            matchedPluginTheme = tm;
+            break;
+        }
+    }
+
+    const QString effectiveBase = (!matchedPluginTheme.isEmpty() || !isValidStylePreset(m_stylePreset))
+        ? QStringLiteral("apple")
+        : m_stylePreset;
+    QVariantMap next = makePresetColors(effectiveBase, dark);
+    QVariantMap nextStyleTokens = makeStyleTokens(effectiveBase, dark, next);
 
     int nextCardRadius = 10;
     int nextButtonRadius = 7;
     qreal nextCardBorderWidth = 1.0;
-    if (m_stylePreset == QStringLiteral("apple")) {
+    if (!matchedPluginTheme.isEmpty()) {
+        const QVariantMap modePalette = matchedPluginTheme.value(dark ? QStringLiteral("dark") : QStringLiteral("light")).toMap();
+        for (auto it = modePalette.cbegin(); it != modePalette.cend(); ++it) {
+            if (!it.value().toString().isEmpty()) {
+                next.insert(it.key(), it.value());
+            }
+        }
+        nextStyleTokens = makeStyleTokens(effectiveBase, dark, next);
+        const QVariantMap st = matchedPluginTheme.value(QStringLiteral("styleTokens")).toMap();
+        for (auto it = st.cbegin(); it != st.cend(); ++it) {
+            nextStyleTokens.insert(it.key(), it.value());
+        }
+        nextCardRadius = st.value(QStringLiteral("cardRadius"), 14).toInt();
+        nextButtonRadius = st.value(QStringLiteral("buttonRadius"), 10).toInt();
+    } else if (m_stylePreset == QStringLiteral("apple")) {
         nextCardRadius = 16;
         nextButtonRadius = 10;
     } else if (m_stylePreset == QStringLiteral("gallery_dark")) {
@@ -914,6 +967,9 @@ void ThemeManager::refresh() {
         nextButtonRadius = 5;
         nextCardBorderWidth = 1.2;
     }
+
+    const qreal rotationSpeed = (dark ? 0.08 : 0.06) * m_graphRotationSpeed;
+    const QVariantMap graph = makePresetGraphTokens(effectiveBase, next, dark, reducedMotion, rotationSpeed);
 
     if (m_dark == dark
         && m_colors == next

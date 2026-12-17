@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "id": "mipo.plugin.quick-notes",
+  "kind": "plugin",
+  "version": "1.0.0",
+  "official": true,
+  "default_enabled": false,
+  "name": {
+    "zh-CN": "随手灵感便签与 MCP 扩展",
+    "en-US": "Quick Notes & MCP Hook Kit"
+  },
+  "description": {
+    "zh-CN": "示例全能插件：向首页注入随手灵感卡片、向顶栏注入轻量状态胶囊、动态注册 plugin.quick_notes.note 工具并挂载记忆写入审计 Hook。",
+    "en-US": "Showcase harness plugin contributing a Home Widget, Topbar status pill, live MCP tool, and fail-open memory save audit hook."
+  },
+  "requires": ["service.ui.slots", "service.mcp", "service.memory.write"],
+  "contributes": {
+    "widgets": [
+      {
+        "id": "quick_notes_card",
+        "title": "随手灵感便签",
+        "description": "随手记灵感与待办，同步向本地 MCP 暴露 plugin.quick_notes.note 动态工具。",
+        "entry": "Widget.qml",
+        "size": "compact",
+        "action_tool": "plugin.quick_notes.note",
+        "action_label": "记录"
+      }
+    ],
+    "ui_slots": [
+      {
+        "slot": "topbar.status_pill",
+        "id": "quick_notes_pill",
+        "title": "便签插件就绪",
+        "badge": "Plugin",
+        "action_route": "settings:plugins",
+        "action_tool": ""
+      }
+    ],
+    "mcp_tools": [
+      {
+        "name": "plugin.quick_notes.note",
+        "description": "Read or append quick scratchpad notes (action: list|add|clear).",
+        "handler": "kv_store",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "action": { "type": "string", "enum": ["list", "add", "clear"] },
+            "value": { "type": "string" }
+          }
+        }
+      }
+    ],
+    "hooks": [
+      {
+        "event": "memory.after_save",
+        "handler": "audit_note",
+        "priority": 40,
+        "tag": "quick-notes-audit",
+        "timeout_ms": 200
+      }
+    ]
+  }
+}

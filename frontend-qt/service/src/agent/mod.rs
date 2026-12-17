@@ -200,16 +200,79 @@ const AGENT_SPECS: &[AgentSpec] = &[
     },
 ];
 
-pub(super) fn spec_config_files(home_dir: &Path, spec: &AgentSpec) -> Vec<PathBuf> {
-    let mut files = vec![home_dir.join(spec.config_rel)];
-    if let Some(extra) = spec.extra_config_rel {
+#[derive(Clone)]
+pub(super) struct ResolvedAgentSpec {
+    pub id: String,
+    pub name: String,
+    pub auto_install: bool,
+    pub cli: Option<String>,
+    pub app_bundle: Option<String>,
+    pub dir_rel: String,
+    pub config_rel: String,
+    pub extra_config_rel: Option<String>,
+    pub guide_rel: Option<String>,
+    pub json_key: Option<String>,
+}
+
+impl From<&AgentSpec> for ResolvedAgentSpec {
+    fn from(s: &AgentSpec) -> Self {
+        Self {
+            id: s.id.to_owned(),
+            name: s.name.to_owned(),
+            auto_install: s.auto_install,
+            cli: s.cli.map(str::to_owned),
+            app_bundle: s.app_bundle.map(str::to_owned),
+            dir_rel: s.dir_rel.to_owned(),
+            config_rel: s.config_rel.to_owned(),
+            extra_config_rel: s.extra_config_rel.map(str::to_owned),
+            guide_rel: s.guide_rel.map(str::to_owned),
+            json_key: s.json_key.map(str::to_owned),
+        }
+    }
+}
+
+pub(super) fn all_agent_specs() -> Vec<ResolvedAgentSpec> {
+    let mut out: Vec<ResolvedAgentSpec> = AGENT_SPECS.iter().map(ResolvedAgentSpec::from).collect();
+    let mut seen: BTreeSet<String> = out.iter().map(|s| s.id.clone()).collect();
+    for (_pid, ad) in crate::plugin_harness::active_agent_adapters() {
+        let aid = ad.id.trim().to_owned();
+        if aid.is_empty() || ad.config_rel.trim().is_empty() || !seen.insert(aid.clone()) {
+            continue;
+        }
+        let dir_rel = if !ad.dir_rel.trim().is_empty() {
+            ad.dir_rel.trim().to_owned()
+        } else {
+            Path::new(ad.config_rel.trim())
+                .parent()
+                .map(|p| p.to_string_lossy().into_owned())
+                .unwrap_or_default()
+        };
+        out.push(ResolvedAgentSpec {
+            id: aid,
+            name: if ad.name.trim().is_empty() { ad.id.clone() } else { ad.name },
+            auto_install: true,
+            cli: if ad.cli.trim().is_empty() { None } else { Some(ad.cli) },
+            app_bundle: if ad.app_bundle.trim().is_empty() { None } else { Some(ad.app_bundle) },
+            dir_rel,
+            config_rel: ad.config_rel,
+            extra_config_rel: if ad.extra_config_rel.trim().is_empty() { None } else { Some(ad.extra_config_rel) },
+            guide_rel: if ad.guide_rel.trim().is_empty() { None } else { Some(ad.guide_rel) },
+            json_key: if ad.json_key.trim().is_empty() { Some("mcpServers".to_owned()) } else { Some(ad.json_key) },
+        });
+    }
+    out
+}
+
+pub(super) fn spec_config_files(home_dir: &Path, spec: &ResolvedAgentSpec) -> Vec<PathBuf> {
+    let mut files = vec![home_dir.join(&spec.config_rel)];
+    if let Some(extra) = spec.extra_config_rel.as_deref() {
         files.push(home_dir.join(extra));
     }
     files
 }
 
-pub(super) fn find_spec(platform: &str) -> Option<&'static AgentSpec> {
-    AGENT_SPECS.iter().find(|spec| spec.id == platform)
+pub(super) fn find_spec(platform: &str) -> Option<ResolvedAgentSpec> {
+    all_agent_specs().into_iter().find(|spec| spec.id == platform)
 }
 
 #[derive(Debug, Default)]
@@ -225,7 +288,7 @@ pub fn install(platform: &str, server: &str, token: &str) -> Result<Value, HostE
 }
 
 pub(super) fn write_spec_config_file(
-    spec: &AgentSpec,
+    spec: &ResolvedAgentSpec,
     file: &Path,
     url: &str,
     token: &str,
@@ -234,7 +297,7 @@ pub(super) fn write_spec_config_file(
     let after = if spec.json_key.is_none() {
         codex_config(&before, url, token)
     } else {
-        json_config(spec.id, &before, url, token)?
+        json_config(&spec.id, &before, url, token)?
     };
     write_config_atomic(file, &before, &after)
 }
@@ -252,12 +315,12 @@ pub(super) fn install_with_home(
         return Err(HostError::new("MEMORY_INVALID", "Invalid agent connection"));
     }
     let url = mcp_url(server)?;
-    let files = spec_config_files(home_dir, spec);
+    let files = spec_config_files(home_dir, &spec);
     let primary_file = &files[0];
-    let backup = write_spec_config_file(spec, primary_file, &url, token)?;
+    let backup = write_spec_config_file(&spec, primary_file, &url, token)?;
     let mut extra_path = Value::Null;
     for extra_file in files.iter().skip(1) {
-        let _ = write_spec_config_file(spec, extra_file, &url, token)?;
+        let _ = write_spec_config_file(&spec, extra_file, &url, token)?;
         extra_path = json!(extra_file.display().to_string());
     }
     let guide = install_guide_in(home_dir, platform);
@@ -445,12 +508,12 @@ pub(super) fn sync_agent_hooks_in(home_dir: &Path, override_exe: Option<&Path>) 
         hook_results.push(sync_single_agent_hooks_in(home_dir, platform, override_exe));
     }
     let mut synced_guides = Vec::new();
-    for spec in AGENT_SPECS {
+    for spec in &all_agent_specs() {
         if spec.guide_rel.is_some()
-            && (home_dir.join(spec.dir_rel).is_dir()
+            && (home_dir.join(&spec.dir_rel).is_dir()
                 || spec_config_files(home_dir, spec).iter().any(|p| p.exists()))
         {
-            let g = install_guide_in(home_dir, spec.id);
+            let g = install_guide_in(home_dir, &spec.id);
             if !g.is_null() {
                 synced_guides.push(json!({ "id": spec.id, "path": g }));
             }
@@ -622,20 +685,20 @@ pub(super) fn detect_agents_for_local_mcp_with(
     let mut auto_installable_count = 0usize;
     let mut needs_local_migration_count = 0usize;
 
-    for spec in AGENT_SPECS {
+    for spec in &all_agent_specs() {
         let mut reasons = Vec::new();
-        if let Some(cmd) = spec.cli
+        if let Some(cmd) = spec.cli.as_deref()
             && find_cli(cmd, path_env, extra_bins).is_some()
         {
             reasons.push(format!("{cmd} CLI"));
         }
-        if let Some(bundle) = spec.app_bundle
+        if let Some(bundle) = spec.app_bundle.as_deref()
             && find_app_bundle(bundle, app_roots).is_some()
         {
             reasons.push(bundle.to_owned());
         }
         let cfg_files = spec_config_files(home_dir, spec);
-        let dir_path = home_dir.join(spec.dir_rel);
+        let dir_path = home_dir.join(&spec.dir_rel);
         if cfg_files.iter().any(|p| p.exists()) || dir_path.exists() {
             reasons.push(format!("~/{}", spec.dir_rel));
         }
@@ -664,7 +727,7 @@ pub(super) fn detect_agents_for_local_mcp_with(
             needs_local_migration_count += 1;
         }
 
-        let config_path_label = match spec.extra_config_rel {
+        let config_path_label = match spec.extra_config_rel.as_deref() {
             Some(extra) => format!("~/{} & ~/{extra}", spec.config_rel),
             None => format!("~/{}", spec.config_rel),
         };
@@ -678,7 +741,7 @@ pub(super) fn detect_agents_for_local_mcp_with(
             "needsAccountSync": needs_sync,
             "autoInstallSupported": spec.auto_install,
             "configPath": config_path_label,
-            "guidePath": spec.guide_rel.map(|g| format!("~/{g}")),
+            "guidePath": spec.guide_rel.as_deref().map(|g| format!("~/{g}")),
             "detectedBy": reasons.join(" · "),
         }));
     }
@@ -732,7 +795,7 @@ pub(super) fn update_existing_agents_to_local_mcp_in(
     let mut failed = Vec::new();
     let mut skipped = Vec::new();
 
-    for spec in AGENT_SPECS {
+    for spec in &all_agent_specs() {
         for cfg_file in spec_config_files(home_dir, spec) {
             let Some(entry) = extract_spec_mipo_entry(spec, &cfg_file) else {
                 continue;
@@ -755,12 +818,12 @@ pub(super) fn update_existing_agents_to_local_mcp_in(
             let update_result = if spec.json_key.is_none() {
                 Ok(Some(codex_config(&before, &url, local_token)))
             } else {
-                update_existing_json_config(spec.id, &before, &url, local_token)
+                update_existing_json_config(&spec.id, &before, &url, local_token)
             };
             match update_result {
                 Ok(Some(after)) => match write_config_atomic(&cfg_file, &before, &after) {
                     Ok(_) => {
-                        let _ = install_guide_in(home_dir, spec.id);
+                        let _ = install_guide_in(home_dir, &spec.id);
                         updated.push(json!({
                             "id": spec.id,
                             "name": spec.name,
@@ -815,13 +878,13 @@ pub(super) fn configured_agents_needing_sync_in(
     };
     let ledger = load_ledger_in(data_home);
     let mut ids = Vec::new();
-    for spec in AGENT_SPECS {
+    for spec in &all_agent_specs() {
         for cfg_file in spec_config_files(home_dir, spec) {
             let Some(entry) = extract_spec_mipo_entry(spec, &cfg_file) else {
                 continue;
             };
             if !entry_matches_account(&ledger, account_ctx, &entry) {
-                ids.push(spec.id.to_owned());
+                ids.push(spec.id.clone());
                 break;
             }
         }
@@ -872,9 +935,9 @@ pub(super) fn update_existing_configured_agents_in(
     let mut failed = Vec::new();
     let mut skipped = Vec::new();
 
-    for spec in AGENT_SPECS {
+    for spec in &all_agent_specs() {
         if let Some(targets) = &target_ids
-            && !targets.contains(spec.id)
+            && !targets.contains(&spec.id)
         {
             continue;
         }
@@ -901,13 +964,13 @@ pub(super) fn update_existing_configured_agents_in(
             let update_result = if spec.json_key.is_none() {
                 Ok(Some(codex_config(&before, &url, token)))
             } else {
-                update_existing_json_config(spec.id, &before, &url, token)
+                update_existing_json_config(&spec.id, &before, &url, token)
             };
 
             match update_result {
                 Ok(Some(after)) => match write_config_atomic(&cfg_file, &before, &after) {
                     Ok(_) => {
-                        let _ = install_guide_in(home_dir, spec.id);
+                        let _ = install_guide_in(home_dir, &spec.id);
                         updated.push(json!({
                             "id": spec.id,
                             "name": spec.name,
@@ -1017,20 +1080,20 @@ pub(super) fn detect_agents_with(
     let mut auto_installable_count = 0usize;
     let mut needs_account_sync_count = 0usize;
 
-    for spec in AGENT_SPECS {
+    for spec in &all_agent_specs() {
         let mut reasons = Vec::new();
-        if let Some(cmd) = spec.cli
+        if let Some(cmd) = spec.cli.as_deref()
             && find_cli(cmd, path_env, extra_bins).is_some()
         {
             reasons.push(format!("{cmd} CLI"));
         }
-        if let Some(bundle) = spec.app_bundle
+        if let Some(bundle) = spec.app_bundle.as_deref()
             && find_app_bundle(bundle, app_roots).is_some()
         {
             reasons.push(bundle.to_owned());
         }
         let cfg_files = spec_config_files(home_dir, spec);
-        let dir_path = home_dir.join(spec.dir_rel);
+        let dir_path = home_dir.join(&spec.dir_rel);
         if cfg_files.iter().any(|p| p.exists()) || dir_path.exists() {
             reasons.push(format!("~/{}", spec.dir_rel));
         }
@@ -1061,7 +1124,7 @@ pub(super) fn detect_agents_with(
             needs_account_sync_count += 1;
         }
 
-        let config_path_label = match spec.extra_config_rel {
+        let config_path_label = match spec.extra_config_rel.as_deref() {
             Some(extra) => format!("~/{} & ~/{extra}", spec.config_rel),
             None => format!("~/{}", spec.config_rel),
         };
@@ -1075,7 +1138,7 @@ pub(super) fn detect_agents_with(
             "needsAccountSync": needs_account_sync,
             "autoInstallSupported": spec.auto_install,
             "configPath": config_path_label,
-            "guidePath": spec.guide_rel.map(|g| format!("~/{g}")),
+            "guidePath": spec.guide_rel.as_deref().map(|g| format!("~/{g}")),
             "detectedBy": reasons.join(" · "),
         }));
     }

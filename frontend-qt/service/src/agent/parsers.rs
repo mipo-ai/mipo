@@ -1,8 +1,8 @@
 use super::*;
 
-pub(super) fn extract_spec_mipo_entry(spec: &AgentSpec, cfg_file: &Path) -> Option<ExtractedMipoEntry> {
-    if let Some(top_key) = spec.json_key {
-        extract_json_mipo_entry(cfg_file, spec.id, top_key)
+pub(super) fn extract_spec_mipo_entry(spec: &ResolvedAgentSpec, cfg_file: &Path) -> Option<ExtractedMipoEntry> {
+    if let Some(top_key) = spec.json_key.as_deref() {
+        extract_json_mipo_entry(cfg_file, &spec.id, top_key)
     } else {
         extract_toml_mipo_entry(cfg_file)
     }
@@ -722,9 +722,12 @@ pub(super) fn json_config(platform: &str, before: &str, url: &str, token: &str) 
     let object = settings
         .as_object_mut()
         .ok_or_else(|| HostError::new("AGENT_CONFIG_INVALID", "Agent JSON must be an object"))?;
-    let key = find_spec(platform)
-        .and_then(|spec| spec.json_key)
-        .unwrap_or("mcpServers");
+    let spec_opt = find_spec(platform);
+    let key = spec_opt
+        .as_ref()
+        .and_then(|spec| spec.json_key.as_deref())
+        .unwrap_or("mcpServers")
+        .to_owned();
     let servers = object
         .entry(key)
         .or_insert_with(|| json!({}))
@@ -750,8 +753,10 @@ pub(super) fn update_existing_json_config(
     let object = settings
         .as_object_mut()
         .ok_or_else(|| HostError::new("AGENT_CONFIG_INVALID", "Agent JSON must be an object"))?;
-    let default_top_key = find_spec(platform)
-        .and_then(|spec| spec.json_key)
+    let spec_opt = find_spec(platform);
+    let default_top_key = spec_opt
+        .as_ref()
+        .and_then(|spec| spec.json_key.as_deref())
         .unwrap_or("mcpServers");
     let Some(matched_key) = find_json_mipo_key(object, default_top_key).map(str::to_owned) else {
         return Ok(None);

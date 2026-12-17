@@ -389,7 +389,7 @@ fn canonicalize_tool_name(name: &str) -> String {
             return format!("{ns}.{rest}");
         }
     }
-    name.to_owned()
+    crate::plugin_harness::canonicalize_dynamic_tool_name(name)
 }
 
 fn uses_underscore_names(agent: &str) -> bool {
@@ -427,7 +427,7 @@ fn tool_definitions(underscore: bool) -> Vec<Value> {
     let specs: &[(&str, &str, Value)] = &[
         (
             "memory.save",
-            "Save preference/decision/fact/experience (English).",
+            "Save memory.",
             json!({
                 "type": "object",
                 "properties": {
@@ -448,7 +448,7 @@ fn tool_definitions(underscore: bool) -> Vec<Value> {
         ),
         (
             "memory.recall",
-            "Recall compact preferences/decisions/experiences.",
+            "Recall memories.",
             json!({
                 "type": "object",
                 "properties": { "query": s(), "project": s(), "limit": i() }
@@ -474,7 +474,7 @@ fn tool_definitions(underscore: bool) -> Vec<Value> {
         ),
         (
             "memory.update",
-            "Update memory by ID.",
+            "Update memory.",
             json!({
                 "type": "object",
                 "properties": { "id": s(), "title": s(), "body": s(), "summary": s() },
@@ -483,7 +483,7 @@ fn tool_definitions(underscore: bool) -> Vec<Value> {
         ),
         (
             "memory.correct",
-            "Correct memory by ID.",
+            "Correct memory.",
             json!({
                 "type": "object",
                 "properties": { "id": s(), "title": s(), "body": s(), "summary": s() },
@@ -492,12 +492,12 @@ fn tool_definitions(underscore: bool) -> Vec<Value> {
         ),
         (
             "memory.delete",
-            "Delete memory by ID.",
+            "Delete memory.",
             json!({ "type": "object", "properties": { "id": s() }, "required": ["id"] }),
         ),
         (
             "task.begin",
-            "Start task; returns context capsule.",
+            "Start task.",
             json!({
                 "type": "object",
                 "properties": {
@@ -526,7 +526,7 @@ fn tool_definitions(underscore: bool) -> Vec<Value> {
         ),
         (
             "task.watch",
-            "Attach background watcher (http_json|file_condition|git_condition|process_exit|deadline_checkin).",
+            "Attach task watcher.",
             json!({
                 "type": "object",
                 "properties": {
@@ -558,12 +558,12 @@ fn tool_definitions(underscore: bool) -> Vec<Value> {
         ),
         (
             "task.finish",
-            "Finish your task with primary and experience.",
+            "Finish task.",
             json!({
                 "type": "object",
                 "properties": {
                     "task_id": s(),
-                    "result": {"type": "string", "enum": ["passed", "blocked", "handoff"]},
+                    "result": s(),
                     "blocked_reason": s(), "primary": {"type": "object"},
                     "experiences": {"type": "array"}, "validation_summary": s()
                 },
@@ -608,10 +608,19 @@ fn tool_definitions(underscore: bool) -> Vec<Value> {
         ),
         (
             "dev.work_summary",
-            "Summarize cross-branch work.",
+            "Summarize work.",
             json!({
                 "type": "object",
-                "properties": { "repo_path": s(), "range": {"type": "string", "enum": ["today", "yesterday", "week", "7d", "30d"]}, "author_only": b() }
+                "properties": { "repo_path": s(), "range": s(), "author_only": b() }
+            }),
+        ),
+        (
+            "plugin.manage",
+            "Plugins (list|toggle|scaffold|profile).",
+            json!({
+                "type": "object",
+                "properties": { "action": s(), "pluginId": s(), "enabled": b(), "profileId": s(), "spec": {"type": "object"} },
+                "required": ["action"]
             }),
         ),
     ];
@@ -652,6 +661,13 @@ fn tool_definitions(underscore: bool) -> Vec<Value> {
             let mut cloned = obj.clone();
             cloned.insert("name".to_owned(), Value::String(wire));
             tools.push(Value::Object(cloned));
+        }
+    }
+    for dyn_tool in crate::plugin_harness::dynamic_mcp_tool_definitions(underscore) {
+        if let Some(name) = dyn_tool.get("name").and_then(Value::as_str)
+            && seen.insert(canonicalize_tool_name(name))
+        {
+            tools.push(dyn_tool);
         }
     }
     tools
@@ -1249,6 +1265,68 @@ fn handle_connection(
                     "result": {
                         "content": [{ "type": "text", "text": json!({"error": {"code": access_err.code, "message": access_err.message}}).to_string() }],
                         "isError": true
+                    }
+                });
+                let bytes = serde_json::to_vec(&reply).unwrap_or_default();
+                write_http_response(&mut stream, "200 OK", &[], &bytes);
+                return;
+            }
+
+            let plugin_builtin_res = match canonical.as_str() {
+                "plugin.manage" => {
+                    let act = arguments.get("action").and_then(Value::as_str).unwrap_or("list");
+                    match act {
+                        "toggle" => {
+                            let pid = arguments.get("pluginId").or_else(|| arguments.get("id")).and_then(Value::as_str).unwrap_or("");
+                            let en = arguments.get("enabled").and_then(Value::as_bool).unwrap_or(true);
+                            Some(crate::plugin_harness::toggle_plugin(pid, en))
+                        }
+                        "scaffold" => {
+                            let spec_val = arguments.get("spec").filter(|v| v.is_object()).unwrap_or(&arguments);
+                            Some(crate::plugin_harness::scaffold_plugin(spec_val))
+                        }
+                        "profile" | "profile_apply" => {
+                            let pid = arguments.get("profileId").or_else(|| arguments.get("profile")).and_then(Value::as_str).unwrap_or("");
+                            Some(crate::plugin_harness::apply_profile(pid))
+                        }
+                        _ => Some(Ok(crate::plugin_harness::snapshot_json())),
+                    }
+                }
+                "plugin.list" => Some(Ok(crate::plugin_harness::snapshot_json())),
+                "plugin.toggle" => {
+                    let pid = arguments.get("pluginId").or_else(|| arguments.get("id")).and_then(Value::as_str).unwrap_or("");
+                    let en = arguments.get("enabled").and_then(Value::as_bool).unwrap_or(true);
+                    Some(crate::plugin_harness::toggle_plugin(pid, en))
+                }
+                "plugin.scaffold" => Some(crate::plugin_harness::scaffold_plugin(&arguments)),
+                "plugin.profile.apply" => {
+                    let pid = arguments.get("profileId").or_else(|| arguments.get("profile")).and_then(Value::as_str).unwrap_or("");
+                    Some(crate::plugin_harness::apply_profile(pid))
+                }
+                _ if crate::plugin_harness::is_dynamic_tool(&canonical) => {
+                    Some(crate::plugin_harness::invoke_dynamic_tool(&canonical, &arguments))
+                }
+                _ => None,
+            };
+            if let Some(res) = plugin_builtin_res {
+                let (text, is_err, outcome, err_code) = match res {
+                    Ok(v) => (serde_json::to_string(&v).unwrap_or_else(|_| "{}".to_owned()), false, "ok", ""),
+                    Err(e) => (json!({"error": {"code": e.code, "message": e.message}}).to_string(), true, "failed", "PLUGIN_TOOL_ERROR"),
+                };
+                let _ = crate::activity::record(&json!({
+                    "toolName": canonical,
+                    "outcome": outcome,
+                    "durationMs": 0,
+                    "errorCode": err_code,
+                    "host": "plugin_harness",
+                    "detail": { "agent": agent_name }
+                }));
+                let reply = json!({
+                    "jsonrpc": "2.0",
+                    "id": id,
+                    "result": {
+                        "content": [{ "type": "text", "text": text }],
+                        "isError": is_err
                     }
                 });
                 let bytes = serde_json::to_vec(&reply).unwrap_or_default();
@@ -2444,11 +2522,11 @@ mod tests {
     #[test]
     fn tool_definitions_stay_token_compact() {
         let defs = tool_definitions(false);
-        assert_eq!(defs.len(), 22);
+        assert_eq!(defs.len(), 23);
         let bytes = serde_json::to_vec(&defs).unwrap();
         assert!(
             bytes.len() < 6000,
-            "core 22 MCP tools serialized size {} exceeds 6000 byte budget",
+            "core 23 MCP tools serialized size {} exceeds 6000 byte budget",
             bytes.len()
         );
     }

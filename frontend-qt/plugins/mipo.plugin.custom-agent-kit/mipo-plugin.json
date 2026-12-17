@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "id": "mipo.plugin.custom-agent-kit",
+  "kind": "agent_adapter",
+  "version": "1.0.0",
+  "official": true,
+  "default_enabled": false,
+  "name": {
+    "zh-CN": "扩展 AI IDE 适配器包",
+    "en-US": "Extended AI IDE Adapters"
+  },
+  "description": {
+    "zh-CN": "通过声明式清单动态扩展本机 AI 工具检测与一键 MCP 接入规则（Cline / Roo Code 等）。",
+    "en-US": "Declarative Agent Adapter plugin extending local MCP onboarding rules."
+  },
+  "requires": ["service.agents", "service.mcp"],
+  "contributes": {
+    "agent_adapters": [
+      {
+        "id": "cline",
+        "name": "Cline CLI / Workspace",
+        "dir_rel": ".cline",
+        "config_rel": ".cline/mcp_settings.json",
+        "json_key": "mcpServers",
+        "cli": "cline"
+      },
+      {
+        "id": "roo-code",
+        "name": "Roo Code",
+        "dir_rel": ".roo",
+        "config_rel": ".roo/mcp.json",
+        "json_key": "mcpServers"
+      }
+    ]
+  }
+}

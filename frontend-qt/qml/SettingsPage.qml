@@ -23,6 +23,7 @@ Item {
     property string deviceName: ""
     property bool deviceBound: false
     property var hostResults: ({})
+    property string lastHostMethod: ""
     property var connections: []
     property var devices: []
     property bool updateInstallPending: false
@@ -225,6 +226,13 @@ Item {
                 badgeDot: false
             });
         }
+        list.push({
+            id: "plugins",
+            icon: "layers",
+            title: qsTr("插件中心"),
+            subtitle: qsTr("万物皆可插件 · 场景方案与现场造插件"),
+            badgeDot: false
+        });
         list.push({
             id: "about",
             icon: "shield",
@@ -596,18 +604,38 @@ Item {
                                     rowSpacing: 10
 
                                     Repeater {
-                                        model: [
-                                            {id: "apple", name: qsTr("液态玻璃·悬浮视界（默认）"), desc: qsTr("悬浮圆角玻璃侧栏、柔光星云背景与通透高光卡片"), s1: "#080d1b", s2: "#121a30", s3: "#4a8cff", s4: "#30d158"},
-                                            {id: "apple_studio", name: qsTr("苹果极简静奢（Studio）"), desc: qsTr("原生石墨灰（暗）/ 银白（亮）与系统蓝，极简克制零噪点"), s1: "#141416", s2: "#1e1e22", s3: "#0a84ff", s4: "#f5f5f7"},
-                                            {id: "obsidian_pro", name: qsTr("黑金精密仪（极客高定）"), desc: qsTr("纯黑碳底、锐利微边框与冷白/靛紫极客金属质感"), s1: "#09090b", s2: "#111115", s3: "#818cf8", s4: "#eab308"},
-                                            {id: "hardware_dot", name: qsTr("瑞士工业硬件风"), desc: qsTr("哑光黑灰与纯白高对比硬件仪表质感，配信号红强调"), s1: "#0c0c0d", s2: "#141416", s3: "#ff3b30", s4: "#f4f4f5"},
-                                            {id: "gallery_dark", name: qsTr("曜石画廊风"), desc: qsTr("深曜石暖灰基底搭配高亮暖橙与天蓝画廊陈列感"), s1: "#131419", s2: "#1e2028", s3: "#ff8a3d", s4: "#38bdf8"},
-                                            {id: "classic", name: qsTr("经典清爽蓝青"), desc: qsTr("克制通透的蓝青标准工作台"), s1: "#111622", s2: "#1b2334", s3: "#4f6ef7", s4: "#42c49e"},
-                                            {id: "swiss", name: qsTr("瑞士包豪斯纸墨风"), desc: qsTr("米纸底、利落框线与朱红强调"), s1: "#f4f1ea", s2: "#fbf9f4", s3: "#d9381e", s4: "#1d4ed8"},
-                                            {id: "pastel", name: qsTr("莫兰迪柔彩陶瓷"), desc: qsTr("奶油雾感与鼠尾草柔色"), s1: "#f6f4ef", s2: "#efeae2", s3: "#5f856b", s4: "#c9826b"},
-                                            {id: "amber", name: qsTr("琥珀精密仪"), desc: qsTr("碳素哑光底配暖琥珀指针"), s1: "#0f1012", s2: "#1b1e22", s3: "#f59e0b", s4: "#fb923c"},
-                                            {id: "jade", name: qsTr("墨玉香槟金"), desc: qsTr("松石墨绿配低饱和香槟金"), s1: "#0c1714", s2: "#152621", s3: "#d8ba7a", s4: "#5eead4"}
-                                        ]
+                                        model: {
+                                            var baseSkins = [
+                                                {id: "apple", name: qsTr("液态玻璃·悬浮视界（默认）"), desc: qsTr("悬浮圆角玻璃侧栏、柔光星云背景与通透高光卡片"), s1: "#080d1b", s2: "#121a30", s3: "#4a8cff", s4: "#30d158"},
+                                                {id: "apple_studio", name: qsTr("苹果极简静奢（Studio）"), desc: qsTr("原生石墨灰（暗）/ 银白（亮）与系统蓝，极简克制零噪点"), s1: "#141416", s2: "#1e1e22", s3: "#0a84ff", s4: "#f5f5f7"},
+                                                {id: "obsidian_pro", name: qsTr("黑金精密仪（极客高定）"), desc: qsTr("纯黑碳底、锐利微边框与冷白/靛紫极客金属质感"), s1: "#09090b", s2: "#111115", s3: "#818cf8", s4: "#eab308"},
+                                                {id: "hardware_dot", name: qsTr("瑞士工业硬件风"), desc: qsTr("哑光黑灰与纯白高对比硬件仪表质感，配信号红强调"), s1: "#0c0c0d", s2: "#141416", s3: "#ff3b30", s4: "#f4f4f5"},
+                                                {id: "gallery_dark", name: qsTr("曜石画廊风"), desc: qsTr("深曜石暖灰基底搭配高亮暖橙与天蓝画廊陈列感"), s1: "#131419", s2: "#1e2028", s3: "#ff8a3d", s4: "#38bdf8"},
+                                                {id: "classic", name: qsTr("经典清爽蓝青"), desc: qsTr("克制通透的蓝青标准工作台"), s1: "#111622", s2: "#1b2334", s3: "#4f6ef7", s4: "#42c49e"},
+                                                {id: "swiss", name: qsTr("瑞士包豪斯纸墨风"), desc: qsTr("米纸底、利落框线与朱红强调"), s1: "#f4f1ea", s2: "#fbf9f4", s3: "#d9381e", s4: "#1d4ed8"},
+                                                {id: "pastel", name: qsTr("莫兰迪柔彩陶瓷"), desc: qsTr("奶油雾感与鼠尾草柔色"), s1: "#f6f4ef", s2: "#efeae2", s3: "#5f856b", s4: "#c9826b"},
+                                                {id: "amber", name: qsTr("琥珀精密仪"), desc: qsTr("碳素哑光底配暖琥珀指针"), s1: "#0f1012", s2: "#1b1e22", s3: "#f59e0b", s4: "#fb923c"},
+                                                {id: "jade", name: qsTr("墨玉香槟金"), desc: qsTr("松石墨绿配低饱和香槟金"), s1: "#0c1714", s2: "#152621", s3: "#d8ba7a", s4: "#5eead4"}
+                                            ];
+                                            var pt = (typeof themeManager !== "undefined" && themeManager && themeManager.pluginThemes) ? themeManager.pluginThemes : [];
+                                            for (var i = 0; i < pt.length; i++) {
+                                                var item = pt[i];
+                                                if (!item || !item.id) continue;
+                                                var dk = item.dark || ({});
+                                                var rawNm = String(item.name || item.id);
+                                                var hasThemeLabel = /(\u4e3b\u9898|theme)/i.test(rawNm);
+                                                baseSkins.push({
+                                                    id: String(item.id),
+                                                    name: hasThemeLabel ? rawNm : (rawNm + qsTr(" · 插件主题")),
+                                                    desc: String(item.description || qsTr("由已启用扩展插件动态注入的外观主题")),
+                                                    s1: String(dk.canvas || "#080d1b"),
+                                                    s2: String(dk.surface || "#121a30"),
+                                                    s3: String(dk.accent || "#4a8cff"),
+                                                    s4: String(dk.brandGradientEnd || dk.accent || "#30d158")
+                                                });
+                                            }
+                                            return baseSkins;
+                                        }
                                         delegate: Rectangle {
                                             id: styleTile
                                             required property var modelData
@@ -1593,7 +1621,17 @@ Item {
                         Component.onCompleted: page.syncCardLoader(feedbackCardLoader, "SettingsFeedbackCard.qml", initProps)
                     }
 
-                    // SECTION 7: About Us, Privacy Policy, Terms & Software Compliance
+                    // SECTION 7: Universal Plugin Harness Center
+                    Loader {
+                        id: pluginCenterLoader
+                        visible: page.activeSection === "plugins" && active
+                        active: Boolean(page.visitedSections && page.visitedSections["plugins"])
+                        Layout.fillWidth: true
+                        onActiveChanged: page.syncCardLoader(pluginCenterLoader, "PluginCenterPage.qml", null)
+                        Component.onCompleted: page.syncCardLoader(pluginCenterLoader, "PluginCenterPage.qml", null)
+                    }
+
+                    // SECTION 8: About Us, Privacy Policy, Terms & Software Compliance
                     Loader {
                         id: aboutCardLoader
                         visible: page.activeSection === "about" && active

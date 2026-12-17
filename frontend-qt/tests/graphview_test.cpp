@@ -908,6 +908,44 @@ return {
         QVERIFY(!view.minimalBackdrop());
         renderAndCheck();
     }
+
+    void themeManagerRegistersPluginThemesAndFallsBackToApple() {
+        ThemeManager tm;
+        QSignalSpy spy(&tm, &ThemeManager::themeChanged);
+
+        QVariantMap cyberNeon;
+        cyberNeon.insert(QStringLiteral("id"), QStringLiteral("cyber_neon"));
+        cyberNeon.insert(QStringLiteral("name"), QStringLiteral("Cyber Neon"));
+        cyberNeon.insert(QStringLiteral("description"), QStringLiteral("Dynamic plugin theme test"));
+        cyberNeon.insert(QStringLiteral("dark"), QVariantMap{
+            {QStringLiteral("accent"), QStringLiteral("#00F5D4")},
+            {QStringLiteral("canvas"), QStringLiteral("#050814")},
+            {QStringLiteral("surface"), QStringLiteral("#0B1126")},
+        });
+        cyberNeon.insert(QStringLiteral("light"), QVariantMap{
+            {QStringLiteral("accent"), QStringLiteral("#0096C7")},
+        });
+        cyberNeon.insert(QStringLiteral("styleTokens"), QVariantMap{
+            {QStringLiteral("cardRadius"), 16},
+            {QStringLiteral("buttonRadius"), 10},
+        });
+
+        tm.registerPluginThemes({cyberNeon});
+        QVERIFY(spy.count() >= 1);
+        QCOMPARE(tm.pluginThemes().size(), 1);
+
+        tm.applyStylePreset(QStringLiteral("cyber_neon"));
+        QCOMPARE(tm.stylePreset(), QStringLiteral("cyber_neon"));
+        QCOMPARE(tm.colors().value(QStringLiteral("accent")).toString(), QStringLiteral("#00F5D4"));
+        QCOMPARE(tm.colors().value(QStringLiteral("canvas")).toString(), QStringLiteral("#050814"));
+
+        // Unregistering all plugin themes must safely revert to apple base preset without broken palette
+        tm.registerPluginThemes({});
+        QCOMPARE(tm.pluginThemes().size(), 0);
+        QCOMPARE(tm.stylePreset(), QStringLiteral("apple"));
+        QVERIFY(!tm.colors().value(QStringLiteral("canvas")).toString().isEmpty());
+        tm.resetAppearanceDefaults();
+    }
 };
 
 int main(int argc, char **argv) {

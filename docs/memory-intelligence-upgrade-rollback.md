@@ -6,8 +6,8 @@
    - Export your local workspace in **Settings → Storage & Export** (writes an open portable backup), or copy your encrypted Vault directory while MIPO is closed.
 2. **Install v4.4.0**:
    - **macOS**: Open the new `.dmg` and drag **MIPO HUB** into `/Applications` (replacing the previous bundle).
-   - **Linux**: Install the new `.deb` (`sudo dpkg -i MIPO-HUB-4.4.2-linux-x64.deb`) or extract the portable `.zip`.
-   - **Windows**: Run `MIPO-HUB-4.4.2-windows-x64-Setup.exe` (automatically closes running background host processes before updating) or extract the portable `.zip`.
+   - **Linux**: Install the new `.deb` (`sudo dpkg -i MIPO-HUB-4.5.0-linux-x64.deb`) or extract the portable `.zip`.
+   - **Windows**: Run `MIPO-HUB-4.5.0-windows-x64-Setup.exe` (automatically closes running background host processes before updating) or extract the portable `.zip`.
 3. **Zero-Migration Compatibility**:
    - All existing v4.3.x SQLCipher memories, tasks, anchors, MCP tokens, offline certificates, and `SKILL.md` libraries remain intact.
    - New governance metadata tables (`memory_proposals`, `memory_revision_snapshots`, recall feedback history) are initialized cleanly on first launch without mutating existing memory rows.

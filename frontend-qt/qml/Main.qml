@@ -316,6 +316,8 @@ ApplicationWindow {
     property var activeDays: ({})
     property var hostResults: ({})
     property string lastHostMethod: ""
+    property var pluginRegistryState: ({})
+    property var pendingPluginToolCallbacks: ({})
     property string searchQuery: ""
     property string marketSearchQuery: ""
     property string skillMarketSearchQuery: ""
@@ -928,6 +930,15 @@ ApplicationWindow {
         return requestId;
     }
     function callTool(tool, arguments, bypassCache) { return call("memory.call", {tool: tool, arguments: arguments || {}, bypass_cache: bypassCache === true}); }
+    function invokePluginTool(toolName, args, callback) {
+        var reqId = call("plugins.tool.invoke", { tool: String(toolName || ""), arguments: args || ({}) });
+        if (typeof callback === "function" && reqId !== null && reqId !== undefined) {
+            var nextCbs = Object.assign({}, pendingPluginToolCallbacks);
+            nextCbs[String(reqId)] = callback;
+            pendingPluginToolCallbacks = nextCbs;
+        }
+        return reqId;
+    }
     function syncAppsMcpTools() {
         if (memoryBridge.ready) memoryBridge.call("mcp.device.tools", {tools: appRegistry.browserMcpTools().concat(appRegistry.mcpTools())});
     }
@@ -1650,6 +1661,18 @@ ApplicationWindow {
             allowSkillMarket: !window.isOfflineEdition
             accountRole: window.accountRole; entryGate: !window.platformEntered; standaloneMode: window.standaloneMode; aiZoneOpen: window.aiZoneOpen
             aiZoneActive: aiOperationZone.working || window.aiControlPaused
+            pluginRegistryState: window.pluginRegistryState
+            onPluginSlotTriggered: function(slot) {
+                if (!slot) return;
+                var route = String(slot.action_route || "");
+                var tool = String(slot.action_tool || "");
+                if (tool.length > 0) {
+                    window.invokePluginTool(tool, { action: "list" }, null);
+                }
+                if (route.length > 0) {
+                    window.selectRoute(route);
+                }
+            }
             onAppSelected: function(app) { window.selectApp(app); }
             onEmbeddedAppRequested: function(appData) { window.openEmbeddedApp(appData); }
             onEmbeddedAppCloseRequested: window.closeEmbeddedApp()

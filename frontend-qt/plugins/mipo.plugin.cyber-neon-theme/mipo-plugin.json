@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "id": "mipo.plugin.cyber-neon-theme",
+  "kind": "theme",
+  "version": "1.0.0",
+  "official": true,
+  "default_enabled": false,
+  "name": {
+    "zh-CN": "赛博霓虹主题插件包",
+    "en-US": "Cyber Neon Theme Plugin"
+  },
+  "description": {
+    "zh-CN": "纯声明式 JSON 视觉皮肤插件，热注入「赛博霓虹」双色主题并实时应用到全工作台与 3D 记忆星云。",
+    "en-US": "Declarative JSON theme plugin registering a hot-pluggable Cyber Neon dark/light palette."
+  },
+  "requires": ["service.theme"],
+  "contributes": {
+    "themes": [
+      {
+        "id": "cyber_neon",
+        "name": "赛博霓虹 (插件主题)",
+        "description": "电光青紫高对比霓虹工作台质感",
+        "dark": {
+          "canvas": "#060814",
+          "canvasTop": "#0B1026",
+          "canvasBottom": "#03050C",
+          "chrome": "#090D1E",
+          "sidebar": "#0C1226",
+          "surface": "#101733",
+          "surfaceRaised": "#162044",
+          "surfaceElevated": "#1C2955",
+          "border": "#27376E",
+          "borderStrong": "#4259B3",
+          "accent": "#00E5FF",
+          "accentHover": "#4DF0FF",
+          "accentText": "#66F2FF",
+          "accentSurface": "#0C2C3B",
+          "accentSurfaceStrong": "#124259",
+          "accentBorder": "#1E8FA8",
+          "accentSolid": "#00B8D9",
+          "accentOnSolid": "#04131B",
+          "brandGradientStart": "#00E5FF",
+          "brandGradientEnd": "#C026D3"
+        },
+        "light": {
+          "canvas": "#F2F7FF",
+          "surface": "#FFFFFF",
+          "accent": "#0284C7",
+          "accentHover": "#0369A1",
+          "accentText": "#0369A1",
+          "accentSurface": "#E0F2FE",
+          "accentBorder": "#7DD3FC",
+          "accentSolid": "#0284C7",
+          "accentOnSolid": "#FFFFFF",
+          "brandGradientStart": "#0284C7",
+          "brandGradientEnd": "#A21CAF"
+        },
+        "styleTokens": {
+          "cardRadius": 12,
+          "buttonRadius": 8,
+          "canvasPattern": "grid",
+          "cardShadowStyle": "glow",
+          "cardTopRimMode": "ribbon",
+          "mastheadBadge": "MIPO HUB · CYBER NEON"
+        }
+      }
+    ]
+  }
+}

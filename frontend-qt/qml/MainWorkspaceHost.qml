@@ -9,6 +9,7 @@ WorkspacePages {
     activeEmbeddedApp: mainWindow.activeEmbeddedApp
     returnEmbeddedApp: mainWindow.returnEmbeddedApp
     appListRevision: mainWindow.appListRevision
+    pluginRegistryState: mainWindow.pluginRegistryState
     overlayOpen: mainWindow.anyOverlayOpen || mainWindow.aiZoneOpen
     aiControlPaused: mainWindow.aiControlPaused
     aiControlStopped: mainWindow.aiControlStopped
@@ -252,6 +253,10 @@ WorkspacePages {
             && methodName !== "mcp.local.info"
             && methodName !== "feedback.mine"
             && methodName !== "skills.market.github_search"
+            && methodName !== "plugins.list"
+            && methodName !== "plugins.profile.list"
+            && methodName !== "plugins.hooks.traces"
+            && methodName !== "plugins.tool.invoke"
             && methodName !== "memory.detect_agents"
             && methodName !== "memory.detectAgents") {
             mainWindow.busy = true;
@@ -277,6 +282,7 @@ WorkspacePages {
     onStandaloneShortcutRevealRequested: function(appData) { mainWindow.revealStandaloneShortcut(appData); }
     onStandaloneShortcutRemoveRequested: function(appData) { mainWindow.removeStandaloneShortcut(appData); }
     onOpenAiZoneRequested: { mainWindow.aiZoneOpen = true; }
+    onPluginToolInvokeRequested: function(toolName, args, cb) { mainWindow.invokePluginTool(toolName, args, cb); }
     onMainPlatformLaunchRequested: mainWindow.launchMainPlatform()
     onMarketSearchCleared: { mainWindow.marketSearchQuery = ""; mainWindow.syncChromeSearchText(); }
     onSkillMarketSearchCleared: { mainWindow.skillMarketSearchQuery = ""; mainWindow.syncChromeSearchText(); }

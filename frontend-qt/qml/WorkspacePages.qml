@@ -59,6 +59,8 @@ Item {
     property var activeDays: ({})
     property var hostResults: ({})
     property string lastHostMethod: ""
+    property var pluginRegistryState: ({})
+    signal pluginToolInvokeRequested(string toolName, var args, var callback)
     property var skillDetail: null
     property bool skillDetailLoading: false
     property var selectedTask: null
@@ -352,6 +354,8 @@ Item {
             untrackedRepoAlerts: workspace.untrackedRepoAlerts
             hostResults: workspace.hostResults
             activeEmbeddedApp: workspace.activeEmbeddedApp
+            pluginRegistryState: workspace.pluginRegistryState
+            onPluginToolInvokeRequested: function(toolName, args, cb) { workspace.pluginToolInvokeRequested(toolName, args, cb) }
             onOpenMemoryRequested: workspace.routeRequested("memory.graph")
             onEmbeddedAppOpenRequested: function(appData) { workspace.embeddedAppOpenRequested(appData) }
             onRouteRequested: function(route) { workspace.routeRequested(route) }
@@ -722,6 +726,7 @@ Item {
             deviceName: workspace.deviceName
             deviceBound: workspace.deviceBound
             hostResults: workspace.hostResults
+            lastHostMethod: workspace.lastHostMethod
             connections: workspace.connections
             devices: workspace.devices
             onRouteRequested: function(route) { workspace.routeRequested(route) }

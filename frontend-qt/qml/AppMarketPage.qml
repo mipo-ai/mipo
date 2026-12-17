@@ -864,6 +864,16 @@ Item {
                         text: qsTr("导入本机应用目录")
                         onClicked: marketDialogs.openPackagePicker()
                     }
+                    MipoButton {
+                        objectName: "marketPluginCenterButton"
+                        implicitHeight: 28
+                        leftPadding: 9
+                        rightPadding: 9
+                        cornerRadius: 8
+                        iconName: "layers"
+                        text: qsTr("插件中心")
+                        onClicked: page.routeRequested("settings:plugins")
+                    }
                     MipoIconButton {
                         id: downloadQueueButton
                         objectName: "marketDownloadQueueButton"

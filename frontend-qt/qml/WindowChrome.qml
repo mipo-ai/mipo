@@ -42,6 +42,20 @@ Rectangle {
     property bool aiZoneOpen: false
     property bool aiZoneActive: false
     property bool hasInstalledSubApps: false
+    property var pluginRegistryState: ({})
+    readonly property var activeTopbarPills: {
+        var raw = (pluginRegistryState && pluginRegistryState.activeSlots) || [];
+        var out = [];
+        for (var i = 0; i < raw.length; i++) {
+            var s = raw[i];
+            if (s && String(s.slot || "") === "topbar.status_pill") {
+                out.push(s);
+                if (out.length >= 1) break;
+            }
+        }
+        return out;
+    }
+    signal pluginSlotTriggered(var slot)
     property bool macOS: Qt.platform.os === "osx"
     readonly property bool isOfflineEdition: typeof mipoOfflineEdition === "boolean" && mipoOfflineEdition === true
     property string searchPlaceholder: qsTr("搜索记忆...")
@@ -886,6 +900,34 @@ Rectangle {
         RowLayout {
             visible: chrome.platformNavVisible
             spacing: 4
+
+            MipoButton {
+                id: topPluginSlotPill
+                objectName: "topBarPluginSlotPill"
+                visible: !chrome.embeddedInAppMode && chrome.activeTopbarPills.length > 0
+                implicitWidth: Math.min(148, Math.max(58, contentItem.implicitWidth + leftPadding + rightPadding))
+                implicitHeight: 28
+                leftPadding: 9
+                rightPadding: 9
+                topPadding: 0; bottomPadding: 0
+                cornerRadius: themeManager.buttonRadius
+                font.pixelSize: 11
+                iconName: "layers"; iconSize: 12
+                variant: "accent"
+                text: chrome.activeTopbarPills.length > 0
+                    ? String(chrome.activeTopbarPills[0].badge || chrome.activeTopbarPills[0].title || qsTr("插件"))
+                    : ""
+                ToolTip.visible: hovered && chrome.activeTopbarPills.length > 0
+                ToolTip.text: chrome.activeTopbarPills.length > 0
+                    ? String(chrome.activeTopbarPills[0].title || qsTr("插件扩展状态"))
+                    : ""
+                ToolTip.delay: 300
+                onClicked: {
+                    if (chrome.activeTopbarPills.length > 0) {
+                        chrome.pluginSlotTriggered(chrome.activeTopbarPills[0]);
+                    }
+                }
+            }
 
             MipoButton {
                 id: topAppearanceButton

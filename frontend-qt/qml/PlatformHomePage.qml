@@ -20,11 +20,14 @@ Item {
     property var untrackedRepoAlerts: []
     property var hostResults: ({})
     property var activeEmbeddedApp: null
+    property var pluginRegistryState: ({})
+    readonly property var activePluginWidgets: (pluginRegistryState && pluginRegistryState.activeWidgets) || []
 
     signal openMemoryRequested()
     signal embeddedAppOpenRequested(var appData)
     signal routeRequested(string route)
     signal toolRequested(string tool, var payload)
+    signal pluginToolInvokeRequested(string toolName, var args, var callback)
     signal appearanceSettingsRequested()
     signal focusGraphRequested(var record)
     signal operationCompleted(string message)
@@ -794,6 +797,76 @@ Item {
                             variant: "primary"
                             text: qsTr("进入 AI 记忆 →")
                             onClicked: homePage.openMemoryRequested()
+                        }
+                    }
+                }
+            }
+
+            // TIER 2.5: Opt-in Plugin Harness Widgets (only visible when plugins contribute home widgets)
+            ColumnLayout {
+                id: pluginHomeWidgetsStrip
+                visible: homePage.isStandardBentoLayout && homePage.activePluginWidgets.length > 0
+                Layout.fillWidth: true
+                spacing: 10
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Label {
+                        text: qsTr("扩展卡片")
+                        color: themeManager.colors.text
+                        font.pixelSize: 15
+                        font.bold: true
+                    }
+                    MipoBadge {
+                        text: String(homePage.activePluginWidgets.length)
+                        tone: "accent"
+                        compact: true
+                    }
+                    Item { Layout.fillWidth: true }
+                    MipoButton {
+                        flat: true
+                        implicitHeight: 26
+                        leftPadding: 8
+                        rightPadding: 8
+                        topPadding: 0
+                        bottomPadding: 0
+                        text: qsTr("管理插件 →")
+                        onClicked: homePage.routeRequested("settings:plugins")
+                    }
+                }
+
+                GridLayout {
+                    Layout.fillWidth: true
+                    columns: homePage.width >= 980 ? 2 : 1
+                    columnSpacing: 12
+                    rowSpacing: 12
+
+                    Repeater {
+                        model: homePage.activePluginWidgets
+                        delegate: Loader {
+                            id: pluginWidgetLoader
+                            required property var modelData
+                            property string loadedEntryUrl: ""
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: item ? item.implicitHeight : 0
+                            function syncSource() {
+                                var url = String((modelData && modelData.entry_url) || "");
+                                if (url.length === 0) return;
+                                if (loadedEntryUrl === url && item) {
+                                    item.widgetMeta = modelData;
+                                    return;
+                                }
+                                loadedEntryUrl = url;
+                                setSource(url, {
+                                    widgetMeta: modelData,
+                                    invokeTool: function(toolName, args, cb) {
+                                        homePage.pluginToolInvokeRequested(toolName, args, cb);
+                                    }
+                                });
+                            }
+                            Component.onCompleted: syncSource()
+                            onModelDataChanged: syncSource()
                         }
                     }
                 }

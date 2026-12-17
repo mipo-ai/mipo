@@ -40,6 +40,7 @@ mod offline_auth;
 mod package;
 mod platform_sdk;
 mod platform_util;
+pub mod plugin_harness;
 #[cfg(feature = "commercial-remote")]
 mod remote_engine;
 mod server_config;
@@ -638,6 +639,17 @@ fn is_allowed_when_trial_expired(method: &str) -> bool {
             | "local_auth.unlock"
             | "workspace.lock_local"
             | "memory.info"
+            | "plugins.list"
+            | "plugins.reload"
+            | "plugins.toggle"
+            | "plugins.scaffold"
+            | "plugins.uninstall"
+            | "plugins.profile.list"
+            | "plugins.profile.apply"
+            | "plugins.profile.export"
+            | "plugins.profile.import"
+            | "plugins.hooks.traces"
+            | "plugins.tool.invoke"
             | "memory.intel.capabilities"
             | "memory.intel.dashboard"
             | "memory.intel.invoke"
@@ -2228,6 +2240,56 @@ pub(crate) fn handle_sync(
             relay.reply(id, reply);
             Ok(json!({"queued": true}))
         }
+        method if method.starts_with("plugins.") => match method {
+            "plugins.list" => Ok(plugin_harness::snapshot_json()),
+            "plugins.reload" => Ok(plugin_harness::reload()),
+            "plugins.toggle" => {
+                let id = params
+                    .get("pluginId")
+                    .or_else(|| params.get("id"))
+                    .and_then(Value::as_str)
+                    .unwrap_or("");
+                let enabled = params
+                    .get("enabled")
+                    .and_then(Value::as_bool)
+                    .ok_or_else(|| HostError::new("INVALID_INPUT", "enabled boolean is required"))?;
+                plugin_harness::toggle_plugin(id, enabled)
+            }
+            "plugins.scaffold" => plugin_harness::scaffold_plugin(&params),
+            "plugins.uninstall" => {
+                let id = params
+                    .get("pluginId")
+                    .or_else(|| params.get("id"))
+                    .and_then(Value::as_str)
+                    .unwrap_or("");
+                plugin_harness::uninstall_plugin(id)
+            }
+            "plugins.profile.list" => Ok(plugin_harness::list_profiles()),
+            "plugins.profile.apply" => {
+                let pid = params
+                    .get("profileId")
+                    .or_else(|| params.get("profile"))
+                    .and_then(Value::as_str)
+                    .unwrap_or("");
+                plugin_harness::apply_profile(pid)
+            }
+            "plugins.profile.export" => Ok(plugin_harness::export_profile()),
+            "plugins.profile.import" => {
+                let raw = if let Some(s) = params.get("profileJson").and_then(Value::as_str) {
+                    s.to_owned()
+                } else {
+                    serde_json::to_string(&params).unwrap_or_default()
+                };
+                plugin_harness::import_profile(&raw)
+            }
+            "plugins.hooks.traces" => Ok(plugin_harness::hook_traces()),
+            "plugins.tool.invoke" => {
+                let tool_name = params.get("tool").and_then(Value::as_str).unwrap_or("");
+                let args = params.get("arguments").cloned().unwrap_or_else(|| json!({}));
+                plugin_harness::invoke_dynamic_tool(tool_name, &args)
+            }
+            _ => Err(HostError::new("METHOD_NOT_FOUND", "Unknown plugins method")),
+        },
         method
             if method.starts_with("platform.")
                 || method == "apps.marketplace.rollback"
