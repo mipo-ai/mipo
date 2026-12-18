@@ -46,7 +46,7 @@ Item {
 
     onActiveSectionChanged: markSectionVisited(activeSection)
 
-    readonly property bool compactLayout: width < 820
+    readonly property bool compactLayout: width < 820 || themeManager.usesLeftRail
     readonly property bool hasCloudSync: typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasCloudSync
 
     signal routeRequested(string route)
@@ -227,13 +227,6 @@ Item {
             });
         }
         list.push({
-            id: "plugins",
-            icon: "layers",
-            title: qsTr("插件中心"),
-            subtitle: qsTr("万物皆可插件 · 场景方案与现场造插件"),
-            badgeDot: false
-        });
-        list.push({
             id: "about",
             icon: "shield",
             title: page.tr("settings.nav.about", "关于我们"),
@@ -335,6 +328,7 @@ Item {
             MipoIconTabStrip {
                 id: compactNavStrip
                 anchors.verticalCenter: parent.verticalCenter
+                alwaysShowLabels: page.width >= 760
                 activeKey: page.activeSection
                 items: page.sectionList().map(function(sec) {
                     return {
@@ -1621,17 +1615,7 @@ Item {
                         Component.onCompleted: page.syncCardLoader(feedbackCardLoader, "SettingsFeedbackCard.qml", initProps)
                     }
 
-                    // SECTION 7: Universal Plugin Harness Center
-                    Loader {
-                        id: pluginCenterLoader
-                        visible: page.activeSection === "plugins" && active
-                        active: Boolean(page.visitedSections && page.visitedSections["plugins"])
-                        Layout.fillWidth: true
-                        onActiveChanged: page.syncCardLoader(pluginCenterLoader, "PluginCenterPage.qml", null)
-                        Component.onCompleted: page.syncCardLoader(pluginCenterLoader, "PluginCenterPage.qml", null)
-                    }
-
-                    // SECTION 8: About Us, Privacy Policy, Terms & Software Compliance
+                    // SECTION 7: About Us, Privacy Policy, Terms & Software Compliance
                     Loader {
                         id: aboutCardLoader
                         visible: page.activeSection === "about" && active

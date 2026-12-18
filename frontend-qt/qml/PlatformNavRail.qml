@@ -66,12 +66,15 @@ Item {
             if (rail.allowSkillMarket || (typeof mipoCapabilities !== "undefined" && mipoCapabilities && mipoCapabilities.isOpenSourceCore)) {
                 list.push({key: "skill_market", route: "", icon: "toolbox", label: qsTr("技能市场"), badge: ""});
             }
+            list.push({key: "plugins", route: "plugins.center", icon: "sparkles", label: qsTr("插件中心"), badge: ""});
             if ((typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasOfficialMarket) && rail.allowAppMarket) {
                 list.push({key: "market", route: "", icon: "layers", label: qsTr("应用市场"), badge: ""});
             }
             if ((typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasAdminConsole) && rail.signedIn && rail.accountRole === "admin") {
                 list.push({key: "admin", route: "", icon: "shield", label: qsTr("后台管理"), badge: ""});
             }
+        } else {
+            list.push({key: "plugins", route: "plugins.center", icon: "sparkles", label: qsTr("插件中心"), badge: ""});
         }
         return list;
     }

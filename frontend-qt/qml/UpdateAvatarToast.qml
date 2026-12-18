@@ -109,19 +109,21 @@ Item {
 
     width: 316
     height: cardRect.implicitHeight + 8
-    visible: open || opacity > 0.01
-    opacity: open ? 1.0 : 0.0
+    visible: true
     z: 58
+
+    onOpenChanged: {
+        if (open) {
+            if (!toastPopup.visible) toastPopup.open();
+        } else {
+            if (toastPopup.visible) toastPopup.close();
+        }
+    }
 
     x: {
         var pw = parent ? parent.width : 1200;
         var desired = Math.round(anchorCenterX - width + 22);
         return Math.max(12, Math.min(pw - width - 12, desired));
-    }
-
-    Behavior on opacity {
-        enabled: !themeManager.reducedMotion
-        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
     }
 
     Timer {
@@ -131,6 +133,23 @@ Item {
         repeat: false
         onTriggered: toast.dismiss()
     }
+
+    Popup {
+        id: toastPopup
+        x: 0
+        y: 0
+        width: toast.width
+        height: toast.height + 12
+        padding: 0
+        margins: 0
+        modal: false
+        focus: false
+        popupType: Qt.platform.os === "osx" ? Popup.Window : Popup.Item
+        closePolicy: Popup.NoAutoClose
+        background: Item {}
+        contentItem: Item {
+            width: toast.width
+            height: toast.height + 12
 
     // Small upward pointer caret aimed directly at the user avatar
     Rectangle {
@@ -296,6 +315,8 @@ Item {
                     running: false
                 }
             }
+        }
+    }
         }
     }
 }

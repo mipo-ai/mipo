@@ -30,6 +30,7 @@ Dialog {
     modal: true
     focus: true
     dim: true
+    popupType: Qt.platform.os === "osx" ? Popup.Window : Popup.Item
     padding: 0
     width: 632
     implicitWidth: 632

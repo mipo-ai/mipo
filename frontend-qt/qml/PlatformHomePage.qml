@@ -832,7 +832,7 @@ Item {
                         topPadding: 0
                         bottomPadding: 0
                         text: qsTr("管理插件 →")
-                        onClicked: homePage.routeRequested("settings:plugins")
+                        onClicked: homePage.routeRequested("plugins.center")
                     }
                 }
 

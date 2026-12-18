@@ -559,6 +559,7 @@ Item {
         width: 224
         padding: 10
         modal: false
+        popupType: Qt.platform.os === "osx" ? Popup.Window : Popup.Item
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         background: Rectangle {
             radius: 12

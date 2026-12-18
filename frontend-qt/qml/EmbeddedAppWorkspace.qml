@@ -30,7 +30,7 @@ Item {
     readonly property bool isLocalWebApp: app !== null && app.hasLocalWebServer === true
     readonly property bool isQmlApp: app !== null && displayMode === "qml"
     readonly property bool isNativeApp: app !== null && displayMode === "native"
-    readonly property bool floatingMode: !page.standaloneMode && themeManager.usesLeftRail
+    readonly property bool floatingMode: false
     property string localServerUrl: ""
     property string _preparedAppId: ""
     property bool localServerStarting: false
@@ -472,7 +472,7 @@ Item {
 
                 MipoIconButton {
                     iconName: "back"; iconSize: 15; accessibleLabel: qsTr("后退")
-                    enabled: page.activeSubAppView !== null && page.activeSubAppView.canGoBack
+                    enabled: Boolean(page.activeSubAppView && page.activeSubAppView.canGoBack)
                     onClicked: if (page.activeSubAppView) page.activeSubAppView.goBack()
                 }
                 Label {

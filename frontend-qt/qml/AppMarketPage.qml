@@ -870,9 +870,9 @@ Item {
                         leftPadding: 9
                         rightPadding: 9
                         cornerRadius: 8
-                        iconName: "layers"
+                        iconName: "sparkles"
                         text: qsTr("插件中心")
-                        onClicked: page.routeRequested("settings:plugins")
+                        onClicked: page.routeRequested("plugins.center")
                     }
                     MipoIconButton {
                         id: downloadQueueButton

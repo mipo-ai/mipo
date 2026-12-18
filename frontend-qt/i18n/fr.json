@@ -5512,5 +5512,8 @@
   "，点击顶部通知可一键更新": ", cliquez sur la notification en haut pour mettre à jour en un clic",
   "，请在「Agent 管理 → MCP 服务」点击「立即同步为当前账号」": ", veuillez cliquer sur « Synchroniser pour le compte actuel » dans « Gestion des Agents → Services MCP »",
   "：活跃 ": " : actif ",
-  "？": " ?"
+  "？": " ?",
+  "搜索插件...": "Rechercher des plugins...",
+  "统一编排本机子应用、扩展插件、动态 MCP 工具、生命周期 Hook 与场景配置方案": "Orchestrez sous-apps locales, plugins, outils MCP dynamiques, hooks de cycle de vie et profils",
+  "刷新插件中心": "Actualiser le centre de plugins"
 }

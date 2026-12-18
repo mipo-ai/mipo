@@ -32,7 +32,7 @@
         "id": "quick_notes_pill",
         "title": "便签插件就绪",
         "badge": "Plugin",
-        "action_route": "settings:plugins",
+        "action_route": "plugins.center",
         "action_tool": ""
       }
     ],

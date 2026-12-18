@@ -2596,6 +2596,7 @@ fn main() {
         let token = info.token.clone();
         std::thread::spawn(move || {
             let _ = agent::update_existing_agents_to_local_mcp(&base_url, &token, true);
+            let _ = agent::refresh_existing_agent_guides();
         });
     }
     let disable_platform_sdk = std::env::var("MIPO_DISABLE_PLATFORM_SDK")

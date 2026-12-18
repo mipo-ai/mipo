@@ -672,10 +672,11 @@ pub fn record_memory_feedback_local(
     }))
 }
 
-/// Best-effort Intelligence hook invoked on `memory.save`: runs `capture_analyze`,
+/// Best-effort post-write Intelligence hook invoked on `memory.save`: runs
 /// `deduplicate` -> `propose_merge`, and `detect_conflict` over a bounded active window
 /// of same-project/global records and persists novel `pending_review` proposals without
-/// ever blocking or mutating existing records directly.
+/// ever blocking or mutating existing records directly (pre-write `capture_analyze`
+/// gating is enforced before persistence in `local_mcp.rs`).
 pub fn run_save_intelligence_hooks(
     vault: &crate::vault::SharedVault,
     saved_record: &Value,
@@ -720,15 +721,6 @@ pub fn run_save_intelligence_hooks(
     }
 
     let router = MemoryIntelligenceRouter::from_env(scope_id, device_id, is_offline);
-    let _ = router.capture_analyze(&CaptureAnalyzeRequest {
-        kind: saved_slice.kind.clone(),
-        project: saved_slice.project.clone(),
-        title: saved_slice.title.clone(),
-        summary: saved_slice.summary.clone(),
-        body: saved_slice.body.clone(),
-        anchors: saved_slice.anchors.clone(),
-        source_agent: saved_slice.source_agent.clone(),
-    });
 
     let mut pending_sigs: BTreeSet<(String, Vec<String>)> = governance::list_proposals(
         vault,
@@ -2488,6 +2480,57 @@ mod tests {
         .unwrap();
         let rec_b_after = crate::sync::local_ops::local_memory_get(&vault, "local", &id_b).unwrap().unwrap();
         assert_eq!(rec_b_after["successes"], json!(2));
+
+        // Handoff outcome must remain unverified and MUST NOT award positive feedback.
+        let basic_handoff = BasicMemoryProvider
+            .evaluate_outcome(&EvaluateOutcomeRequest {
+                task_id: "t-handoff".into(),
+                result: "handoff".into(),
+                validation_summary: "Handed off before verification".into(),
+                blocked_reason: None,
+                recalled_memory_ids: vec![id_b.clone()],
+            })
+            .unwrap();
+        assert_eq!(basic_handoff.outcome_class, "handoff");
+        assert!(!basic_handoff.verified);
+        assert!(basic_handoff.suggested_feedback.is_empty());
+
+        let begun_handoff = crate::sync::local_mcp::execute_local_memory_tool(
+            &vault,
+            "",
+            "local",
+            "dev-cl",
+            "codex",
+            "task.begin",
+            &json!({ "project": "closed-loop", "goal": "Partial handoff task" }),
+            true,
+        )
+        .unwrap()
+        .unwrap();
+        let tid_handoff = begun_handoff["task_id"].as_str().unwrap().to_owned();
+        let _finished_handoff = crate::sync::local_mcp::execute_local_memory_tool(
+            &vault,
+            "",
+            "local",
+            "dev-cl",
+            "codex",
+            "task.finish",
+            &json!({
+                "task_id": tid_handoff,
+                "result": "handoff",
+                "blocked_reason": "Need human sign-off before deployment",
+                "recalled_memory_ids": [id_b.clone()],
+            }),
+            true,
+        )
+        .unwrap()
+        .unwrap();
+        let rec_b_after_handoff = crate::sync::local_ops::local_memory_get(&vault, "local", &id_b).unwrap().unwrap();
+        assert_eq!(
+            rec_b_after_handoff["successes"],
+            json!(2),
+            "handoff must not increment recalled memory successes"
+        );
 
         // Uninstall Pro / Basic-only continuity + Vault backup/restore verification
         let exported_before = crate::sync::local_ops::local_memory_list(&vault, "local", false).unwrap();

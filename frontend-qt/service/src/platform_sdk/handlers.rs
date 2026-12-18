@@ -1336,7 +1336,7 @@ fn handle_memory_tool(
     };
 
     let raw_result = if cfg!(test) {
-        if let Ok(Some(local_res)) = sync::local_mcp::execute_local_memory_tool(
+        match sync::local_mcp::execute_local_memory_tool(
             &state.vault,
             &server,
             &account_id,
@@ -1346,15 +1346,17 @@ fn handle_memory_tool(
             &args,
             true,
         ) {
-            local_res
-        } else {
-            let mut guard = state
-                .client
-                .lock()
-                .map_err(|_| RpcError::new(-32603, "HOST_INTERNAL", "Client lock poisoned"))?;
-            guard
-                .call_tool(tool, args)
-                .map_err(|e| RpcError::new(-32010, &e.code, e.message))?
+            Ok(Some(local_res)) => local_res,
+            Err(local_err) => return Err(RpcError::new(-32010, &local_err.code, local_err.message)),
+            Ok(None) => {
+                let mut guard = state
+                    .client
+                    .lock()
+                    .map_err(|_| RpcError::new(-32603, "HOST_INTERNAL", "Client lock poisoned"))?;
+                guard
+                    .call_tool(tool, args)
+                    .map_err(|e| RpcError::new(-32010, &e.code, e.message))?
+            }
         }
     } else {
         let remote_res = {
@@ -1367,7 +1369,7 @@ fn handle_memory_tool(
         match remote_res {
             Ok(val) => val,
             Err(e) if e.code == "NETWORK_ERROR" || e.code == "MEMORY_SIGN_IN_REQUIRED" => {
-                if let Ok(Some(local_res)) = sync::local_mcp::execute_local_memory_tool(
+                match sync::local_mcp::execute_local_memory_tool(
                     &state.vault,
                     &server,
                     &account_id,
@@ -1377,9 +1379,11 @@ fn handle_memory_tool(
                     &args,
                     true,
                 ) {
-                    local_res
-                } else {
-                    return Err(RpcError::new(-32010, &e.code, e.message));
+                    Ok(Some(local_res)) => local_res,
+                    Err(local_err) => {
+                        return Err(RpcError::new(-32010, &local_err.code, local_err.message));
+                    }
+                    Ok(None) => return Err(RpcError::new(-32010, &e.code, e.message)),
                 }
             }
             Err(e) => return Err(RpcError::new(-32010, &e.code, e.message)),

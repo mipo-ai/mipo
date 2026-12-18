@@ -2,7 +2,7 @@
 
 MIPO HUB `v4.5.0` introduces a reversible, microkernel-style **Universal Plugin Harness** ("万物皆可插件"):
 
-- **Single Entry Control**: `设置 → 插件中心` (`SettingsPage` -> `"plugins"`).
+- **Single Entry Control**: `插件中心` (`plugins.center`, right after `技能市场` in navigation).
 - **Zero-Blot Opt-In Defaults**: Built-in showcase plugins (`mipo.plugin.quick-notes`, `mipo.plugin.cyber-neon-theme`, `mipo.plugin.custom-agent-kit`) ship with `default_enabled: false` so the default Platform Home (`standard` profile) remains clean and fast.
 
 ## 1. Plugin Manifest Schema v3 (`mipo-plugin.json`)
@@ -22,7 +22,7 @@ Every plugin declares its capabilities in `mipo-plugin.json`:
   "provides": ["ui.widget.quick_notes"],
   "contributes": {
     "widgets": [{ "id": "quick_notes_card", "title": "随手灵感便签", "entry": "Widget.qml", "action_tool": "plugin.quick_notes.note" }],
-    "ui_slots": [{ "slot": "topbar.status_pill", "id": "quick_notes_pill", "title": "便签扩展", "badge": "便签", "action_route": "settings:plugins" }],
+    "ui_slots": [{ "slot": "topbar.status_pill", "id": "quick_notes_pill", "title": "便签扩展", "badge": "便签", "action_route": "plugins.center" }],
     "mcp_tools": [{ "name": "plugin.quick_notes.note", "description": "Read/add/clear notes", "handler": "kv_store" }],
     "hooks": [{ "event": "memory.after_save", "handler": "audit_note", "priority": 20 }],
     "themes": [],
@@ -57,4 +57,4 @@ Current workspace states can be exported and imported via `plugins.profile.expor
 
 ## 4. Creator Mode (`plugins.scaffold`)
 
-Create real plugins live from `设置 → 插件中心 → 现场造插件` using 4 templates (`widget_tool`, `theme`, `agent_adapter`, `memory_hook`). All manifests and QML payloads undergo path-traversal, symlink, reserved-tool, and command security auditing before atomic installation.
+Create real plugins live from `插件中心 → 现场造插件` using 4 templates (`widget_tool`, `theme`, `agent_adapter`, `memory_hook`). All manifests and QML payloads undergo path-traversal, symlink, reserved-tool, and command security auditing before atomic installation.

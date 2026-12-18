@@ -99,20 +99,245 @@ fn jaccard<T: Eq + std::hash::Hash>(a: &HashSet<T>, b: &HashSet<T>) -> f64 {
     if union <= 0.0 { 0.0 } else { inter / union }
 }
 
-fn contains_secret_pattern(text: &str) -> bool {
-    let lower = text.to_ascii_lowercase();
-    if lower.contains("-----begin") && lower.contains("private key-----") {
-        return true;
+fn has_token_prefix_with_len(text: &str, prefix: &str, min_tail_len: usize, allow_dash_underscore: bool) -> bool {
+    let mut start = 0;
+    while let Some(pos) = text[start..].find(prefix) {
+        let idx = start + pos;
+        let boundary_ok = idx == 0
+            || !text[..idx]
+                .chars()
+                .next_back()
+                .is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
+        if boundary_ok {
+            let tail = &text[idx + prefix.len()..];
+            let tail_len = tail
+                .bytes()
+                .take_while(|b| {
+                    b.is_ascii_alphanumeric()
+                        || (allow_dash_underscore && (*b == b'-' || *b == b'_'))
+                        || (!allow_dash_underscore && *b == b'_')
+                })
+                .count();
+            if tail_len >= min_tail_len {
+                return true;
+            }
+        }
+        start = idx + prefix.len();
     }
-    if lower.contains("ghp_") || lower.contains("github_pat_") || lower.contains("sk-proj-") || lower.contains("sk-ant-") {
-        return true;
+    false
+}
+
+fn has_aws_akia_key(text: &str) -> bool {
+    let mut start = 0;
+    while let Some(pos) = text[start..].find("AKIA") {
+        let idx = start + pos;
+        let boundary_ok = idx == 0
+            || !text[..idx]
+                .chars()
+                .next_back()
+                .is_some_and(|c| c.is_ascii_alphanumeric());
+        let tail = &text[idx + 4..];
+        let tail_ok = tail.len() >= 16
+            && tail.bytes().take(16).all(|b| b.is_ascii_digit() || b.is_ascii_uppercase())
+            && !tail.as_bytes().get(16).is_some_and(|b| b.is_ascii_alphanumeric());
+        if boundary_ok && tail_ok {
+            return true;
+        }
+        start = idx + 4;
     }
-    for key in ["password:", "password=", "api_key:", "api_key=", "access_token:", "access_token="] {
-        if lower.contains(key) {
+    false
+}
+
+fn has_jwt_token(text: &str) -> bool {
+    let is_b64 = |b: u8| b.is_ascii_alphanumeric() || b == b'_' || b == b'-';
+    for token in text.split_whitespace() {
+        let trimmed = token.trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '.' && c != '_' && c != '-');
+        let mut parts = trimmed.split('.');
+        if let (Some(a), Some(b), Some(c), None) = (parts.next(), parts.next(), parts.next(), parts.next())
+            && a.starts_with("eyJ")
+            && b.starts_with("eyJ")
+            && a.len() >= 10
+            && b.len() >= 10
+            && c.len() >= 10
+            && a.bytes().all(is_b64)
+            && b.bytes().all(is_b64)
+            && c.bytes().all(is_b64)
+        {
             return true;
         }
     }
     false
+}
+
+fn has_bearer_secret(lower: &str) -> bool {
+    let is_tok = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'~' | b'+' | b'/' | b'-');
+    let mut start = 0;
+    while let Some(pos) = lower[start..].find("bearer") {
+        let idx = start + pos;
+        let boundary_ok = idx == 0
+            || !lower[..idx]
+                .chars()
+                .next_back()
+                .is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
+        let rest = &lower[idx + 6..];
+        if boundary_ok && rest.bytes().next().is_some_and(|b| b.is_ascii_whitespace()) {
+            let trimmed = rest.trim_start();
+            let tok_len = trimmed.bytes().take_while(|b| is_tok(*b)).count();
+            if tok_len >= 24 {
+                return true;
+            }
+        }
+        start = idx + 6;
+    }
+    false
+}
+
+fn has_key_value_secret(lower: &str) -> bool {
+    const KEYS: &[&str] = &[
+        "password",
+        "passwd",
+        "pwd",
+        "secret_key",
+        "secret",
+        "api_key",
+        "api-key",
+        "access_token",
+        "access-token",
+        "auth_token",
+        "auth-token",
+    ];
+    for key in KEYS {
+        let mut start = 0;
+        while let Some(pos) = lower[start..].find(key) {
+            let idx = start + pos;
+            let boundary_ok = idx == 0
+                || !lower[..idx]
+                    .chars()
+                    .next_back()
+                    .is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
+            let mut rest = &lower[idx + key.len()..];
+            if boundary_ok {
+                rest = rest.trim_start_matches([' ', '\t']);
+                if let Some(after_sep) = rest.strip_prefix(':').or_else(|| rest.strip_prefix('=')) {
+                    let val = after_sep.trim_start_matches([' ', '\t', '"', '\'']);
+                    let val_len = val
+                        .bytes()
+                        .take_while(|b| !b.is_ascii_whitespace() && *b != b'"' && *b != b'\'' && *b != b',')
+                        .count();
+                    if val_len >= 6 {
+                        return true;
+                    }
+                }
+            }
+            start = idx + key.len();
+        }
+    }
+    false
+}
+
+fn has_cookie_header(lower: &str) -> bool {
+    for line in lower.lines() {
+        let trimmed = line.trim_start();
+        let rest = trimmed
+            .strip_prefix("set-cookie")
+            .or_else(|| trimmed.strip_prefix("cookie"));
+        if let Some(r) = rest {
+            let r = r.trim_start_matches([' ', '\t']);
+            if let Some(after_colon) = r.strip_prefix(':') {
+                let kv = after_colon.trim();
+                if let Some(eq_idx) = kv.find('=')
+                    && eq_idx > 0
+                    && !kv[..eq_idx].contains(char::is_whitespace)
+                    && eq_idx + 1 < kv.len()
+                {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+pub(crate) fn contains_secret_pattern(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    if lower.contains("-----begin") && lower.contains("private key-----") {
+        return true;
+    }
+    if has_aws_akia_key(text) || has_jwt_token(text) || has_bearer_secret(&lower) || has_cookie_header(&lower) {
+        return true;
+    }
+    for prefix in ["ghp_", "gho_", "ghu_", "ghs_", "ghr_"] {
+        if has_token_prefix_with_len(text, prefix, 20, false) {
+            return true;
+        }
+    }
+    if has_token_prefix_with_len(text, "github_pat_", 30, true)
+        || has_token_prefix_with_len(text, "sk-ant-", 20, true)
+        || has_token_prefix_with_len(text, "sk-proj-", 20, true)
+        || has_token_prefix_with_len(text, "sk-", 24, true)
+    {
+        return true;
+    }
+    for prefix in ["xoxa-", "xoxb-", "xoxp-", "xoxr-", "xoxs-"] {
+        if has_token_prefix_with_len(text, prefix, 10, true) {
+            return true;
+        }
+    }
+    has_key_value_secret(&lower)
+}
+
+fn looks_like_log_line(line: &str) -> bool {
+    let trimmed = line.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    if (trimmed.starts_with("at ") && trimmed.contains('(') && trimmed.contains(')'))
+        || (trimmed.starts_with("File ") && trimmed.contains(", line "))
+        || trimmed.starts_with("Traceback")
+        || (trimmed.starts_with('#') && trimmed.contains(" 0x"))
+    {
+        return true;
+    }
+    for prefix in ["[DEBUG]", "[INFO]", "[WARN]", "[WARNING]", "[ERROR]", "[TRACE]", "DEBUG ", "INFO ", "WARN ", "ERROR ", "TRACE "] {
+        if trimmed.starts_with(prefix) {
+            return true;
+        }
+    }
+    // Timestamped line YYYY-MM-DD HH:MM or YYYY-MM-DDTHH:MM
+    let b = trimmed.as_bytes();
+    if b.len() >= 16
+        && b[0..4].iter().all(|c| c.is_ascii_digit())
+        && b[4] == b'-'
+        && b[5..7].iter().all(|c| c.is_ascii_digit())
+        && b[7] == b'-'
+        && b[8..10].iter().all(|c| c.is_ascii_digit())
+        && (b[10] == b'T' || b[10] == b' ')
+        && b[11..13].iter().all(|c| c.is_ascii_digit())
+        && b[13] == b':'
+        && b[14..16].iter().all(|c| c.is_ascii_digit())
+    {
+        return true;
+    }
+    false
+}
+
+pub(crate) fn is_raw_log_dump(body: &str) -> bool {
+    let lines: Vec<&str> = body.lines().filter(|l| !l.trim().is_empty()).collect();
+    if lines.len() < 5 {
+        return false;
+    }
+    let log_lines = lines.iter().filter(|l| looks_like_log_line(l)).count();
+    log_lines * 10 >= lines.len() * 8
+}
+
+pub(crate) fn weighted_body_length(body: &str) -> usize {
+    body.trim()
+        .chars()
+        .map(|c| {
+            let latin = c.is_ascii_alphabetic() || ('\u{00C0}'..='\u{024F}').contains(&c);
+            if c.is_alphabetic() && !latin { 3 } else { 1 }
+        })
+        .sum()
 }
 
 fn make_proposal_id(prefix: &str, ids: &[String]) -> String {
@@ -153,7 +378,7 @@ impl MemoryIntelligenceProvider for BasicMemoryProvider {
 
     fn capture_analyze(&self, req: &CaptureAnalyzeRequest) -> Result<CaptureAnalyzeResponse, String> {
         let mut warnings = Vec::new();
-        let combined = format!("{}\n{}\n{}", req.title, req.summary, req.body);
+        let combined = format!("{}\n{}\n{}\n{}", req.title, req.summary, req.body, req.anchors.join(" "));
         if contains_secret_pattern(&combined) {
             return Ok(CaptureAnalyzeResponse {
                 accepted: false,
@@ -164,13 +389,39 @@ impl MemoryIntelligenceProvider for BasicMemoryProvider {
                 estimated_quality: 0.0,
             });
         }
+        let total_bytes = req.title.len() + req.summary.len() + req.body.len();
+        if req.title.chars().count() > 200
+            || req.summary.chars().count() > 2000
+            || req.body.chars().count() > 60_000
+            || total_bytes > 65_536
+        {
+            return Ok(CaptureAnalyzeResponse {
+                accepted: false,
+                warnings: vec!["Memory payload exceeds maximum length/size bounds (64 KB)".to_owned()],
+                rejection_code: Some("MEMORY_TOO_LARGE".to_owned()),
+                suggested_anchors: Vec::new(),
+                normalized_fingerprint: String::new(),
+                estimated_quality: 0.0,
+            });
+        }
         let trimmed_body = req.body.trim();
-        let mut quality: f64 = 0.7;
+        if is_raw_log_dump(trimmed_body) {
+            return Ok(CaptureAnalyzeResponse {
+                accepted: false,
+                warnings: vec!["This looks like a raw log dump; keep the conclusion drawn from it instead".to_owned()],
+                rejection_code: Some("MEMORY_LOW_VALUE".to_owned()),
+                suggested_anchors: Vec::new(),
+                normalized_fingerprint: String::new(),
+                estimated_quality: 0.1,
+            });
+        }
+        let mut quality: f64 = 0.72;
         if req.title.trim().is_empty() {
             warnings.push("Title is empty".to_owned());
             quality -= 0.25;
         }
-        if trimmed_body.chars().count() < 24 {
+        let weighted = weighted_body_length(trimmed_body);
+        if weighted < 40 {
             warnings.push("Body is short; include context and applicability".to_owned());
             quality -= 0.25;
         }
@@ -505,15 +756,31 @@ impl MemoryIntelligenceProvider for BasicMemoryProvider {
     }
 
     fn evaluate_outcome(&self, req: &EvaluateOutcomeRequest) -> Result<EvaluateOutcomeResponse, String> {
-        let passed = !req.result.eq_ignore_ascii_case("blocked")
-            && !req.result.eq_ignore_ascii_case("failed");
+        let normalized = req.result.trim().to_ascii_lowercase();
         let mut suggested_feedback = std::collections::BTreeMap::new();
-        for id in &req.recalled_memory_ids {
-            suggested_feedback.insert(id.clone(), passed);
-        }
+        let (outcome_class, verified) = if normalized == "handoff" {
+            ("handoff".to_owned(), false)
+        } else if matches!(normalized.as_str(), "blocked" | "failed" | "error") {
+            for id in &req.recalled_memory_ids {
+                suggested_feedback.insert(id.clone(), false);
+            }
+            ("blocked".to_owned(), false)
+        } else if matches!(normalized.as_str(), "passed" | "succeeded" | "completed" | "ok") {
+            for id in &req.recalled_memory_ids {
+                suggested_feedback.insert(id.clone(), true);
+            }
+            ("passed".to_owned(), true)
+        } else {
+            let cls = if normalized.is_empty() {
+                "unknown".to_owned()
+            } else {
+                normalized
+            };
+            (cls, false)
+        };
         Ok(EvaluateOutcomeResponse {
-            outcome_class: if passed { "passed".to_owned() } else { "blocked".to_owned() },
-            verified: passed,
+            outcome_class,
+            verified,
             summary: if !req.validation_summary.trim().is_empty() {
                 req.validation_summary.trim().to_owned()
             } else if let Some(reason) = &req.blocked_reason {
@@ -756,11 +1023,21 @@ pub fn fts5_bm25_rank_slices(req: &RankRecallRequest) -> Result<RankRecallRespon
         };
         let bm25_val = bm25.unwrap_or(0.0);
         let feedback_val = (rec.successes * 2 - rec.failures * 2) as f64;
+        let kind_bonus = match rec.kind.as_str() {
+            "experience" => 6.0,
+            "case" => 3.5,
+            "decision" | "preference" => 2.5,
+            "task" => 1.0,
+            _ => 0.0,
+        };
+        let verification_bonus = if rec.verification == "verified" { 3.0 } else { 0.0 };
         let score = (anchor_hits as f64) * 100.0
             + bm25_val * 10.0
             + if phrase_hit { 12.0 } else { 0.0 }
             + if project_match { 8.0 } else { 0.0 }
             + if task_kind_match { 6.0 } else { 0.0 }
+            + kind_bonus
+            + verification_bonus
             + rec.importance.unwrap_or(0.0) * 2.0
             + (rec.reinforced.min(10) as f64)
             + feedback_val

@@ -41,6 +41,10 @@ Rectangle {
     property bool standaloneMode: false
     property bool aiZoneOpen: false
     property bool aiZoneActive: false
+    property bool aiZonePaused: false
+    property bool aiZoneStopped: false
+    property bool aiZoneWorking: false
+    property bool aiZoneFullScreen: false
     property bool hasInstalledSubApps: false
     property var pluginRegistryState: ({})
     readonly property var activeTopbarPills: {
@@ -62,6 +66,7 @@ Rectangle {
     property alias searchText: searchField.text
     property var catalog: localeManager.catalog
     readonly property bool focusedAppMode: !entryGate && standaloneMode
+    readonly property bool aiZoneHeaderMode: !entryGate && aiZoneOpen
     readonly property bool embeddedInAppMode: !entryGate && !standaloneMode && activeApp === "embedded" && activeEmbeddedApp !== null
     readonly property bool isEmbeddedOpenIde: embeddedInAppMode && (
         Boolean(activeEmbeddedApp.multiWindow === true || (activeEmbeddedApp.runtimeConfig && activeEmbeddedApp.runtimeConfig.multiWindow === true))
@@ -80,12 +85,15 @@ Rectangle {
             if (chrome.allowSkillMarket || (typeof mipoCapabilities !== "undefined" && mipoCapabilities && mipoCapabilities.isOpenSourceCore)) {
                 list.push({key: "skill_market", icon: "toolbox", label: chrome.tr("nav.skillMarket", "技能市场"), objectName: "topBarModule_skill_market"});
             }
+            list.push({key: "plugins", icon: "sparkles", label: qsTr("插件中心"), objectName: "topBarModule_plugins"});
             if ((typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasOfficialMarket) && chrome.allowAppMarket) {
                 list.push({key: "market", icon: "layers", label: chrome.tr("nav.market", "应用市场"), objectName: "topBarModule_market"});
             }
             if ((typeof mipoCapabilities === "undefined" || !mipoCapabilities || mipoCapabilities.hasAdminConsole) && chrome.signedIn && chrome.accountRole === "admin") {
                 list.push({key: "admin", icon: "shield", label: qsTr("后台管理"), objectName: "topBarModule_admin"});
             }
+        } else {
+            list.push({key: "plugins", icon: "sparkles", label: qsTr("插件中心"), objectName: "topBarModule_plugins"});
         }
         return list;
     }
@@ -117,6 +125,8 @@ Rectangle {
             return {title: chrome.tr("nav.market", "应用市场"), icon: "layers", badge: qsTr("官方商店与本机应用"), refreshLabel: qsTr("刷新应用市场")};
         case "skill_market":
             return {title: chrome.tr("nav.skillMarket", "技能市场"), icon: "toolbox", badge: qsTr("技能包与一键装配"), refreshLabel: qsTr("刷新技能市场")};
+        case "plugins":
+            return {title: qsTr("插件中心"), icon: "sparkles", badge: qsTr("万物皆可插件 · 场景方案与现场造插件"), refreshLabel: qsTr("刷新插件中心")};
         case "settings":
             return {title: qsTr("外观与设置"), icon: "settings", badge: qsTr("风格皮肤与平台布局"), refreshLabel: qsTr("刷新设置")};
         case "admin":
@@ -198,6 +208,10 @@ Rectangle {
     signal operationCompleted(string message)
     signal notificationRequested()
     signal aiZoneToggleRequested()
+    signal aiZonePauseToggleRequested()
+    signal aiZoneStopRequested()
+    signal aiZoneFullscreenToggleRequested()
+    signal aiZoneCloseRequested()
     signal appearanceSettingsRequested()
     signal accountRequested()
     signal refreshRequested()
@@ -348,7 +362,7 @@ Rectangle {
 
         // Clean Brand Identity Button (shown when floating left sidebar is active on platform pages)
         MipoButton {
-            visible: !chrome.focusedAppMode && !chrome.embeddedInAppMode && !chrome.entryGate && themeManager.usesLeftRail
+            visible: !chrome.aiZoneHeaderMode && !chrome.focusedAppMode && !chrome.embeddedInAppMode && !chrome.entryGate && themeManager.usesLeftRail
             Layout.preferredHeight: 30
             leftPadding: 6; rightPadding: 8; topPadding: 0; bottomPadding: 0
             flat: true
@@ -379,7 +393,7 @@ Rectangle {
             objectName: "topBarAppSwitcherButton"
             readonly property bool canSwitchApps: !chrome.entryGate && !chrome.isOfflineEdition && chrome.hasInstalledSubApps
             readonly property bool showLabel: appLauncherButton.canSwitchApps || chrome.entryGate
-            visible: !chrome.focusedAppMode && !chrome.embeddedInAppMode && (!themeManager.usesLeftRail || chrome.entryGate)
+            visible: !chrome.aiZoneHeaderMode && !chrome.focusedAppMode && !chrome.embeddedInAppMode && (!themeManager.usesLeftRail || chrome.entryGate)
             enabled: true
             hoverEnabled: appLauncherButton.canSwitchApps
             Layout.preferredHeight: 30
@@ -429,7 +443,7 @@ Rectangle {
         // Active In-App Sub-App Switcher in Top-Left Brand Slot
         RowLayout {
             id: embeddedTopLeftBrand
-            visible: chrome.embeddedInAppMode
+            visible: chrome.embeddedInAppMode && !chrome.aiZoneHeaderMode
             spacing: 6
             Layout.alignment: Qt.AlignVCenter
 
@@ -496,8 +510,57 @@ Rectangle {
             }
         }
 
+        // Active AI Operation Zone Identity in Top-Left Brand Slot (matches embedded sub-app header style)
+        RowLayout {
+            id: aiZoneTopLeftBrand
+            objectName: "topBarAiZoneBrand"
+            visible: chrome.aiZoneHeaderMode
+            spacing: 7
+            Layout.alignment: Qt.AlignVCenter
+
+            Rectangle {
+                Layout.preferredWidth: 22; Layout.preferredHeight: 22; radius: 6
+                color: chrome.aiZonePaused || chrome.aiZoneStopped
+                    ? Qt.alpha(themeManager.colors.warning, 0.16)
+                    : themeManager.colors.accentSurface
+                border.color: chrome.aiZonePaused || chrome.aiZoneStopped
+                    ? themeManager.colors.warning
+                    : themeManager.colors.accentBorder
+                border.width: 1
+                Icon {
+                    anchors.centerIn: parent
+                    name: "agent"
+                    size: 13
+                    color: chrome.aiZonePaused || chrome.aiZoneStopped ? themeManager.colors.warning : themeManager.colors.accent
+                }
+                HoverHandler { id: aiZoneIconHover }
+                ToolTip.visible: aiZoneIconHover.hovered
+                ToolTip.text: qsTr("展示并隔离 AI 对记忆、原生应用与浏览器的实时操作 · 不干扰主工作区，您可随时接管协同")
+                ToolTip.delay: 350
+            }
+
+            Label {
+                objectName: "topBarAiZoneTitle"
+                text: qsTr("AI 独立工作区")
+                color: themeManager.colors.text
+                font.pixelSize: 13
+                font.bold: true
+            }
+
+            MipoBadge {
+                objectName: "topBarAiZoneStatusBadge"
+                visible: chrome.width >= 780
+                text: chrome.aiZoneStopped
+                    ? qsTr("已停止")
+                    : (chrome.aiZonePaused ? qsTr("已暂停") : (chrome.aiZoneWorking ? qsTr("AI 操作中…") : qsTr("多应用沙箱就绪")))
+                tone: chrome.aiZoneStopped || chrome.aiZonePaused ? "warning" : (chrome.aiZoneWorking ? "accent" : "success")
+                dot: true
+                compact: true
+            }
+        }
+
         Rectangle {
-            visible: chrome.platformNavVisible
+            visible: chrome.platformNavVisible && !chrome.aiZoneHeaderMode && !chrome.embeddedInAppMode
             Layout.preferredWidth: 1
             Layout.preferredHeight: 16
             Layout.alignment: Qt.AlignVCenter
@@ -508,7 +571,7 @@ Rectangle {
         // Sidebar Collapse/Expand Toggle (shown when collapsible sidebar layout is active)
         MipoIconButton {
             id: sidebarToggleButton
-            visible: chrome.platformNavVisible && themeManager.usesLeftRail && themeManager.homeLayout !== "minimal_rail"
+            visible: chrome.platformNavVisible && !chrome.aiZoneHeaderMode && !chrome.embeddedInAppMode && themeManager.usesLeftRail && themeManager.homeLayout !== "minimal_rail"
             implicitWidth: 28
             implicitHeight: 28
             cornerRadius: 7
@@ -526,7 +589,7 @@ Rectangle {
         Item {
             id: platformNavBar
             objectName: "topBarModuleNav"
-            visible: chrome.platformNavVisible && !themeManager.usesLeftRail
+            visible: chrome.platformNavVisible && !chrome.aiZoneHeaderMode && !chrome.embeddedInAppMode && !themeManager.usesLeftRail
             Layout.preferredHeight: 28
             Layout.preferredWidth: platformNavStrip.implicitWidth
             Layout.alignment: Qt.AlignVCenter
@@ -545,7 +608,7 @@ Rectangle {
 
         // Compact Active Section Breadcrumb (shown when left navigation rail is visible on platform pages)
         RowLayout {
-            visible: chrome.platformNavVisible && themeManager.usesLeftRail && !chrome.embeddedInAppMode
+            visible: chrome.platformNavVisible && !chrome.aiZoneHeaderMode && themeManager.usesLeftRail && !chrome.embeddedInAppMode
             spacing: 7
             Layout.alignment: Qt.AlignVCenter
             Icon {
@@ -570,7 +633,7 @@ Rectangle {
         // Focused App Identity Header
         RowLayout {
             id: focusedAppIdentity
-            visible: chrome.focusedAppMode
+            visible: chrome.focusedAppMode && !chrome.aiZoneHeaderMode
             spacing: 7
 
             RowLayout {
@@ -643,7 +706,7 @@ Rectangle {
         // Global Search Bar
         MipoTextField {
             id: searchField
-            visible: !chrome.entryGate && !chrome.focusedAppMode && chrome.activeApp !== "admin" && chrome.activeApp !== "embedded" && chrome.width >= 840
+            visible: !chrome.entryGate && !chrome.aiZoneHeaderMode && !chrome.focusedAppMode && chrome.activeApp !== "admin" && chrome.activeApp !== "embedded" && chrome.width >= 840
             Layout.preferredWidth: Math.max(110, Math.min(240, (chrome.width - (chrome.macOS ? 820 : 920)) * 0.55))
             Layout.minimumWidth: 100; Layout.maximumWidth: 240; implicitHeight: 28; cornerRadius: 14
             iconName: "search"; clearable: true; placeholderText: chrome.searchPlaceholder; font.pixelSize: 12
@@ -654,7 +717,7 @@ Rectangle {
         // Focused App Action Controls
         RowLayout {
             id: focusedAppActions
-            visible: chrome.focusedAppMode
+            visible: chrome.focusedAppMode && !chrome.aiZoneHeaderMode
             spacing: 6
 
             MipoIconButton {
@@ -748,7 +811,7 @@ Rectangle {
         // In-App Embedded Sub-App Action Controls (merged cleanly into Top Title Bar)
         RowLayout {
             id: embeddedInAppActions
-            visible: chrome.embeddedInAppMode
+            visible: chrome.embeddedInAppMode && !chrome.aiZoneHeaderMode
             spacing: 5
             Layout.alignment: Qt.AlignVCenter
 
@@ -887,8 +950,75 @@ Rectangle {
             }
         }
 
+        // AI Operation Zone Action Controls (merged cleanly into Top Title Bar, mirroring embedded sub-apps)
+        RowLayout {
+            id: aiZoneHeaderActions
+            objectName: "aiZoneHeaderActions"
+            visible: chrome.aiZoneHeaderMode
+            spacing: 5
+            Layout.alignment: Qt.AlignVCenter
+
+            MipoButton {
+                objectName: "aiZonePauseButton"
+                implicitHeight: 28; leftPadding: 9; rightPadding: 9; topPadding: 0; bottomPadding: 0
+                cornerRadius: 8; font.pixelSize: 12
+                variant: chrome.aiZonePaused ? "primary" : ""
+                text: chrome.aiZonePaused ? qsTr("继续 AI") : qsTr("暂停 AI")
+                Accessible.name: text
+                onClicked: chrome.aiZonePauseToggleRequested()
+                ToolTip.visible: hovered
+                ToolTip.text: text
+                ToolTip.delay: 350
+            }
+
+            MipoButton {
+                objectName: "aiZoneStopButton"
+                implicitHeight: 28
+                leftPadding: text.length > 0 ? 9 : 7
+                rightPadding: text.length > 0 ? 9 : 7
+                topPadding: 0; bottomPadding: 0; cornerRadius: 8; font.pixelSize: 12
+                iconName: "stop"; variant: "danger"
+                enabled: !chrome.aiZoneStopped
+                text: chrome.width >= 900 ? qsTr("停止") : ""
+                Accessible.name: qsTr("停止")
+                onClicked: chrome.aiZoneStopRequested()
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("停止")
+                ToolTip.delay: 350
+            }
+
+            MipoButton {
+                objectName: "aiZoneFullscreenButton"
+                implicitHeight: 28
+                leftPadding: text.length > 0 ? 9 : 7
+                rightPadding: text.length > 0 ? 9 : 7
+                topPadding: 0; bottomPadding: 0; cornerRadius: 8; font.pixelSize: 12
+                flat: !chrome.aiZoneFullScreen
+                iconName: "fullscreen"
+                highlighted: chrome.aiZoneFullScreen
+                text: chrome.width >= 980 ? (chrome.aiZoneFullScreen ? qsTr("退出全屏") : qsTr("全屏")) : ""
+                Accessible.name: chrome.aiZoneFullScreen ? qsTr("退出全屏") : qsTr("全屏")
+                onClicked: chrome.aiZoneFullscreenToggleRequested()
+                ToolTip.visible: hovered
+                ToolTip.text: chrome.aiZoneFullScreen ? qsTr("退出全屏") : qsTr("全屏")
+                ToolTip.delay: 350
+            }
+
+            MipoButton {
+                objectName: "aiZoneBackButton"
+                implicitHeight: 28; leftPadding: 10; rightPadding: 10; topPadding: 0; bottomPadding: 0
+                cornerRadius: 8; font.pixelSize: 12; variant: "primary"; iconName: "back"
+                text: qsTr("返回工作区")
+                Accessible.name: text
+                onClicked: chrome.aiZoneCloseRequested()
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("返回工作区")
+                ToolTip.delay: 350
+            }
+        }
+
         Rectangle {
-            visible: chrome.embeddedInAppMode
+            visible: chrome.embeddedInAppMode || (chrome.aiZoneHeaderMode && !chrome.focusedAppMode)
             Layout.preferredWidth: 1
             Layout.preferredHeight: 16
             Layout.alignment: Qt.AlignVCenter
@@ -904,7 +1034,7 @@ Rectangle {
             MipoButton {
                 id: topPluginSlotPill
                 objectName: "topBarPluginSlotPill"
-                visible: !chrome.embeddedInAppMode && chrome.activeTopbarPills.length > 0
+                visible: !chrome.aiZoneHeaderMode && !chrome.embeddedInAppMode && chrome.activeTopbarPills.length > 0
                 implicitWidth: Math.min(148, Math.max(58, contentItem.implicitWidth + leftPadding + rightPadding))
                 implicitHeight: 28
                 leftPadding: 9
@@ -931,7 +1061,7 @@ Rectangle {
 
             MipoButton {
                 id: topAppearanceButton
-                visible: !chrome.embeddedInAppMode
+                visible: !chrome.aiZoneHeaderMode && !chrome.embeddedInAppMode
                 implicitWidth: text.length > 0 ? Math.max(64, contentItem.implicitWidth + leftPadding + rightPadding) : 30
                 implicitHeight: 28
                 leftPadding: chrome.width >= 1080 ? 9 : 7
@@ -952,6 +1082,7 @@ Rectangle {
 
             MipoButton {
                 id: mcpActivityButton
+                visible: !chrome.aiZoneHeaderMode
                 implicitWidth: text.length > 0 ? Math.max(64, contentItem.implicitWidth + leftPadding + rightPadding) : 30
                 implicitHeight: 28
                 leftPadding: text.length > 0 ? 9 : 7

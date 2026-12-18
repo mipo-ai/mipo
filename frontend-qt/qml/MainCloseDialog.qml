@@ -16,6 +16,7 @@ Dialog {
     modal: true
     focus: true
     dim: true
+    popupType: Qt.platform.os === "osx" ? Popup.Window : Popup.Item
     padding: 24
     width: 440
     anchors.centerIn: Overlay.overlay

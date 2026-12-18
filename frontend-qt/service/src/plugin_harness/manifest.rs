@@ -167,7 +167,7 @@ pub struct RawPluginManifest {
     pub category: String,
     pub official: Option<bool>,
     pub default_enabled: Option<bool>,
-    pub author: String,
+    pub author: Value,
     pub provides: Vec<String>,
     pub requires: Vec<String>,
     pub contributes: PluginContributes,
@@ -329,12 +329,20 @@ fn has_dangerous_command(cmd: &str) -> bool {
 }
 
 pub fn validate_plugin_dir(dir: &Path, manifest: &RawPluginManifest) -> Result<(), String> {
+    validate_plugin_dir_with_options(dir, manifest, false)
+}
+
+pub fn validate_plugin_dir_with_options(
+    dir: &Path,
+    manifest: &RawPluginManifest,
+    allow_internal_symlinks: bool,
+) -> Result<(), String> {
     if let Ok(meta) = fs::symlink_metadata(dir)
         && meta.file_type().is_symlink()
     {
         return Err("Plugin root cannot be a symlink".to_owned());
     }
-    if contains_symlink_recursive(dir, 0) {
+    if !allow_internal_symlinks && contains_symlink_recursive(dir, 0) {
         return Err("Plugin directory contains forbidden symlinks".to_owned());
     }
     let id = if !manifest.id.trim().is_empty() {
@@ -390,6 +398,22 @@ pub fn validate_plugin_dir(dir: &Path, manifest: &RawPluginManifest) -> Result<(
     Ok(())
 }
 
+fn extract_author_name(val: &Value) -> String {
+    if let Some(s) = val.as_str() {
+        return s.trim().to_owned();
+    }
+    if let Some(obj) = val.as_object() {
+        for key in ["name", "id", "publisher"] {
+            if let Some(s) = obj.get(key).and_then(Value::as_str)
+                && !s.trim().is_empty()
+            {
+                return s.trim().to_owned();
+            }
+        }
+    }
+    String::new()
+}
+
 fn load_plugin_from_dir(dir: &Path, default_source: &str) -> Option<LoadedPlugin> {
     let manifest_path = if dir.join("mipo-plugin.json").is_file() {
         dir.join("mipo-plugin.json")
@@ -402,7 +426,8 @@ fn load_plugin_from_dir(dir: &Path, default_source: &str) -> Option<LoadedPlugin
     };
     let raw_str = fs::read_to_string(&manifest_path).ok()?;
     let raw: RawPluginManifest = serde_json::from_str(&raw_str).ok()?;
-    if validate_plugin_dir(dir, &raw).is_err() {
+    let allow_internal_symlinks = default_source == "installed_app";
+    if validate_plugin_dir_with_options(dir, &raw, allow_internal_symlinks).is_err() {
         return None;
     }
     let id = if !raw.id.trim().is_empty() {
@@ -424,7 +449,7 @@ fn load_plugin_from_dir(dir: &Path, default_source: &str) -> Option<LoadedPlugin
     } else {
         "plugin".to_owned()
     };
-    let source = if default_source == "user" && raw.author == "creator-mode" {
+    let source = if default_source == "user" && extract_author_name(&raw.author) == "creator-mode" {
         "creator".to_owned()
     } else {
         default_source.to_owned()
@@ -490,39 +515,93 @@ fn scan_plugins_root(root: &Path, source: &str, seen: &mut BTreeSet<String>, out
     }
 }
 
-fn scan_installed_apps_as_nodes(seen: &mut BTreeSet<String>, out: &mut Vec<LoadedPlugin>) {
-    let apps_root = crate::platform_sdk::platform_data_root().join("applications");
-    let Ok(rd) = fs::read_dir(&apps_root) else {
-        return;
-    };
-    let mut dirs: Vec<PathBuf> = rd.flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect();
-    dirs.sort();
-    for app_dir in dirs {
-        // Pick latest version dir or active pointer directory.
-        let active_txt = app_dir.join(".active-version");
-        let mut chosen_dir: Option<PathBuf> = None;
-        if let Ok(ver) = fs::read_to_string(&active_txt) {
-            let cand = app_dir.join(ver.trim());
-            if cand.is_dir() {
-                chosen_dir = Some(cand);
+fn installed_apps_candidate_roots() -> Vec<PathBuf> {
+    let data_root = crate::platform_sdk::platform_data_root();
+    let mut roots = Vec::new();
+    let storage_cfg = data_root.join("platform").join("storage-paths.json");
+    if let Ok(raw) = fs::read_to_string(&storage_cfg)
+        && let Ok(parsed) = serde_json::from_str::<Value>(&raw)
+        && let Some(custom) = parsed.get("applicationsDir").and_then(Value::as_str)
+    {
+        let trimmed = custom.trim();
+        if !trimmed.is_empty() {
+            let p = PathBuf::from(trimmed);
+            if p.is_absolute() && p.is_dir() {
+                roots.push(p);
             }
         }
-        if chosen_dir.is_none()
-            && let Ok(sub_rd) = fs::read_dir(&app_dir)
-        {
-            let mut vers: Vec<PathBuf> = sub_rd
-                .flatten()
-                .map(|e| e.path())
-                .filter(|p| p.is_dir() && (p.join("mipo-app.json").is_file() || p.join("manifest.json").is_file()))
-                .collect();
-            vers.sort();
-            chosen_dir = vers.pop();
+    }
+    let default_root = data_root.join("applications");
+    if !roots.contains(&default_root) {
+        roots.push(default_root);
+    }
+    roots
+}
+
+fn pick_installed_app_version_dir(app_dir: &Path) -> Option<PathBuf> {
+    let current_json = app_dir.join("current.json");
+    if let Ok(raw) = fs::read_to_string(&current_json)
+        && let Ok(parsed) = serde_json::from_str::<Value>(&raw)
+        && let Some(active_ver) = parsed.get("activeVersion").and_then(Value::as_str)
+    {
+        let ver = active_ver.trim();
+        if !ver.is_empty() && !ver.contains("..") && !ver.contains('/') && !ver.contains('\\') {
+            let cand = app_dir.join(ver);
+            if cand.is_dir() {
+                return Some(cand);
+            }
         }
-        if let Some(dir) = chosen_dir
-            && let Some(plugin) = load_plugin_from_dir(&dir, "installed_app")
-            && seen.insert(plugin.id.clone())
-        {
-            out.push(plugin);
+    }
+    let active_txt = app_dir.join(".active-version");
+    if let Ok(ver) = fs::read_to_string(&active_txt) {
+        let ver = ver.trim();
+        if !ver.is_empty() && !ver.contains("..") && !ver.contains('/') && !ver.contains('\\') {
+            let cand = app_dir.join(ver);
+            if cand.is_dir() {
+                return Some(cand);
+            }
+        }
+    }
+    if let Ok(sub_rd) = fs::read_dir(app_dir) {
+        let mut vers: Vec<PathBuf> = sub_rd
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.is_dir() && (p.join("mipo-app.json").is_file() || p.join("manifest.json").is_file()))
+            .collect();
+        vers.sort();
+        if let Some(latest) = vers.pop() {
+            return Some(latest);
+        }
+    }
+    if app_dir.join("mipo-app.json").is_file() || app_dir.join("manifest.json").is_file() {
+        return Some(app_dir.to_path_buf());
+    }
+    None
+}
+
+fn scan_installed_apps_as_nodes(seen: &mut BTreeSet<String>, out: &mut Vec<LoadedPlugin>) {
+    for apps_root in installed_apps_candidate_roots() {
+        let Ok(rd) = fs::read_dir(&apps_root) else {
+            continue;
+        };
+        let mut dirs: Vec<PathBuf> = rd
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| {
+                p.is_dir()
+                    && p.file_name()
+                        .and_then(|s| s.to_str())
+                        .is_some_and(|n| !n.starts_with('.'))
+            })
+            .collect();
+        dirs.sort();
+        for app_dir in dirs {
+            if let Some(dir) = pick_installed_app_version_dir(&app_dir)
+                && let Some(plugin) = load_plugin_from_dir(&dir, "installed_app")
+                && seen.insert(plugin.id.clone())
+            {
+                out.push(plugin);
+            }
         }
     }
 }

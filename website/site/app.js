@@ -561,7 +561,7 @@
     var dateNodes = document.querySelectorAll('[data-release-date]');
     var dlCards = document.querySelectorAll('[data-dl-card]');
 
-    var ver = data.version ? 'v' + String(data.version).replace(/^v/, '') : 'v4.5.0';
+    var ver = data.version ? 'v' + String(data.version).replace(/^v/, '') : 'v4.5.1';
     verNodes.forEach(function (el) { el.textContent = ver; });
 
     if (data.publishedAt) {
@@ -637,7 +637,7 @@
       })
       .catch(function () {
         verNodes.forEach(function (el) {
-          if (!el.textContent.trim()) el.textContent = 'v4.5.0';
+          if (!el.textContent.trim()) el.textContent = 'v4.5.1';
         });
         dlCards.forEach(function (card) {
           var link = card.querySelector('a[data-dl-link]');

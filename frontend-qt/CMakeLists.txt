@@ -4,7 +4,7 @@ if(APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
     set(CMAKE_OSX_DEPLOYMENT_TARGET "14.0" CACHE STRING "Minimum macOS deployment target (macOS 14 Sonoma)" FORCE)
 endif()
 
-project(MipoAi VERSION 4.5.0 LANGUAGES CXX)
+project(MipoAi VERSION 4.5.1 LANGUAGES CXX)
 
 option(MIPO_HARDENED_BUILD "Strip QML sources, symbols, debug paths, and build Rust host in release mode" ON)
 option(MIPO_STORE_BUILD "Build for Microsoft Store / App Store without restricted proxy apps or external self-update" OFF)
@@ -482,6 +482,7 @@ set(MIPO_OPEN_QML_FILES
         qml/MipoTextArea.qml
         qml/MipoComboBox.qml
         qml/MipoCheckBox.qml
+        qml/MipoToolTipHost.qml
         qml/MipoSwitch.qml
         qml/MipoLoadingOverlay.qml
         qml/MipoLoadingIndicator.qml

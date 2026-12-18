@@ -67,6 +67,7 @@ Item {
     property string searchQuery: ""
     property string marketSearchQuery: ""
     property string skillMarketSearchQuery: ""
+    property string pluginSearchQuery: ""
     property string knowledgeKind: ""
     property string recordsKindFilter: ""
     property string knowledgeProject: ""
@@ -122,7 +123,7 @@ Item {
         "memory.knowledge", "memory.evidence", "settings",
         "tasks.center", "agents.center",
         "apps.market", "skills.market", "admin.apps", "apps.view",
-        "tasks.branches", "tasks.summary"
+        "tasks.branches", "tasks.summary", "plugins.center"
     ]
 
     signal routeRequested(string route)
@@ -292,6 +293,7 @@ Item {
         }
         else if (activePage === "apps.market") appMarketPage.refreshPage();
         else if (activePage === "skills.market") skillMarketPage.refreshPage(true);
+        else if (activePage === "plugins.center") hostRequested("plugins.reload", {});
         else if (activePage.indexOf("admin.") === 0) adminManagementPage.refresh(true);
         else if (activePage === "tasks.branches") devBranchRadarPage.refreshAll();
         else if (activePage === "tasks.summary") devWorkSummaryPage.refreshSummary();
@@ -1014,6 +1016,16 @@ Item {
             onToolRequested: function(t, p) { workspace.toolRequested(t, p) }
             onNotifyRequested: function(msg) { workspace.operationCompleted(msg) }
             onOpenBranchesRequested: function(rp) { workspace.openDevBranchesForRepo(rp) }
+        }
+
+        PluginCenterPage {
+            id: pluginCenterPage
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            hostResults: workspace.hostResults
+            lastHostMethod: workspace.lastHostMethod
+            searchQuery: workspace.pluginSearchQuery
+            onHostRequested: function(m, p) { workspace.hostRequested(m, p) }
         }
     }
 

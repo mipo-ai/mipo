@@ -421,16 +421,36 @@ Window {
                     }
                 }
 
-                Label {
-                    text: ideWin.title
-                    color: themeManager.colors.text
-                    font.pixelSize: 12
-                    font.bold: true
-                    elide: Text.ElideMiddle
-                    Layout.maximumWidth: Math.max(160, ideTopBar.width * 0.36)
-                }
+            Label {
+                text: ideWin.title
+                color: themeManager.colors.text
+                font.pixelSize: 12
+                font.bold: true
+                elide: Text.ElideMiddle
+                Layout.maximumWidth: Math.max(160, ideTopBar.width * 0.36)
+            }
 
-                Item { Layout.fillWidth: true }
+            Rectangle {
+                visible: ideWin.inlineToastText.length > 0
+                Layout.maximumWidth: Math.max(180, Math.min(360, ideTopBar.width * 0.32))
+                implicitWidth: toastLabel.implicitWidth + 20
+                implicitHeight: 24
+                radius: 7
+                color: themeManager.colors.surfaceElevated
+                border.width: 1
+                border.color: themeManager.colors.accentBorder
+                Label {
+                    id: toastLabel
+                    anchors.centerIn: parent
+                    width: Math.min(parent.width - 16, implicitWidth)
+                    text: ideWin.inlineToastText
+                    color: themeManager.colors.text
+                    font.pixelSize: 11
+                    elide: Text.ElideRight
+                }
+            }
+
+            Item { Layout.fillWidth: true }
 
                 // + New Window
                 Rectangle {
@@ -788,32 +808,12 @@ Window {
                     onClicked: if (ideWin.rawTargetUrl) Qt.openUrlExternally(ideWin.rawTargetUrl)
                 }
             }
-
-            // Inline Toast Notification
-            Rectangle {
-                visible: ideWin.inlineToastText.length > 0
-                z: 30
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 18
-                width: Math.min(parent.width - 40, toastLabel.implicitWidth + 28)
-                height: toastLabel.implicitHeight + 16
-                radius: 8
-                color: themeManager.colors.surfaceElevated
-                border.width: 1
-                border.color: themeManager.colors.accentBorder
-
-                Label {
-                    id: toastLabel
-                    anchors.centerIn: parent
-                    width: Math.min(ideWin.width - 68, implicitWidth)
-                    text: ideWin.inlineToastText
-                    color: themeManager.colors.text
-                    font.pixelSize: 12
-                    elide: Text.ElideRight
-                }
-            }
         }
+    }
+
+    MipoToolTipHost {
+        id: ideToolTipHost
+        targetWindow: ideWin
     }
 
     // Multi-Window Switcher Popup

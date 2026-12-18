@@ -244,7 +244,7 @@ Dialog {
                 Layout.fillWidth: true
                 spacing: 8
                 Label { text: qsTr("监听生命周期事件："); color: themeManager.colors.textSecondary; font.pixelSize: 12 }
-                ComboBox {
+                MipoComboBox {
                     id: hookEventCombo
                     Layout.fillWidth: true
                     model: ["memory.after_save", "memory.before_save", "memory.after_recall", "task.after_finish"]

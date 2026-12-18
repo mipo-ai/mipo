@@ -457,4 +457,33 @@ use super::parsers::*;
         assert!(!cleaned.contains("Legacy browser"));
         assert!(cleaned.contains("## User Custom Section\nKeep me."));
         assert_eq!(cleaned.matches(AGENT_GUIDE_BEGIN).count(), 1);
+
+        // Ensure updated fault policy, prior-work digest reading, and experience recording rules are present.
+        assert!(!AGENT_GUIDE.contains("是否继续"));
+        assert!(!AGENT_GUIDE.contains("= bypass"));
+        assert!(!AGENT_GUIDE_ANTIGRAVITY.contains("是否继续"));
+        assert!(!AGENT_GUIDE_ANTIGRAVITY.contains("= bypass"));
+        assert!(AGENT_GUIDE.contains("prior_work_digest"));
+        assert!(AGENT_GUIDE.contains("task.status"));
+        assert!(AGENT_GUIDE.contains("experiences"));
+        assert!(AGENT_GUIDE_ANTIGRAVITY.contains("prior_work_digest"));
+        assert!(AGENT_GUIDE_ANTIGRAVITY.contains("task_status"));
+        assert!(AGENT_GUIDE_ANTIGRAVITY.contains("experiences"));
+
+        // refresh_existing_agent_guides_in updates only pre-configured guides and leaves user rules intact.
+        let root = std::env::temp_dir().join(format!("mipo-refresh-guides-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join(".codex")).unwrap();
+        fs::write(
+            root.join(".codex/AGENTS.md"),
+            format!("{AGENT_GUIDE_BEGIN}\nstale bypass rule\n{AGENT_GUIDE_END}\n\n# Keep Custom Rule\n"),
+        )
+        .unwrap();
+        let count = refresh_existing_agent_guides_in(&root);
+        assert_eq!(count, 1);
+        let refreshed = fs::read_to_string(root.join(".codex/AGENTS.md")).unwrap();
+        assert!(refreshed.contains("prior_work_digest"));
+        assert!(refreshed.contains("# Keep Custom Rule"));
+        assert!(!root.join(".claude/CLAUDE.md").exists());
+        let _ = fs::remove_dir_all(&root);
     }

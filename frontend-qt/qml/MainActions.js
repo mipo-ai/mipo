@@ -301,6 +301,8 @@ function selectApp(window, app) {
         } else {
             window.selectRoute("skills.market");
         }
+    } else if (app === "plugins") {
+        window.selectRoute("plugins.center");
     } else if (app === "admin") window.selectRoute(window.adminRoute);
     else if (app === "embedded" && window.activeEmbeddedApp) window.selectRoute("apps.view");
     else window.selectRoute(window.memoryRoute);
@@ -457,6 +459,10 @@ function submitSearch(window, value) {
         window.skillMarketSearchQuery = value;
         return;
     }
+    if (window.activeApp === "plugins") {
+        window.pluginSearchQuery = value;
+        return;
+    }
     if (window.activeApp === "admin" || window.activeApp === "embedded") return;
     if (window.activePage === "memory.graph") {
         window.searchQuery = value;
@@ -482,6 +488,9 @@ function submitSearch(window, value) {
 
 function selectRoute(window, route) {
     if (!route || route.length === 0) return;
+    if (route === "settings:plugins") {
+        route = "plugins.center";
+    }
     if (route.indexOf("settings:") === 0) {
         window.settingsInitialSection = route.slice("settings:".length);
         route = "settings";
@@ -528,6 +537,8 @@ function selectRoute(window, route) {
         window.activeApp = "market";
     } else if (route === "skills.market") {
         window.activeApp = "skill_market";
+    } else if (route === "plugins.center") {
+        window.activeApp = "plugins";
     } else if (route === "apps.view") {
         window.activeApp = "embedded";
     } else if (route.indexOf("admin.") === 0) {
@@ -575,12 +586,17 @@ function loadPageData(window, ctx, page, force) {
         }
         return;
     }
+    if (page === "plugins.center") {
+        window.call("plugins.list", {});
+        ctx.Qt.callLater(function() { window.notePageContent(page); });
+        return;
+    }
     if (page === "settings") {
         if (skipCache || !(window.hostResults && window.hostResults["memory.info"])) {
             window.call("memory.info", {});
         }
         var targetSec = String(window.settingsInitialSection || "");
-        if (skipCache || targetSec === "plugins" || !(window.hostResults && window.hostResults["plugins.list"])) {
+        if (skipCache || !(window.hostResults && window.hostResults["plugins.list"])) {
             window.call("plugins.list", {});
         }
         if (skipCache || targetSec === "license" || targetSec === "security") {

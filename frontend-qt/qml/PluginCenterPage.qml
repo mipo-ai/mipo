@@ -2,47 +2,54 @@ import QtQuick 6.8
 import QtQuick.Controls 6.8
 import QtQuick.Layouts 6.8
 
-ColumnLayout {
+Item {
     id: root
-    property var page: null
+    property var hostResults: ({})
+    property string lastHostMethod: ""
+    property string searchQuery: ""
     property string activeTab: "plugins" // "plugins" | "profiles" | "bus"
     property string filterMode: "all"    // "all" | "active" | "waiting" | "custom"
     property string testInvokeOutput: ""
     property string profileJsonDraft: ""
     property bool showProfileImportBox: false
 
-    readonly property var pluginState: (page && page.hostResults && page.hostResults["plugins.list"]) || ({})
+    signal hostRequested(string method, var payload)
+
+    readonly property var pluginState: (root.hostResults && root.hostResults["plugins.list"]) || ({})
     readonly property var summary: (pluginState && pluginState.summary) || ({})
     readonly property var allPlugins: (pluginState && pluginState.plugins) || []
     readonly property var allProfiles: (pluginState && pluginState.profiles) || []
     readonly property var activeTools: (pluginState && pluginState.activeTools) || []
     readonly property var activeHooks: (pluginState && pluginState.activeHooks) || []
-    readonly property var hookTraces: (page && page.hostResults && page.hostResults["plugins.hooks.traces"] && page.hostResults["plugins.hooks.traces"].traces)
+    readonly property var hookTraces: (root.hostResults && root.hostResults["plugins.hooks.traces"] && root.hostResults["plugins.hooks.traces"].traces)
         || (pluginState && pluginState.hookTraces)
         || []
     readonly property string exportedProfileText: {
-        var exp = (page && page.hostResults && page.hostResults["plugins.profile.export"]) || null;
+        var exp = (root.hostResults && root.hostResults["plugins.profile.export"]) || null;
         return exp ? JSON.stringify(exp, null, 2) : "";
     }
 
     readonly property var filteredPlugins: {
         var out = [];
         var list = root.allPlugins || [];
+        var q = String(root.searchQuery || "").trim().toLowerCase();
         for (var i = 0; i < list.length; i++) {
             var p = list[i];
             if (!p) continue;
             if (root.filterMode === "active" && p.status !== "active") continue;
             if (root.filterMode === "waiting" && p.status !== "waiting") continue;
             if (root.filterMode === "custom" && p.source !== "creator" && p.source !== "user" && p.source !== "builtin") continue;
+            if (q.length > 0) {
+                var hay = (String(p.id || "") + " " + String(p.name || "") + " " + String(p.description || "") + " " + String(p.kind || "")).toLowerCase();
+                if (hay.indexOf(q) < 0) continue;
+            }
             out.push(p);
         }
         return out;
     }
 
     function sendHost(method, payload) {
-        if (root.page && typeof root.page.hostRequested === "function") {
-            root.page.hostRequested(method, payload || ({}));
-        }
+        root.hostRequested(method, payload || ({}));
     }
 
     Component.onCompleted: {
@@ -51,26 +58,61 @@ ColumnLayout {
         }
     }
 
-    Connections {
-        target: root.page
-        function onHostResultsChanged() {
-            var inv = root.page && root.page.hostResults && root.page.hostResults["plugins.tool.invoke"];
-            if (inv && root.page.lastHostMethod === "plugins.tool.invoke") {
-                root.testInvokeOutput = JSON.stringify(inv, null, 2);
-            }
-            var exp = root.page && root.page.hostResults && root.page.hostResults["plugins.profile.export"];
-            if (exp && root.showProfileImportBox && typeof profileJsonEditor !== "undefined" && profileJsonEditor) {
-                var jsonStr = JSON.stringify(exp, null, 2);
-                root.profileJsonDraft = jsonStr;
-                if (profileJsonEditor.text !== jsonStr) {
-                    profileJsonEditor.text = jsonStr;
-                }
+    onHostResultsChanged: {
+        var inv = root.hostResults && root.hostResults["plugins.tool.invoke"];
+        if (inv && root.lastHostMethod === "plugins.tool.invoke") {
+            root.testInvokeOutput = JSON.stringify(inv, null, 2);
+        }
+        var exp = root.hostResults && root.hostResults["plugins.profile.export"];
+        if (exp && root.showProfileImportBox && typeof profileJsonEditor !== "undefined" && profileJsonEditor) {
+            var jsonStr = JSON.stringify(exp, null, 2);
+            root.profileJsonDraft = jsonStr;
+            if (profileJsonEditor.text !== jsonStr) {
+                profileJsonEditor.text = jsonStr;
             }
         }
     }
 
-    spacing: 14
-    Layout.fillWidth: true
+    Rectangle {
+        anchors.fill: parent
+        color: themeManager.colors.canvas
+    }
+
+    ScrollView {
+        id: pluginScroll
+        anchors.fill: parent
+        contentWidth: pluginScroll.availableWidth
+        clip: true
+
+        Item {
+            width: pluginScroll.availableWidth
+            implicitHeight: rootCol.implicitHeight + 44
+
+            ColumnLayout {
+                id: rootCol
+                anchors.top: parent.top
+                anchors.topMargin: 20
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.max(360, Math.min(1160, parent.width - 48))
+                spacing: 14
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 3
+                    Label {
+                        text: qsTr("插件中心")
+                        color: themeManager.colors.text
+                        font.pixelSize: 24
+                        font.bold: true
+                    }
+                    Label {
+                        text: qsTr("统一编排本机子应用、扩展插件、动态 MCP 工具、生命周期 Hook 与场景配置方案")
+                        color: themeManager.colors.muted
+                        font.pixelSize: 12
+                        wrapMode: Text.WordWrap
+                        Layout.fillWidth: true
+                    }
+                }
 
     // Top Harness Overview Card
     MipoCard {
@@ -678,6 +720,9 @@ ColumnLayout {
                 }
             }
         }
+            }
+        }
+    }
     }
 
     PluginCreatorDialog {

@@ -440,7 +440,7 @@ fn tool_definitions(underscore: bool) -> Vec<Value> {
         ),
         (
             "memory.search",
-            "Search memory summaries.",
+            "Search memories.",
             json!({
                 "type": "object",
                 "properties": { "query": s(), "project": s(), "kind": s(), "limit": i() }
@@ -512,7 +512,7 @@ fn tool_definitions(underscore: bool) -> Vec<Value> {
         ),
         (
             "task.record",
-            "Update progress on your task.",
+            "Update task progress.",
             json!({
                 "type": "object",
                 "properties": {
@@ -540,7 +540,7 @@ fn tool_definitions(underscore: bool) -> Vec<Value> {
         ),
         (
             "task.watch_cancel",
-            "Cancel task watcher.",
+            "Cancel watcher.",
             json!({ "type": "object", "properties": { "task_id": s() }, "required": ["task_id"] }),
         ),
         (
@@ -558,14 +558,14 @@ fn tool_definitions(underscore: bool) -> Vec<Value> {
         ),
         (
             "task.finish",
-            "Finish task.",
+            "Finish task & experiences.",
             json!({
                 "type": "object",
                 "properties": {
                     "task_id": s(),
                     "result": s(),
                     "blocked_reason": s(), "primary": {"type": "object"},
-                    "experiences": {"type": "array"}, "validation_summary": s()
+                    "experiences": {"type": "array"}, "validation_summary": s(), "changed_area": s()
                 },
                 "required": ["task_id", "primary"]
             }),
@@ -591,7 +591,7 @@ fn tool_definitions(underscore: bool) -> Vec<Value> {
         ),
         (
             "dev.branch_register",
-            "Bind requirement to Git branch.",
+            "Bind branch to task.",
             json!({
                 "type": "object",
                 "properties": { "repo_path": s(), "branch": s(), "title": s(), "note": s(), "task_id": s(), "merge_targets": sa() },
@@ -986,9 +986,9 @@ fn handle_connection(
             }
             let underscore = uses_underscore_names(&client_name);
             let instructions = if underscore {
-                "MIPO HUB Local AI Memory MCP: Call task_begin(project,title,details,steps) ONCE at task start and apply returned context + memory_recall/skill_search before wide scans; call skill_get(name) for matching skills before coding. Update steps via task_record (never loop task_begin), use task_watch for async waits, and close via task_finish. Keep recurring jobs in fresh short sessions. On disconnect, ask '是否继续？'. Sub-apps (apps_invoke/browser_*) are user-requested only; when using browser_*, reuse 1 tab and prefer find_elements/read_page(selector)/execute_script over repeated get_page_snapshot loops."
+                "MIPO HUB Local AI Memory MCP: Call task_begin(project,title,details,steps) ONCE at task start and apply context.prior_work_digest, experiences, and related_tasks (call task_status(task_id)/memory_get(id) when needed) + memory_recall/skill_search (skill_get(name)) BEFORE wide scans. Update steps via task_record (never loop task_begin), use task_watch for waits, and close via task_finish recording reusable lessons in experiences. Keep recurring jobs in fresh short sessions. Retry once on transient HTTP error; if unreachable or MIPO_SIGNED_OUT/denied, report exact error code and ask user to fix in MIPO Agent 管理 → MCP 连接. Sub-apps (apps_invoke/browser_*) are user-requested only; when using browser_*, reuse 1 tab and prefer find_elements/read_page(selector)/execute_script."
             } else {
-                "MIPO HUB Local AI Memory MCP: Call task.begin(project,title,details,steps) ONCE at task start and apply returned context + memory.recall/skill.search before wide scans; call skill.get(name) for matching skills before coding. Update steps via task.record (never loop task.begin), use task.watch for async waits, and close via task.finish. Keep recurring jobs in fresh short sessions. On disconnect, ask '是否继续？'. Sub-apps (apps.invoke/browser.*) are user-requested only; when using browser.*, reuse 1 tab and prefer find_elements/read_page(selector)/execute_script over repeated get_page_snapshot loops."
+                "MIPO HUB Local AI Memory MCP: Call task.begin(project,title,details,steps) ONCE at task start and apply context.prior_work_digest, experiences, and related_tasks (call task.status(task_id)/memory.get(id) when needed) + memory.recall/skill.search (skill.get(name)) BEFORE wide scans. Update steps via task.record (never loop task.begin), use task.watch for waits, and close via task.finish recording reusable lessons in experiences. Keep recurring jobs in fresh short sessions. Retry once on transient HTTP error; if unreachable or MIPO_SIGNED_OUT/denied, report exact error code and ask user to fix in MIPO Agent 管理 → MCP 连接. Sub-apps (apps.invoke/browser.*) are user-requested only; when using browser.*, reuse 1 tab and prefer find_elements/read_page(selector)/execute_script."
             };
             let reply = json!({
                 "jsonrpc": "2.0",

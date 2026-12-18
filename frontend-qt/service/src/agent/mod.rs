@@ -21,20 +21,20 @@ const LEDGER_REL_PATH: &str = "account/agent-sync.json";
 const MAX_LEDGER_TOKENS: usize = 64;
 
 pub const AGENT_GUIDE: &str = "## MIPO (AI memory & optional sub-apps)\n\n\
-Use `mipo` MCP for durable cross-agent memory, tasks, and skills; sub-apps (`apps.invoke`/`browser.*`) are optional.\n\n\
+Use `mipo` MCP for memory/tasks/skills; sub-apps (`apps.invoke`/`browser.*`) are optional.\n\n\
 ### Mandatory MIPO MCP Policy (AI Memory)\n\
-- **Tasks & context first (save tokens)**: Call `task.begin(project, title, details, steps)` ONCE per task (use `task.record` for updates; never loop `task.begin`). Apply returned `context` & `memory.recall`/`skill.search` BEFORE wide scans. Call `skill.get(name)` for matching skills before coding.\n\
-- **Track & finish**: Update steps with `task.record`, watch waits with `task.watch`, finish via `task.finish`. Save durable English facts via `memory.save` (no secrets; NEW/REINFORCE/CORRECT). Keep recurring jobs (e.g. daily reports) in fresh short sessions.\n\
-- **Sub-apps (`apps.invoke`/`browser.*`)**: Optional, **entirely up to the user**; use native tools unless asked. When using MIPO browser, reuse 1 tab (`navigate`) and prefer `find_elements`/`read_page(selector)`/`execute_script` over repeated `get_page_snapshot` loops.\n\
-- **Disconnect & auth**: Never silently skip MIPO memory/tasks. Retry once on transient HTTP error. If unreachable or `MIPO_SIGNED_OUT`, STOP, advise restarting MIPO/AI tool or re-syncing, and ask **「是否继续？」** (`是/继续` = bypass; `否/等待` = wait). Report exact error codes (`AUTH_REQUIRED`, `MCP_SCOPE_DENIED`, `APP_AI_DENIED`, `APP_AI_READ_ONLY`).";
+- **Tasks & prior work first (save tokens)**: Call `task.begin` ONCE per task (use `task.record` for updates; never loop). Read `context.prior_work_digest`, `experiences`, `open_handoffs`, `related_tasks` (`task.status`/`memory.get` if needed) & `memory.recall`/`skill.search` (`skill.get`) BEFORE repo scans.\n\
+- **Track & finish**: Update with `task.record`, watch via `task.watch`, finish via `task.finish` with reusable `experiences`. Save English facts via `memory.save` (no secrets; NEW/REINFORCE/CORRECT). Keep cron jobs short.\n\
+- **Sub-apps (`apps.invoke`/`browser.*`)**: Optional, **entirely up to the user**; use native tools unless asked. In MIPO browser, reuse 1 tab (`navigate`) & targeted DOM reads (`find_elements`/`read_page`/`execute_script`).\n\
+- **Connection & auth**: Never silently skip MIPO memory/tasks. Retry once on transient HTTP error. If unreachable/`MIPO_SIGNED_OUT`/`MIPO_APPS_OFFLINE`/`MIPO_BROWSER_CONTROL_OFF`/`MIPO_NO_ANSWER`, report the error & steps in `Agent 管理 → MCP 连接`. On `AUTH_REQUIRED`/`MCP_SCOPE_DENIED`/`APP_AI_DENIED`/`APP_AI_READ_ONLY`, report the code for `Agent 管理 → MCP 连接 / 权限管理`.";
 
 pub const AGENT_GUIDE_ANTIGRAVITY: &str = "## MIPO (AI memory & optional sub-apps)\n\n\
-Use `mipo` MCP for durable cross-agent memory, tasks, and skills; sub-apps (`apps_invoke`/`browser_*`) are optional.\n\n\
+Use `mipo` MCP for memory/tasks/skills; sub-apps (`apps_invoke`/`browser_*`) are optional.\n\n\
 ### Mandatory MIPO MCP Policy (AI Memory)\n\
-- **Tasks & context first (save tokens)**: Call `task_begin(project, title, details, steps)` ONCE per task (use `task_record` for updates; never loop `task_begin`). Apply returned `context` & `memory_recall`/`skill_search` BEFORE wide scans. Call `skill_get(name)` for matching skills before coding.\n\
-- **Track & finish**: Update steps with `task_record`, watch waits with `task_watch`, finish via `task_finish`. Save durable English facts via `memory_save` (no secrets; NEW/REINFORCE/CORRECT). Keep recurring jobs (e.g. daily reports) in fresh short sessions.\n\
-- **Sub-apps (`apps_invoke`/`browser_*`)**: Optional, **entirely up to the user**; use native tools unless asked. When using MIPO browser, reuse 1 tab (`navigate`) and prefer `find_elements`/`read_page(selector)`/`execute_script` over repeated `get_page_snapshot` loops.\n\
-- **Disconnect & auth**: Never silently skip MIPO memory/tasks. Retry once on transient HTTP error. If unreachable or `MIPO_SIGNED_OUT`, STOP, advise restarting MIPO/AI tool or re-syncing, and ask **「是否继续？」** (`是/继续` = bypass; `否/等待` = wait). Report exact error codes (`AUTH_REQUIRED`, `MCP_SCOPE_DENIED`, `APP_AI_DENIED`, `APP_AI_READ_ONLY`).";
+- **Tasks & prior work first (save tokens)**: Call `task_begin` ONCE per task (use `task_record` for updates; never loop). Read `context.prior_work_digest`, `experiences`, `open_handoffs`, `related_tasks` (`task_status`/`memory_get` if needed) & `memory_recall`/`skill_search` (`skill_get`) BEFORE repo scans.\n\
+- **Track & finish**: Update with `task_record`, watch via `task_watch`, finish via `task_finish` with reusable `experiences`. Save English facts via `memory_save` (no secrets; NEW/REINFORCE/CORRECT). Keep cron jobs short.\n\
+- **Sub-apps (`apps_invoke`/`browser_*`)**: Optional, **entirely up to the user**; use native tools unless asked. In MIPO browser, reuse 1 tab (`navigate`) & targeted DOM reads (`find_elements`/`read_page`/`execute_script`).\n\
+- **Connection & auth**: Never silently skip MIPO memory/tasks. Retry once on transient HTTP error. If unreachable/`MIPO_SIGNED_OUT`/`MIPO_APPS_OFFLINE`/`MIPO_BROWSER_CONTROL_OFF`/`MIPO_NO_ANSWER`, report the error & steps in `Agent 管理 → MCP 连接`. On `AUTH_REQUIRED`/`MCP_SCOPE_DENIED`/`APP_AI_DENIED`/`APP_AI_READ_ONLY`, report the code for `Agent 管理 → MCP 连接 / 权限管理`.";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AccountSyncContext {
@@ -779,6 +779,58 @@ pub fn update_existing_agents_to_local_mcp(
     only_needing_sync: bool,
 ) -> Result<Value, HostError> {
     update_existing_agents_to_local_mcp_in(&home(), local_base_url, local_token, only_needing_sync)
+}
+
+/// Refreshes existing MIPO managed guide blocks (`<!-- MIPO:BEGIN -->` ... `<!-- MIPO:END -->`)
+/// in already-configured agent rule files without creating new files for unconfigured agents.
+pub fn refresh_existing_agent_guides() -> usize {
+    refresh_existing_agent_guides_in(&home())
+}
+
+pub(super) fn refresh_existing_agent_guides_in(home_dir: &Path) -> usize {
+    let mut refreshed = 0usize;
+    let mut seen_paths = BTreeSet::new();
+    let mut refresh_file = |file: PathBuf, platform: &str| {
+        if !seen_paths.insert(file.clone()) || !file.is_file() {
+            return;
+        }
+        let Ok(before) = fs::read_to_string(&file) else {
+            return;
+        };
+        if !before.contains(AGENT_GUIDE_BEGIN) || !before.contains(AGENT_GUIDE_END) {
+            return;
+        }
+        let after = with_agent_guide_for_platform(&before, platform);
+        if after != before && fs::write(&file, after).is_ok() {
+            refreshed += 1;
+        }
+    };
+
+    for spec in &all_agent_specs() {
+        if let Some(guide_rel) = spec.guide_rel.as_deref() {
+            refresh_file(home_dir.join(guide_rel), &spec.id);
+        }
+        if spec.id == "workbuddy" {
+            let wb_dir = home_dir.join(".workbuddy");
+            if wb_dir.is_dir() {
+                refresh_file(wb_dir.join("MEMORY.md"), "workbuddy");
+                if let Ok(entries) = fs::read_dir(&wb_dir) {
+                    for entry in entries.flatten() {
+                        let path = entry.path();
+                        if path.is_dir()
+                            && path
+                                .file_name()
+                                .and_then(|n| n.to_str())
+                                .is_some_and(|n| n.starts_with("user-"))
+                        {
+                            refresh_file(path.join("MEMORY.md"), "workbuddy");
+                        }
+                    }
+                }
+            }
+        }
+    }
+    refreshed
 }
 
 pub(super) fn update_existing_agents_to_local_mcp_in(

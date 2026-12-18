@@ -138,6 +138,7 @@ ApplicationWindow {
         || storageUpgradeDialog.visible
         || beginnerGuideOverlay.open
         || windowChrome.popupOpen
+        || launcherUninstallDialog.visible
 
     property bool beginnerGuideAutoTriggered: false
 
@@ -321,6 +322,7 @@ ApplicationWindow {
     property string searchQuery: ""
     property string marketSearchQuery: ""
     property string skillMarketSearchQuery: ""
+    property string pluginSearchQuery: ""
     property bool syncingChromeSearch: false
     property string newToken: ""
     property var tokens: []
@@ -1122,6 +1124,7 @@ ApplicationWindow {
         syncingChromeSearch = true;
         if (activeApp === "market") windowChrome.searchText = marketSearchQuery;
         else if (activeApp === "skill_market") windowChrome.searchText = skillMarketSearchQuery;
+        else if (activeApp === "plugins") windowChrome.searchText = pluginSearchQuery;
         else if (activeApp === "tasks") windowChrome.searchText = taskSearchQuery;
         else if (activeApp === "memory" || activeApp === "agents") windowChrome.searchText = searchQuery;
         syncingChromeSearch = false;
@@ -1266,6 +1269,7 @@ ApplicationWindow {
         if (syncingChromeSearch) return;
         if (activeApp === "market") { marketSearchQuery = value; return; }
         if (activeApp === "skill_market") { skillMarketSearchQuery = value; return; }
+        if (activeApp === "plugins") { pluginSearchQuery = value; return; }
         if (activeApp === "agents" || activePage === "memory.graph") searchQuery = value;
     }
     function submitSearch(value) { MainActions.submitSearch(window, value); }
@@ -1636,6 +1640,12 @@ ApplicationWindow {
         color: themeManager.colors.canvas
         clip: true
 
+        MipoToolTipHost {
+            id: mipoToolTipHost
+            objectName: "mipoToolTipHost"
+            targetWindow: window
+        }
+
         WindowChrome {
             id: windowChrome
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
@@ -1651,7 +1661,7 @@ ApplicationWindow {
             mainUpdateInProgress: Boolean(window.notificationState.mainUpdate && window.notificationState.mainUpdate.inProgress)
             mainUpdateProgress: Number((window.notificationState.mainUpdate && window.notificationState.mainUpdate.progressPercent) || 0)
             pageLoading: headerRefreshFeedback.active || window.currentPageLoading || workspacePages.hasVisiblePageLoader()
-            searchPlaceholder: window.activeApp === "market" ? qsTr("搜索应用...") : (window.activeApp === "skill_market" ? (localeManager.catalog["skills.search"] || qsTr("搜索技能...")) : (window.activeApp === "tasks" ? qsTr("搜索任务...") : (window.activeApp === "agents" ? qsTr("搜索 Agent...") : qsTr("搜索记忆、任务、经验、知识..."))))
+            searchPlaceholder: window.activeApp === "market" ? qsTr("搜索应用...") : (window.activeApp === "skill_market" ? (localeManager.catalog["skills.search"] || qsTr("搜索技能...")) : (window.activeApp === "plugins" ? qsTr("搜索插件...") : (window.activeApp === "tasks" ? qsTr("搜索任务...") : (window.activeApp === "agents" ? qsTr("搜索 Agent...") : qsTr("搜索记忆、任务、经验、知识...")))))
             adminMode: window.signedIn && window.superAdmin
             allowAppMarket: window.appMarketOpen
             appMarketLicensed: window.proLicensed || window.superAdmin
@@ -1661,6 +1671,10 @@ ApplicationWindow {
             allowSkillMarket: !window.isOfflineEdition
             accountRole: window.accountRole; entryGate: !window.platformEntered; standaloneMode: window.standaloneMode; aiZoneOpen: window.aiZoneOpen
             aiZoneActive: aiOperationZone.working || window.aiControlPaused
+            aiZonePaused: aiOperationZone.aiPaused
+            aiZoneStopped: aiOperationZone.aiStopped
+            aiZoneWorking: aiOperationZone.working
+            aiZoneFullScreen: typeof windowController !== "undefined" && windowController ? windowController.fullScreen : false
             pluginRegistryState: window.pluginRegistryState
             onPluginSlotTriggered: function(slot) {
                 if (!slot) return;
@@ -1690,7 +1704,14 @@ ApplicationWindow {
             onPlatformHomeRequested: window.returnToPlatformHome()
             onSearchEdited: function(value) { window.handleSearchEdited(value); }
             onSearchSubmitted: function(value) { window.submitSearch(value); }
-            onRefreshRequested: window.refreshCurrentPage()
+            onRefreshRequested: {
+                if (window.aiZoneOpen) {
+                    aiOperationZone.refreshInstalledApps();
+                    aiOperationZone.refreshActivity();
+                } else {
+                    window.refreshCurrentPage();
+                }
+            }
             onBindEmailRequested: function(reason) { window.requireSignedInForAction(reason); }
             onNotificationRequested: {
                 window.accountMenuOpen = false;
@@ -1698,6 +1719,10 @@ ApplicationWindow {
                 else if (Date.now() - notificationDrawer.lastClosedAt > 300) window.notificationsOpen = true;
             }
             onAiZoneToggleRequested: { window.accountMenuOpen = false; window.notificationsOpen = false; window.aiZoneOpen = !window.aiZoneOpen; }
+            onAiZonePauseToggleRequested: aiOperationZone.sendControl(aiOperationZone.aiPaused ? "resume" : "pause")
+            onAiZoneStopRequested: aiOperationZone.sendControl("stop")
+            onAiZoneFullscreenToggleRequested: windowController.toggleFullScreen(window)
+            onAiZoneCloseRequested: window.aiZoneOpen = false
             onAppearanceSettingsRequested: { window.accountMenuOpen = false; window.notificationsOpen = false; window.aiZoneOpen = false; window.settingsInitialSection = "appearance"; window.selectRoute("settings"); }
             onAccountRequested: {
                 window.notificationsOpen = false;
@@ -1723,7 +1748,7 @@ ApplicationWindow {
 
         PlatformNavRail {
             id: platformNavRail
-            visible: window.platformEntered && !window.standaloneMode && themeManager.usesLeftRail
+            visible: window.platformEntered && !window.standaloneMode && window.activeApp !== "embedded" && themeManager.usesLeftRail
             anchors.left: parent.left
             anchors.top: windowChrome.bottom
             anchors.bottom: parent.bottom
@@ -1757,7 +1782,7 @@ ApplicationWindow {
         // Actionable auth recovery banner only (live online/connecting/offline state is shown on the avatar outer ring)
         Rectangle {
             id: offlineStatusBanner
-            visible: window.platformEntered && !window.standaloneMode && window.signedIn && !window.localLocked
+            visible: window.platformEntered && !window.standaloneMode && window.activeApp !== "embedded" && window.signedIn && !window.localLocked
                 && (window.networkState === "offline_grace_expired" || window.networkState === "remote_session_expired")
                 && window.offlineStatusStripText().length > 0
             anchors.left: platformNavRail.visible ? platformNavRail.right : parent.left; anchors.right: parent.right; anchors.top: windowChrome.bottom
@@ -1799,7 +1824,7 @@ ApplicationWindow {
         // Gentle trial expiry warning strip during the final 15 days of the 3-month free trial
         Rectangle {
             id: trialExpiringBanner
-            visible: window.platformEntered && !window.standaloneMode && !window.localLocked
+            visible: window.platformEntered && !window.standaloneMode && window.activeApp !== "embedded" && !window.localLocked
                 && !window.requiresLicense && !window.softwareLicensed
                 && window.trialState === "expiring_soon" && !window.trialBannerDismissed
             anchors.left: platformNavRail.visible ? platformNavRail.right : parent.left; anchors.right: parent.right
@@ -1979,6 +2004,7 @@ ApplicationWindow {
             width: Math.min(460, parent.width - 48)
             modal: true
             focus: true
+            popupType: Qt.platform.os === "osx" ? Popup.Window : Popup.Item
             padding: 24
             closePolicy: Popup.CloseOnEscape
             background: Rectangle {
@@ -2069,6 +2095,7 @@ ApplicationWindow {
             width: Math.min(440, parent.width - 48)
             modal: true
             focus: true
+            popupType: Qt.platform.os === "osx" ? Popup.Window : Popup.Item
             padding: 24
             closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
             background: Rectangle {

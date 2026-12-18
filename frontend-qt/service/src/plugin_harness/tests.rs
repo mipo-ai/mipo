@@ -143,3 +143,81 @@ fn security_validator_rejects_reserved_tools_and_forbidden_slots() {
     .unwrap();
     assert!(manifest::validate_plugin_dir(dir.path(), &bad_slot).is_err());
 }
+
+#[test]
+fn discovers_installed_apps_with_object_author_current_json_and_custom_dir() {
+    let dir = tempdir().unwrap();
+    let custom_apps_dir = dir.path().join("custom_apps");
+    let prev_root = std::env::var_os("MIPO_DATA_ROOT");
+    let prev_builtin = std::env::var_os("MIPO_BUILTIN_PLUGINS_DIR");
+    unsafe {
+        std::env::set_var("MIPO_DATA_ROOT", dir.path());
+        std::env::set_var("MIPO_BUILTIN_PLUGINS_DIR", dir.path().join("no_builtin"));
+    }
+
+    // 1. Default applications/<id>/<activeVersion> with object "author" and current.json
+    let openide_ver = dir.path().join("applications").join("mipo.openide").join("2.1.5");
+    fs::create_dir_all(&openide_ver).unwrap();
+    fs::write(
+        dir.path().join("applications").join("mipo.openide").join("current.json"),
+        serde_json::to_vec(&json!({ "activeVersion": "2.1.5" })).unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        openide_ver.join("mipo-app.json"),
+        serde_json::to_vec(&json!({
+            "schema_version": 3,
+            "id": "mipo.openide",
+            "name": { "zh-CN": "openIDE", "en-US": "openIDE" },
+            "version": "2.1.5",
+            "author": { "name": "MIPO", "url": "https://example.test" }
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+
+    // 2. Custom applicationsDir configured via platform/storage-paths.json
+    let remote_ver = custom_apps_dir.join("mipo.remote").join("2.5.0");
+    fs::create_dir_all(&remote_ver).unwrap();
+    fs::create_dir_all(dir.path().join("platform")).unwrap();
+    fs::write(
+        dir.path().join("platform").join("storage-paths.json"),
+        serde_json::to_vec(&json!({ "applicationsDir": custom_apps_dir.to_string_lossy() })).unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        remote_ver.join("mipo-app.json"),
+        serde_json::to_vec(&json!({
+            "schema_version": 4,
+            "id": "mipo.remote",
+            "name": { "zh-CN": "远程桌面" },
+            "version": "2.5.0",
+            "author": { "name": "MIPO Official" }
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+
+    let snap = reload();
+    let plugins = snap["plugins"].as_array().unwrap();
+    let openide = plugins.iter().find(|p| p["id"] == "mipo.openide").expect("mipo.openide must be discovered");
+    assert_eq!(openide["status"], "active");
+    assert_eq!(openide["source"], "installed_app");
+    assert_eq!(openide["version"], "2.1.5");
+
+    let remote = plugins.iter().find(|p| p["id"] == "mipo.remote").expect("mipo.remote from custom dir must be discovered");
+    assert_eq!(remote["status"], "active");
+    assert_eq!(remote["source"], "installed_app");
+    assert_eq!(remote["version"], "2.5.0");
+
+    unsafe {
+        match prev_root {
+            Some(v) => std::env::set_var("MIPO_DATA_ROOT", v),
+            None => std::env::remove_var("MIPO_DATA_ROOT"),
+        }
+        match prev_builtin {
+            Some(v) => std::env::set_var("MIPO_BUILTIN_PLUGINS_DIR", v),
+            None => std::env::remove_var("MIPO_BUILTIN_PLUGINS_DIR"),
+        }
+    }
+}

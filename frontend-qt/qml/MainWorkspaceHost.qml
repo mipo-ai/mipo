@@ -94,6 +94,7 @@ WorkspacePages {
     searchQuery: mainWindow.searchQuery
     marketSearchQuery: mainWindow.marketSearchQuery
     skillMarketSearchQuery: mainWindow.skillMarketSearchQuery
+    pluginSearchQuery: mainWindow.pluginSearchQuery
     knowledgeKind: mainWindow.knowledgeKind
     recordsKindFilter: mainWindow.recordsKindFilter
     knowledgeProject: mainWindow.knowledgeProject

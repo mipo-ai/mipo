@@ -125,6 +125,17 @@ pub(crate) fn load_universal_entity(
     Ok(None)
 }
 
+fn anchors_object_value(files: &[String], concepts: &[String]) -> Value {
+    let mut obj = serde_json::Map::new();
+    if !files.is_empty() {
+        obj.insert("files".to_owned(), json!(files));
+    }
+    if !concepts.is_empty() {
+        obj.insert("concepts".to_owned(), json!(concepts));
+    }
+    Value::Object(obj)
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn persist_universal_memory_write(
     vault: &SharedVault,
@@ -1867,13 +1878,29 @@ fn build_task_begin_context(
     };
 
     let mut standing_scored: Vec<(bool, i64, i64, Value)> = Vec::new();
-    let mut exp_scored: Vec<(usize, bool, i64, i64, Value)> = Vec::new();
+    let mut exp_scored: Vec<(u8, usize, bool, i64, i64, Value)> = Vec::new();
+    let mut task_exp_map: std::collections::HashMap<String, (usize, String)> =
+        std::collections::HashMap::new();
 
     for rec in all_records.iter() {
         if !is_active(rec) {
             continue;
         }
         let kind = rec.get("kind").and_then(Value::as_str).unwrap_or("");
+        if kind == "experience"
+            && let Some(rtid) = rec.get("task_id").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty())
+        {
+            let e_title = non_empty_str(rec.get("title"));
+            let e_text = {
+                let s = non_empty_str(rec.get("summary"));
+                if !s.is_empty() { s } else { non_empty_str(rec.get("body")) }
+            };
+            let entry = task_exp_map.entry(rtid.to_owned()).or_insert((0, String::new()));
+            entry.0 += 1;
+            if entry.1.is_empty() && !e_title.is_empty() {
+                entry.1 = truncate_chars_clean(&format!("{e_title}: {e_text}"), 200);
+            }
+        }
         let (visible, exact_proj) = matches_proj_or_global(rec);
         if !visible {
             continue;
@@ -1899,9 +1926,11 @@ fn build_task_begin_context(
                     "summary": truncate_chars_clean(summary_raw, 200),
                 }),
             ));
-        } else if kind == "experience" {
+        } else if matches!(kind, "experience" | "case" | "task") {
             let outcome = rec.get("outcome").and_then(Value::as_str).unwrap_or("");
-            if outcome == "REINFORCE" {
+            if outcome == "REINFORCE"
+                || rec.get("verification").and_then(Value::as_str) == Some("superseded")
+            {
                 continue;
             }
             let hay = format!("{} {} {}", title, summary_raw, rec.get("anchors").unwrap_or(&Value::Null))
@@ -1910,13 +1939,20 @@ fn build_task_begin_context(
             if hits == 0 && !exact_proj && !terms.is_empty() {
                 continue;
             }
+            let kind_tier: u8 = match kind {
+                "experience" => 2,
+                "case" => 1,
+                _ => 0,
+            };
             exp_scored.push((
+                kind_tier,
                 hits,
                 exact_proj,
                 importance,
                 updated_at,
                 json!({
                     "id": rec.get("id").and_then(Value::as_str).unwrap_or(""),
+                    "kind": kind,
                     "project": rec.get("project").and_then(Value::as_str).unwrap_or(""),
                     "title": title,
                     "summary": truncate_chars_clean(summary_raw, 240),
@@ -1937,8 +1973,9 @@ fn build_task_begin_context(
             .then_with(|| b.1.cmp(&a.1))
             .then_with(|| b.2.cmp(&a.2))
             .then_with(|| b.3.cmp(&a.3))
+            .then_with(|| b.4.cmp(&a.4))
     });
-    let experiences: Vec<Value> = exp_scored.into_iter().take(4).map(|(_, _, _, _, v)| v).collect();
+    let experiences: Vec<Value> = exp_scored.into_iter().take(5).map(|(_, _, _, _, _, v)| v).collect();
 
     let skills_all = list_unified_skills(vault, account_id).unwrap_or_default();
     let mut skill_scored: Vec<(usize, bool, Value)> = skills_all
@@ -1964,7 +2001,43 @@ fn build_task_begin_context(
     skill_scored.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.1.cmp(&a.1)));
     let skills: Vec<Value> = skill_scored.into_iter().take(6).map(|(_, _, v)| v).collect();
 
-    let mut related_tasks_raw: Vec<(i64, Value)> = Vec::new();
+    let extract_changed_files = |t: &Value| -> Vec<String> {
+        let mut files: Vec<String> = t
+            .get("detail")
+            .and_then(|d| d.get("changed_files"))
+            .and_then(Value::as_array)
+            .map(|arr| {
+                arr.iter()
+                    .filter_map(Value::as_str)
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(ToOwned::to_owned)
+                    .collect()
+            })
+            .unwrap_or_default();
+        if files.is_empty()
+            && let Some(recs) = t.get("records").and_then(Value::as_array)
+        {
+            for r in recs.iter().rev() {
+                if let Some(arr) = r.get("changed_files").and_then(Value::as_array) {
+                    for f in arr.iter().filter_map(Value::as_str).map(str::trim).filter(|s| !s.is_empty()) {
+                        let owned = f.to_owned();
+                        if !files.contains(&owned) {
+                            files.push(owned);
+                        }
+                    }
+                }
+                if !files.is_empty() {
+                    break;
+                }
+            }
+        }
+        files.truncate(8);
+        files
+    };
+
+    let mut related_tasks_raw: Vec<(usize, bool, i64, Value)> = Vec::new();
+    let mut handoffs_raw: Vec<(i64, Value)> = Vec::new();
     if let Ok(tasks) = list_local_tasks(vault, account_id) {
         for t in tasks {
             let tid = t.get("task_id").or_else(|| t.get("id")).and_then(Value::as_str).unwrap_or("");
@@ -1978,27 +2051,579 @@ fn build_task_begin_context(
             let updated_at = t.get("updated_at").and_then(Value::as_i64).unwrap_or(0);
             let title = t.get("title").or_else(|| t.get("goal")).and_then(Value::as_str).unwrap_or("");
             let state = t.get("state").and_then(Value::as_str).unwrap_or("pending");
-            let summary = non_empty_str(t.get("details"));
+            let source_agent = t.get("source_agent").and_then(Value::as_str).unwrap_or("");
+            let changed_area = t
+                .get("changed_area")
+                .or_else(|| t.get("detail").and_then(|d| d.get("changed_area")))
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim();
+            let validation_summary = t
+                .get("validation_summary")
+                .or_else(|| t.get("receipt").and_then(|r| r.get("validation_summary")))
+                .or_else(|| t.get("detail").and_then(|d| d.get("validation_summary")))
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim();
+            let receipt_primary_summary = t
+                .get("receipt")
+                .and_then(|r| r.get("primary"))
+                .and_then(|p| p.get("summary").or_else(|| p.get("body")))
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("");
+            let finish_log_summary = t
+                .get("records")
+                .and_then(Value::as_array)
+                .and_then(|arr| arr.last())
+                .and_then(|r| r.get("summary"))
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("");
+            let best_summary = if !receipt_primary_summary.is_empty() {
+                receipt_primary_summary
+            } else if !finish_log_summary.is_empty() && finish_log_summary != "Task finished" {
+                finish_log_summary
+            } else {
+                non_empty_str(t.get("details"))
+            };
+            let changed_files = extract_changed_files(&t);
+
+            if state == "blocked" || t.get("status").and_then(Value::as_str) == Some("handoff") {
+                let reason = non_empty_str(t.get("blocked_reason"));
+                handoffs_raw.push((
+                    updated_at,
+                    json!({
+                        "task_id": tid,
+                        "title": title,
+                        "state": state,
+                        "blocked_reason": truncate_chars_clean(reason, 200),
+                        "summary": truncate_chars_clean(best_summary, 200),
+                    }),
+                ));
+                continue;
+            }
+
+            let is_completed = state == "sedimented"
+                || t.get("completion_verified").and_then(Value::as_bool) == Some(true);
+            let (exp_count, latest_lesson) = task_exp_map
+                .get(tid)
+                .cloned()
+                .unwrap_or((0, String::new()));
+            let hay = format!(
+                "{} {} {} {} {}",
+                title,
+                best_summary,
+                changed_area,
+                validation_summary,
+                changed_files.join(" ")
+            )
+            .to_ascii_lowercase();
+            let hits = terms.iter().filter(|term| hay.contains(term.as_str())).count();
             related_tasks_raw.push((
+                hits,
+                is_completed,
                 updated_at,
                 json!({
                     "task_id": tid,
                     "title": title,
                     "state": state,
-                    "summary": truncate_chars_clean(summary, 160),
+                    "source_agent": source_agent,
+                    "changed_area": truncate_chars_clean(changed_area, 160),
+                    "changed_files": changed_files,
+                    "validation_summary": truncate_chars_clean(validation_summary, 200),
+                    "summary": truncate_chars_clean(best_summary, 280),
+                    "experience_count": exp_count,
+                    "latest_lesson": latest_lesson,
                 }),
             ));
         }
     }
-    related_tasks_raw.sort_by(|a, b| b.0.cmp(&a.0));
-    let related_tasks: Vec<Value> = related_tasks_raw.into_iter().take(3).map(|(_, v)| v).collect();
+    related_tasks_raw.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.1.cmp(&a.1)).then_with(|| b.2.cmp(&a.2)));
+    let related_tasks: Vec<Value> = related_tasks_raw.into_iter().take(5).map(|(_, _, _, v)| v).collect();
+    handoffs_raw.sort_by(|a, b| b.0.cmp(&a.0));
+    let open_handoffs: Vec<Value> = handoffs_raw.into_iter().take(3).map(|(_, v)| v).collect();
+
+    let mut digest_lines: Vec<String> = Vec::new();
+    for exp in experiences.iter().take(3) {
+        let kind_tag = exp.get("kind").and_then(Value::as_str).unwrap_or("experience");
+        let title = exp.get("title").and_then(Value::as_str).unwrap_or("");
+        let summary = exp.get("summary").and_then(Value::as_str).unwrap_or("");
+        digest_lines.push(format!(
+            "- [{kind_tag}] {}: {}",
+            truncate_chars_clean(title, 80),
+            truncate_chars_clean(summary, 140)
+        ));
+    }
+    for rt in related_tasks.iter().take(3) {
+        let tid = rt.get("task_id").and_then(Value::as_str).unwrap_or("");
+        let title = rt.get("title").and_then(Value::as_str).unwrap_or("");
+        let lesson = rt.get("latest_lesson").and_then(Value::as_str).unwrap_or("");
+        let summary = rt.get("summary").and_then(Value::as_str).unwrap_or("");
+        let files: Vec<&str> = rt
+            .get("changed_files")
+            .and_then(Value::as_array)
+            .map(|a| a.iter().filter_map(Value::as_str).take(3).collect())
+            .unwrap_or_default();
+        let mut line = format!(
+            "- [task:{}] {}: {}",
+            truncate_chars_clean(tid, 16),
+            truncate_chars_clean(title, 70),
+            truncate_chars_clean(if !lesson.is_empty() { lesson } else { summary }, 130)
+        );
+        if !files.is_empty() {
+            line.push_str(&format!(" [files: {}]", files.join(", ")));
+        }
+        digest_lines.push(line);
+    }
+    for h in open_handoffs.iter().take(2) {
+        let title = h.get("title").and_then(Value::as_str).unwrap_or("");
+        let reason = h.get("blocked_reason").and_then(Value::as_str).unwrap_or("");
+        let summary = h.get("summary").and_then(Value::as_str).unwrap_or("");
+        digest_lines.push(format!(
+            "- [handoff] {}: {}",
+            truncate_chars_clean(title, 70),
+            truncate_chars_clean(if !reason.is_empty() { reason } else { summary }, 110)
+        ));
+    }
+    let prior_work_digest = if digest_lines.is_empty() {
+        String::new()
+    } else {
+        digest_lines.push("Reuse prior conclusions & changed_files above before broad codebase scans; call task.status(task_id) or memory.get(id) only when you need full details.".to_owned());
+        truncate_chars_clean(&digest_lines.join("\n"), 1200)
+    };
 
     json!({
         "preferences_and_decisions": preferences_and_decisions,
         "experiences": experiences,
         "skills": skills,
+        "open_handoffs": open_handoffs,
         "related_tasks": related_tasks,
+        "prior_work_digest": prior_work_digest,
         "skill_hint": "Call skill.get(name) to read full SKILL.md for any relevant skill before editing.",
+    })
+}
+
+fn extract_anchors_strings(val: Option<&Value>) -> Vec<String> {
+    let mut out = Vec::new();
+    match val {
+        Some(Value::Array(arr)) => {
+            for v in arr {
+                if let Some(s) = v.as_str().map(str::trim).filter(|s| !s.is_empty()) {
+                    out.push(s.to_owned());
+                }
+            }
+        }
+        Some(Value::Object(map)) => {
+            for arr in map.values().filter_map(Value::as_array) {
+                for v in arr {
+                    if let Some(s) = v.as_str().map(str::trim).filter(|s| !s.is_empty()) {
+                        out.push(s.to_owned());
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
+    out
+}
+
+#[allow(clippy::too_many_arguments)]
+fn validate_local_memory_write(
+    hydrated: bool,
+    device_id: &str,
+    kind: &str,
+    project: &str,
+    title: &str,
+    summary: &str,
+    body: &str,
+    anchors: &[String],
+    source_agent: &str,
+) -> Result<crate::memory_intelligence::protocol::CaptureAnalyzeResponse, EngineError> {
+    let combined = format!("{title}\n{summary}\n{body}\n{}", anchors.join(" "));
+    if crate::memory_intelligence::basic::contains_secret_pattern(&combined) {
+        return Err(EngineError::new(
+            "MEMORY_SENSITIVE_CONTENT",
+            "Memory never keeps passwords, tokens, keys or cookies: remove them and save again",
+        ));
+    }
+    let total_bytes = title.len() + summary.len() + body.len();
+    if title.chars().count() > 200
+        || summary.chars().count() > 2000
+        || body.chars().count() > 60_000
+        || total_bytes > 65_536
+    {
+        return Err(EngineError::new(
+            "MEMORY_TOO_LARGE",
+            "One memory holds at most 64 KB (title<=200, summary<=2000, body<=60000): keep the essentials",
+        ));
+    }
+    if crate::memory_intelligence::basic::is_raw_log_dump(body) {
+        return Err(EngineError::new(
+            "MEMORY_LOW_VALUE",
+            "This is a raw log: keep the conclusion drawn from it, not the log",
+        ));
+    }
+
+    let scope = crate::server_config::current_scope_id();
+    let router = crate::memory_intelligence::MemoryIntelligenceRouter::from_env(
+        &scope,
+        device_id,
+        !hydrated,
+    );
+    match router.capture_analyze(&crate::memory_intelligence::protocol::CaptureAnalyzeRequest {
+        kind: kind.to_owned(),
+        project: project.to_owned(),
+        title: title.to_owned(),
+        summary: summary.to_owned(),
+        body: body.to_owned(),
+        anchors: anchors.to_vec(),
+        source_agent: source_agent.to_owned(),
+    }) {
+        Ok((analysis, _)) => {
+            if !analysis.accepted {
+                let raw_code = analysis
+                    .rejection_code
+                    .as_deref()
+                    .unwrap_or("MEMORY_LOW_VALUE");
+                let code = if raw_code == "SECRET_DETECTED" {
+                    "MEMORY_SENSITIVE_CONTENT"
+                } else {
+                    raw_code
+                };
+                let msg = analysis
+                    .warnings
+                    .first()
+                    .cloned()
+                    .unwrap_or_else(|| "Memory rejected by pre-write quality gate".to_owned());
+                return Err(EngineError::new(code, msg));
+            }
+            Ok(analysis)
+        }
+        Err(_) => Ok(crate::memory_intelligence::protocol::CaptureAnalyzeResponse {
+            accepted: true,
+            warnings: Vec::new(),
+            rejection_code: None,
+            suggested_anchors: anchors.to_vec(),
+            normalized_fingerprint: String::new(),
+            estimated_quality: 0.7,
+        }),
+    }
+}
+
+fn resolve_local_save_verification(
+    requested: Option<&str>,
+    body: &str,
+    analysis: &crate::memory_intelligence::protocol::CaptureAnalyzeResponse,
+    trusted_verified: bool,
+) -> &'static str {
+    let quality_ok = analysis.accepted
+        && analysis.warnings.is_empty()
+        && analysis.estimated_quality >= 0.65
+        && crate::memory_intelligence::basic::weighted_body_length(body) >= 40;
+    if trusted_verified && analysis.accepted && crate::memory_intelligence::basic::weighted_body_length(body) >= 24 {
+        return "verified";
+    }
+    match requested.map(str::trim) {
+        Some("verified") if quality_ok => "verified",
+        _ => "candidate",
+    }
+}
+
+struct TaskFinishMemoryOutcome {
+    primary_record_id: Option<String>,
+    experience_ids: Vec<String>,
+    auto_distilled_experience: bool,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn persist_task_finish_memories(
+    vault: &SharedVault,
+    server: &str,
+    account_id: &str,
+    device_id: &str,
+    hydrated: bool,
+    caller: &str,
+    task: &Value,
+    task_id: &str,
+    args: &Value,
+    is_blocked: bool,
+    is_handoff: bool,
+    changed_area: &str,
+    validation_summary: &str,
+    finish_summary: &str,
+    now: i64,
+) -> Result<TaskFinishMemoryOutcome, EngineError> {
+    let project = task.get("project").and_then(Value::as_str).unwrap_or("").trim();
+    let changed_files: Vec<String> = args
+        .get("changed_files")
+        .or_else(|| task.get("detail").and_then(|d| d.get("changed_files")))
+        .and_then(Value::as_array)
+        .map(|arr| {
+            arr.iter()
+                .filter_map(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(ToOwned::to_owned)
+                .collect()
+        })
+        .unwrap_or_default();
+    let passed = !is_blocked && !is_handoff;
+    let verification = if passed { "verified" } else { "candidate" };
+    let mut primary_record_id = None;
+    let mut experience_ids = Vec::new();
+    let mut auto_distilled_experience = false;
+
+    let save_single = |kind: &str,
+                           rec_proj: &str,
+                           title: &str,
+                           summary: &str,
+                           body: &str,
+                           anchors_val: Option<&Value>,
+                           importance: i64,
+                           auto_distilled: bool,
+                           strict: bool|
+     -> Result<Option<String>, EngineError> {
+        let anchors_vec = extract_anchors_strings(anchors_val);
+        let analysis = match validate_local_memory_write(
+            hydrated,
+            device_id,
+            kind,
+            rec_proj,
+            title,
+            summary,
+            body,
+            &anchors_vec,
+            caller,
+        ) {
+            Ok(a) => a,
+            Err(e) => {
+                if strict {
+                    return Err(e);
+                }
+                return Ok(None);
+            }
+        };
+        let rec_ver = if passed && strict {
+            resolve_local_save_verification(Some("verified"), body, &analysis, true)
+        } else if passed && auto_distilled {
+            resolve_local_save_verification(Some("verified"), body, &analysis, false)
+        } else {
+            verification
+        };
+        let id = crate::store::new_uuid();
+        let mut record = json!({
+            "id": id,
+            "kind": kind,
+            "project": rec_proj,
+            "title": title,
+            "summary": summary,
+            "body": body,
+            "status": "active",
+            "verification": rec_ver,
+            "source_agent": caller,
+            "task_id": task_id,
+            "importance": importance,
+            "created_at": now,
+            "updated_at": now,
+        });
+        if let Some(av) = anchors_val.filter(|v| v.is_object()) {
+            record["anchors"] = av.clone();
+        } else if !anchors_vec.is_empty() {
+            record["anchors"] = anchors_object_value(&[], &anchors_vec);
+        } else if !analysis.suggested_anchors.is_empty() {
+            record["anchors"] = anchors_object_value(&[], &analysis.suggested_anchors);
+        }
+        if auto_distilled {
+            record["auto_distilled"] = json!(true);
+        }
+        let sync_payload = json!({
+            "account_id": account_id,
+            "device_id": device_id,
+            "schema_version": SCHEMA_VERSION,
+            "format": "mipo.memory.create.v1",
+            "record": record,
+            "content": body,
+            "source_agent": caller,
+        });
+        persist_universal_memory_write(
+            vault,
+            server,
+            account_id,
+            "create",
+            &id,
+            Some(body),
+            Some(&record),
+            Some(caller),
+            &sync_payload,
+        )?;
+        Ok(Some(id))
+    };
+
+    let primary_obj = args.get("primary").and_then(Value::as_object);
+    let primary_title = primary_obj
+        .and_then(|p| p.get("title"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .or_else(|| task.get("title").and_then(Value::as_str).map(str::trim))
+        .unwrap_or("Completed task")
+        .to_owned();
+    let primary_summary = primary_obj
+        .and_then(|p| p.get("summary"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .unwrap_or("")
+        .to_owned();
+    let primary_body = primary_obj
+        .and_then(|p| p.get("body"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or(finish_summary)
+        .to_owned();
+    let primary_proj = primary_obj
+        .and_then(|p| p.get("project"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or(project)
+        .to_owned();
+    if let Some(p) = primary_obj {
+        let default_kind = if passed { "task" } else { "handoff" };
+        let p_kind = p
+            .get("kind")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or(default_kind);
+        let p_imp = p.get("importance").and_then(Value::as_i64).unwrap_or(2);
+        let p_anchors = p.get("anchors");
+        if !primary_body.is_empty() {
+            primary_record_id = save_single(
+                p_kind,
+                &primary_proj,
+                &primary_title,
+                &primary_summary,
+                &primary_body,
+                p_anchors,
+                p_imp,
+                false,
+                true,
+            )?;
+        }
+    }
+
+    if let Some(arr) = args.get("experiences").and_then(Value::as_array) {
+        for item in arr.iter().take(20) {
+            let e_title = item.get("title").and_then(Value::as_str).map(str::trim).unwrap_or("");
+            let e_summary = item.get("summary").and_then(Value::as_str).map(str::trim).unwrap_or("");
+            let e_body = item.get("body").and_then(Value::as_str).map(str::trim).unwrap_or("");
+            if e_title.is_empty() || e_body.is_empty() {
+                continue;
+            }
+            let e_proj = item
+                .get("project")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or(&primary_proj);
+            let e_imp = item.get("importance").and_then(Value::as_i64).unwrap_or(4);
+            if let Some(eid) = save_single(
+                "experience",
+                e_proj,
+                e_title,
+                e_summary,
+                e_body,
+                item.get("anchors"),
+                e_imp,
+                false,
+                true,
+            )? {
+                experience_ids.push(eid);
+            }
+        }
+    }
+
+    if passed && experience_ids.is_empty() {
+        let mut exp_body = primary_body.clone();
+        if !changed_area.is_empty() && !exp_body.contains(changed_area) {
+            exp_body.push_str(&format!("\nChanged area: {changed_area}"));
+        }
+        if !changed_files.is_empty() {
+            let files_str = changed_files
+                .iter()
+                .take(8)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join(", ");
+            exp_body.push_str(&format!("\nChanged files: {files_str}"));
+        }
+        if !validation_summary.is_empty() && !exp_body.contains(validation_summary) {
+            exp_body.push_str(&format!("\nValidation: {validation_summary}"));
+        }
+        let exp_body = truncate_chars_clean(&exp_body, 2000);
+        if crate::memory_intelligence::basic::weighted_body_length(&exp_body) >= 40 {
+            let exp_title = truncate_chars_clean(&format!("Experience: {primary_title}"), 180);
+            let exp_summary = if !primary_summary.is_empty() {
+                primary_summary
+            } else {
+                truncate_chars_clean(finish_summary, 280)
+            };
+            let candidate_norm = crate::memory_intelligence::basic::normalize_text(&format!(
+                "{exp_title} {exp_body}"
+            ));
+            let already_exists = local_memory_list_arc(vault, account_id, false)
+                .map(|all| {
+                    all.iter().any(|rec| {
+                        rec.get("kind").and_then(Value::as_str) == Some("experience")
+                            && rec.get("deleted_at").is_none_or(Value::is_null)
+                            && crate::memory_intelligence::basic::normalize_text(&format!(
+                                "{} {}",
+                                rec.get("title").and_then(Value::as_str).unwrap_or(""),
+                                rec.get("body").and_then(Value::as_str).unwrap_or("")
+                            )) == candidate_norm
+                    })
+                })
+                .unwrap_or(false);
+            if !already_exists {
+                let mut merged_anchors = primary_obj
+                    .map(|p| extract_anchors_strings(p.get("anchors")))
+                    .unwrap_or_default();
+                for f in changed_files.iter().take(6) {
+                    if !merged_anchors.contains(f) {
+                        merged_anchors.push(f.clone());
+                    }
+                }
+                let anchors_val = if merged_anchors.is_empty() {
+                    None
+                } else {
+                    Some(anchors_object_value(&changed_files, &merged_anchors))
+                };
+                if let Some(eid) = save_single(
+                    "experience",
+                    &primary_proj,
+                    &exp_title,
+                    &exp_summary,
+                    &exp_body,
+                    anchors_val.as_ref(),
+                    3,
+                    true,
+                    false,
+                )? {
+                    experience_ids.push(eid);
+                    auto_distilled_experience = true;
+                }
+            }
+        }
+    }
+
+    Ok(TaskFinishMemoryOutcome {
+        primary_record_id,
+        experience_ids,
+        auto_distilled_experience,
     })
 }
 
@@ -2210,7 +2835,112 @@ pub fn execute_local_memory_tool(
                     }
                 }
             }
-            let filtered = filter_records_refs(&matches, args, None);
+            // Day-1 historical recall: surface completed prior tasks even if they finished with 0 experiences.
+            let mut filtered = filter_records_refs(&matches, args, None);
+            let existing_task_ids: std::collections::HashSet<String> = matches
+                .iter()
+                .filter_map(|r| {
+                    let kind = r.get("kind").and_then(Value::as_str).unwrap_or("");
+                    if matches!(kind, "experience" | "task" | "case") {
+                        r.get("task_id")
+                            .and_then(Value::as_str)
+                            .map(str::trim)
+                            .filter(|s| !s.is_empty())
+                            .map(ToOwned::to_owned)
+                    } else {
+                        None
+                    }
+                })
+                .collect();
+            let mut virtual_task_records: Vec<Value> = Vec::new();
+            let want_task_kind = args
+                .get("kind")
+                .and_then(Value::as_str)
+                .map(|k| k == "task")
+                .unwrap_or(true);
+            if want_task_kind
+                && matches.len() < 200
+                && let Ok(all_tasks) = list_local_tasks(vault, account_id)
+            {
+                let q_low = query.trim().to_ascii_lowercase();
+                let q_words: Vec<&str> = q_low.split_whitespace().filter(|w| w.chars().count() >= 2).collect();
+                for t in all_tasks {
+                    if matches.len() + virtual_task_records.len() >= 200 {
+                        break;
+                    }
+                    let tid = t.get("task_id").or_else(|| t.get("id")).and_then(Value::as_str).unwrap_or("").trim();
+                    if tid.is_empty() || existing_task_ids.contains(tid) {
+                        continue;
+                    }
+                    let state = t.get("state").and_then(Value::as_str).unwrap_or("");
+                    let completed = state == "sedimented"
+                        || t.get("completion_verified").and_then(Value::as_bool) == Some(true)
+                        || t.get("receipt").and_then(|r| r.get("result")).and_then(Value::as_str) == Some("passed");
+                    if !completed {
+                        continue;
+                    }
+                    let t_proj = t.get("project").and_then(Value::as_str).unwrap_or("").trim();
+                    if !req_project.is_empty() && !t_proj.eq_ignore_ascii_case(req_project) && !t_proj.is_empty() {
+                        continue;
+                    }
+                    let t_title = t.get("title").or_else(|| t.get("goal")).and_then(Value::as_str).unwrap_or("").trim();
+                    let t_details = t.get("details").and_then(Value::as_str).unwrap_or("").trim();
+                    let t_area = t.get("changed_area").or_else(|| t.get("detail").and_then(|d| d.get("changed_area"))).and_then(Value::as_str).unwrap_or("").trim();
+                    let t_val = t.get("validation_summary").or_else(|| t.get("receipt").and_then(|r| r.get("validation_summary"))).and_then(Value::as_str).unwrap_or("").trim();
+                    let t_primary = t
+                        .get("receipt")
+                        .and_then(|r| r.get("primary"))
+                        .and_then(|p| p.get("summary").or_else(|| p.get("body")))
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .trim();
+                    let t_files: Vec<String> = t
+                        .get("detail")
+                        .and_then(|d| d.get("changed_files"))
+                        .and_then(Value::as_array)
+                        .map(|a| a.iter().filter_map(Value::as_str).map(|s| s.trim().to_owned()).filter(|s| !s.is_empty()).take(8).collect())
+                        .unwrap_or_default();
+                    let body = [
+                        if !t_primary.is_empty() { t_primary } else { t_details },
+                        if !t_area.is_empty() { t_area } else { "" },
+                        if !t_val.is_empty() { t_val } else { "" },
+                    ]
+                    .into_iter()
+                    .filter(|s| !s.is_empty())
+                    .collect::<Vec<_>>()
+                    .join(" | ");
+                    let hay = format!("{t_title} {body} {}", t_files.join(" ")).to_ascii_lowercase();
+                    let term_hit = q_words.is_empty() || q_words.iter().any(|w| hay.contains(w));
+                    let anc_hit = !anchors_vec.is_empty()
+                        && anchors_vec.iter().any(|a| hay.contains(&a.to_ascii_lowercase()));
+                    let proj_only_hit = q_words.is_empty() && !req_project.is_empty() && t_proj.eq_ignore_ascii_case(req_project);
+                    if !(term_hit || anc_hit || proj_only_hit) {
+                        continue;
+                    }
+                    let summary = if !t_primary.is_empty() { t_primary } else { t_details };
+                    let updated_at = t.get("updated_at").and_then(Value::as_i64).unwrap_or(0);
+                    virtual_task_records.push(json!({
+                        "id": format!("task:{tid}"),
+                        "kind": "task",
+                        "task_id": tid,
+                        "project": t_proj,
+                        "title": t_title,
+                        "summary": truncate_chars_clean(summary, 280),
+                        "body": truncate_chars_clean(&body, 1200),
+                        "anchors": t_files,
+                        "status": "active",
+                        "verification": "verified",
+                        "importance": 2,
+                        "source_agent": t.get("source_agent").and_then(Value::as_str).unwrap_or("mipo"),
+                        "updated_at": updated_at,
+                    }));
+                }
+            }
+            if !virtual_task_records.is_empty() {
+                for vt in &virtual_task_records {
+                    filtered.push(vt);
+                }
+            }
             let candidates: Vec<crate::memory_intelligence::protocol::MemorySlice> = filtered
                 .iter()
                 .map(|rec| crate::memory_intelligence::protocol::MemorySlice::from_record(rec, 2000))
@@ -2516,6 +3246,24 @@ pub fn execute_local_memory_tool(
                 .and_then(Value::as_str)
                 .filter(|s| !s.trim().is_empty())
                 .unwrap_or(if agent.is_empty() { "mipo" } else { agent });
+            let anchors_vec = extract_anchors_strings(args.get("anchors"));
+            let analysis = validate_local_memory_write(
+                hydrated,
+                device_id,
+                kind,
+                project,
+                title,
+                summary,
+                body,
+                &anchors_vec,
+                source_agent,
+            )?;
+            let verification = resolve_local_save_verification(
+                args.get("verification").and_then(Value::as_str),
+                body,
+                &analysis,
+                false,
+            );
             let id = args
                 .get("id")
                 .and_then(Value::as_str)
@@ -2531,7 +3279,7 @@ pub fn execute_local_memory_tool(
                 "summary": summary,
                 "body": body,
                 "status": "active",
-                "verification": "verified",
+                "verification": verification,
                 "source_agent": source_agent,
                 "created_at": now,
                 "updated_at": now,
@@ -2540,6 +3288,9 @@ pub fn execute_local_memory_tool(
                 if let Some(v) = args.get(extra) {
                     record[extra] = v.clone();
                 }
+            }
+            if args.get("anchors").is_none() && !analysis.suggested_anchors.is_empty() {
+                record["anchors"] = anchors_object_value(&[], &analysis.suggested_anchors);
             }
             let added_tags = crate::plugin_harness::fire_hook("memory.before_save", &record);
             if !added_tags.is_empty() {
@@ -2589,6 +3340,11 @@ pub fn execute_local_memory_tool(
             let mut reply = json!({
                 "result": "created",
                 "record": record,
+                "capture_analysis": {
+                    "accepted": analysis.accepted,
+                    "estimated_quality": analysis.estimated_quality,
+                    "warnings": analysis.warnings,
+                },
                 "source": "local",
                 "queued": queued["queued"],
                 "event_id": queued["event_id"],
@@ -2617,18 +3373,47 @@ pub fn execute_local_memory_tool(
                     record[field] = v.clone();
                 }
             }
-            record["updated_at"] = json!(now_ms());
-            let body_str = record
+            let next_title = record.get("title").and_then(Value::as_str).unwrap_or("").to_owned();
+            let next_summary = record.get("summary").and_then(Value::as_str).unwrap_or("").to_owned();
+            let next_body = record
                 .get("body")
                 .or_else(|| record.get("content"))
                 .and_then(Value::as_str)
                 .unwrap_or("")
                 .to_owned();
+            let next_kind = record.get("kind").and_then(Value::as_str).unwrap_or("fact").to_owned();
+            let next_project = record.get("project").and_then(Value::as_str).unwrap_or("").to_owned();
+            let next_anchors = extract_anchors_strings(record.get("anchors"));
             let source_agent = record
                 .get("source_agent")
                 .and_then(Value::as_str)
                 .unwrap_or(if agent.is_empty() { "mipo" } else { agent })
                 .to_owned();
+            let analysis = validate_local_memory_write(
+                hydrated,
+                device_id,
+                &next_kind,
+                &next_project,
+                &next_title,
+                &next_summary,
+                &next_body,
+                &next_anchors,
+                &source_agent,
+            )?;
+            let cur_ver = record
+                .get("verification")
+                .and_then(Value::as_str)
+                .unwrap_or("candidate")
+                .to_owned();
+            let req_ver = args.get("verification").and_then(Value::as_str).unwrap_or(&cur_ver);
+            record["verification"] = json!(resolve_local_save_verification(
+                Some(req_ver),
+                &next_body,
+                &analysis,
+                cur_ver == "verified" && args.get("verification").is_none() && analysis.estimated_quality >= 0.5,
+            ));
+            record["updated_at"] = json!(now_ms());
+            let body_str = next_body;
             let (op, format) = if tool == "memory.correct" {
                 ("correct", "mipo.memory.correct.v1")
             } else {
@@ -2656,6 +3441,11 @@ pub fn execute_local_memory_tool(
             )?;
             let mut reply = json!({
                 "record": record,
+                "capture_analysis": {
+                    "accepted": analysis.accepted,
+                    "estimated_quality": analysis.estimated_quality,
+                    "warnings": analysis.warnings,
+                },
                 "source": "local",
                 "queued": queued["queued"],
                 "event_id": queued["event_id"],
@@ -3047,7 +3837,7 @@ pub fn execute_local_memory_tool(
                 "unfinished_warning": unfinished_warning,
                 "context": context,
                 "task": Value::Object(compact_task),
-                "next": "Apply context above (call skill.get(name) for relevant skills), execute steps, call task.record for multi-step progress, and close with task.finish.",
+                "next": "Apply context.prior_work_digest, experiences, and related_tasks (call task.status(task_id) when deeper receipt details are needed) + skill.get(name) BEFORE wide scans; execute steps via task.record, and close via task.finish with reusable experiences.",
                 "source": "local",
                 "offline": true,
             })))
@@ -3511,6 +4301,28 @@ pub fn execute_local_memory_tool(
                         "Task finished"
                     }
                 });
+            let persisted_mem = persist_task_finish_memories(
+                vault,
+                server,
+                account_id,
+                device_id,
+                hydrated,
+                &caller,
+                &task,
+                task_id,
+                args,
+                is_blocked,
+                is_handoff,
+                changed_area,
+                validation_summary,
+                finish_summary,
+                now,
+            )?;
+            let persisted_experiences_count = if persisted_mem.experience_ids.is_empty() {
+                experiences_count
+            } else {
+                persisted_mem.experience_ids.len()
+            };
             let finish_entry = json!({
                 "kind": "finish",
                 "stage": next_stage,
@@ -3565,7 +4377,10 @@ pub fn execute_local_memory_tool(
                 "changed_area": changed_area,
                 "blocked_reason": blocked_reason,
                 "primary": args.get("primary").cloned().unwrap_or(Value::Null),
-                "experiences_count": experiences_count,
+                "primary_record_id": persisted_mem.primary_record_id,
+                "experience_ids": persisted_mem.experience_ids,
+                "auto_distilled_experience": persisted_mem.auto_distilled_experience,
+                "experiences_count": persisted_experiences_count,
                 "finished_at": now,
                 "storage": "local",
             });
@@ -3607,7 +4422,7 @@ pub fn execute_local_memory_tool(
                         .collect()
                 })
                 .unwrap_or_default();
-            if !recalled_ids.is_empty() {
+            if !recalled_ids.is_empty() && !is_handoff {
                 let scope = crate::server_config::current_scope_id();
                 let router = crate::memory_intelligence::MemoryIntelligenceRouter::from_env(
                     &scope,
@@ -3617,19 +4432,13 @@ pub fn execute_local_memory_tool(
                 if let Ok((eval, _)) = router.evaluate_outcome(
                     &crate::memory_intelligence::protocol::EvaluateOutcomeRequest {
                         task_id: task_id.to_owned(),
-                        result: if is_blocked {
-                            "blocked"
-                        } else if is_handoff {
-                            "handoff"
-                        } else {
-                            "passed"
-                        }
-                        .to_owned(),
+                        result: if is_blocked { "blocked" } else { "passed" }.to_owned(),
                         validation_summary: validation_summary.to_owned(),
                         blocked_reason: task["blocked_reason"].as_str().map(ToOwned::to_owned),
                         recalled_memory_ids: recalled_ids,
                     },
-                ) {
+                ) && !eval.outcome_class.eq_ignore_ascii_case("handoff")
+                {
                     for (mid, helpful) in eval.suggested_feedback {
                         let _ = crate::memory_intelligence::record_memory_feedback_local(
                             vault,
@@ -5432,5 +6241,235 @@ mod tests {
         .unwrap();
         assert!(listed["skills"][0].get("body").is_none());
         assert!(listed["skills"][0].get("content").is_none());
+    }
+
+    #[test]
+    fn local_memory_save_blocks_secrets_raw_logs_and_defaults_to_candidate() {
+        let (_dir, vault) = test_vault();
+
+        // 1. Secrets must be hard-rejected BEFORE writing to vault or sync queue.
+        let bad_bodies = [
+            format!(
+                "Push using token {} right now",
+                ["ghp_", "abcdefghijklmnopqrstuvwxyz0123456789"].concat()
+            ),
+            "password: hunter22supersecret".to_owned(),
+            ["-----BEGIN ", "OPENSSH PRIVATE KEY-----\nAAAA"].concat(),
+            "Cookie: session=abc123xyz".to_owned(),
+        ];
+        for bad_body in &bad_bodies {
+            let err = execute_local_memory_tool(
+                &vault,
+                "",
+                "local",
+                "dev-1",
+                "codex",
+                "memory.save",
+                &json!({
+                    "title": "Should be rejected",
+                    "body": bad_body,
+                    "project": "sec-proj",
+                }),
+                true,
+            )
+            .unwrap_err();
+            assert_eq!(err.code, "MEMORY_SENSITIVE_CONTENT");
+        }
+
+        // 2. Raw log dump rejected with MEMORY_LOW_VALUE.
+        let raw_log = "2026-10-01 10:00:01 ERROR failed\n\
+                       2026-10-01 10:00:02 ERROR failed\n\
+                       2026-10-01 10:00:03 ERROR failed\n\
+                       2026-10-01 10:00:04 ERROR failed\n\
+                       2026-10-01 10:00:05 ERROR failed";
+        let log_err = execute_local_memory_tool(
+            &vault,
+            "",
+            "local",
+            "dev-1",
+            "codex",
+            "memory.save",
+            &json!({
+                "title": "Raw server log dump",
+                "body": raw_log,
+                "project": "sec-proj",
+            }),
+            true,
+        )
+        .unwrap_err();
+        assert_eq!(log_err.code, "MEMORY_LOW_VALUE");
+        assert_eq!(local_memory_list_arc(&vault, "local", false).unwrap().len(), 0);
+
+        // 3. Normal save defaults to verification = "candidate" and includes capture_analysis.
+        let ok = execute_local_memory_tool(
+            &vault,
+            "",
+            "local",
+            "dev-1",
+            "codex",
+            "memory.save",
+            &json!({
+                "title": "Prefer SQLite WAL mode for concurrent reads",
+                "body": "Always enable PRAGMA journal_mode = WAL with busy_timeout = 5000 before spawning reader connections.",
+                "project": "sec-proj",
+            }),
+            true,
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(ok["record"]["verification"], json!("candidate"));
+        assert_eq!(ok["capture_analysis"]["accepted"], json!(true));
+    }
+
+    #[test]
+    fn task_finish_auto_distills_experience_and_recalls_prior_tasks_with_digest() {
+        let (_dir, vault) = test_vault();
+
+        // Pre-existing legacy completed task saved with 0 memory records.
+        save_local_task(
+            &vault,
+            "local",
+            "legacy-task-01",
+            &json!({
+                "id": "legacy-task-01",
+                "task_id": "legacy-task-01",
+                "project": "quota-proj",
+                "title": "Audit approval reject endpoint",
+                "details": "Verified /api/approval/reject permission guard in backend controller.",
+                "state": "sedimented",
+                "completion_verified": true,
+                "changed_area": "approval-controller",
+                "detail": {
+                    "changed_files": ["backend/src/routes/approval.rs"]
+                },
+                "validation_summary": "Integration test passed",
+                "receipt": {
+                    "result": "passed",
+                    "primary": {
+                        "summary": "Confirmed /api/approval/reject enforces role_admin check before state transition."
+                    }
+                },
+                "updated_at": 1_700_000_000_000i64
+            }),
+        )
+        .unwrap();
+
+        // Day-1 recall surfaces the legacy 0-experience completed task right away.
+        let day1_recall = execute_local_memory_tool(
+            &vault,
+            "",
+            "local",
+            "dev-1",
+            "codex",
+            "memory.recall",
+            &json!({ "query": "approval reject", "project": "quota-proj", "limit": 5 }),
+            true,
+        )
+        .unwrap()
+        .unwrap();
+        assert!(
+            day1_recall["records"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r["id"] == "task:legacy-task-01" && r["kind"] == "task"),
+            "legacy completed task must be recalled before wide scans: {day1_recall}"
+        );
+
+        // Next task starts -> task.begin returns legacy task in prior_work_digest & related_tasks!
+        let begun = execute_local_memory_tool(
+            &vault,
+            "",
+            "local",
+            "dev-1",
+            "codex",
+            "task.begin",
+            &json!({
+                "project": "quota-proj",
+                "title": "Add bulk approval reject",
+                "details": "Reuse existing approval reject role_admin checks.",
+                "steps": ["Review approval.rs", "Implement batch endpoint"]
+            }),
+            true,
+        )
+        .unwrap()
+        .unwrap();
+        let tid = begun["task_id"].as_str().unwrap().to_owned();
+        let ctx = &begun["context"];
+        assert!(ctx["prior_work_digest"].as_str().unwrap().contains("legacy-task-01"));
+        assert!(ctx["related_tasks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|t| t["task_id"] == "legacy-task-01"
+                && t["changed_files"] == json!(["backend/src/routes/approval.rs"])));
+
+        // Finish task WITHOUT explicit experiences -> auto-distills verified experience!
+        let _ = execute_local_memory_tool(
+            &vault,
+            "",
+            "local",
+            "dev-1",
+            "codex",
+            "task.record",
+            &json!({
+                "task_id": tid,
+                "completed_step": 0,
+                "summary": "Verified role_admin middleware",
+                "changed_files": ["backend/src/routes/approval.rs", "backend/src/routes/bulk.rs"]
+            }),
+            true,
+        )
+        .unwrap();
+        let finished = execute_local_memory_tool(
+            &vault,
+            "",
+            "local",
+            "dev-1",
+            "codex",
+            "task.finish",
+            &json!({
+                "task_id": tid,
+                "result": "passed",
+                "changed_area": "bulk-approval",
+                "validation_summary": "cargo test passed",
+                "primary": {
+                    "title": "Added batch approval reject endpoint",
+                    "summary": "Shared role_admin validator extracted cleanly for batch rejection.",
+                    "body": "Refactored role_admin check into shared guard so both single and bulk approval reject paths share identical authorization checks."
+                }
+            }),
+            true,
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(finished["receipt"]["auto_distilled_experience"], json!(true));
+        assert!(finished["receipt"]["experiences_count"].as_u64().unwrap() >= 1);
+
+        // Next task sees both the auto-distilled experience and changed_files in related_tasks & recall!
+        let recall_after = execute_local_memory_tool(
+            &vault,
+            "",
+            "local",
+            "dev-1",
+            "codex",
+            "memory.recall",
+            &json!({ "query": "role_admin batch", "project": "quota-proj", "limit": 5 }),
+            true,
+        )
+        .unwrap()
+        .unwrap();
+        assert!(
+            recall_after["records"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r["kind"] == "experience"
+                    && r["title"]
+                        .as_str()
+                        .unwrap_or("")
+                        .contains("Added batch approval reject endpoint")),
+            "auto-distilled experience must be recallable: {recall_after}"
+        );
     }
 }

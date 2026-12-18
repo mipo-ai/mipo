@@ -496,7 +496,7 @@ fn strip_legacy_unmarked_mipo_section(text: &str) -> String {
     }
 }
 
-fn with_agent_guide_for_platform(text: &str, platform: &str) -> String {
+pub(super) fn with_agent_guide_for_platform(text: &str, platform: &str) -> String {
     let guide = agent_guide_for_platform(platform);
     let block = format!("{AGENT_GUIDE_BEGIN}\n{guide}\n{AGENT_GUIDE_END}");
     let mut kept = text.to_owned();
