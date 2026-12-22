@@ -1,0 +1,144 @@
+{
+  "schema_version": 4,
+  "id": "mipo.appguard",
+  "name": {
+    "zh-CN": "应用守护",
+    "zh-TW": "應用守護",
+    "en-US": "MIPO App Guard",
+    "ja": "アプリガード",
+    "ko": "앱 가드",
+    "fr": "Protection d'apps",
+    "de": "App-Wächter",
+    "es": "Guardián de apps",
+    "pt-BR": "Proteção de Apps",
+    "ru": "Защита приложений"
+  },
+  "version": "2.2.4",
+  "description": {
+    "zh-CN": "跨平台软件信息防窥与实时访问监测工作台：实时监测读取受保护软件目录/文件的外部进程与可疑调试工具，支持进程白名单、一键终止可疑进程、一键收紧 NTFS ACL / POSIX 0700 目录权限与审计报告导出",
+    "zh-TW": "跨平台軟體資訊防窺與即時存取監測工作台：即時監測讀取受保護軟體目錄/檔案的外部處理程序與可疑除錯工具，支援處理程序白名單、一鍵終止可疑處理程序、一鍵收緊 NTFS ACL / POSIX 0700 目錄權限與匯出稽核報告",
+    "en-US": "Cross-platform software data protection and unauthorized access monitor: detects external processes reading protected app folders and suspicious debuggers, supports allowlists, one-click process termination, NTFS ACL / POSIX 0700 permission hardening, and audit export.",
+    "ja": "クロスプラットフォームのソフトウェア情報覗き見防止・リアルタイムアクセス監視ワークベンチ：保護対象アプリのディレクトリ/ファイルを読み取る外部プロセスや不審なデバッグツールをリアルタイム監視し、プロセスホワイトリスト、不審プロセスのワンクリック終了、NTFS ACL / POSIX 0700 ディレクトリ権限の引き締め、監査レポート出力に対応",
+    "ko": "크로스 플랫폼 소프트웨어 정보 유출 방지 및 실시간 접근 모니터링 워크벤치: 보호된 소프트웨어 디렉터리/파일을 읽는 외부 프로세스 및 의심스러운 디버그 도구 실시간 모니터링, 프로세스 허용 목록, 의심 프로세스 원클릭 종료, 원클릭 NTFS ACL / POSIX 0700 디렉터리 권한 강화 및 감사 보고서 내보내기 지원",
+    "fr": "Atelier multiplateforme anti-espionnage et de surveillance d'accès en temps réel : surveille les processus externes et outils de débogage suspects lisant les dossiers/fichiers protégés, avec liste blanche, arrêt en un clic, durcissement des permissions NTFS ACL / POSIX 0700 et export de rapports d'audit",
+    "de": "Plattformübergreifende Workbench für Softwareschutz & Echtzeit-Zugriffsüberwachung: überwacht externe Prozesse und verdächtige Debug-Tools, die geschützte App-Verzeichnisse/-Dateien lesen, mit Prozess-Whitelist, Ein-Klick-Beendigung verdächtiger Prozesse, Ein-Klick-Härtung von NTFS ACL / POSIX 0700 und Export von Audit-Berichten",
+    "es": "Banco de trabajo multiplataforma antiespionaje y de monitoreo de acceso en tiempo real: supervisa procesos externos y herramientas de depuración sospechosas que leen directorios o archivos protegidos; admite lista blanca de procesos, terminación de procesos sospechosos con un clic, ajuste de permisos NTFS ACL / POSIX 0700 con un clic y exportación de informes de auditoría",
+    "pt-BR": "Bancada multiplataforma de proteção de dados de software e monitoramento de acesso em tempo real: monitora processos externos e depuradores suspeitos que leem diretórios/arquivos protegidos, com lista de permissões de processos, encerramento de processos suspeitos em um clique, restrição de permissões NTFS ACL / POSIX 0700 em um clique e exportação de relatórios de auditoria",
+    "ru": "Кроссплатформенная рабочая станция защиты данных ПО и мониторинга доступа в реальном времени: отслеживание внешних процессов и подозрительных отладчиков, читающих защищённые каталоги и файлы, белый список процессов, завершение подозрительных процессов и ужесточение прав NTFS ACL / POSIX 0700 в один клик, а также экспорт отчётов аудита"
+  },
+  "author": {
+    "name": "MIPO Official"
+  },
+  "category": "developer",
+  "icon": "shield",
+  "runtime": "qml",
+  "entry": "main.qml",
+  "permissions": [
+    "files",
+    "clipboard"
+  ],
+  "official": true,
+  "automation": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "appguard.status",
+        "title": "读取应用守护监测状态",
+        "description": "获取当前实时守护开关、受保护规则数量与待处理异常访问告警数",
+        "access": "read"
+      },
+      {
+        "id": "appguard.list_rules",
+        "title": "列出受保护软件与目录规则",
+        "description": "读取已配置的受保护软件、目录权限状态与信任进程白名单",
+        "access": "read"
+      },
+      {
+        "id": "appguard.scan_now",
+        "title": "触发一次受保护路径即时扫描",
+        "description": "扫描当前系统中访问受保护目录的外部进程并更新审计记录",
+        "access": "read"
+      },
+      {
+        "id": "appguard.list_alerts",
+        "title": "查询未授权读取告警记录",
+        "description": "读取检测到的可疑进程访问告警、PID、进程路径与处置状态",
+        "access": "read"
+      }
+    ]
+  },
+  "spec_version": "4.0",
+  "i18n": {
+    "dir": "i18n",
+    "default_locale": "zh-CN",
+    "supported": [
+      "zh-CN",
+      "zh-TW",
+      "en-US",
+      "ja",
+      "ko",
+      "fr",
+      "de",
+      "es",
+      "pt-BR",
+      "ru"
+    ]
+  },
+  "theme": {
+    "primary": "#0E7C6B",
+    "dark_primary": "#2DD4BF",
+    "gradient_start": "#085449",
+    "gradient_mid": "#0E7C6B",
+    "gradient_end": "#34D399",
+    "glow": "#99F6E4"
+  },
+  "mcp": {
+    "protocol": "jsonrpc-stdio-v1",
+    "actions": [
+      {
+        "id": "appguard.status",
+        "title": "读取应用守护监测状态",
+        "description": "获取当前实时守护开关、受保护规则数量与待处理异常访问告警数",
+        "access": "read"
+      },
+      {
+        "id": "appguard.list_rules",
+        "title": "列出受保护软件与目录规则",
+        "description": "读取已配置的受保护软件、目录权限状态与信任进程白名单",
+        "access": "read"
+      },
+      {
+        "id": "appguard.scan_now",
+        "title": "触发一次受保护路径即时扫描",
+        "description": "扫描当前系统中访问受保护目录的外部进程并更新审计记录",
+        "access": "read"
+      },
+      {
+        "id": "appguard.list_alerts",
+        "title": "查询未授权读取告警记录",
+        "description": "读取检测到的可疑进程访问告警、PID、进程路径与处置状态",
+        "access": "read"
+      }
+    ]
+  },
+  "sidecar": {
+    "protocol": "jsonrpc-stdio-v1",
+    "restart_policy": "on-failure",
+    "platforms": {
+      "macos-arm64": {
+        "entry": "bin/macos-arm64/mipo-sidecar-appguard"
+      },
+      "macos-x64": {
+        "entry": "bin/macos-x64/mipo-sidecar-appguard"
+      },
+      "windows-x64": {
+        "entry": "bin/windows-x64/mipo-sidecar-appguard.exe"
+      },
+      "linux-x64": {
+        "entry": "bin/linux-x64/mipo-sidecar-appguard"
+      }
+    }
+  },
+  "account_requirement": "none",
+  "offline_capable": true
+}

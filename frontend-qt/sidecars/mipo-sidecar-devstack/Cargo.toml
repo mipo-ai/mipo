@@ -1,0 +1,23 @@
+[package]
+name = "mipo-sidecar-devstack"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+base64 = { workspace = true }
+chrono = "0.4.45"
+flate2 = "1.1.11"
+mipo-sidecar-rpc = { path = "../crates/mipo-sidecar-rpc" }
+rcgen = "0.13.2"
+reqwest = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tar = "0.4.44"
+tempfile = { workspace = true }
+uuid = { workspace = true }
+zip = { version = "2.6.1", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tempfile = { workspace = true }

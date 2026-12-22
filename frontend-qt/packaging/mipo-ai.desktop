@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=MIPO HUB
+Comment=MIPO HUB desktop platform for AI memory, apps, and MCP connections
+Exec=mipo-ai
+Icon=mipo-ai
+Terminal=false
+Type=Application
+Categories=Utility;Office;

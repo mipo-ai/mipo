@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/mipo-ai/mipo/main/frontend-qt/apps/_devkit/spec/manifest.schema.json",
+  "title": "MIPO App Platform Specification v4 (MAPS v4) Manifest",
+  "description": "Canonical manifest contract for independent native, web, background, and QML applications managed by the MIPO Platform.",
+  "type": "object",
+  "required": ["spec_version", "app_id", "name", "version", "type"],
+  "properties": {
+    "spec_version": {
+      "type": "string",
+      "enum": ["3.0", "4.0"],
+      "description": "MAPS specification version (4.0 supports sidecar, i18n, theme, mcp, and multi_window)."
+    },
+    "schema_version": {
+      "type": "integer",
+      "enum": [2, 3, 4],
+      "description": "Optional backward-compatible integer schema version."
+    },
+    "app_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "description": "Globally unique application identifier (e.g. com.mipo.concat or mipo.concat)."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "description": "Backward-compatible alias for app_id."
+    },
+    "name": {
+      "oneOf": [
+        { "type": "string", "minLength": 1, "maxLength": 120 },
+        {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "minProperties": 1
+        }
+      ]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$"
+    },
+    "publisher": {
+      "oneOf": [
+        { "type": "string", "minLength": 1, "maxLength": 120 },
+        {
+          "type": "object",
+          "required": ["name"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "url": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "description": {
+      "oneOf": [
+        { "type": "string", "maxLength": 2000 },
+        {
+          "type": "object",
+          "additionalProperties": { "type": "string", "maxLength": 2000 }
+        }
+      ]
+    },
+    "category": {
+      "type": "string",
+      "enum": ["design", "productivity", "media", "video", "photo", "developer", "browser", "ai", "document", "utility", "other"]
+    },
+    "type": {
+      "type": "string",
+      "enum": ["native", "web", "background", "qml"],
+      "description": "Execution model: independent native binary, isolated web app, headless background tool/service, or external QML app hosted in mipo-app-runtime."
+    },
+    "icon": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "entry": {
+      "type": "string",
+      "description": "Default package-relative entry path when platform-specific entries are not needed."
+    },
+    "platforms": {
+      "type": "object",
+      "description": "Platform/architecture-specific launch entries.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["entry"],
+        "properties": {
+          "entry": { "type": "string", "minLength": 1 },
+          "args": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "properties": {
+        "min_platform_version": { "type": "string" },
+        "api_version": { "type": "string", "default": "1" }
+      },
+      "additionalProperties": false
+    },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "standalone": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the app can be launched standalone directly by the user."
+        },
+        "requires_mipo": {
+          "type": "boolean",
+          "default": false,
+          "description": "If false, core features work even when MIPO Desktop is not running."
+        },
+        "single_instance": {
+          "type": "boolean",
+          "default": true
+        },
+        "isolated_process": {
+          "type": "boolean",
+          "default": true,
+          "description": "Must always run in an independent OS process separate from MIPO Desktop."
+        },
+        "sandbox_required": {
+          "type": "boolean",
+          "default": false
+        },
+        "multi_window": {
+          "type": "boolean",
+          "default": false,
+          "description": "MAPS v4: Enables generic multi-window lifecycle managed by RuntimeWindowManager."
+        },
+        "account_isolated": {
+          "type": "boolean",
+          "default": false,
+          "description": "MAPS v4: Isolates app-data per account even for free sub-apps."
+        }
+      },
+      "additionalProperties": false
+    },
+    "sidecar": {
+      "type": "object",
+      "description": "MAPS v4: Packaged native/script JSON-RPC stdio sidecar owned by this sub-app.",
+      "properties": {
+        "protocol": { "type": "string", "enum": ["jsonrpc-stdio-v1"], "default": "jsonrpc-stdio-v1" },
+        "entry": { "type": "string" },
+        "args": { "type": "array", "items": { "type": "string" } },
+        "restart_policy": { "type": "string", "enum": ["never", "on-failure"], "default": "on-failure" },
+        "env": { "type": "object", "additionalProperties": { "type": "string" } },
+        "platforms": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["entry"],
+            "properties": {
+              "entry": { "type": "string", "minLength": 1 },
+              "args": { "type": "array", "items": { "type": "string" } }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "i18n": {
+      "type": "object",
+      "description": "MAPS v4: Per-package translation directory loaded dynamically by LocaleManager.",
+      "properties": {
+        "dir": { "type": "string", "default": "i18n" },
+        "default_locale": { "type": "string", "default": "zh-CN" },
+        "supported": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "theme": {
+      "type": "object",
+      "description": "MAPS v4: Sub-app brand palette declared in package manifest (zero host hardcoding).",
+      "properties": {
+        "primary": { "type": "string" },
+        "dark_primary": { "type": "string" },
+        "gradient_start": { "type": "string" },
+        "gradient_mid": { "type": "string" },
+        "gradient_end": { "type": "string" },
+        "glow": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "mcp": {
+      "type": "object",
+      "description": "MAPS v4: Declarative MCP actions & tool schemas exposed by this sub-app.",
+      "properties": {
+        "namespace": { "type": "string" },
+        "protocol": { "type": "string", "enum": ["mipo-app-control-v1", "jsonrpc-stdio-v1"], "default": "mipo-app-control-v1" },
+        "actions": { "type": "array", "items": { "type": "object" } },
+        "tools": { "type": "array", "items": { "type": "object" } }
+      },
+      "additionalProperties": false
+    },
+    "permissions": {
+      "oneOf": [
+        {
+          "type": "object",
+          "description": "MAPS v3 permission map: permission key -> 'required' | 'optional'. Default-deny enforced by MIPO Security Host.",
+          "additionalProperties": {
+            "type": "string",
+            "enum": ["required", "optional"]
+          }
+        },
+        {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Legacy v2 flat permission list."
+        }
+      ]
+    },
+    "storage": {
+      "type": "object",
+      "properties": {
+        "isolated": { "type": "boolean", "default": true },
+        "encryption": { "type": "string", "enum": ["optional", "required"], "default": "optional" },
+        "sync": { "type": "string", "enum": ["none", "optional", "required"], "default": "optional" }
+      },
+      "additionalProperties": false
+    },
+    "automation": {
+      "type": "object",
+      "properties": {
+        "protocol": { "type": "string", "enum": ["mipo-app-control-v1"] },
+        "actions": { "type": "array", "items": { "type": "object" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "schema": 2,
+  "split": "dev",
+  "version": "2.0.0",
+  "annotation_rules": "Each sample is manually labeled against strict technical semantics: paraphrases/cross-lang same-intent=true; orthogonal tools in same project=false; multi-step version evolutions=conflict; multi-record clusters have >=3 related notes.",
+  "corpus": [
+    { "id": "dv_01", "kind": "project", "project": "shop-api", "title": "Go service runtime", "summary": "Go 1.23 with Fiber v2 HTTP server", "body": "shop-api microservice uses Go 1.23 and Fiber v2.52 HTTP router behind Envoy proxy.", "anchors": ["go", "fiber", "http"], "source_agent": "codex", "created_at": 1700000000000, "updated_at": 1718000000000, "successes": 5, "failures": 0 },
+    { "id": "dv_02", "kind": "project", "project": "shop-api", "title": "ClickHouse analytics sink", "summary": "Order events stream to ClickHouse 24.8", "body": "Async order analytics batches flush every 5 seconds into ClickHouse 24.8 MergeTree tables.", "anchors": ["clickhouse", "analytics", "events"], "source_agent": "claude-code", "created_at": 1710000000000, "updated_at": 1719000000000, "successes": 4, "failures": 0 },
+    { "id": "dv_03", "kind": "experience", "project": "shop-api", "title": "gRPC deadline propagation fix", "summary": "Pass context.WithTimeout before downstream dial", "body": "Downstream payment gRPC calls hung indefinitely when caller cancelled until we propagated context.WithTimeout across interceptors.", "anchors": ["grpc", "timeout", "context"], "source_agent": "cursor", "created_at": 1712000000000, "updated_at": 1717000000000, "successes": 6, "failures": 0 },
+    { "id": "dv_04", "kind": "experience", "project": "shop-api", "title": "Kafka consumer rebalance storm fix", "summary": "Increase max.poll.interval.ms to 300000", "body": "Large inventory batch jobs triggered Kafka group rebalance loops until max.poll.interval.ms was raised to 300s and batch size capped at 200.", "anchors": ["kafka", "rebalance", "consumer"], "source_agent": "codex", "created_at": 1714000000000, "updated_at": 1718500000000, "successes": 5, "failures": 0 },
+    { "id": "dv_05", "kind": "project", "project": "web-admin", "title": "React 19 + Vite 6 + Tailwind 4", "summary": "Admin dashboard frontend stack", "body": "web-admin builds with Vite 6, React 19, TypeScript 5.7, and Tailwind CSS v4 without legacy webpack.", "anchors": ["react", "vite", "tailwind"], "source_agent": "antigravity", "created_at": 1716000000000, "updated_at": 1720000000000, "successes": 4, "failures": 0 },
+    { "id": "dv_06", "kind": "experience", "project": "web-admin", "title": "Playwright CI flaky modal click", "summary": "Wait for animationend / networkidle before assert", "body": "Modal buttons detached mid-transition in headless Chromium; wait for data-ready attribute before clicking in Playwright specs.", "anchors": ["playwright", "ci", "flaky"], "source_agent": "cursor", "created_at": 1715000000000, "updated_at": 1717500000000, "successes": 3, "failures": 0 },
+    { "id": "dv_07", "kind": "experience", "project": "web-admin", "title": "Vite 构建产物中文文件名乱码修复", "summary": "Nginx 静态目录显式设置 charset utf-8", "body": "打包上传到 Linux 容器后带中文名称的导出文件下载乱码，需要在 nginx server 块开启 charset utf-8 并使用 RFC5987 Content-Disposition。", "anchors": ["vite", "nginx", "utf8", "download"], "source_agent": "claude-code", "created_at": 1717000000000, "updated_at": 1719500000000, "successes": 4, "failures": 0 },
+    { "id": "dv_08", "kind": "preference", "project": "global", "title": "SQL migration safety rule", "summary": "Always wrap DDL in backward-compatible two-step deploy", "body": "Never drop or rename a live production column in the same release that removes application reads.", "anchors": ["sql", "migration", "zero-downtime"], "source_agent": "antigravity", "created_at": 1705000000000, "updated_at": 1719800000000, "successes": 8, "failures": 0 },
+    { "id": "dv_09", "kind": "experience", "project": "ml-worker", "title": "PyTorch CUDA OOM gradient accumulation", "summary": "Reduce micro-batch to 4 with accum_steps=8", "body": "Training 7B LoRA on 24GB GPU hits CUDA out-of-memory unless per_device_batch_size<=4 with gradient_checkpointing enabled.", "anchors": ["pytorch", "cuda", "oom", "lora"], "source_agent": "codex", "created_at": 1711000000000, "updated_at": 1718200000000, "successes": 5, "failures": 0 },
+    { "id": "dv_10", "kind": "experience", "project": "ml-worker", "title": "vLLM tensor parallel NCCL hang on multi-NIC hosts", "summary": "Pin NCCL_SOCKET_IFNAME=eth0", "body": "Multi-GPU containers with docker0 and tailscale interfaces hang on all-reduce unless NCCL_SOCKET_IFNAME is pinned explicitly.", "anchors": ["vllm", "nccl", "gpu"], "source_agent": "claude-code", "created_at": 1713000000000, "updated_at": 1718800000000, "successes": 4, "failures": 0 },
+    { "id": "dv_11", "kind": "project", "project": "ml-worker", "title": "FastAPI async worker concurrency", "summary": "Use uvicorn single worker per GPU with asyncio semaphore", "body": "Spawning multiple uvicorn workers duplicates GPU model weights in VRAM; keep 1 worker per GPU and throttle via asyncio.Semaphore.", "anchors": ["fastapi", "uvicorn", "gpu"], "source_agent": "cursor", "created_at": 1714500000000, "updated_at": 1719100000000, "successes": 3, "failures": 0 },
+    { "id": "dv_12", "kind": "experience", "project": "global", "title": "SSH ProxyCommand Windows OpenSSH path quoting", "summary": "Avoid unescaped spaces in IdentityFile on Windows", "body": "Windows OpenSSH fails silently when IdentityFile path contains spaces unless wrapped in double quotes inside ssh_config.", "anchors": ["ssh", "windows", "openssh"], "source_agent": "codex", "created_at": 1715500000000, "updated_at": 1719200000000, "successes": 3, "failures": 0 },
+    { "id": "dv_13", "kind": "experience", "project": "shop-api", "title": "PostgreSQL advisory lock leak prevention", "summary": "Always pg_advisory_unlock in defer block on pooled conn", "body": "Using session-level pg_advisory_lock on a connection pool leaks locks across requests unless unlocked before returning connection or using pg_advisory_xact_lock.", "anchors": ["postgresql", "lock", "pool"], "source_agent": "claude-code", "created_at": 1716500000000, "updated_at": 1719900000000, "successes": 6, "failures": 0 },
+    { "id": "dv_14", "kind": "decision", "project": "web-admin", "title": "Auth cookie SameSite Lax for OAuth callback", "summary": "SameSite=Strict breaks external OAuth redirect cookies", "body": "Top-level navigation returning from external OAuth providers strips SameSite=Strict session state cookies; use SameSite=Lax + HttpOnly + Secure.", "anchors": ["oauth", "cookie", "samesite"], "source_agent": "antigravity", "created_at": 1712500000000, "updated_at": 1718700000000, "successes": 5, "failures": 0 },
+    { "id": "dv_15", "kind": "experience", "project": "global", "title": "Rust SQLCipher cross-compile vendored openssl", "summary": "Enable bundled-sqlcipher-vendored-openssl on Alpine musl", "body": "Static Linux builds fail linking system libcrypto unless Cargo enables vendored openssl feature for libsqlite3-sys.", "anchors": ["rust", "sqlcipher", "openssl", "linux"], "source_agent": "codex", "created_at": 1717200000000, "updated_at": 1720100000000, "successes": 7, "failures": 0 },
+    { "id": "dv_16", "kind": "experience", "project": "global", "title": "Deprecated Docker buildx flag warning", "summary": "Legacy DOCKER_BUILDKIT=0 tip (failed repeatedly)", "body": "Disable BuildKit on Docker 20 builds.", "anchors": ["docker", "legacy"], "source_agent": "cursor", "created_at": 1660000000000, "updated_at": 1660000000000, "successes": 0, "failures": 4 },
+    { "id": "dv_17", "kind": "experience", "project": "shop-api", "title": "Stripe webhook raw body signature verify", "summary": "Verify HMAC against exact raw request bytes before JSON parse", "body": "Parsing and re-serializing JSON reorders keys and breaks Stripe/PayPal webhook signature verification.", "anchors": ["webhook", "hmac", "signature"], "source_agent": "claude-code", "created_at": 1716800000000, "updated_at": 1719600000000, "successes": 5, "failures": 0 },
+    { "id": "dv_18", "kind": "experience", "project": "web-admin", "title": "Tauri/Qt WebView2 Windows transparency freeze", "summary": "Disable software alpha blur over nested WebView2", "body": "Layered transparent Qt windows with WebView2 child HWND drop frames on Windows 11 unless background color stays opaque.", "anchors": ["webview2", "windows", "transparency"], "source_agent": "antigravity", "created_at": 1718900000000, "updated_at": 1720200000000, "successes": 4, "failures": 0 },
+    { "id": "dv_19", "kind": "experience", "project": "ml-worker", "title": "HuggingFace cache offline airgapped mode", "summary": "Set HF_HUB_OFFLINE=1 and TRANSFORMERS_OFFLINE=1", "body": "When serving local inference containers without outbound DNS, set HF_HUB_OFFLINE=1 so model loaders never stall timing out on metadata checks.", "anchors": ["huggingface", "offline", "inference"], "source_agent": "codex", "created_at": 1717700000000, "updated_at": 1719700000000, "successes": 4, "failures": 0 },
+    { "id": "dv_20", "kind": "decision", "project": "shop-api", "title": "Idempotency key 24h TTL in Redis", "summary": "Require Idempotency-Key header on POST /orders", "body": "Store SHA-256 request body hash + serialized response under idempotency:{user}:{key} with 24h EX TTL to prevent duplicate charges on mobile retries.", "anchors": ["idempotency", "redis", "orders"], "source_agent": "claude-code", "created_at": 1717900000000, "updated_at": 1720050000000, "successes": 6, "failures": 0 },
+    { "id": "dv_21", "kind": "experience", "project": "global", "title": "Git sparse-checkout CI speedup", "summary": "Use fetch-depth=1 and partial blobless clone", "body": "Monorepo CI clones dropped from 4 minutes to 18 seconds with --filter=blob:none.", "anchors": ["git", "ci", "clone"], "source_agent": "cursor", "created_at": 1714200000000, "updated_at": 1718100000000, "successes": 3, "failures": 0 },
+    { "id": "dv_22", "kind": "experience", "project": "web-admin", "title": "长表格虚拟滚动防卡顿", "summary": "超过 500 条日志启用固定行高 ListView 虚拟回收", "body": "在管理后台渲染上千条访问统计时使用 Repeater+ScrollView 会一次实例化全部 Delegate，改用 ListView cacheBuffer 实现帧率 60fps 稳定渲染。", "anchors": ["qml", "listview", "performance"], "source_agent": "antigravity", "created_at": 1719300000000, "updated_at": 1720300000000, "successes": 5, "failures": 0 },
+    { "id": "dv_23", "kind": "project", "project": "shop-api", "title": "Sentry PII scrubbing before send", "summary": "Strip authorization headers and email tokens in before_send hook", "body": "Telemetry middleware must redact bearer headers, cookies, and query tokens before emitting structured logs or crash reports.", "anchors": ["privacy", "logs", "redaction"], "source_agent": "codex", "created_at": 1718400000000, "updated_at": 1720150000000, "successes": 4, "failures": 0 },
+    { "id": "dv_24", "kind": "experience", "project": "global", "title": "Linux Wayland vs X11 xdotool fallback", "summary": "Detect WAYLAND_DISPLAY before invoking X11 XTest", "body": "On Linux desktops running Wayland sessions, XTest events only affect XWayland windows unless portal/ydotool integration is configured.", "anchors": ["linux", "wayland", "x11"], "source_agent": "claude-code", "created_at": 1718600000000, "updated_at": 1720250000000, "successes": 3, "failures": 0 },
+    { "id": "dv_25", "kind": "experience", "project": "ml-worker", "title": "Broken tokenizer pad_token note", "summary": "Too brief note", "body": "Set pad_token.", "anchors": ["tokenizer"], "source_agent": "cursor", "created_at": 1680000000000, "updated_at": 1680000000000, "successes": 0, "failures": 3 }
+  ],
+  "dedup_cases": [
+    { "id": "dd_01", "category": "exact", "expected_duplicate": true,
+      "a": { "id": "dd1a", "kind": "project", "project": "shop-api", "title": "Go Fiber runtime", "summary": "", "body": "shop-api runs Go 1.23 with Fiber v2.52 router." },
+      "b": { "id": "dd1b", "kind": "project", "project": "shop-api", "title": "Go Fiber runtime", "summary": "", "body": "shop-api runs Go 1.23 with Fiber v2.52 router." }
+    },
+    { "id": "dd_02", "category": "exact", "expected_duplicate": true,
+      "a": { "id": "dd2a", "kind": "experience", "project": "shop-api", "title": "Verify raw webhook body", "summary": "", "body": "Verify HMAC signature on raw unparsed request body bytes." },
+      "b": { "id": "dd2b", "kind": "experience", "project": "shop-api", "title": "verify raw webhook body", "summary": "", "body": "Verify hmac signature on raw unparsed request body bytes!" }
+    },
+    { "id": "dd_03", "category": "paraphrase", "expected_duplicate": true,
+      "a": { "id": "dd3a", "kind": "experience", "project": "shop-api", "title": "gRPC downstream hangs", "summary": "", "body": "Propagate context.WithTimeout on gRPC client calls so downstream requests time out properly." },
+      "b": { "id": "dd3b", "kind": "experience", "project": "shop-api", "title": "Prevent infinite gRPC wait", "summary": "", "body": "Attach a context deadline before dialing downstream gRPC services or RPCs block forever." }
+    },
+    { "id": "dd_04", "category": "paraphrase", "expected_duplicate": true,
+      "a": { "id": "dd4a", "kind": "experience", "project": "ml-worker", "title": "Fix LoRA CUDA OOM", "summary": "", "body": "Keep micro batch size at 4 and turn on gradient checkpointing to fit 7B LoRA in 24GB VRAM." },
+      "b": { "id": "dd4b", "kind": "experience", "project": "ml-worker", "title": "24GB GPU LoRA memory tuning", "summary": "", "body": "Use gradient_checkpointing with per_device_batch_size<=4 during 7B fine-tuning to prevent out of memory." }
+    },
+    { "id": "dd_05", "category": "cross_lang", "expected_duplicate": true,
+      "a": { "id": "dd5a", "kind": "experience", "project": "shop-api", "title": "Advisory lock pool leak", "summary": "", "body": "Always unlock PostgreSQL session advisory locks or prefer pg_advisory_xact_lock with connection pooling." },
+      "b": { "id": "dd5b", "kind": "experience", "project": "shop-api", "title": "PostgreSQL 连接池咨询锁泄漏", "summary": "", "body": "在连接池场景必须改用事务级 pg_advisory_xact_lock 或归还连接前显式解锁，否则会导致锁泄漏。" }
+    },
+    { "id": "dd_06", "category": "cross_lang", "expected_duplicate": true,
+      "a": { "id": "dd6a", "kind": "experience", "project": "web-admin", "title": "Virtualize long QML tables", "summary": "", "body": "Use ListView with cacheBuffer instead of Repeater for 500+ log rows to keep UI at 60fps." },
+      "b": { "id": "dd6b", "kind": "experience", "project": "web-admin", "title": "QML 长列表虚拟滚动优化", "summary": "", "body": "后台日志超过 500 条时禁止 Repeater 全量创建，改用 ListView 虚拟回收保持流畅帧率。" }
+    },
+    { "id": "dd_07", "category": "paraphrase", "expected_duplicate": true,
+      "a": { "id": "dd7a", "kind": "experience", "project": "ml-worker", "title": "Offline HF Hub", "summary": "", "body": "Set HF_HUB_OFFLINE=1 in airgapped containers to stop model loading stalls." },
+      "b": { "id": "dd7b", "kind": "experience", "project": "ml-worker", "title": "No-internet model serving env", "summary": "", "body": "Export HF_HUB_OFFLINE and TRANSFORMERS_OFFLINE=1 when running HuggingFace without internet." }
+    },
+    { "id": "dd_08", "category": "paraphrase", "expected_duplicate": true,
+      "a": { "id": "dd8a", "kind": "decision", "project": "web-admin", "title": "OAuth cookie SameSite Lax", "summary": "", "body": "Use SameSite=Lax instead of Strict on session cookies so external OAuth callbacks preserve session state." },
+      "b": { "id": "dd8b", "kind": "decision", "project": "web-admin", "title": "为什么登录回调 Cookie 不能用 Strict", "summary": "", "body": "外部 OAuth 重定向回站时会丢弃 SameSite=Strict Cookie，应改为 Lax + HttpOnly。" }
+    },
+    { "id": "dd_09", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "dd9a", "kind": "experience", "project": "shop-api", "title": "Kafka poll interval tuning", "summary": "", "body": "Raise max.poll.interval.ms to 300000 to avoid Kafka rebalance loops during heavy batch processing." },
+      "b": { "id": "dd9b", "kind": "experience", "project": "shop-api", "title": "ClickHouse flush interval", "summary": "", "body": "Flush analytics order events to ClickHouse MergeTree every 5 seconds for optimal part sizes." }
+    },
+    { "id": "dd_10", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "dd10a", "kind": "experience", "project": "ml-worker", "title": "NCCL network interface pin", "summary": "", "body": "Set NCCL_SOCKET_IFNAME=eth0 when multi-NIC containers hang on GPU all-reduce." },
+      "b": { "id": "dd10b", "kind": "experience", "project": "ml-worker", "title": "PyTorch gradient checkpointing", "summary": "", "body": "Enable gradient_checkpointing with batch size 4 on 24GB VRAM cards to fit 7B LoRA training." }
+    },
+    { "id": "dd_11", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "dd11a", "kind": "project", "project": "web-admin", "title": "Vite 6 React 19 UI stack", "summary": "", "body": "Admin frontend uses React 19, Vite 6, and Tailwind CSS v4." },
+      "b": { "id": "dd11b", "kind": "project", "project": "shop-api", "title": "Go 1.23 Fiber HTTP API", "summary": "", "body": "Order backend uses Go 1.23 and Fiber v2.52 HTTP router." }
+    },
+    { "id": "dd_12", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "dd12a", "kind": "experience", "project": "global", "title": "Windows OpenSSH quoted keys", "summary": "", "body": "Quote IdentityFile path in Windows OpenSSH config when usernames contain spaces." },
+      "b": { "id": "dd12b", "kind": "experience", "project": "global", "title": "Linux Wayland XTest caveat", "summary": "", "body": "Detect WAYLAND_DISPLAY on Linux before falling back to X11 synthetic input injection." }
+    }
+  ],
+  "merge_clusters": [
+    {
+      "id": "mc_01",
+      "project": "shop-api",
+      "min_cluster_size": 3,
+      "records": [
+        { "id": "mc1_a", "kind": "project", "project": "shop-api", "title": "Service runtime Go 1.23", "summary": "", "body": "shop-api backend runs on Go 1.23.", "anchors": ["shop-api", "stack"], "updated_at": 1700000000000 },
+        { "id": "mc1_b", "kind": "project", "project": "shop-api", "title": "HTTP router Fiber v2", "summary": "", "body": "HTTP endpoints in shop-api are served by Fiber v2.52.", "anchors": ["shop-api", "stack"], "updated_at": 1705000000000 },
+        { "id": "mc1_c", "kind": "project", "project": "shop-api", "title": "Backend stack summary", "summary": "", "body": "shop-api uses Go 1.23 + Fiber v2.52 behind Envoy.", "anchors": ["shop-api", "stack"], "updated_at": 1718000000000 }
+      ]
+    },
+    {
+      "id": "mc_02",
+      "project": "web-admin",
+      "min_cluster_size": 3,
+      "records": [
+        { "id": "mc2_a", "kind": "project", "project": "web-admin", "title": "Frontend React 19", "summary": "", "body": "web-admin migrated UI components to React 19.", "anchors": ["web-admin", "frontend"], "updated_at": 1702000000000 },
+        { "id": "mc2_b", "kind": "project", "project": "web-admin", "title": "Vite 6 + Tailwind v4", "summary": "", "body": "Bundler is Vite 6 with Tailwind CSS v4.", "anchors": ["web-admin", "frontend"], "updated_at": 1710000000000 },
+        { "id": "mc2_c", "kind": "project", "project": "web-admin", "title": "UI 技术栈记录", "summary": "", "body": "web-admin 使用 React 19 + Vite 6 + Tailwind 4。", "anchors": ["web-admin", "frontend"], "updated_at": 1719000000000 }
+      ]
+    }
+  ],
+  "conflict_cases": [
+    { "id": "dcf_01", "expected_conflict": true, "category": "version_evolution",
+      "older": { "id": "dcf1_o", "kind": "project", "project": "shop-api", "title": "Go version", "summary": "", "body": "shop-api builds on Go 1.21.", "anchors": ["go", "runtime"], "updated_at": 1700000000000 },
+      "newer": { "id": "dcf1_n", "kind": "project", "project": "shop-api", "title": "Go runtime upgrade", "summary": "", "body": "shop-api upgraded to Go 1.23.", "anchors": ["go", "runtime"], "updated_at": 1718000000000 }
+    },
+    { "id": "dcf_02", "expected_conflict": true, "category": "tech_migration",
+      "older": { "id": "dcf2_o", "kind": "project", "project": "web-admin", "title": "Build tool", "summary": "", "body": "web-admin bundles with Webpack 5.", "anchors": ["bundler"], "updated_at": 1690000000000 },
+      "newer": { "id": "dcf2_n", "kind": "project", "project": "web-admin", "title": "Bundler migration", "summary": "", "body": "Migrated admin dashboard bundler from Webpack 5 to Vite 6.", "anchors": ["bundler"], "updated_at": 1720000000000 }
+    },
+    { "id": "dcf_03", "expected_conflict": true, "category": "policy_reversal",
+      "older": { "id": "dcf3_o", "kind": "decision", "project": "web-admin", "title": "Session cookie policy", "summary": "", "body": "Set OAuth cookie SameSite=Strict for maximum security.", "anchors": ["oauth", "cookie"], "updated_at": 1700000000000 },
+      "newer": { "id": "dcf3_n", "kind": "decision", "project": "web-admin", "title": "Cookie policy fix", "summary": "", "body": "Changed cookie SameSite from Strict to Lax after OAuth callback failure.", "anchors": ["oauth", "cookie"], "updated_at": 1718700000000 }
+    },
+    { "id": "dcf_04", "expected_conflict": true, "category": "worker_count_conflict",
+      "older": { "id": "dcf4_o", "kind": "project", "project": "ml-worker", "title": "Uvicorn workers", "summary": "", "body": "Launch 4 uvicorn workers for ml-worker API.", "anchors": ["uvicorn"], "updated_at": 1700000000000 },
+      "newer": { "id": "dcf4_n", "kind": "project", "project": "ml-worker", "title": "GPU worker setting", "summary": "", "body": "Must launch only 1 uvicorn worker per GPU to avoid VRAM duplication.", "anchors": ["uvicorn", "gpu"], "updated_at": 1719100000000 }
+    },
+    { "id": "dcf_05", "expected_conflict": false, "category": "hard_negative_same_topic",
+      "older": { "id": "dcf5_o", "kind": "experience", "project": "shop-api", "title": "Kafka rebalance interval", "summary": "", "body": "Increase Kafka max.poll.interval.ms to 300000.", "anchors": ["kafka", "shop-api"], "updated_at": 1714000000000 },
+      "newer": { "id": "dcf5_n", "kind": "experience", "project": "shop-api", "title": "Kafka rebalance batch size", "summary": "", "body": "Also cap consumer batch size at 200 messages.", "anchors": ["kafka", "shop-api"], "updated_at": 1718500000000 }
+    },
+    { "id": "dcf_06", "expected_conflict": false, "category": "hard_negative_cross_project",
+      "older": { "id": "dcf6_o", "kind": "project", "project": "shop-api", "title": "Container port", "summary": "", "body": "shop-api listens on port 8080.", "anchors": ["port", "http"], "updated_at": 1710000000000 },
+      "newer": { "id": "dcf6_n", "kind": "project", "project": "web-admin", "title": "Container port", "summary": "", "body": "web-admin dev server listens on port 5173.", "anchors": ["port", "http"], "updated_at": 1718000000000 }
+    },
+    { "id": "dcf_07", "expected_conflict": false, "category": "paraphrase_no_conflict",
+      "older": { "id": "dcf7_o", "kind": "experience", "project": "global", "title": "SQLCipher static Linux build", "summary": "", "body": "Enable bundled-sqlcipher-vendored-openssl feature on Linux Alpine builds.", "anchors": ["rust", "sqlcipher", "openssl"], "updated_at": 1715000000000 },
+      "newer": { "id": "dcf7_n", "kind": "experience", "project": "global", "title": "SQLCipher static Linux build", "summary": "", "body": "Static Linux builds use bundled-sqlcipher-vendored-openssl in Cargo.toml.", "anchors": ["rust", "sqlcipher", "openssl"], "updated_at": 1720100000000 }
+    },
+    { "id": "dcf_08", "expected_conflict": true, "category": "timeout_tuning_update",
+      "older": { "id": "dcf8_o", "kind": "experience", "project": "shop-api", "title": "Idempotency TTL", "summary": "", "body": "Store Redis idempotency keys with 1 hour TTL.", "anchors": ["idempotency", "redis"], "updated_at": 1700000000000 },
+      "newer": { "id": "dcf8_n", "kind": "experience", "project": "shop-api", "title": "Idempotency key 24h TTL", "summary": "", "body": "Extended Redis idempotency key TTL from 1h to 24h for mobile retries.", "anchors": ["idempotency", "redis"], "updated_at": 1720050000000 }
+    }
+  ],
+  "recall_cases": [
+    { "id": "dr_01", "query": "Fiber Envoy HTTP router", "project": "shop-api", "task_kind": "debugging", "agent": "codex", "anchors": ["go", "fiber"], "relevant_ids": ["dv_01"] },
+    { "id": "dr_02", "query": "ClickHouse MergeTree batch flush", "project": "shop-api", "task_kind": "implementation", "agent": "claude-code", "anchors": ["clickhouse", "analytics"], "relevant_ids": ["dv_02"] },
+    { "id": "dr_03", "query": "gRPC request hung forever interceptor", "project": "shop-api", "task_kind": "debugging", "agent": "cursor", "anchors": ["grpc", "timeout"], "relevant_ids": ["dv_03"] },
+    { "id": "dr_04", "query": "Kafka group rebalance loop", "project": "shop-api", "task_kind": "debugging", "agent": "codex", "anchors": ["kafka", "rebalance"], "relevant_ids": ["dv_04"] },
+    { "id": "dr_05", "query": "Vite 6 Tailwind CSS React", "project": "web-admin", "task_kind": "feature", "agent": "antigravity", "anchors": ["react", "vite"], "relevant_ids": ["dv_05"] },
+    { "id": "dr_06", "query": "Playwright detached modal Chromium", "project": "web-admin", "task_kind": "testing", "agent": "cursor", "anchors": ["playwright", "flaky"], "relevant_ids": ["dv_06"] },
+    { "id": "dr_07", "query": "中文文件名 下载乱码 RFC5987", "project": "web-admin", "task_kind": "bugfix", "agent": "claude-code", "anchors": ["nginx", "utf8"], "relevant_ids": ["dv_07"] },
+    { "id": "dr_08", "query": "zero downtime column drop migration", "project": "global", "task_kind": "review", "agent": "antigravity", "anchors": ["sql", "migration"], "relevant_ids": ["dv_08"] },
+    { "id": "dr_09", "query": "LoRA 24GB VRAM OOM error", "project": "ml-worker", "task_kind": "debugging", "agent": "codex", "anchors": ["pytorch", "cuda", "oom"], "relevant_ids": ["dv_09"] },
+    { "id": "dr_10", "query": "multi GPU NCCL hangs docker0 tailscale", "project": "ml-worker", "task_kind": "debugging", "agent": "claude-code", "anchors": ["vllm", "nccl"], "relevant_ids": ["dv_10"] },
+    { "id": "dr_11", "query": "duplicate weights VRAM uvicorn", "project": "ml-worker", "task_kind": "optimization", "agent": "cursor", "anchors": ["fastapi", "uvicorn"], "relevant_ids": ["dv_11"] },
+    { "id": "dr_12", "query": "advisory_lock leak across pooled requests", "project": "shop-api", "task_kind": "debugging", "agent": "claude-code", "anchors": ["postgresql", "lock"], "relevant_ids": ["dv_13"] },
+    { "id": "dr_13", "query": "OAuth redirect strips session cookie", "project": "web-admin", "task_kind": "auth", "agent": "antigravity", "anchors": ["oauth", "samesite"], "relevant_ids": ["dv_14"] },
+    { "id": "dr_14", "query": "musl Alpine SQLCipher static libcrypto link", "project": "global", "task_kind": "build", "agent": "codex", "anchors": ["rust", "sqlcipher"], "relevant_ids": ["dv_15"] },
+    { "id": "dr_15", "query": "HMAC verification fails after parsing JSON webhook", "project": "shop-api", "task_kind": "security", "agent": "claude-code", "anchors": ["webhook", "hmac"], "relevant_ids": ["dv_17"] },
+    { "id": "dr_16", "query": "WebView2 child transparent freeze Windows 11", "project": "web-admin", "task_kind": "ui", "agent": "antigravity", "anchors": ["webview2", "windows"], "relevant_ids": ["dv_18"] },
+    { "id": "dr_17", "query": "airgapped transformers stall no internet", "project": "ml-worker", "task_kind": "deployment", "agent": "codex", "anchors": ["huggingface", "offline"], "relevant_ids": ["dv_19"] },
+    { "id": "dr_18", "query": "prevent double charge mobile POST retry", "project": "shop-api", "task_kind": "reliability", "agent": "claude-code", "anchors": ["idempotency", "redis"], "relevant_ids": ["dv_20"] },
+    { "id": "dr_19", "query": "QML 上千条记录 Repeater 卡顿 优化 60fps", "project": "web-admin", "task_kind": "performance", "agent": "antigravity", "anchors": ["qml", "listview"], "relevant_ids": ["dv_22"] },
+    { "id": "dr_20", "query": "Wayland session xdotool XTest", "project": "global", "task_kind": "debugging", "agent": "claude-code", "anchors": ["linux", "wayland"], "relevant_ids": ["dv_24"] }
+  ],
+  "quality_cases": [
+    { "id": "dq_01", "record_id": "dv_16", "expected_low_quality": true, "reason": "Aged >180d & 4 failures" },
+    { "id": "dq_02", "record_id": "dv_25", "expected_low_quality": true, "reason": "Short body (<24 chars) & 3 failures" },
+    { "id": "dq_03", "record_id": "dv_01", "expected_low_quality": false, "reason": "Healthy active project record" },
+    { "id": "dq_04", "record_id": "dv_13", "expected_low_quality": false, "reason": "6 successes verified experience" }
+  ]
+}

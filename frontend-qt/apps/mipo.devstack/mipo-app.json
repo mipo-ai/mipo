@@ -1,0 +1,170 @@
+{
+  "schema_version": 4,
+  "spec_version": "4.0",
+  "id": "mipo.devstack",
+  "name": {
+    "zh-CN": "全栈环境工坊",
+    "zh-TW": "全端環境工坊",
+    "en-US": "MIPO DevStack",
+    "ja": "フルスタック環境スタジオ",
+    "ko": "풀스택 환경 스튜디오",
+    "fr": "Atelier d'environnement DevStack",
+    "de": "DevStack-Umgebungsstudio",
+    "es": "Estudio DevStack",
+    "pt-BR": "Estúdio DevStack",
+    "ru": "Студия окружений DevStack"
+  },
+  "description": {
+    "zh-CN": "原生无虚拟化全栈本地开发环境工作台：统一管理多语言运行时（PHP、Node.js、Python、Go、Java、Rust、Ruby、Bun、Deno 与目录级版本隔离）、原生服务编排（Nginx/Caddy/Apache/Tomcat、MySQL/MariaDB/PostgreSQL/MongoDB、Redis/Memcached/RabbitMQ/etcd/Mailpit/Ollama）、本地站点与自动 HTTPS 根证书、Hosts、本地 UDP DNS、项目一键启动栈与端口占用诊断",
+    "zh-TW": "原生無虛擬化全端本機開發環境工作台：統一管理多語言執行期（PHP、Node.js、Python、Go、Java、Rust、Ruby、Bun、Deno 與目錄級版本隔離）、原生服務編排（Nginx/Caddy/Apache/Tomcat、MySQL/MariaDB/PostgreSQL/MongoDB、Redis/Memcached/RabbitMQ/etcd/Mailpit/Ollama）、本機站台與自動 HTTPS 根憑證、Hosts、本機 UDP DNS、專案一鍵啟動堆疊與連接埠佔用診斷",
+    "en-US": "Native zero-VM full-stack local development environment workbench: manages multi-language runtimes with per-directory version shims (PHP, Node, Python, Go, Java, Rust, Ruby, Bun, Deno), native services (Nginx, Caddy, Apache, Tomcat, MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Memcached, RabbitMQ, etcd, Mailpit, Ollama), local sites with pure-Rust Root CA HTTPS, managed hosts, local UDP DNS, project startup stacks, port conflict killer, and MCP AI integration.",
+    "ja": "仮想化不要のネイティブ・フルスタック開発環境ワークベンチ：多言語ランタイムとディレクトリ別バージョン隔離、Nginx/Caddy/Apache/Tomcat・各種DB・キャッシュ・Mailpit・Ollama のネイティブサービス管理、ローカルサイトと自動HTTPS証明書、Hosts、ローカルUDP DNS、起動スタック、ポート診断を統合",
+    "ko": "가상화 없는 네이티브 풀스택 로컬 개발 환경 워크벤치: 다중 언어 런타임 및 디렉터리별 버전 격리, 네이티브 웹/DB/캐시/Mailpit/Ollama 서비스 관리, 로컬 사이트 및 자동 HTTPS 인증서, Hosts, 로컬 UDP DNS, 프로젝트 스택, 포트 충돌 해결 통합",
+    "fr": "Atelier d'environnement de développement local natif sans VM : gestion multi-langages avec isolation par répertoire, services natifs Web/BDD/Cache/Mailpit/Ollama, sites locaux avec HTTPS CA locale, Hosts, DNS UDP local, piles de démarrage et diagnostic de ports",
+    "de": "Natives DevStack-Entwicklungsumgebungsstudio ohne VM-Overhead: Sprach-Runtimes mit Verzeichnis-Shims, native Web-/Datenbank-/Cache-/Mailpit-/Ollama-Dienste, lokale Sites mit automatischem HTTPS-CA, Hosts-Manager, lokalem UDP-DNS, Projekt-Stacks und Port-Diagnose",
+    "es": "Entorno nativo sin virtualización para desarrollo full-stack local: gestión de múltiples lenguajes con aislamiento por directorio, servicios nativos Web/BD/caché/Mailpit/Ollama, sitios locales con HTTPS CA local, Hosts, DNS UDP local, pilas de inicio y diagnóstico de puertos",
+    "pt-BR": "Ambiente nativo sem virtualização para desenvolvimento full-stack local: runtimes multi-linguagem com isolamento por diretório, serviços nativos Web/BD/cache/Mailpit/Ollama, sites locais com HTTPS CA local, Hosts, DNS UDP local, stacks de projeto e diagnóstico de portas",
+    "ru": "Нативная локальная среда разработки без виртуализации: управление версиями 9 языков с изоляцией по каталогам, нативные сервисы (Nginx/Caddy/Apache/Tomcat, БД, Redis/RabbitMQ/etcd/Mailpit/Ollama), локальные сайты с HTTPS CA, Hosts, локальный UDP DNS, стеки запуска и диагностика портов"
+  },
+  "version": "1.0.0",
+  "author": {
+    "name": "MIPO Official"
+  },
+  "category": "developer",
+  "icon": "layers",
+  "runtime": "qml",
+  "entry": "main.qml",
+  "permissions": [
+    "storage.local",
+    "files.app_data",
+    "files.user_selected",
+    "network.access",
+    "clipboard",
+    "memory.read",
+    "memory.write",
+    "agent.invoke"
+  ],
+  "min_platform_version": "2.0.0",
+  "official": true,
+  "sidecar": {
+    "protocol": "jsonrpc-stdio-v1",
+    "restart_policy": "on-failure",
+    "platforms": {
+      "macos-arm64": {
+        "entry": "bin/macos-arm64/mipo-sidecar-devstack"
+      },
+      "macos-x64": {
+        "entry": "bin/macos-x64/mipo-sidecar-devstack"
+      },
+      "windows-x64": {
+        "entry": "bin/windows-x64/mipo-sidecar-devstack.exe"
+      },
+      "linux-x64": {
+        "entry": "bin/linux-x64/mipo-sidecar-devstack"
+      }
+    }
+  },
+  "i18n": {
+    "dir": "i18n",
+    "default_locale": "zh-CN",
+    "supported": [
+      "zh-CN",
+      "zh-TW",
+      "en-US",
+      "ja",
+      "ko",
+      "fr",
+      "de",
+      "es",
+      "pt-BR",
+      "ru"
+    ]
+  },
+  "theme": {
+    "primary": "#0D9488",
+    "dark_primary": "#2DD4BF",
+    "gradient_start": "#0F766E",
+    "gradient_mid": "#0D9488",
+    "gradient_end": "#14B8A6",
+    "glow": "#99F6E4"
+  },
+  "automation": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "devstack.status",
+        "title": "读取全栈开发环境总览",
+        "description": "返回运行中服务、已安装语言运行时、站点、栈及端口摘要",
+        "access": "read"
+      },
+      {
+        "id": "devstack.list_services",
+        "title": "列出本地服务状态",
+        "description": "查询所有 Web、数据库、缓存与本地 AI 服务的版本、PID 与端口状态",
+        "access": "read"
+      },
+      {
+        "id": "devstack.service_control",
+        "title": "控制本地服务启停或重载",
+        "description": "启动、停止、重启或校验配置后热重载指定原生服务",
+        "access": "write"
+      },
+      {
+        "id": "devstack.list_sites",
+        "title": "列出本地站点配置",
+        "description": "返回全部本地域名、根目录、PHP 版本、反代目标与 HTTPS 状态",
+        "access": "read"
+      },
+      {
+        "id": "devstack.create_site",
+        "title": "创建或更新本地站点",
+        "description": "生成 Nginx/Caddy/Apache 虚拟主机配置并可选签发本地 HTTPS 证书",
+        "access": "write"
+      },
+      {
+        "id": "devstack.stack_control",
+        "title": "一键启停项目启动栈",
+        "description": "按依赖拓扑顺序批量启动或停止项目所需的全套服务与域名配置",
+        "access": "write"
+      },
+      {
+        "id": "devstack.list_runtimes",
+        "title": "查看多语言运行时与目录版本",
+        "description": "扫描已安装语言版本及指定项目目录生效的隔离版本",
+        "access": "read"
+      },
+      {
+        "id": "devstack.set_project_runtime",
+        "title": "绑定项目目录语言版本",
+        "description": "向项目目录写入 .mipo-env.json 锁定语言版本",
+        "access": "write"
+      },
+      {
+        "id": "devstack.port_check",
+        "title": "检查常用开发端口占用",
+        "description": "列出当前监听的常用开发端口及对应进程 PID 与名称",
+        "access": "read"
+      },
+      {
+        "id": "devstack.tail_logs",
+        "title": "读取服务或站点实时日志",
+        "description": "按关键字过滤读取指定服务或站点的近期运行与报错日志",
+        "access": "read"
+      },
+      {
+        "id": "devstack.dns_status",
+        "title": "查询本地 UDP DNS 服务状态",
+        "description": "查看本地 DNS 解析地址、后缀规则与请求计数",
+        "access": "read"
+      },
+      {
+        "id": "devstack.ollama_models",
+        "title": "查询本机 Ollama 模型列表",
+        "description": "探测本地 Ollama 服务状态并返回已拉取的模型目录",
+        "access": "read"
+      }
+    ]
+  },
+  "account_requirement": "none",
+  "offline_capable": true
+}

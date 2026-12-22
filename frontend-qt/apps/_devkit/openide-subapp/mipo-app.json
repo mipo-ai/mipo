@@ -1,0 +1,213 @@
+{
+  "spec_version": "4.0",
+  "schema_version": 4,
+  "app_id": "mipo.openide",
+  "id": "mipo.openide",
+  "name": {
+    "zh-CN": "openIDE",
+    "zh-TW": "openIDE",
+    "en-US": "openIDE",
+    "ja": "openIDE",
+    "ko": "openIDE",
+    "fr": "openIDE",
+    "de": "openIDE",
+    "es": "openIDE",
+    "pt-BR": "openIDE",
+    "ru": "openIDE"
+  },
+  "version": "2.1.5",
+  "publisher": "MIPO HUB",
+  "author": {
+    "name": "MIPO HUB"
+  },
+  "description": {
+    "zh-CN": "MIPO HUB 自研高性能多语言集成开发环境：应用内直开完整 IDE，内置 90+ 编程语言支持（Python、TypeScript/JS、Go、Rust、C/C++、Java、Kotlin、PHP、C#/.NET、Swift、Vue/React 等），支持智能快捷键、全局搜索、内置调试器、Git、终端、数据库与 HTTP 客户端",
+    "zh-TW": "MIPO HUB 自研高效能多語言整合開發環境：應用內直接開啟完整 IDE，內建 90+ 程式語言支援（Python、TypeScript/JS、Go、Rust、C/C++、Java、Kotlin、PHP、C#/.NET、Swift、Vue/React 等），支援智慧快速鍵、全域搜尋、內建偵錯器、Git、終端機、資料庫與 HTTP 用戶端",
+    "en-US": "MIPO HUB multi-language IDE: opens directly inside MIPO HUB with 90+ languages (Python, TypeScript/JS, Go, Rust, C/C++, Java, Kotlin, PHP, C#/.NET, Swift, Vue/React, and more), smart keymap, Search Everywhere, debugger, Git, terminal, database, and HTTP client.",
+    "ja": "MIPO HUB 自社開発の高性能多言語統合開発環境：アプリ内で完全な IDE を直接起動でき、90 以上のプログラミング言語（Python、TypeScript/JS、Go、Rust、C/C++、Java、Kotlin、PHP、C#/.NET、Swift、Vue/React など）を標準サポート。スマートショートカット、グローバル検索、内蔵デバッガー、Git、ターミナル、データベース、HTTP クライアントを備えています",
+    "ko": "MIPO HUB 자체 개발 고성능 다국어 통합 개발 환경: 앱 내 풀 IDE 즉시 실행, 90+개 프로그래밍 언어 기본 지원(Python, TypeScript/JS, Go, Rust, C/C++, Java, Kotlin, PHP, C#/.NET, Swift, Vue/React 등), 스마트 단축키, 전체 검색, 내장 디버거, Git, 터미널, 데이터베이스 및 HTTP 클라이언트 지원",
+    "fr": "IDE multilingue haute performance intégré à MIPO HUB : ouvrez un IDE complet directement dans l'application avec prise en charge de plus de 90 langages (Python, TypeScript/JS, Go, Rust, C/C++, Java, Kotlin, PHP, C#/.NET, Swift, Vue/React, etc.), raccourcis intelligents, recherche globale, débogueur intégré, Git, terminal, base de données et client HTTP",
+    "de": "MIPO HUB Leistungsstarke Multi-Sprachen-IDE: Vollständige In-App-IDE für 90+ Sprachen (Python, TypeScript/JS, Go, Rust, C/C++, Java, Kotlin, PHP, C#/.NET, Swift, Vue/React usw.) mit Shortcuts, globaler Suche, Debugger, Git, Terminal, Datenbank & HTTP-Client",
+    "es": "IDE multilenguaje de alto rendimiento propio de MIPO HUB: abre un IDE completo dentro de la app con soporte para más de 90 lenguajes (Python, TypeScript/JS, Go, Rust, C/C++, Java, Kotlin, PHP, C#/.NET, Swift, Vue/React, etc.), atajos inteligentes, búsqueda global, depurador integrado, Git, terminal, base de datos y cliente HTTP",
+    "pt-BR": "IDE multilíngue de alto desempenho nativa do MIPO HUB: abra uma IDE completa no app com suporte integrado a 90+ linguagens (Python, TypeScript/JS, Go, Rust, C/C++, Java, Kotlin, PHP, C#/.NET, Swift, Vue/React etc.), atalhos inteligentes, busca global, depurador integrado, Git, terminal, banco de dados e cliente HTTP",
+    "ru": "Высокопроизводительная многоязычная IDE собственной разработки MIPO HUB: полноценная IDE внутри приложения с поддержкой 90+ языков (Python, TypeScript/JS, Go, Rust, C/C++, Java, Kotlin, PHP, C#/.NET, Swift, Vue/React и др.), умными сочетаниями клавиш, глобальным поиском, отладчиком, Git, терминалом, БД и HTTP-клиентом"
+  },
+  "category": "developer",
+  "icon": "toolbox",
+  "type": "web",
+  "entry": "server/openide-server",
+  "web_server": {
+    "entry": "server/openide-server",
+    "args": [
+      "--web",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "0",
+      "--web-dir",
+      "{app_dir}/web-dist",
+      "--home",
+      "{data_dir}",
+      "--token",
+      "{token}"
+    ],
+    "hide_nav_bar": true
+  },
+  "compatibility": {
+    "min_platform_version": "1.7.0",
+    "api_version": "1"
+  },
+  "runtime": {
+    "standalone": true,
+    "requires_mipo": false,
+    "single_instance": true,
+    "isolated_process": true,
+    "multi_window": true
+  },
+  "permissions": {
+    "files.user_selected": "required",
+    "files.app_data": "optional",
+    "network.access": "optional",
+    "clipboard": "optional",
+    "storage.local": "optional"
+  },
+  "storage": {
+    "isolated": true,
+    "encryption": "optional",
+    "sync": "optional"
+  },
+  "license": "Apache-2.0",
+  "official": true,
+  "automation": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "openide.get_status",
+        "title": "读取 openIDE 工作区与状态",
+        "description": "查询当前激活的项目目录、最近打开文件及 openIDE 运行状态",
+        "access": "read"
+      },
+      {
+        "id": "openide.open_workspace",
+        "title": "打开指定项目工作区",
+        "description": "在 openIDE 中切换或登记目标项目目录并返回分支与项目类型",
+        "access": "write"
+      },
+      {
+        "id": "openide.open_file",
+        "title": "打开并读取工作区文件",
+        "description": "定位工作区内的文件并按行号范围读取内容片段",
+        "access": "write"
+      },
+      {
+        "id": "openide.list_files",
+        "title": "列出工作区目录文件",
+        "description": "按相对路径浏览项目目录树（自动跳过 .git、node_modules、target 等构建目录）",
+        "access": "read"
+      },
+      {
+        "id": "openide.search_code",
+        "title": "全局代码文本检索",
+        "description": "在工作区源码中快速检索关键字并返回匹配文件与行号",
+        "access": "read"
+      },
+      {
+        "id": "openide.git_status",
+        "title": "查看工作区 Git 状态与最近提交",
+        "description": "返回当前分支、未提交改动列表及最近提交摘要",
+        "access": "read"
+      },
+      {
+        "id": "openide.run_task",
+        "title": "在工作区执行开发命令",
+        "description": "在目标工作区目录执行受限超时的构建、测试或脚本命令并返回截断输出",
+        "access": "write"
+      },
+      {
+        "id": "openide.import_idea",
+        "title": "导入 .idea 项目配置",
+        "description": "只读解析项目中的 .idea 运行配置、数据源与代码风格并同步至 openIDE",
+        "access": "write"
+      }
+    ]
+  },
+  "mcp": {
+    "protocol": "jsonrpc-stdio-v1",
+    "actions": [
+      {
+        "id": "openide.get_status",
+        "title": "读取 openIDE 工作区与状态",
+        "description": "查询当前激活的项目目录、最近打开文件及 openIDE 运行状态",
+        "access": "read"
+      },
+      {
+        "id": "openide.open_workspace",
+        "title": "打开指定项目工作区",
+        "description": "在 openIDE 中切换或登记目标项目目录并返回分支与项目类型",
+        "access": "write"
+      },
+      {
+        "id": "openide.open_file",
+        "title": "打开并读取工作区文件",
+        "description": "定位工作区内的文件并按行号范围读取内容片段",
+        "access": "write"
+      },
+      {
+        "id": "openide.list_files",
+        "title": "列出工作区目录文件",
+        "description": "按相对路径浏览项目目录树（自动跳过 .git、node_modules、target 等构建目录）",
+        "access": "read"
+      },
+      {
+        "id": "openide.search_code",
+        "title": "全局代码文本检索",
+        "description": "在工作区源码中快速检索关键字并返回匹配文件与行号",
+        "access": "read"
+      },
+      {
+        "id": "openide.git_status",
+        "title": "查看工作区 Git 状态与最近提交",
+        "description": "返回当前分支、未提交改动列表及最近提交摘要",
+        "access": "read"
+      },
+      {
+        "id": "openide.run_task",
+        "title": "在工作区执行开发命令",
+        "description": "在目标工作区目录执行受限超时的构建、测试或脚本命令并返回截断输出",
+        "access": "write"
+      },
+      {
+        "id": "openide.import_idea",
+        "title": "导入 .idea 项目配置",
+        "description": "只读解析项目中的 .idea 运行配置、数据源与代码风格并同步至 openIDE",
+        "access": "write"
+      }
+    ]
+  },
+  "theme": {
+    "primary": "#4658DF",
+    "dark_primary": "#7687FA",
+    "gradient_start": "#2D3AA3",
+    "gradient_mid": "#4658DF",
+    "gradient_end": "#7B97FF",
+    "glow": "#ABB8FF"
+  },
+  "sidecar": {
+    "protocol": "jsonrpc-stdio-v1",
+    "restart_policy": "on-failure",
+    "platforms": {
+      "macos-arm64": {
+        "entry": "bin/macos-arm64/mipo-sidecar-openide"
+      },
+      "macos-x64": {
+        "entry": "bin/macos-x64/mipo-sidecar-openide"
+      },
+      "windows-x64": {
+        "entry": "bin/windows-x64/mipo-sidecar-openide.exe"
+      },
+      "linux-x64": {
+        "entry": "bin/linux-x64/mipo-sidecar-openide"
+      }
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "schema_version": 4,
+  "spec_version": "4.0",
+  "id": "mipo.openstore",
+  "name": {
+    "zh-CN": "开源软件商店",
+    "zh-TW": "開源軟體商店",
+    "en-US": "MIPO OpenStore",
+    "ja": "オープンソフトウェアストア",
+    "ko": "오픈 소프트웨어 스토어",
+    "fr": "Boutique OpenStore",
+    "de": "OpenStore Software-Center",
+    "es": "Tienda OpenStore",
+    "pt-BR": "Loja OpenStore",
+    "ru": "Магазин OpenStore"
+  },
+  "description": {
+    "zh-CN": "跨平台多代码托管发行版开源软件商店：聚合 GitHub、Codeberg、Forgejo/Gitea 与 Gitee 真实安装包，自动过滤仅源码仓库、智能匹配本机系统与芯片架构、内置加速镜像与 SHA-256 校验、支持一键更新与 Obtainium 列表导入导出",
+    "zh-TW": "跨平台多程式碼託管發行版開源軟體商店：聚合 GitHub、Codeberg、Forgejo/Gitea 與 Gitee 真實安裝包，自動過濾僅原始碼倉庫、智慧匹配本機系統與晶片架構、內建加速鏡像與 SHA-256 校驗、支援一鍵更新與 Obtainium 清單匯入匯出",
+    "en-US": "Cross-platform multi-forge open-source release store: aggregates GitHub, Codeberg, Forgejo/Gitea, and Gitee installable releases, filters out source-only repos, matches OS & CPU architecture automatically, verifies SHA-256 checksums with mirror routing, and tracks updates with Obtainium JSON import/export.",
+    "ja": "マルチフォージ対応のオープンソースアプリストア：GitHub・Codeberg・Forgejo/Gitea・Gitee から実行可能リリースのみを抽出し、OS/アーキテクチャ自動一致、ミラー高速化、SHA-256 検証、一括更新、Obtainium 形式インポート/エクスポートに対応",
+    "ko": "멀티 포지 오픈소스 소프트웨어 스토어: GitHub, Codeberg, Forgejo/Gitea, Gitee의 실제 설치 파일만 선별하여 OS·아키텍처 자동 매칭, 미러 가속, SHA-256 검증, 일괄 업데이트 및 Obtainium JSON 가져오기/내보내기를 지원합니다",
+    "fr": "Boutique multi-forges de logiciels libres : agrège GitHub, Codeberg, Forgejo/Gitea et Gitee, filtre les dépôts sans binaires, détecte votre architecture, vérifie les sommes SHA-256 avec miroirs et gère les mises à jour au format Obtainium",
+    "de": "Plattformübergreifender Multi-Forge-App-Store für Open-Source-Releases (GitHub, Codeberg, Forgejo/Gitea, Gitee) mit automatischer Architektur-Erkennung, SHA-256-Prüfung, Mirror-Routing und Obtainium-JSON-Import/Export",
+    "es": "Tienda multiplataforma multiforja de software libre: reúne lanzamientos de GitHub, Codeberg, Forgejo/Gitea y Gitee, filtra repos sin instaladores, detecta SO/arquitectura, verifica SHA-256 con espejos y gestiona actualizaciones estilo Obtainium",
+    "pt-BR": "Loja multiplataforma de lançamentos open-source: reúne GitHub, Codeberg, Forgejo/Gitea e Gitee, filtra repositórios sem instaladores, combina SO e arquitetura, verifica SHA-256 com espelhos e sincroniza no formato Obtainium",
+    "ru": "Кроссплатформенный магазин открытого ПО (GitHub, Codeberg, Forgejo/Gitea, Gitee): фильтрация репозиториев без сборок, подбор под ОС и архитектуру, зеркала, проверка SHA-256, отслеживание обновлений и совместимость с Obtainium JSON"
+  },
+  "version": "1.0.0",
+  "author": {
+    "name": "MIPO Official"
+  },
+  "category": "developer",
+  "icon": "toolbox",
+  "runtime": "qml",
+  "entry": "main.qml",
+  "permissions": [
+    "storage.local",
+    "files.app_data",
+    "files.user_selected",
+    "network.access",
+    "clipboard",
+    "memory.read",
+    "memory.write",
+    "agent.invoke"
+  ],
+  "min_platform_version": "2.0.0",
+  "official": true,
+  "sidecar": {
+    "protocol": "jsonrpc-stdio-v1",
+    "restart_policy": "on-failure",
+    "platforms": {
+      "macos-arm64": {
+        "entry": "bin/macos-arm64/mipo-sidecar-openstore"
+      },
+      "macos-x64": {
+        "entry": "bin/macos-x64/mipo-sidecar-openstore"
+      },
+      "windows-x64": {
+        "entry": "bin/windows-x64/mipo-sidecar-openstore.exe"
+      },
+      "linux-x64": {
+        "entry": "bin/linux-x64/mipo-sidecar-openstore"
+      }
+    }
+  },
+  "i18n": {
+    "dir": "i18n",
+    "default_locale": "zh-CN",
+    "supported": [
+      "zh-CN",
+      "zh-TW",
+      "en-US",
+      "ja",
+      "ko",
+      "fr",
+      "de",
+      "es",
+      "pt-BR",
+      "ru"
+    ]
+  },
+  "theme": {
+    "primary": "#6366F1",
+    "dark_primary": "#818CF8",
+    "gradient_start": "#4338CA",
+    "gradient_mid": "#6366F1",
+    "gradient_end": "#818CF8",
+    "glow": "#C7D2FE"
+  },
+  "automation": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "openstore.status",
+        "title": "读取开源商店总览与本机平台",
+        "description": "返回当前识别的操作系统架构、已追踪应用与精选开源目录",
+        "access": "read"
+      },
+      {
+        "id": "openstore.search",
+        "title": "检索多代码托管平台开源软件",
+        "description": "按分类、平台或关键词检索精选及多源在线开源发行版",
+        "access": "read"
+      },
+      {
+        "id": "openstore.get_releases",
+        "title": "拉取仓库发行版与推荐安装包",
+        "description": "自动过滤纯源码发布并按当前系统架构推荐最佳安装资产",
+        "access": "read"
+      },
+      {
+        "id": "openstore.list_tracked",
+        "title": "列出已追踪安装的开源应用",
+        "description": "返回本地记录的版本号、安装路径与 SHA-256 指纹",
+        "access": "read"
+      },
+      {
+        "id": "openstore.check_updates",
+        "title": "批量检测已追踪软件更新",
+        "description": "对比上游最新发布版本并标记可用更新",
+        "access": "read"
+      },
+      {
+        "id": "openstore.track_repo",
+        "title": "将开源仓库加入更新追踪",
+        "description": "登记 owner/repo 到本地追踪清单以便持续更新提醒",
+        "access": "write"
+      },
+      {
+        "id": "openstore.install_release",
+        "title": "校验 SHA-256 并下载安装发行包",
+        "description": "按镜像策略下载目标资产，完成完整性校验并交由系统安装或解压",
+        "access": "write"
+      },
+      {
+        "id": "openstore.export_tracked",
+        "title": "导出 Obtainium 兼容追踪清单",
+        "description": "生成标准 JSON 追踪列表便于跨设备迁移",
+        "access": "read"
+      }
+    ]
+  },
+  "account_requirement": "none",
+  "offline_capable": false
+}

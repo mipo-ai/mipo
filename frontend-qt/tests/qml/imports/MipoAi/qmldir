@@ -1,0 +1,7 @@
+module MipoAi
+Icon 1.0 Icon.qml
+MipoButton 1.0 MipoButton.qml
+MipoIconTabStrip 1.0 MipoIconTabStrip.qml
+MipoComboBox 1.0 MipoComboBox.qml
+MipoLoadingIndicator 1.0 MipoLoadingIndicator.qml
+MipoLogoTile 1.0 MipoLogoTile.qml

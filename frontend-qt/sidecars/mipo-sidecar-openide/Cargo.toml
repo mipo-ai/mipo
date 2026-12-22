@@ -1,0 +1,14 @@
+[package]
+name = "mipo-sidecar-openide"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+mipo-sidecar-rpc = { path = "../crates/mipo-sidecar-rpc" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

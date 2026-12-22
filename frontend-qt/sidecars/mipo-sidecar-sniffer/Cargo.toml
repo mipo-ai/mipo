@@ -1,0 +1,15 @@
+[package]
+name = "mipo-sidecar-sniffer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+base64 = { workspace = true }
+mipo-sidecar-rpc = { path = "../crates/mipo-sidecar-rpc" }
+reqwest = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

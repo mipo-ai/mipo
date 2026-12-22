@@ -1,0 +1,170 @@
+{
+  "spec_version": "4.0",
+  "schema_version": 4,
+  "app_id": "mipo.gcompute",
+  "id": "mipo.gcompute",
+  "name": {
+    "zh-CN": "云端算力工坊",
+    "zh-TW": "雲端算力工坊",
+    "en-US": "Cloud Compute Studio",
+    "ja": "クラウドコンピュートスタジオ",
+    "ko": "클라우드 컴퓨팅 워크샵",
+    "fr": "Atelier de calcul cloud",
+    "de": "Cloud Compute Studio",
+    "es": "Taller de cómputo en la nube",
+    "pt-BR": "Estúdio de Computação em Nuvem",
+    "ru": "Облачная вычислительная студия"
+  },
+  "version": "2.1.18",
+  "publisher": "MIPO Official",
+  "author": {
+    "name": "MIPO Official"
+  },
+  "description": {
+    "zh-CN": "云端 GPU/TPU 本地直连算力工作台（免 API Key）：一键申请云端 GPU 算力、直接运行开源视频生成与开源大模型推理、云端脚本执行、文件同步与对外 API 共享网关，同时支持兼容 API 凭据接入。",
+    "zh-TW": "雲端 GPU/TPU 本機直連算力工作台（免 API Key）：一鍵申請雲端 GPU 算力、直接執行開源影片生成與開源大模型推理、雲端腳本執行、檔案同步與對外 API 共享閘道，同時支援相容 API 憑證接入。",
+    "en-US": "Cloud GPU/TPU local compute workbench (zero API key required): one-click cloud GPU provisioning, open-source video generation and LLM inference, remote script execution, file sync, and shareable API gateway, plus API-key provider mode.",
+    "ja": "クラウド GPU/TPU ローカル直結コンピュートワークベンチ（API Key 不要）：クラウド GPU をワンクリック確保し、オープンソース動画生成・LLM 推論、クラウドスクリプト実行、ファイル同期、共有 API ゲートウェイに対応し、API 認証モードも利用可能です。",
+    "ko": "클라우드 GPU/TPU 로컬 직결 컴퓨팅 워크벤치(API Key 불필요): 원클릭 클라우드 GPU 할당, 오픈소스 영상 생성 및 LLM 추론, 원격 스크립트 실행, 파일 동기화 및 공유 API 게이트웨이를 지원하며 API 키 모드도 호환됩니다.",
+    "fr": "Atelier local de calcul cloud GPU/TPU (sans clé API) : allocation GPU cloud en un clic, génération vidéo et inférence LLM open source, exécution de scripts distants, synchronisation de fichiers et passerelle API partageable.",
+    "de": "Lokale Cloud-GPU/TPU-Workbench (ohne API-Key): Ein-Klick-GPU-Bereitstellung, Open-Source-Videogenerierung und LLM-Inferenz, Cloud-Skripte, Dateisynchronisierung und teilbares API-Gateway sowie API-Key-Modus.",
+    "es": "Estación de cómputo local conectada a GPU/TPU en la nube (sin API Key): aprovisionamiento GPU en un clic, generación de video y modelos LLM abiertos, ejecución remota de scripts, sincronización de archivos y pasarela API compartible.",
+    "pt-BR": "Workbench local de computação GPU/TPU na nuvem (sem API Key): provisionamento de GPU em um clique, geração de vídeo e inferência de LLMs open-source, scripts remotos, sincronização de arquivos e gateway API compartilhável.",
+    "ru": "Локальная рабочая среда облачных GPU/TPU (без API Key): выделение GPU в один клик, открытая генерация видео и инференс LLM, удалённые скрипты, синхронизация файлов и общий API-шлюз."
+  },
+  "category": "ai",
+  "icon": "bolt",
+  "type": "qml",
+  "entry": "main.qml",
+  "platforms": {
+    "any": {
+      "entry": "main.qml"
+    }
+  },
+  "compatibility": {
+    "min_platform_version": "2.0.0",
+    "api_version": "1"
+  },
+  "runtime": {
+    "standalone": true,
+    "requires_mipo": false,
+    "single_instance": true,
+    "isolated_process": true
+  },
+  "permissions": {
+    "memory.read": "optional",
+    "memory.write": "optional",
+    "storage.local": "optional",
+    "files.app_data": "optional",
+    "network.access": "optional",
+    "files.user_selected": "required",
+    "clipboard": "optional",
+    "agent.invoke": "optional"
+  },
+  "storage": {
+    "isolated": true,
+    "encryption": "optional",
+    "sync": "optional"
+  },
+  "official": true,
+  "automation": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "gcompute.get_config",
+        "title": "读取云端算力与模型配置",
+        "description": "获取当前云端算力运行时、API 凭据、本地代理与可用模型配置",
+        "access": "read"
+      },
+      {
+        "id": "gcompute.list_jobs",
+        "title": "读取视频与算力任务队列",
+        "description": "获取当前云端 GPU 产物、异步视频生成任务状态及本地文件路径",
+        "access": "read"
+      },
+      {
+        "id": "gcompute.generate_video",
+        "title": "提交视频生成任务",
+        "description": "调用云端 GPU 开源视频模型或云端视频 API 生成视频并自动下载到本地",
+        "access": "write"
+      },
+      {
+        "id": "gcompute.run_model",
+        "title": "调用云端大模型推理",
+        "description": "使用云端 GPU 开源大模型或云端 API 运行文本推理",
+        "access": "write"
+      }
+    ]
+  },
+  "i18n": {
+    "dir": "i18n",
+    "default_locale": "zh-CN",
+    "supported": [
+      "zh-CN",
+      "zh-TW",
+      "en-US",
+      "ja",
+      "ko",
+      "fr",
+      "de",
+      "es",
+      "pt-BR",
+      "ru"
+    ]
+  },
+  "theme": {
+    "primary": "#4268F0",
+    "dark_primary": "#7496FF",
+    "gradient_start": "#2946AD",
+    "gradient_mid": "#4268F0",
+    "gradient_end": "#809FFF",
+    "glow": "#AEC4FF"
+  },
+  "mcp": {
+    "protocol": "jsonrpc-stdio-v1",
+    "actions": [
+      {
+        "id": "gcompute.get_config",
+        "title": "读取云端算力与模型配置",
+        "description": "获取当前云端算力运行时、API 凭据、本地代理与可用模型配置",
+        "access": "read"
+      },
+      {
+        "id": "gcompute.list_jobs",
+        "title": "读取视频与算力任务队列",
+        "description": "获取当前云端 GPU 产物、异步视频生成任务状态及本地文件路径",
+        "access": "read"
+      },
+      {
+        "id": "gcompute.generate_video",
+        "title": "提交视频生成任务",
+        "description": "调用云端 GPU 开源视频模型或云端视频 API 生成视频并自动下载到本地",
+        "access": "write"
+      },
+      {
+        "id": "gcompute.run_model",
+        "title": "调用云端大模型推理",
+        "description": "使用云端 GPU 开源大模型或云端 API 运行文本推理",
+        "access": "write"
+      }
+    ]
+  },
+  "sidecar": {
+    "protocol": "jsonrpc-stdio-v1",
+    "restart_policy": "on-failure",
+    "platforms": {
+      "macos-arm64": {
+        "entry": "bin/macos-arm64/mipo-sidecar-gcompute"
+      },
+      "macos-x64": {
+        "entry": "bin/macos-x64/mipo-sidecar-gcompute"
+      },
+      "windows-x64": {
+        "entry": "bin/windows-x64/mipo-sidecar-gcompute.exe"
+      },
+      "linux-x64": {
+        "entry": "bin/linux-x64/mipo-sidecar-gcompute"
+      }
+    }
+  }
+}

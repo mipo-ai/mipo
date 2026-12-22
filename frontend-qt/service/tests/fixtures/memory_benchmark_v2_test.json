@@ -1,0 +1,191 @@
+{
+  "schema": 2,
+  "split": "public_holdout",
+  "version": "2.0.0",
+  "annotation_rules": "Open-source Public Holdout split for reproducible regression tests. Not a private sealed evaluation set; the true Private Sealed Benchmark lives strictly outside the open-source repository and export manifest.",
+  "corpus": [
+    { "id": "ts_01", "kind": "project", "project": "fintech-core", "title": "Rust + Axum + SQLx ledger service", "summary": "Double-entry ledger built on Rust 1.88 and Axum 0.8", "body": "The settlement engine uses Rust 1.88, Axum 0.8, SQLx 0.8, and PostgreSQL Serializable isolation.", "anchors": ["rust", "axum", "ledger"], "source_agent": "codex", "created_at": 1701000000000, "updated_at": 1719000000000, "successes": 7, "failures": 0 },
+    { "id": "ts_02", "kind": "decision", "project": "fintech-core", "title": "Money representation integer minor units", "summary": "Never use f64 for currency amounts", "body": "All balances and transfers store integer minor units (cents) as i64 accompanied by ISO-4217 currency code.", "anchors": ["money", "currency", "i64"], "source_agent": "claude-code", "created_at": 1702000000000, "updated_at": 1718500000000, "successes": 9, "failures": 0 },
+    { "id": "ts_03", "kind": "experience", "project": "fintech-core", "title": "PostgreSQL serialization failure retry backoff", "summary": "Retry SQLSTATE 40001 up to 5 times with jitter", "body": "Under high contention Serializable transactions emit SQLSTATE 40001; roll back cleanly and retry with exponential jitter backoff.", "anchors": ["postgresql", "40001", "retry"], "source_agent": "codex", "created_at": 1708000000000, "updated_at": 1719200000000, "successes": 6, "failures": 0 },
+    { "id": "ts_04", "kind": "experience", "project": "fintech-core", "title": "Outbox relay at-least-once dedup index", "summary": "Unique constraint on (merchant_id, external_ref)", "body": "Because outbox relay guarantees at-least-once delivery, consumers enforce unique index (merchant_id, external_ref) with ON CONFLICT DO NOTHING.", "anchors": ["outbox", "idempotent", "sql"], "source_agent": "cursor", "created_at": 1709000000000, "updated_at": 1718900000000, "successes": 5, "failures": 0 },
+    { "id": "ts_05", "kind": "project", "project": "edge-proxy", "title": "C++20 io_uring TLS terminator", "summary": "OpenSSL 3.4 + io_uring on Linux 6.6+", "body": "edge-proxy terminates TLS 1.3 via OpenSSL 3.4 inside fixed epoll/io_uring worker threads pinned per NUMA core.", "anchors": ["cpp", "tls", "io_uring"], "source_agent": "antigravity", "created_at": 1711000000000, "updated_at": 1719600000000, "successes": 4, "failures": 0 },
+    { "id": "ts_06", "kind": "experience", "project": "edge-proxy", "title": "TIME_WAIT port exhaustion on upstream pools", "summary": "Reuse HTTP keep-alive connections & widen ip_local_port_range", "body": "Short-lived upstream dials exhausted ephemeral ports under 15k RPS; enable keep-alive pooling and SO_REUSEADDR.", "anchors": ["tcp", "time_wait", "keepalive"], "source_agent": "claude-code", "created_at": 1712000000000, "updated_at": 1719300000000, "successes": 6, "failures": 0 },
+    { "id": "ts_07", "kind": "experience", "project": "edge-proxy", "title": "HTTP/2 上传大文件代理中断修复", "summary": "禁用 Expect: 100-continue 并开启分片重试", "body": "通过反向代理或 Clash TUN 通道上传 >20MB 资产包时部分代理不支持 100-continue，客户端显式清空 Expect 头并降级 HTTP/1.1 可稳定上传。", "anchors": ["http2", "proxy", "upload", "100-continue"], "source_agent": "antigravity", "created_at": 1716000000000, "updated_at": 1720200000000, "successes": 5, "failures": 0 },
+    { "id": "ts_08", "kind": "project", "project": "desktop-cad", "title": "OpenCascade + Qt RHI viewport", "summary": "Offscreen FBO MSAA 4x compositing", "body": "CAD viewport renders B-Rep solids into offscreen OpenGL/Metal FBO texture bound cleanly into Qt Quick SceneGraph.", "anchors": ["cad", "opengl", "qt"], "source_agent": "codex", "created_at": 1714000000000, "updated_at": 1719900000000, "successes": 4, "failures": 0 },
+    { "id": "ts_09", "kind": "experience", "project": "desktop-cad", "title": "Windows DPI scaling mouse hit-test", "summary": "Multiply QPointF by devicePixelRatio before raycast", "body": "On 150% Windows displays, mouse pick rays missed faces unless widget logical coords were scaled by window()->effectiveDevicePixelRatio().", "anchors": ["dpi", "windows", "raycast"], "source_agent": "cursor", "created_at": 1715000000000, "updated_at": 1719700000000, "successes": 4, "failures": 0 },
+    { "id": "ts_10", "kind": "experience", "project": "desktop-cad", "title": "Boolean CSG non-manifold crash guard", "summary": "Validate closed shell + positive volume before cut", "body": "CSG subtract crashes when input mesh contains degenerate zero-area triangles; run weldVertices + manifold check first.", "anchors": ["csg", "mesh", "boolean"], "source_agent": "claude-code", "created_at": 1715500000000, "updated_at": 1720000000000, "successes": 5, "failures": 0 },
+    { "id": "ts_11", "kind": "project", "project": "saas-portal", "title": "Next.js 15 App Router + Drizzle ORM", "summary": "Server Actions with PostgreSQL Drizzle", "body": "saas-portal runs Next.js 15 with React Server Components and Drizzle ORM over Neon serverless driver.", "anchors": ["nextjs", "drizzle", "postgres"], "source_agent": "cursor", "created_at": 1716500000000, "updated_at": 1720100000000, "successes": 3, "failures": 0 },
+    { "id": "ts_12", "kind": "experience", "project": "saas-portal", "title": "CSRF double submit cookie mismatch on subdomain", "summary": "Set explicit Domain=.example.org only when needed", "body": "Sharing CSRF cookies between app.example.org and api.example.org caused silent mismatch until origin header validation replaced legacy domain cookie.", "anchors": ["csrf", "cookie", "cors"], "source_agent": "codex", "created_at": 1717000000000, "updated_at": 1719800000000, "successes": 4, "failures": 0 },
+    { "id": "ts_13", "kind": "decision", "project": "global", "title": "Ed25519 domain separation prefix rule", "summary": "Every signed payload type needs unique null-terminated prefix", "body": "Never reuse signing keys without distinct domain separation tags like mipo-license-v1\\0 or mipo-provider-manifest-v1\\0 to prevent cross-protocol replay.", "anchors": ["ed25519", "crypto", "signing"], "source_agent": "antigravity", "created_at": 1718000000000, "updated_at": 1720400000000, "successes": 8, "failures": 0 },
+    { "id": "ts_14", "kind": "experience", "project": "global", "title": "macOS dyld Homebrew rpath leak check", "summary": "Audit otool -L after macdeployqt", "body": "Packaged macOS DMGs must contain zero references to /opt/homebrew/opt so users without Homebrew installed can launch cleanly.", "anchors": ["macos", "otool", "homebrew", "dmg"], "source_agent": "claude-code", "created_at": 1718200000000, "updated_at": 1720300000000, "successes": 7, "failures": 0 },
+    { "id": "ts_15", "kind": "experience", "project": "global", "title": "Windows NSIS 静默增量升级锁文件处理", "summary": "升级脚本先等待主进程与 daemon 完全退出再覆盖", "body": "Windows 安装器覆盖正在运行的 mipo-ai-host.exe 会被文件锁拒绝，更新器需先触发 sidecar 与 daemon 优雅退出并轮询句柄释放。", "anchors": ["windows", "nsis", "updater", "lock"], "source_agent": "codex", "created_at": 1718400000000, "updated_at": 1720350000000, "successes": 6, "failures": 0 },
+    { "id": "ts_16", "kind": "experience", "project": "fintech-core", "title": "Deadlock ordering in multi-account transfers", "summary": "Always lock smaller account_id before larger account_id", "body": "Concurrent A->B and B->A transfers deadlocked until SELECT FOR UPDATE rows were sorted canonically by ascending account_id.", "anchors": ["deadlock", "sql", "transfer"], "source_agent": "claude-code", "created_at": 1713500000000, "updated_at": 1719500000000, "successes": 8, "failures": 0 },
+    { "id": "ts_17", "kind": "experience", "project": "edge-proxy", "title": "eBPF XDP checksum offload bug in virtual NICs", "summary": "Recompute L4 csum after packet NAT rewrite", "body": "Modifying destination ports in XDP without bpf_l4_csum_replace causes kernel drops on virtio_net.", "anchors": ["ebpf", "xdp", "checksum"], "source_agent": "cursor", "created_at": 1714200000000, "updated_at": 1719100000000, "successes": 3, "failures": 0 },
+    { "id": "ts_18", "kind": "experience", "project": "desktop-cad", "title": "Qt CMake Ninja stale qmlcache purge", "summary": "Clean .rcc/qmlcache when moving QML singletons", "body": "Moving or renaming QML files with existing build dir can serve stale cached bytecode unless qmlcache outputs regenerate cleanly.", "anchors": ["cmake", "qmlcache", "ninja"], "source_agent": "antigravity", "created_at": 1717500000000, "updated_at": 1720150000000, "successes": 4, "failures": 0 },
+    { "id": "ts_19", "kind": "experience", "project": "saas-portal", "title": "Webhook 幂等防重放时间窗校验", "summary": "校验签名时间戳与当前误差不超过 300 秒", "body": "只校验 HMAC 不检查 timestamp 窗口容易遭受重放攻击；拒绝超过 5 分钟的旧时间戳并缓存 nonce。", "anchors": ["webhook", "replay", "security"], "source_agent": "codex", "created_at": 1717800000000, "updated_at": 1720250000000, "successes": 5, "failures": 0 },
+    { "id": "ts_20", "kind": "experience", "project": "global", "title": "Outdated node16 workaround", "summary": "NODE_OPTIONS=--openssl-legacy-provider hack", "body": "Pass legacy openssl flag for Node 16 webpack 4 builds.", "anchors": ["nodejs", "legacy"], "source_agent": "cursor", "created_at": 1650000000000, "updated_at": 1650000000000, "successes": 0, "failures": 5 },
+    { "id": "ts_21", "kind": "experience", "project": "fintech-core", "title": "gRPC keepalive without permit_without_calls", "summary": "Server drops idle clients sending aggressive pings (ENHANCE_YOUR_CALM)", "body": "HTTP/2 GOAWAY ENHANCE_YOUR_CALM occurs when client keepalive pings every 10s while server GRPC_ARG_HTTP2_MIN_RECV_PING_INTERVAL_WITHOUT_DATA_MS defaults to 5m.", "anchors": ["grpc", "http2", "keepalive"], "source_agent": "claude-code", "created_at": 1716200000000, "updated_at": 1720050000000, "successes": 5, "failures": 0 },
+    { "id": "ts_22", "kind": "decision", "project": "desktop-cad", "title": "Cross-platform remote clipboard UTF-8 limit", "summary": "Cap sync text at 256 KB to prevent UI freeze", "body": "Syncing multi-megabyte accidental binary clipboard copies over remote desktop stalls X11/AppKit pasteboard; enforce 256 KB UTF-8 cap.", "anchors": ["clipboard", "remote", "utf8"], "source_agent": "antigravity", "created_at": 1719100000000, "updated_at": 1720450000000, "successes": 3, "failures": 0 },
+    { "id": "ts_23", "kind": "experience", "project": "saas-portal", "title": "RSC hydration mismatch timezone formatting", "summary": "Format dates only in UTC or client effect", "body": "Calling toLocaleString() during Server Component SSR produces timezone hydration mismatches against browser local time.", "anchors": ["rsc", "hydration", "timezone"], "source_agent": "cursor", "created_at": 1716900000000, "updated_at": 1719950000000, "successes": 4, "failures": 0 },
+    { "id": "ts_24", "kind": "experience", "project": "edge-proxy", "title": "Linux cgroup v2 memory OOM kill diagnostics", "summary": "Inspect memory.events and dmesg for silent worker restarts", "body": "Containerized Rust builds killed with exit code 137 show oom_kill increments in /sys/fs/cgroup/memory.events.", "anchors": ["cgroup", "oom", "linux"], "source_agent": "codex", "created_at": 1718500000000, "updated_at": 1720380000000, "successes": 5, "failures": 0 },
+    { "id": "ts_25", "kind": "experience", "project": "global", "title": "Stub test note", "summary": "Short stub", "body": "Restart daemon.", "anchors": ["daemon"], "source_agent": "cursor", "created_at": 1675000000000, "updated_at": 1675000000000, "successes": 0, "failures": 4 },
+    { "id": "ts_26", "kind": "experience", "project": "fintech-core", "title": "SQLx offline query macro cache update", "summary": "Regenerate .sqlx/ via cargo sqlx prepare before Docker", "body": "Airgapped Docker builds fail compiling sqlx::query! unless cargo sqlx prepare --workspace metadata JSON is committed.", "anchors": ["sqlx", "docker", "rust"], "source_agent": "codex", "created_at": 1717300000000, "updated_at": 1720120000000, "successes": 6, "failures": 0 },
+    { "id": "ts_27", "kind": "experience", "project": "desktop-cad", "title": "Qt HighDPI PNG SVG Crisp IconProvider", "summary": "Render vector icons cleanly at target DPR", "body": "Using QQuickImageProvider for sharp dynamic sub-app icons prevents blurry scaling on Retina and Windows 150% displays.", "anchors": ["qt", "icon", "hidpi"], "source_agent": "antigravity", "created_at": 1719400000000, "updated_at": 1720480000000, "successes": 4, "failures": 0 },
+    { "id": "ts_28", "kind": "experience", "project": "saas-portal", "title": "Cloudflare CDN /api cache bypass rule", "summary": "Never cache /api/* JSON endpoints at edge", "body": "Verify Cache-Control: no-store on dynamic billing/auth responses so Cloudflare never caches user-specific payloads.", "anchors": ["cloudflare", "cache", "api"], "source_agent": "claude-code", "created_at": 1718800000000, "updated_at": 1720420000000, "successes": 5, "failures": 0 },
+    { "id": "ts_29", "kind": "decision", "project": "fintech-core", "title": "Audit log append-only hash chaining", "summary": "Include prev_hash in financial admin audit table", "body": "Every privileged balance adjustment row hashes the previous record digest + actor + timestamp for tamper evidence.", "anchors": ["audit", "hash", "security"], "source_agent": "claude-code", "created_at": 1716000000000, "updated_at": 1719750000000, "successes": 3, "failures": 0 },
+    { "id": "ts_30", "kind": "experience", "project": "global", "title": "QEMU amd64 Docker binfmt crash mitigation", "summary": "Limit parallel threads under Apple Rosetta/QEMU emulation", "body": "Running linux/amd64 Cargo builds inside Docker on Apple Silicon stalls QEMU user-mode emulation if LTO + high job counts run simultaneously.", "anchors": ["qemu", "docker", "cargo"], "source_agent": "antigravity", "created_at": 1719200000000, "updated_at": 1720460000000, "successes": 7, "failures": 0 }
+  ],
+  "dedup_cases": [
+    { "id": "td_01", "category": "exact", "expected_duplicate": true,
+      "a": { "id": "td1a", "kind": "decision", "project": "fintech-core", "title": "Minor units for currency", "summary": "", "body": "Store currency amounts as i64 cents, never f64." },
+      "b": { "id": "td1b", "kind": "decision", "project": "fintech-core", "title": "Minor units for currency", "summary": "", "body": "Store currency amounts as i64 cents, never f64." }
+    },
+    { "id": "td_02", "category": "exact", "expected_duplicate": true,
+      "a": { "id": "td2a", "kind": "experience", "project": "global", "title": "Audit macOS rpaths", "summary": "", "body": "Run otool -L after macdeployqt to verify zero Homebrew paths." },
+      "b": { "id": "td2b", "kind": "experience", "project": "global", "title": "audit macos rpaths", "summary": "", "body": "run otool -L after macdeployqt to verify zero homebrew paths!" }
+    },
+    { "id": "td_03", "category": "paraphrase", "expected_duplicate": true,
+      "a": { "id": "td3a", "kind": "experience", "project": "fintech-core", "title": "Avoid transfer deadlocks", "summary": "", "body": "Always acquire account locks in sorted ascending account_id order during A->B transfers." },
+      "b": { "id": "td3b", "kind": "experience", "project": "fintech-core", "title": "Canonical SQL lock ordering", "summary": "", "body": "Sort both account IDs from lowest to highest before SELECT FOR UPDATE so reverse transfers never deadlock." }
+    },
+    { "id": "td_04", "category": "paraphrase", "expected_duplicate": true,
+      "a": { "id": "td4a", "kind": "experience", "project": "fintech-core", "title": "Retry serialization 40001", "summary": "", "body": "Serializable isolation emits SQLSTATE 40001 under contention; roll back and retry with jittered backoff." },
+      "b": { "id": "td4b", "kind": "experience", "project": "fintech-core", "title": "Handling Postgres Serializable conflicts", "summary": "", "body": "When PostgreSQL throws error code 40001 on concurrent writes, retry the transaction using exponential jitter." }
+    },
+    { "id": "td_05", "category": "cross_lang", "expected_duplicate": true,
+      "a": { "id": "td5a", "kind": "experience", "project": "edge-proxy", "title": "Avoid 100-continue upload stalls", "summary": "", "body": "Strip Expect: 100-continue and force HTTP/1.1 when uploading >20MB binaries through strict reverse proxies." },
+      "b": { "id": "td5b", "kind": "experience", "project": "edge-proxy", "title": "大文件代理上传中断修复", "summary": "", "body": "经反向代理或本地代理上传大包时关闭 Expect: 100-continue 并切 HTTP/1.1，避免大文件传输被中断。" }
+    },
+    { "id": "td_06", "category": "cross_lang", "expected_duplicate": true,
+      "a": { "id": "td6a", "kind": "experience", "project": "global", "title": "NSIS updater file lock release", "summary": "", "body": "Ensure main host and sidecars exit before Windows NSIS overwrites executables during self-update." },
+      "b": { "id": "td6b", "kind": "experience", "project": "global", "title": "Windows 安装更新文件占用问题", "summary": "", "body": "Windows 增量覆盖前必须先等待主程序与子进程完全退出释放句柄，否则 NSIS 覆盖 exe 失败。" }
+    },
+    { "id": "td_07", "category": "cross_lang", "expected_duplicate": true,
+      "a": { "id": "td7a", "kind": "experience", "project": "saas-portal", "title": "Reject stale webhook timestamps", "summary": "", "body": "Validate webhook timestamp within 300 seconds and cache nonce to block replay attacks." },
+      "b": { "id": "td7b", "kind": "experience", "project": "saas-portal", "title": "Webhook 签名防重放校验", "summary": "", "body": "除验证 HMAC 签名外还必须校对请求时间戳是否在 5 分钟内并记录 nonce 防止重放。" }
+    },
+    { "id": "td_08", "category": "paraphrase", "expected_duplicate": true,
+      "a": { "id": "td8a", "kind": "experience", "project": "edge-proxy", "title": "Fix TIME_WAIT exhaustion", "summary": "", "body": "Enable HTTP keep-alive connection reuse so 15k RPS upstreams do not exhaust local ephemeral ports." },
+      "b": { "id": "td8b", "kind": "experience", "project": "edge-proxy", "title": "Prevent ephemeral port starvation", "summary": "", "body": "Reusing persistent upstream TCP connections avoids TIME_WAIT socket buildup under heavy RPS load." }
+    },
+    { "id": "td_09", "category": "paraphrase", "expected_duplicate": true,
+      "a": { "id": "td9a", "kind": "experience", "project": "saas-portal", "title": "SSR timezone mismatch", "summary": "", "body": "Never call local toLocaleString in Next.js server components or hydration fails across client timezones." },
+      "b": { "id": "td9b", "kind": "experience", "project": "saas-portal", "title": "Prevent React hydration errors on dates", "summary": "", "body": "Render UTC timestamps on server or defer locale date formatting to client useEffect." }
+    },
+    { "id": "td_10", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "td10a", "kind": "experience", "project": "fintech-core", "title": "Outbox unique index", "summary": "", "body": "Use UNIQUE(merchant_id, external_ref) for at-least-once consumer deduplication." },
+      "b": { "id": "td10b", "kind": "experience", "project": "fintech-core", "title": "Transfer deadlock ordering", "summary": "", "body": "Lock rows ordered by ascending account_id during multi-account balance transfers." }
+    },
+    { "id": "td_11", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "td11a", "kind": "experience", "project": "edge-proxy", "title": "eBPF XDP L4 checksum", "summary": "", "body": "Recompute TCP/UDP checksum after XDP packet NAT rewrite using bpf_l4_csum_replace." },
+      "b": { "id": "td11b", "kind": "experience", "project": "edge-proxy", "title": "TIME_WAIT upstream keepalive", "summary": "", "body": "Reuse HTTP keep-alive sockets to avoid ephemeral port exhaustion under 15k RPS." }
+    },
+    { "id": "td_12", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "td12a", "kind": "experience", "project": "desktop-cad", "title": "Windows DPI raycast", "summary": "", "body": "Scale logical Qt cursor coordinates by devicePixelRatio before casting CAD pick rays." },
+      "b": { "id": "td12b", "kind": "experience", "project": "desktop-cad", "title": "CSG manifold mesh guard", "summary": "", "body": "Verify closed manifold shell and positive volume before executing Boolean subtract." }
+    },
+    { "id": "td_13", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "td13a", "kind": "decision", "project": "global", "title": "Ed25519 domain separation", "summary": "", "body": "Prefix every Ed25519 signature message with a distinct protocol tag before signing." },
+      "b": { "id": "td13b", "kind": "experience", "project": "global", "title": "macOS rpath Homebrew check", "summary": "", "body": "Inspect otool -L output so distributed macOS bundles never reference Homebrew libraries." }
+    },
+    { "id": "td_14", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "td14a", "kind": "experience", "project": "fintech-core", "title": "gRPC HTTP/2 keepalive", "summary": "", "body": "Avoid ENHANCE_YOUR_CALM GOAWAY by matching client ping interval to server minimum." },
+      "b": { "id": "td14b", "kind": "experience", "project": "saas-portal", "title": "Cloudflare /api cache bypass", "summary": "", "body": "Emit Cache-Control: no-store on /api routes so CDN edge never serves stale account JSON." }
+    },
+    { "id": "td_15", "category": "negative", "expected_duplicate": false,
+      "a": { "id": "td15a", "kind": "project", "project": "fintech-core", "title": "Rust Axum SQLx stack", "summary": "", "body": "Settlement service uses Rust 1.88, Axum 0.8, and SQLx 0.8." },
+      "b": { "id": "td15b", "kind": "experience", "project": "fintech-core", "title": "SQLx offline prepare cache", "summary": "", "body": "Run cargo sqlx prepare --workspace before offline Docker compilation." }
+    },
+    { "id": "td_16", "category": "exact", "expected_duplicate": true,
+      "a": { "id": "td16a", "kind": "decision", "project": "desktop-cad", "title": "Clipboard UTF-8 cap", "summary": "", "body": "Limit synchronized clipboard text to 256 KB." },
+      "b": { "id": "td16b", "kind": "decision", "project": "desktop-cad", "title": "Clipboard UTF-8 cap", "summary": "", "body": "Limit synchronized clipboard text to 256 KB." }
+    }
+  ],
+  "merge_clusters": [
+    {
+      "id": "tmc_01",
+      "project": "fintech-core",
+      "min_cluster_size": 3,
+      "records": [
+        { "id": "tmc1_a", "kind": "project", "project": "fintech-core", "title": "Ledger language Rust 1.88", "summary": "", "body": "Ledger engine compiles on Rust 1.88.", "anchors": ["fintech-core", "stack"], "updated_at": 1701000000000 },
+        { "id": "tmc1_b", "kind": "project", "project": "fintech-core", "title": "Ledger web framework Axum", "summary": "", "body": "fintech-core HTTP server uses Axum 0.8 and SQLx 0.8.", "anchors": ["fintech-core", "stack"], "updated_at": 1710000000000 },
+        { "id": "tmc1_c", "kind": "project", "project": "fintech-core", "title": "Ledger database isolation", "summary": "", "body": "Settlement SQL runs on PostgreSQL with Serializable isolation.", "anchors": ["fintech-core", "stack"], "updated_at": 1719000000000 }
+      ]
+    }
+  ],
+  "conflict_cases": [
+    { "id": "tcf_01", "expected_conflict": true, "category": "version_v1_v2_v3",
+      "older": { "id": "tcf1_o", "kind": "project", "project": "fintech-core", "title": "Axum framework version", "summary": "", "body": "Settlement API uses Axum 0.6.", "anchors": ["axum", "http"], "updated_at": 1690000000000 },
+      "newer": { "id": "tcf1_n", "kind": "project", "project": "fintech-core", "title": "Web framework upgrade", "summary": "", "body": "Migrated fintech-core HTTP handlers to Axum 0.8.", "anchors": ["axum", "http"], "updated_at": 1719000000000 }
+    },
+    { "id": "tcf_02", "expected_conflict": true, "category": "orm_migration",
+      "older": { "id": "tcf2_o", "kind": "project", "project": "saas-portal", "title": "Database ORM", "summary": "", "body": "saas-portal queries PostgreSQL via Prisma Client.", "anchors": ["orm", "postgres"], "updated_at": 1700000000000 },
+      "newer": { "id": "tcf2_n", "kind": "project", "project": "saas-portal", "title": "ORM switch to Drizzle", "summary": "", "body": "Replaced Prisma with Drizzle ORM across saas-portal.", "anchors": ["orm", "postgres"], "updated_at": 1720100000000 }
+    },
+    { "id": "tcf_03", "expected_conflict": true, "category": "money_type_fix",
+      "older": { "id": "tcf3_o", "kind": "decision", "project": "fintech-core", "title": "Currency type", "summary": "", "body": "Store decimal dollar prices as IEEE f64 floats.", "anchors": ["currency"], "updated_at": 1680000000000 },
+      "newer": { "id": "tcf3_n", "kind": "decision", "project": "fintech-core", "title": "Currency storage rule", "summary": "", "body": "Forbidden to use floats; store integer minor units (i64 cents).", "anchors": ["currency", "i64"], "updated_at": 1718500000000 }
+    },
+    { "id": "tcf_04", "expected_conflict": true, "category": "protocol_downgrade_fix",
+      "older": { "id": "tcf4_o", "kind": "experience", "project": "edge-proxy", "title": "Upload HTTP client", "summary": "", "body": "Always upload release assets using HTTP/2 multiplexing.", "anchors": ["upload", "proxy"], "updated_at": 1705000000000 },
+      "newer": { "id": "tcf4_n", "kind": "experience", "project": "edge-proxy", "title": "Proxy upload protocol", "summary": "", "body": "Force HTTP/1.1 without Expect: 100-continue when uploading >20MB behind proxies.", "anchors": ["upload", "proxy"], "updated_at": 1720200000000 }
+    },
+    { "id": "tcf_05", "expected_conflict": true, "category": "csrf_strategy_switch",
+      "older": { "id": "tcf5_o", "kind": "decision", "project": "saas-portal", "title": "Cross-subdomain CSRF", "summary": "", "body": "Set wildcard Domain=.example.org on CSRF cookies.", "anchors": ["csrf", "security"], "updated_at": 1704000000000 },
+      "newer": { "id": "tcf5_n", "kind": "decision", "project": "saas-portal", "title": "Origin CSRF validation", "summary": "", "body": "Stop setting wildcard Domain cookie; validate strict Origin header instead.", "anchors": ["csrf", "security"], "updated_at": 1719800000000 }
+    },
+    { "id": "tcf_06", "expected_conflict": true, "category": "clipboard_limit_change",
+      "older": { "id": "tcf6_o", "kind": "decision", "project": "desktop-cad", "title": "Remote clipboard limit", "summary": "", "body": "Sync clipboard payloads up to 16 MB automatically.", "anchors": ["clipboard", "remote"], "updated_at": 1708000000000 },
+      "newer": { "id": "tcf6_n", "kind": "decision", "project": "desktop-cad", "title": "Remote clipboard cap", "summary": "", "body": "Capped auto clipboard sync at 256 KB UTF-8 to avoid X11/AppKit stalls.", "anchors": ["clipboard", "remote"], "updated_at": 1720450000000 }
+    },
+    { "id": "tcf_07", "expected_conflict": false, "category": "hard_negative_complementary",
+      "older": { "id": "tcf7_o", "kind": "experience", "project": "fintech-core", "title": "SQLSTATE 40001 retry", "summary": "", "body": "Retry PostgreSQL Serializable 40001 errors with jittered backoff.", "anchors": ["fintech-core", "sql"], "updated_at": 1708000000000 },
+      "newer": { "id": "tcf7_n", "kind": "experience", "project": "fintech-core", "title": "Account transfer lock order", "summary": "", "body": "Acquire transfer row locks in ascending account_id order.", "anchors": ["fintech-core", "sql"], "updated_at": 1719500000000 }
+    },
+    { "id": "tcf_08", "expected_conflict": false, "category": "hard_negative_cross_project",
+      "older": { "id": "tcf8_o", "kind": "project", "project": "fintech-core", "title": "Primary database", "summary": "", "body": "Uses PostgreSQL 16 Serializable.", "anchors": ["database"], "updated_at": 1710000000000 },
+      "newer": { "id": "tcf8_n", "kind": "project", "project": "desktop-cad", "title": "Primary database", "summary": "", "body": "Stores CAD assembly metadata in local SQLite.", "anchors": ["database"], "updated_at": 1719000000000 }
+    },
+    { "id": "tcf_09", "expected_conflict": false, "category": "hard_negative_same_fact_detail",
+      "older": { "id": "tcf9_o", "kind": "experience", "project": "global", "title": "macOS DMG Homebrew audit", "summary": "", "body": "Run otool -L after macdeployqt to verify zero /opt/homebrew dependencies.", "anchors": ["macos", "dmg"], "updated_at": 1712000000000 },
+      "newer": { "id": "tcf9_n", "kind": "experience", "project": "global", "title": "macOS DMG Homebrew audit", "summary": "", "body": "Check otool -L on all Mach-O binaries after macdeployqt to ban /opt/homebrew dylibs.", "anchors": ["macos", "dmg"], "updated_at": 1720300000000 }
+    },
+    { "id": "tcf_10", "expected_conflict": false, "category": "hard_negative_orthogonal_same_title_prefix",
+      "older": { "id": "tcf10_o", "kind": "experience", "project": "desktop-cad", "title": "Windows DPI pick coordinate", "summary": "", "body": "Scale logical coordinates by devicePixelRatio before raycast.", "anchors": ["windows", "dpi"], "updated_at": 1715000000000 },
+      "newer": { "id": "tcf10_n", "kind": "experience", "project": "desktop-cad", "title": "CSG Boolean manifold guard", "summary": "", "body": "Validate closed shell before running CSG Boolean cut.", "anchors": ["csg", "mesh"], "updated_at": 1720000000000 }
+    }
+  ],
+  "recall_cases": [
+    { "id": "tr_01", "query": "double entry Axum SQLx", "project": "fintech-core", "task_kind": "implementation", "agent": "codex", "anchors": ["rust", "axum"], "relevant_ids": ["ts_01"] },
+    { "id": "tr_02", "query": "float rounding currency cents", "project": "fintech-core", "task_kind": "review", "agent": "claude-code", "anchors": ["money", "currency"], "relevant_ids": ["ts_02"] },
+    { "id": "tr_03", "query": "40001 serialization error backoff", "project": "fintech-core", "task_kind": "debugging", "agent": "codex", "anchors": ["postgresql", "40001"], "relevant_ids": ["ts_03"] },
+    { "id": "tr_04", "query": "outbox duplicate consumer message", "project": "fintech-core", "task_kind": "reliability", "agent": "cursor", "anchors": ["outbox", "idempotent"], "relevant_ids": ["ts_04"] },
+    { "id": "tr_05", "query": "io_uring NUMA TLS 1.3", "project": "edge-proxy", "task_kind": "architecture", "agent": "antigravity", "anchors": ["cpp", "tls"], "relevant_ids": ["ts_05"] },
+    { "id": "tr_06", "query": "ephemeral port starvation 15k RPS", "project": "edge-proxy", "task_kind": "debugging", "agent": "claude-code", "anchors": ["tcp", "time_wait"], "relevant_ids": ["ts_06"] },
+    { "id": "tr_07", "query": "代理上传大文件 100-continue 中断", "project": "edge-proxy", "task_kind": "debugging", "agent": "antigravity", "anchors": ["http2", "proxy"], "relevant_ids": ["ts_07"] },
+    { "id": "tr_08", "query": "OpenCascade FBO SceneGraph", "project": "desktop-cad", "task_kind": "rendering", "agent": "codex", "anchors": ["cad", "opengl"], "relevant_ids": ["ts_08"] },
+    { "id": "tr_09", "query": "Windows 150% display mouse pick miss", "project": "desktop-cad", "task_kind": "bugfix", "agent": "cursor", "anchors": ["dpi", "windows"], "relevant_ids": ["ts_09"] },
+    { "id": "tr_10", "query": "Boolean cut degenerate mesh crash", "project": "desktop-cad", "task_kind": "debugging", "agent": "claude-code", "anchors": ["csg", "mesh"], "relevant_ids": ["ts_10"] },
+    { "id": "tr_11", "query": "Next.js Drizzle Neon", "project": "saas-portal", "task_kind": "implementation", "agent": "cursor", "anchors": ["nextjs", "drizzle"], "relevant_ids": ["ts_11"] },
+    { "id": "tr_12", "query": "subdomain CSRF cookie mismatch", "project": "saas-portal", "task_kind": "security", "agent": "codex", "anchors": ["csrf", "cookie"], "relevant_ids": ["ts_12"] },
+    { "id": "tr_13", "query": "cross protocol Ed25519 signature replay", "project": "global", "task_kind": "security", "agent": "antigravity", "anchors": ["ed25519", "signing"], "relevant_ids": ["ts_13"] },
+    { "id": "tr_14", "query": "Homebrew dylib reference DMG macOS", "project": "global", "task_kind": "release", "agent": "claude-code", "anchors": ["macos", "otool"], "relevant_ids": ["ts_14"] },
+    { "id": "tr_15", "query": "NSIS 自更新 exe 被锁", "project": "global", "task_kind": "release", "agent": "codex", "anchors": ["windows", "nsis"], "relevant_ids": ["ts_15"] },
+    { "id": "tr_16", "query": "A->B B->A transfer SQL deadlock", "project": "fintech-core", "task_kind": "debugging", "agent": "claude-code", "anchors": ["deadlock", "sql"], "relevant_ids": ["ts_16"] },
+    { "id": "tr_17", "query": "XDP packet rewrite kernel drop virtio", "project": "edge-proxy", "task_kind": "debugging", "agent": "cursor", "anchors": ["ebpf", "xdp"], "relevant_ids": ["ts_17"] },
+    { "id": "tr_18", "query": "stale QML singleton cache rename", "project": "desktop-cad", "task_kind": "build", "agent": "antigravity", "anchors": ["cmake", "qmlcache"], "relevant_ids": ["ts_18"] },
+    { "id": "tr_19", "query": "防重放 时间窗口 nonce webhook", "project": "saas-portal", "task_kind": "security", "agent": "codex", "anchors": ["webhook", "replay"], "relevant_ids": ["ts_19"] },
+    { "id": "tr_20", "query": "GOAWAY ENHANCE_YOUR_CALM ping interval", "project": "fintech-core", "task_kind": "debugging", "agent": "claude-code", "anchors": ["grpc", "http2"], "relevant_ids": ["ts_21"] },
+    { "id": "tr_21", "query": "clipboard binary copy UI freeze", "project": "desktop-cad", "task_kind": "feature", "agent": "antigravity", "anchors": ["clipboard", "remote"], "relevant_ids": ["ts_22"] },
+    { "id": "tr_22", "query": "toLocaleString hydration mismatch SSR", "project": "saas-portal", "task_kind": "bugfix", "agent": "cursor", "anchors": ["rsc", "hydration"], "relevant_ids": ["ts_23"] },
+    { "id": "tr_23", "query": "exit 137 cgroup oom_kill container", "project": "edge-proxy", "task_kind": "debugging", "agent": "codex", "anchors": ["cgroup", "oom"], "relevant_ids": ["ts_24"] },
+    { "id": "tr_24", "query": "cargo sqlx prepare offline Docker", "project": "fintech-core", "task_kind": "build", "agent": "codex", "anchors": ["sqlx", "docker"], "relevant_ids": ["ts_26"] },
+    { "id": "tr_25", "query": "Cloudflare caches dynamic /api JSON", "project": "saas-portal", "task_kind": "deployment", "agent": "claude-code", "anchors": ["cloudflare", "cache"], "relevant_ids": ["ts_28"] }
+  ],
+  "quality_cases": [
+    { "id": "tq_01", "record_id": "ts_20", "expected_low_quality": true, "reason": "Aged >180d & 5 failures" },
+    { "id": "tq_02", "record_id": "ts_25", "expected_low_quality": true, "reason": "Short stub body & 4 failures" },
+    { "id": "tq_03", "record_id": "ts_01", "expected_low_quality": false, "reason": "Verified core architecture record" },
+    { "id": "tq_04", "record_id": "ts_16", "expected_low_quality": false, "reason": "High-value verified debugging lesson" }
+  ]
+}

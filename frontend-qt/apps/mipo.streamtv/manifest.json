@@ -1,0 +1,122 @@
+{
+  "spec_version": "4.0",
+  "schema_version": 4,
+  "app_id": "mipo.streamtv",
+  "id": "mipo.streamtv",
+  "name": {
+    "zh-CN": "星幕影院",
+    "zh-TW": "星幕影院",
+    "en-US": "MIPO StreamTV",
+    "ja": "ストリームシアター",
+    "ko": "스트림 시네마",
+    "fr": "Cinéma StreamTV",
+    "de": "StreamTV Heimkino",
+    "es": "Cine StreamTV",
+    "pt-BR": "Cinema StreamTV",
+    "ru": "Кинозал StreamTV"
+  },
+  "version": "1.0.0",
+  "publisher": "MIPO Official",
+  "author": {
+    "name": "MIPO Official"
+  },
+  "description": {
+    "zh-CN": "跨平台私享影音与直播剧场：导入用户自备的 M3U/M3U8 播单、多线路配置与本地视频文件夹，内置高帧率实时彩色弹幕、历史进度与收藏管理、系统播放器一键直连，以及可手动开启的局域网手机推屏",
+    "zh-TW": "跨平台私享影音與直播劇場：匯入使用者自備的 M3U/M3U8 播單、多線路設定與本機影片資料夾，內建高幀率即時彩色彈幕、歷史進度與收藏管理、系統播放器一鍵直連，以及可手動開啟的區域網路手機推螢幕",
+    "en-US": "Cross-platform personal cinema & live stream theater: import user-provided M3U/M3U8 playlists, multi-route catalogs, and local media folders with 60fps real-time colorful danmu overlay, playback history & favorites, one-click native external player launch, and opt-in LAN phone push.",
+    "ja": "クロスプラットフォームのパーソナルシアター：M3U/M3U8 プレイリストやマルチソース設定、ローカル動画フォルダを読み込み、リアルタイム弾幕表示・視聴履歴とお気に入り・外部プレーヤー連携・LAN スマホ転送に対応",
+    "ko": "크로스 플랫폼 개인 시네마: 사용자가 준비한 M3U/M3U8 재생목록, 멀티 소스 설정 및 로컬 영상 폴더를 불러와 실시간 탄막 오버레이, 시청 기록·즐겨찾기, 외부 플레이어 연동, LAN 모바일 푸시를 지원합니다",
+    "fr": "Cinéma personnel multiplateforme : importez vos listes M3U/M3U8, configurations multi-sources et dossiers vidéo locaux avec danmu temps réel, historique, favoris, lecteur externe et envoi mobile sur réseau local",
+    "de": "Plattformübergreifendes Privatkino: Eigene M3U/M3U8-Listen, Multi-Route-Konfigurationen und lokale Videoordner mit Echtzeit-Danmu, Verlauf, Favoriten, externem Player und optionalem LAN-Mobil-Push",
+    "es": "Cine personal multiplataforma: importa tus listas M3U/M3U8, catálogos multi-ruta y carpetas de video locales con danmu en tiempo real, historial, favoritos, reproductor externo y envío móvil por LAN",
+    "pt-BR": "Cinema pessoal multiplataforma: importe listas M3U/M3U8, configurações multi-rota e pastas locais de vídeo com danmu em tempo real, histórico, favoritos, player externo e envio via LAN",
+    "ru": "Кроссплатформенный домашний кинозал: импорт пользовательских списков M3U/M3U8, многомаршрутных конфигураций и локальных видеопапок с живыми комментариями данму, историей, избранным, внешним плеером и LAN-отправкой"
+  },
+  "category": "media",
+  "icon": "window",
+  "type": "qml",
+  "entry": "main.qml",
+  "platforms": {
+    "any": {
+      "entry": "main.qml"
+    }
+  },
+  "compatibility": {
+    "min_platform_version": "2.0.0",
+    "api_version": "1"
+  },
+  "runtime": {
+    "standalone": true,
+    "requires_mipo": false,
+    "single_instance": true,
+    "isolated_process": true
+  },
+  "sidecar": {
+    "protocol": "jsonrpc-stdio-v1",
+    "restart_policy": "on-failure",
+    "platforms": {
+      "macos-arm64": {
+        "entry": "bin/macos-arm64/mipo-sidecar-streamtv"
+      },
+      "macos-x64": {
+        "entry": "bin/macos-x64/mipo-sidecar-streamtv"
+      },
+      "windows-x64": {
+        "entry": "bin/windows-x64/mipo-sidecar-streamtv.exe"
+      },
+      "linux-x64": {
+        "entry": "bin/linux-x64/mipo-sidecar-streamtv"
+      }
+    }
+  },
+  "permissions": {
+    "network.access": "required",
+    "storage.local": "required",
+    "files.app_data": "required",
+    "files.user_selected": "required",
+    "clipboard": "optional"
+  },
+  "storage": {
+    "isolated": true,
+    "encryption": "optional",
+    "sync": "optional"
+  },
+  "official": true,
+  "automation": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      { "id": "streamtv.status", "title": "读取影院状态与已加载源", "description": "返回当前播放地址、来源列表、收藏数量、弹幕参数与投屏状态", "access": "read" },
+      { "id": "streamtv.list_sources", "title": "列出用户已添加的视频源", "description": "返回已导入的播单链接、多线路配置与本地目录", "access": "read" },
+      { "id": "streamtv.add_source", "title": "添加并解析视频源或本地目录", "description": "导入用户指定的 M3U/M3U8 播单、JSON 多线路配置或本地媒体目录", "access": "write" },
+      { "id": "streamtv.list_channels", "title": "检索频道与本地影视列表", "description": "按关键词、分组或来源筛选可播放节目", "access": "read" },
+      { "id": "streamtv.play_item", "title": "播放指定频道或流地址", "description": "切换当前播放内容并记录最近观看历史", "access": "write" },
+      { "id": "streamtv.danmu_settings", "title": "更新实时弹幕显示配置", "description": "调整弹幕开关、色彩模式、字号、透明度与展示区域", "access": "write" },
+      { "id": "streamtv.history_favorites", "title": "获取观看历史与收藏列表", "description": "读取本地保存的观看进度与常用收藏节目", "access": "read" }
+    ]
+  },
+  "i18n": {
+    "dir": "i18n",
+    "default_locale": "zh-CN",
+    "supported": ["zh-CN", "zh-TW", "en-US", "ja", "ko", "fr", "de", "es", "pt-BR", "ru"]
+  },
+  "theme": {
+    "primary": "#E11D48",
+    "dark_primary": "#F43F5E",
+    "gradient_start": "#BE123C",
+    "gradient_mid": "#E11D48",
+    "gradient_end": "#F43F5E",
+    "glow": "#FECDD3"
+  },
+  "mcp": {
+    "protocol": "jsonrpc-stdio-v1",
+    "actions": [
+      { "id": "streamtv.status", "title": "读取影院状态与已加载源", "description": "返回当前播放地址、来源列表、收藏数量、弹幕参数与投屏状态", "access": "read" },
+      { "id": "streamtv.list_sources", "title": "列出用户已添加的视频源", "description": "返回已导入的播单链接、多线路配置与本地目录", "access": "read" },
+      { "id": "streamtv.add_source", "title": "添加并解析视频源或本地目录", "description": "导入用户指定的 M3U/M3U8 播单、JSON 多线路配置或本地媒体目录", "access": "write" },
+      { "id": "streamtv.list_channels", "title": "检索频道与本地影视列表", "description": "按关键词、分组或来源筛选可播放节目", "access": "read" },
+      { "id": "streamtv.play_item", "title": "播放指定频道或流地址", "description": "切换当前播放内容并记录最近观看历史", "access": "write" },
+      { "id": "streamtv.danmu_settings", "title": "更新实时弹幕显示配置", "description": "调整弹幕开关、色彩模式、字号、透明度与展示区域", "access": "write" },
+      { "id": "streamtv.history_favorites", "title": "获取观看历史与收藏列表", "description": "读取本地保存的观看进度与常用收藏节目", "access": "read" }
+    ]
+  }
+}

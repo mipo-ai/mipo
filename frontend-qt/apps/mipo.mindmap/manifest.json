@@ -1,0 +1,160 @@
+{
+  "spec_version": "4.0",
+  "schema_version": 4,
+  "app_id": "mipo.mindmap",
+  "id": "mipo.mindmap",
+  "name": {
+    "zh-CN": "思维导图",
+    "zh-TW": "心智圖",
+    "en-US": "MIPO Mind Map",
+    "ja": "マインドマップ",
+    "ko": "마인드맵",
+    "fr": "Carte mentale",
+    "de": "Mindmap",
+    "es": "Mapa mental",
+    "pt-BR": "Mapa mental",
+    "ru": "Интеллект-карта"
+  },
+  "version": "2.1.3",
+  "publisher": "MIPO Official",
+  "author": "MIPO Official",
+  "description": {
+    "zh-CN": "MIPO 自研思维导图工作台：多级分支、多种布局结构（发散图/逻辑图/组织图/时间轴）、主题配色、节点备注、Markdown 大纲互转与 PNG 导出",
+    "zh-TW": "MIPO 自研心智圖工作台：多層分支、多種版面結構（放射圖/邏輯圖/組織圖/時間軸）、主題配色、節點備註、Markdown 大綱互轉與 PNG 匯出",
+    "en-US": "MIPO native mind map studio with multi-level branches, multiple layout modes, color themes, Markdown outline sync, and PNG/JSON export.",
+    "ja": "MIPO 自社開発マインドマップワークベンチ：多階層ブランチ、多彩なレイアウト（放射図/ロジック図/組織図/タイムライン）、テーマ配色、ノードメモ、Markdown アウトライン相互変換、PNG 書き出しに対応",
+    "ko": "MIPO 자체 개발 마인드맵 워크벤치: 다단계 분기, 다양한 레이아웃(방사형/로직 차트/조직도/타임라인), 테마 색상, 노드 메모, Markdown 개요 상호 변환 및 PNG 내보내기",
+    "fr": "Atelier de carte mentale MIPO : branches multiniveaux, mises en page multiples (radiale/logique/organigramme/chronologie), thèmes de couleurs, notes de nœuds, conversion bidirectionnelle Markdown et export PNG",
+    "de": "MIPO Mindmap-Workbench: Mehrstufige Zweige, Layout-Modi (Radial/Logik/Organigramm/Zeitleiste), Farbthemen, Knotennotizen, Markdown-Gliederungskonvertierung & PNG-Export",
+    "es": "Estación de mapas mentales propia de MIPO: ramas multinivel, múltiples diseños (radial/lógico/organigrama/línea de tiempo), temas de color, notas de nodo, conversión bidireccional con esquema Markdown y exportación PNG",
+    "pt-BR": "Workbench nativo MIPO de mapas mentais: ramificações multinível, múltiplos layouts (radial/lógico/organograma/linha do tempo), temas de cores, notas de nó, conversão bidirecional com tópicos Markdown e exportação PNG",
+    "ru": "Среда интеллект-карт MIPO: многоуровневые ветви, разные схемы (радиальная/логическая/оргструктура/шкала времени), темы, заметки узлов, конвертация с Markdown и экспорт PNG"
+  },
+  "category": "productivity",
+  "icon": "target",
+  "type": "qml",
+  "entry": "main.qml",
+  "platforms": {
+    "any": {
+      "entry": "main.qml"
+    }
+  },
+  "compatibility": {
+    "min_platform_version": "2.0.0",
+    "api_version": "1"
+  },
+  "runtime": {
+    "standalone": true,
+    "requires_mipo": false,
+    "single_instance": true,
+    "isolated_process": true
+  },
+  "permissions": {
+    "memory.read": "optional",
+    "memory.write": "optional",
+    "storage.local": "optional",
+    "files.app_data": "optional",
+    "files.user_selected": "required",
+    "clipboard": "optional"
+  },
+  "storage": {
+    "isolated": true,
+    "encryption": "optional",
+    "sync": "optional"
+  },
+  "official": true,
+  "automation": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "mindmap.get_outline",
+        "title": "读取思维导图节点树",
+        "description": "获取完整分支大纲、选中节点文本、备注及当前布局主题",
+        "access": "read"
+      },
+      {
+        "id": "mindmap.add_node",
+        "title": "新增分支与子节点",
+        "description": "在指定父节点下插入子节点或同级分支主题",
+        "access": "write"
+      },
+      {
+        "id": "mindmap.update_node",
+        "title": "编辑节点文本与备注",
+        "description": "修改节点标题、展开折叠状态或补充详细节点备注",
+        "access": "write"
+      },
+      {
+        "id": "mindmap.set_layout_theme",
+        "title": "切换布局结构与配色主题",
+        "description": "切换发散图、逻辑图、组织图或时间轴布局并设置主题配色",
+        "access": "write"
+      },
+      {
+        "id": "mindmap.import_export_markdown",
+        "title": "Markdown 互转与导出 PNG",
+        "description": "导入导出 Markdown 大纲或生成高清导图 PNG 图片",
+        "access": "write"
+      }
+    ]
+  },
+  "i18n": {
+    "dir": "i18n",
+    "default_locale": "zh-CN",
+    "supported": [
+      "zh-CN",
+      "zh-TW",
+      "en-US",
+      "ja",
+      "ko",
+      "fr",
+      "de",
+      "es",
+      "pt-BR",
+      "ru"
+    ]
+  },
+  "theme": {
+    "primary": "#3366DC",
+    "dark_primary": "#6992FA",
+    "gradient_start": "#20459E",
+    "gradient_mid": "#3366DC",
+    "gradient_end": "#6382FF",
+    "glow": "#9FB9FF"
+  },
+  "mcp": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "mindmap.get_outline",
+        "title": "读取思维导图节点树",
+        "description": "获取完整分支大纲、选中节点文本、备注及当前布局主题",
+        "access": "read"
+      },
+      {
+        "id": "mindmap.add_node",
+        "title": "新增分支与子节点",
+        "description": "在指定父节点下插入子节点或同级分支主题",
+        "access": "write"
+      },
+      {
+        "id": "mindmap.update_node",
+        "title": "编辑节点文本与备注",
+        "description": "修改节点标题、展开折叠状态或补充详细节点备注",
+        "access": "write"
+      },
+      {
+        "id": "mindmap.set_layout_theme",
+        "title": "切换布局结构与配色主题",
+        "description": "切换发散图、逻辑图、组织图或时间轴布局并设置主题配色",
+        "access": "write"
+      },
+      {
+        "id": "mindmap.import_export_markdown",
+        "title": "Markdown 互转与导出 PNG",
+        "description": "导入导出 Markdown 大纲或生成高清导图 PNG 图片",
+        "access": "write"
+      }
+    ]
+  }
+}

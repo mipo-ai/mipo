@@ -1,0 +1,160 @@
+{
+  "spec_version": "4.0",
+  "schema_version": 4,
+  "app_id": "mipo.photo",
+  "id": "mipo.photo",
+  "name": {
+    "zh-CN": "图片编辑",
+    "zh-TW": "圖片編輯",
+    "en-US": "MIPO Photo",
+    "ja": "画像編集",
+    "ko": "이미지 편집",
+    "fr": "Éditeur d'images",
+    "de": "Bildbearbeitung",
+    "es": "Editor de imágenes",
+    "pt-BR": "Edição de imagem",
+    "ru": "Редактор фото"
+  },
+  "version": "2.1.3",
+  "publisher": "MIPO Official",
+  "author": "MIPO Official",
+  "description": {
+    "zh-CN": "MIPO 自研图片编辑器：打开图片、框选裁剪、旋转翻转、亮度对比度饱和度调色、创意滤镜、一键去背景、文字水印与画笔标注及 PNG/JPG 导出",
+    "zh-TW": "MIPO 自研圖片編輯器：開啟圖片、框選裁切、旋轉翻轉、亮度/對比度/飽和度調色、創意濾鏡、一鍵去背、文字浮水印與畫筆標註及 PNG/JPG 匯出",
+    "en-US": "MIPO native image editor with crop, rotate/flip, tone adjustments, filter presets, background color removal, brush & text overlays, and PNG/JPG export.",
+    "ja": "MIPO 自社開発画像エディター：画像を開く、範囲切り抜き、回転・反転、明るさ/コントラスト/彩度補正、クリエイティブフィルター、ワンクリック背景透過、テキスト透かし・ペン注釈、PNG/JPG 書き出しに対応",
+    "ko": "MIPO 자체 개발 이미지 편집기: 이미지 열기, 영역 선택 자르기, 회전·반전, 밝기·대비·채도 보정, 크리에이티브 필터, 원클릭 배경 제거, 텍스트 워터마크·브러시 주석 및 PNG/JPG 내보내기",
+    "fr": "Éditeur d'images MIPO : ouverture, recadrage, rotation/retournement, réglage luminosité/contraste/saturation, filtres créatifs, suppression d'arrière-plan en un clic, filigrane texte, annotation au pinceau et export PNG/JPG",
+    "de": "MIPO Bildeditor: Bilder öffnen, Zuschneiden, Drehen/Spiegeln, Helligkeit/Kontrast/Sättigung, Kreativfilter, Hintergrund entfernen, Text-Wasserzeichen, Pinselanmerkungen & PNG/JPG-Export",
+    "es": "Editor de imágenes propio de MIPO: abrir imágenes, recorte, rotación y volteo, ajuste de brillo/contraste/saturación, filtros creativos, quitar fondo en un clic, marcas de agua de texto, anotaciones con pincel y exportación PNG/JPG",
+    "pt-BR": "Editor de imagens nativo MIPO: abertura, recorte por seleção, rotação e espelhamento, ajuste de brilho/contraste/saturação, filtros criativos, remoção de fundo em um clique, marca d'água de texto, anotações com pincel e exportação PNG/JPG",
+    "ru": "Фоторедактор MIPO: открытие изображений, обрезка, поворот и отражение, коррекция яркости/контраста/насыщенности, фильтры, удаление фона в один клик, текст/водяные знаки, кисть и экспорт PNG/JPG"
+  },
+  "category": "media",
+  "icon": "window",
+  "type": "qml",
+  "entry": "main.qml",
+  "platforms": {
+    "any": {
+      "entry": "main.qml"
+    }
+  },
+  "compatibility": {
+    "min_platform_version": "2.0.0",
+    "api_version": "1"
+  },
+  "runtime": {
+    "standalone": true,
+    "requires_mipo": false,
+    "single_instance": true,
+    "isolated_process": true
+  },
+  "permissions": {
+    "memory.read": "optional",
+    "memory.write": "optional",
+    "storage.local": "optional",
+    "files.app_data": "optional",
+    "files.user_selected": "required",
+    "clipboard": "optional"
+  },
+  "storage": {
+    "isolated": true,
+    "encryption": "optional",
+    "sync": "optional"
+  },
+  "official": true,
+  "automation": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "photo.get_image_info",
+        "title": "读取图像尺寸与编辑参数",
+        "description": "查询当前画布宽高、调色数值、滤镜预设及文字/画笔叠加层",
+        "access": "read"
+      },
+      {
+        "id": "photo.open_image",
+        "title": "打开本地图片文件",
+        "description": "将指定本地图片载入图片编辑器画布",
+        "access": "write"
+      },
+      {
+        "id": "photo.crop_transform",
+        "title": "裁剪、旋转与翻转画面",
+        "description": "执行选区裁剪、90 度旋转及水平/垂直镜像翻转",
+        "access": "write"
+      },
+      {
+        "id": "photo.adjust_tone_filter",
+        "title": "色彩调整、滤镜与去背景",
+        "description": "调节亮度对比度饱和度、应用滤镜预设或执行一键抠图去背景",
+        "access": "write"
+      },
+      {
+        "id": "photo.add_overlay_export",
+        "title": "添加水印标注并导出图像",
+        "description": "绘制文字水印或画笔标注，并将结果导出为 PNG 或 JPG",
+        "access": "write"
+      }
+    ]
+  },
+  "i18n": {
+    "dir": "i18n",
+    "default_locale": "zh-CN",
+    "supported": [
+      "zh-CN",
+      "zh-TW",
+      "en-US",
+      "ja",
+      "ko",
+      "fr",
+      "de",
+      "es",
+      "pt-BR",
+      "ru"
+    ]
+  },
+  "theme": {
+    "primary": "#6562E8",
+    "dark_primary": "#9290FF",
+    "gradient_start": "#4340AD",
+    "gradient_mid": "#6562E8",
+    "gradient_end": "#9A98FF",
+    "glow": "#C2C0FF"
+  },
+  "mcp": {
+    "protocol": "mipo-app-control-v1",
+    "actions": [
+      {
+        "id": "photo.get_image_info",
+        "title": "读取图像尺寸与编辑参数",
+        "description": "查询当前画布宽高、调色数值、滤镜预设及文字/画笔叠加层",
+        "access": "read"
+      },
+      {
+        "id": "photo.open_image",
+        "title": "打开本地图片文件",
+        "description": "将指定本地图片载入图片编辑器画布",
+        "access": "write"
+      },
+      {
+        "id": "photo.crop_transform",
+        "title": "裁剪、旋转与翻转画面",
+        "description": "执行选区裁剪、90 度旋转及水平/垂直镜像翻转",
+        "access": "write"
+      },
+      {
+        "id": "photo.adjust_tone_filter",
+        "title": "色彩调整、滤镜与去背景",
+        "description": "调节亮度对比度饱和度、应用滤镜预设或执行一键抠图去背景",
+        "access": "write"
+      },
+      {
+        "id": "photo.add_overlay_export",
+        "title": "添加水印标注并导出图像",
+        "description": "绘制文字水印或画笔标注，并将结果导出为 PNG 或 JPG",
+        "access": "write"
+      }
+    ]
+  }
+}
